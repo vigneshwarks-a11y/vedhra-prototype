@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { Badge, IconButton, type BadgeTone } from '@/components/primitives';
-import { Card, KaiInsight } from '@/components/composites';
-import { Dialog, Toast } from '@/components/controls';
+import { Card, KaiInsight, StatStrip } from '@/components/composites';
+import { Dialog, PageHeader, Toast } from '@/components/controls';
 import { useKaiLauncher } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { sampleQuestionPapers, sampleSubmittedFiles, type QuestionPaper } from '@/data/exams.sample';
 import { setPaper, useExamsStore, type PaperState } from './examsStore';
 import { IconTile, cx, useToastState } from './parts';
-import { ApprovalsHeader } from '@/screens/faculty/approvals/ApprovalsChrome';
 import t from '@/components/table.module.css';
 import s from './QuestionPapers.module.css';
 import { PaperKaiBuilder } from './kaiPaper/PaperKaiBuilder';
@@ -80,13 +79,30 @@ export function QuestionPapers() {
 
   return (
     <>
-      <ApprovalsHeader
-        view="papers"
+      {/* An exam task (drafting your papers), not an approval: exam header and paper counts only */}
+      <PageHeader
+        title="Question papers"
+        icon="exam"
         actions={
           <Button variant="ai" to="/question-paper-maker">
             Build a paper with KAI
           </Button>
         }
+      />
+      <StatStrip
+        label="Your papers"
+        variant="compact"
+        stats={(() => {
+          const st = sampleQuestionPapers.map((p) => store.papers[p.id]?.status ?? p.status);
+          const todo = st.filter((x) => x === 'pending').length;
+          const back = st.filter((x) => x === 'alteration').length;
+          const done = st.filter((x) => x === 'submitted').length;
+          return [
+            { label: 'To draft', value: todo, meta: todo ? 'not submitted yet' : 'none', tone: todo ? ('warning' as const) : undefined },
+            { label: 'Sent back by HOD', value: back, meta: back ? 'changes asked' : 'none', tone: back ? ('danger' as const) : undefined },
+            { label: 'Submitted', value: done, meta: `of ${st.length} papers` },
+          ];
+        })()}
       />
 
       <Card className={s.card} aria-labelledby="qp-title">
@@ -97,19 +113,17 @@ export function QuestionPapers() {
         </div>
         <table className={cx(t.table, s.table)}>
           <colgroup>
-            <col style={{ width: 112 }} />
-            <col style={{ width: 200 }} />
-            <col style={{ width: 228 }} />
-            <col style={{ width: 112 }} />
-            <col style={{ width: 122 }} />
-            <col style={{ width: 236 }} />
             <col />
+            <col style={{ width: 200 }} />
+            <col style={{ width: 132 }} />
+            <col style={{ width: 132 }} />
+            <col style={{ width: 150 }} />
+            <col style={{ width: 168 }} />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Exam type</th>
-              <th scope="col">Class</th>
               <th scope="col">Course</th>
+              <th scope="col">Exam</th>
               <th scope="col">Due date</th>
               <th scope="col">Submitted on</th>
               <th scope="col">Status</th>
@@ -125,15 +139,16 @@ export function QuestionPapers() {
               const upload = `/exams/papers/upload?paper=${p.id}`;
               return (
                 <tr key={p.id}>
-                  <th scope="row" className={s.examType}>
-                    {p.examType}
+                  <th scope="row" className={s.stack} title={`${p.courseCode} · ${p.courseName}`}>
+                    <span className="label-md text-primary">{p.courseCode}</span>
+                    <span className="body-sm text-secondary">{p.courseName}</span>
                   </th>
-                  <td title={p.className}>{p.className}</td>
-                  <td title={`${p.courseCode} · ${p.courseName}`}>
-                    {p.courseCode} · {p.courseName}
+                  <td className={s.stack}>
+                    <span className="body-sm text-primary">{p.examType}</span>
+                    <span className="body-sm text-secondary">{p.className}</span>
                   </td>
-                  <td>{p.due}</td>
-                  <td>{st.submittedOn ?? '-'}</td>
+                  <td className="tabular">{p.due}</td>
+                  <td className="tabular">{st.submittedOn ?? <span className="text-tertiary">Not yet</span>}</td>
                   <td>{drafts[p.id] && st.status !== 'submitted' ? <Badge tone="ai">Draft ready</Badge> : <Badge tone={status.tone}>{status.label}</Badge>}</td>
                   <td className={s.actions}>
                     {drafts[p.id] && st.status !== 'submitted' && (
