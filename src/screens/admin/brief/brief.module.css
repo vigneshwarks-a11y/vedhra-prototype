@@ -139,3 +139,12 @@
   flex-direction: column;
   gap: var(--space-16);
 }
+
+/* Tune my brief · suggested priorities */
+.goalList { display: grid; gap: var(--space-8); }
+.goal { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; width: 100%; padding: var(--space-12) var(--space-16); text-align: left; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); cursor: pointer; color: inherit; font: inherit; }
+.goal:hover { background: var(--bg-subtle); }
+.goal[aria-pressed='true'] { background: var(--bg-ai-subtle); border-color: var(--brand-600); }
+.goalCheck { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--border-strong, var(--border-subtle)); border-radius: var(--radius-sm, 4px); color: var(--text-inverse); }
+.goal[aria-pressed='true'] .goalCheck { background: var(--brand-600); border-color: var(--brand-600); }
+.goalText { display: grid; gap: 2px; }

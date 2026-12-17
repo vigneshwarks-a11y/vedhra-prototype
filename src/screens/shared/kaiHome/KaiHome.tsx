@@ -9,6 +9,7 @@ import { AdminForYou } from '@/screens/admin/brief/briefActions';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { greetingFor, type HomeModel } from './kaiHomeData';
 import { WeeklyBrief } from './WeeklyBrief';
+import { ConnectSources } from './ConnectSources';
 import s from './kaiHome.module.css';
 
 export type HomeMode = 'kai' | 'overview';
@@ -190,6 +191,8 @@ export function KaiHome({ model, onOpenBrief }: { model: HomeModel; onOpenBrief?
       </div>
 
       {model.portal === 'admin' ? <DailyBriefCard onOpen={onOpenBrief} /> : <WeeklyBrief model={model} />}
+
+      {model.portal === 'faculty' && <ConnectSources portal={model.portal} />}
 
       {model.portal === 'admin' ? (
         <AdminForYou cards={model.cards} role={adminRole} />

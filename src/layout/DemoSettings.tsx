@@ -76,15 +76,7 @@ export function DemoSettings() {
               { value: 'desktop', label: 'Desktop' },
             ]}
           />
-          <SettingRow
-            name="brand"
-            label="Brand"
-            options={[
-              { value: 'ku', label: 'KU' },
-              { value: 'smu', label: 'SMU' },
-              { value: 'kj', label: 'KJ' },
-            ]}
-          />
+          {/* The KU / SMU / KJ brand row was removed on 17 Dec 2026: it changed nothing, and the product is Vedhra-branded throughout. */}
           {!isStudentPath(pathname) && !isAdminPath(pathname) && (
             <SettingRow
               name="phase"

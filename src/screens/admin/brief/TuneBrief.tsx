@@ -11,6 +11,32 @@ import s from './brief.module.css';
 
 const TIMES = ['06:00', '07:00', '08:00', '09:00', '18:00'];
 
+/** Business priorities KAI suggests for each admin role. Picking one moves its category to the top of the brief. */
+type GoalSuggestion = { id: string; label: string; cat: Category; why: string };
+const GOAL_SUGGESTIONS: Record<'super' | 'admin' | 'dept', GoalSuggestion[]> = {
+  super: [
+    { id: 'collect-95', label: 'Collect 95% of fees by 31 March', cat: 'fees', why: 'Group collections are at 81% with 15 weeks to go' },
+    { id: 'nirf-top100', label: 'Enter the NIRF top 100', cat: 'rankings', why: 'Two institutions are within 6 points of the cut-off' },
+    { id: 'naac-a-plus', label: 'Get NAAC A+ at the next visit', cat: 'rankings', why: 'Ken42 University is up for review in 2027' },
+    { id: 'retention', label: 'Keep first-year dropout under 3%', cat: 'student', why: 'Dropout rose to 4.1% last year' },
+    { id: 'support-sla', label: 'Answer 80% of questions without staff', cat: 'support', why: 'KAI answers 64% today' },
+  ],
+  admin: [
+    { id: 'collect-95', label: 'Collect 95% of fees by 31 March', cat: 'fees', why: 'Collections are at 83% with 15 weeks to go' },
+    { id: 'results-on-time', label: 'Publish every result within 30 days', cat: 'exams', why: 'Two programmes missed it last term' },
+    { id: 'attendance-75', label: 'Bring every student above 75% attendance', cat: 'student', why: '212 students are below 75% this term' },
+    { id: 'naac-ready', label: 'Have NAAC data ready by January', cat: 'rankings', why: '38 of 96 metrics still need proof' },
+    { id: 'support-sla', label: 'Close every request within its SLA', cat: 'support', why: '14 requests are past SLA today' },
+  ],
+  dept: [
+    { id: 'attendance-75', label: 'Bring every student above 75% attendance', cat: 'student', why: '46 students in the school are below 75%' },
+    { id: 'marks-on-time', label: 'Get internal marks in before the deadline', cat: 'faculty', why: '5 courses have not entered marks yet' },
+    { id: 'pass-90', label: 'Raise the pass rate to 90%', cat: 'student', why: 'Last term it was 86%' },
+    { id: 'co-po', label: 'Meet CO–PO attainment in every course', cat: 'rankings', why: '3 courses are below target' },
+    { id: 'feedback', label: 'Lift faculty feedback above 4 out of 5', cat: 'faculty', why: '2 faculty scored below 3.5 last term' },
+  ],
+};
+
 export function TuneBrief() {
   const role = useAdminRole();
   const st = useBrief();
@@ -31,6 +57,14 @@ export function TuneBrief() {
   };
   const toggleInd = (id: string) => patch({ indicators: p.indicators.includes(id) ? p.indicators.filter((x) => x !== id) : p.indicators.length < 4 ? [...p.indicators, id] : p.indicators });
   const label = (c: Category) => CATEGORIES.find((x) => x.id === c)!;
+  const suggestions = GOAL_SUGGESTIONS[role.id as keyof typeof GOAL_SUGGESTIONS] ?? [];
+  const goals = p.goals ?? [];
+  const toggleGoal = (g: GoalSuggestion) => {
+    if (goals.includes(g.id)) return patch({ goals: goals.filter((x) => x !== g.id) });
+    // Picking a priority lifts its category to the top, so its recommendations rank first
+    patch({ goals: [...goals, g.id], priorities: [g.cat, ...p.priorities.filter((c) => c !== g.cat)] });
+  };
+  const pickedFor = (c: Category) => suggestions.filter((g) => g.cat === c && goals.includes(g.id));
 
   return (
     <div className={cx(s.page, s.narrow)}>
@@ -68,6 +102,34 @@ export function TuneBrief() {
           </div>
         </div>
       )}
+
+      <Panel
+        title={
+          <>
+            Suggested for you
+            <InfoTip label="About suggestions">KAI suggests these from your role and this term’s data. Pick the ones you are working towards and your brief puts them first.</InfoTip>
+          </>
+        }
+        icon="sparkles"
+      >
+        <div className={s.goalList}>
+          {suggestions.map((g) => {
+            const on = goals.includes(g.id);
+            return (
+              <button key={g.id} type="button" className={s.goal} aria-pressed={on} onClick={() => toggleGoal(g)}>
+                <span className={s.goalCheck} aria-hidden>
+                  {on && <Icon name="check" size={14} />}
+                </span>
+                <span className={s.goalText}>
+                  <span className="label-md">{g.label}</span>
+                  <span className="body-sm text-secondary">{g.why}</span>
+                </span>
+                <Badge>{label(g.cat).label}</Badge>
+              </button>
+            );
+          })}
+        </div>
+      </Panel>
 
       <Panel
         title={
@@ -120,6 +182,11 @@ export function TuneBrief() {
                 <span className="label-md">{label(c).label}</span>
                 <InfoTip label={label(c).label}>{label(c).hint}</InfoTip>
                 {c === 'risk' && <Badge tone="warning">Always delivered</Badge>}
+                {pickedFor(c).map((g) => (
+                  <Badge key={g.id} tone="info">
+                    {g.label}
+                  </Badge>
+                ))}
               </span>
             </li>
           ))}

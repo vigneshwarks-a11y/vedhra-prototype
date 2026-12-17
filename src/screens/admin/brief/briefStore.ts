@@ -63,6 +63,8 @@ export type Prefs = {
   categories: Record<Category, boolean>;
   lowered: Category[];
   dismissCounts: Partial<Record<Category, number>>;
+  /** Suggested business priorities the person picked in Tune my brief (ids from GOAL_SUGGESTIONS) */
+  goals: string[];
 };
 type State = { decisions: Record<string, Decision>; history: HistoryEntry[]; prefs: Partial<Record<AdminRoleId, Prefs>> };
 
@@ -77,6 +79,7 @@ export const defaultPrefs = (): Prefs => ({
   categories: Object.fromEntries(CATEGORIES.map((c) => [c.id, true])) as Record<Category, boolean>,
   lowered: [],
   dismissCounts: {},
+  goals: [],
 });
 
 /* ───────── persistence ───────── */
