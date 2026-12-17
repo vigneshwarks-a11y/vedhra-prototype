@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Dialog, InfoTip, PageHeader, Toast } from '@/components/controls';
+import { Dialog, PageHeader, Toast } from '@/components/controls';
 import { Button } from '@/components/Button';
 import { Card, CardHeader } from '@/components/composites';
 import { Badge } from '@/components/primitives';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
-import { ActionPlan, HBar, IntelTabs, KaiBrief, N, ScopeChips, TCard, Table, useScale, useTab, cr, pc, type BriefItem } from './IntelKit';
+import { ActionPlan, IntelTabs, KaiBrief, ScopeChips, useScale, useTab, cr, pc, type BriefItem } from './IntelKit';
 import { allowedTabs } from '@/screens/admin/roleAccess';
 import { HEADS } from '@/data/admin/budget.sample';
 import { PlanningTab } from './budget/PlanningTab';
+import { ForecastTab } from './budget/ForecastTab';
 import { ActualsTab, BvaTab } from './budget/SpendTabs';
-import { scopeDepts, scopeLabel, scopeLines } from './budget/budgetKit';
+import { scopedHeads, scopeDepts, scopeLabel, scopeLines } from './budget/budgetKit';
 import { actorFor, canAct, statusOf, useBudget } from './budget/budgetStore';
 import { STATUS_ORDER, type PlanStatus } from '@/data/admin/budget.sample';
 import { makeAction, type ActionKey } from './actions';
@@ -35,9 +36,10 @@ const PLAN = (C: (v: number) => number) => [
   'KAI re-checks the forecast every Monday and tells you if any head goes over again.',
 ];
 
-type Tab = 'overview' | 'planning' | 'actuals' | 'bva';
+type Tab = 'overview' | 'forecast' | 'planning' | 'actuals' | 'bva';
 const TAB_ITEMS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
+  { id: 'forecast', label: 'KAI Forecast' },
   { id: 'planning', label: 'Budget Planning' },
   { id: 'actuals', label: 'Actuals' },
   { id: 'bva', label: 'Budget vs Actuals' },
@@ -50,12 +52,7 @@ export function BudgetIntel() {
   // Every figure comes from this role's own departments: the Chairman the group, VC and Finance the university,
   // the Dean the academic schools, the HOD the School of Computing. Heads keep the group's committed and forecast pace.
   const lines = scopeLines(role.key);
-  const H = HEADS.map((h) => {
-    const ls = lines.filter((l) => l.head === h.head);
-    const budget = ls.reduce((n, l) => n + l.approved26, 0);
-    const sp = ls.reduce((n, l) => n + l.actual26, 0);
-    return { ...h, budget, spent: sp, committed: (sp * h.committed) / h.spent, forecast: (sp * h.forecast) / h.spent };
-  });
+  const H = scopedHeads(role.key);
   const f = H.reduce((n, h) => n + h.budget, 0) / HEADS.reduce((n, h) => n + h.budget, 0);
   const C = (v: number) => v * f;
   const actor = actorFor(role.key);
@@ -92,14 +89,14 @@ export function BudgetIntel() {
     { label: 'Budget 2026-27', icon: 'wallet', value: cr(total), meta: `${MONTHS_LEFT} months left` },
     { label: 'Spent', icon: 'check', value: cr(spent), meta: `${pc((spent / total) * 100)} of budget`, ring: (spent / total) * 100 },
     { label: 'Committed', icon: 'file', value: cr(committed), meta: 'orders placed, not yet paid' },
-    { label: 'Forecast at 31 Mar', icon: 'trend-up', value: cr(forecast), meta: forecast > total ? `${cr(forecast - total)} over` : 'within budget', metaTone: forecast > total ? 'danger' : 'success', tone: forecast > total ? 'warning' : undefined },
+    { label: 'Forecast at 31 Mar', icon: 'trend-up', to: '/admin/budget?tab=forecast', value: cr(forecast), meta: forecast > total ? `${cr(forecast - total)} over` : 'within budget', metaTone: forecast > total ? 'danger' : 'success', tone: forecast > total ? 'warning' : undefined },
   ];
   const brief: BriefItem[] = [
     {
       title: `${over.length} budget heads will overrun by ${cr(overBy)} at today’s pace`,
       line: `${over.map((h) => h.head).join(', ')}. ${room >= overBy ? `Under-used heads have ${cr(room)} to spare, which covers it.` : `KAI found ${cr(room)} in under-used heads; holding large lab orders until April covers the rest, so the year ends within budget.`}`,
       tone: 'danger',
-      cta: { label: 'See by head', to: '/admin/budget?tab=bva&level=line' },
+      cta: { label: 'See KAI’s forecast', to: '/admin/budget?tab=forecast' },
     },
     {
       title: `Capital heads are ${pc(capUsed * 100)} spent or ordered, with ${MONTHS_LEFT} months left`,
@@ -127,9 +124,10 @@ export function BudgetIntel() {
 
   return (
     <div className={s.page}>
-      <PageHeader title="Budget" subtitle={`${scopeLabel(role.key)} · this year’s spend, next year’s plan and KAI’s forecast`} kaiLine={false} />
+      <PageHeader title="Budgeting" subtitle={`${scopeLabel(role.key)} · this year’s spend, next year’s plan and KAI’s forecast`} kaiLine={false} />
       <ScopeChips extra={<Badge tone="neutral">Sample figures</Badge>} />
       {tabItems.length > 1 && <IntelTabs items={tabItems} value={tab} onChange={setTab} label="Budget sections" />}
+      {tab === 'forecast' && <ForecastTab />}
       {tab === 'planning' && <PlanningTab />}
       {tab === 'actuals' && <ActualsTab />}
       {tab === 'bva' && <BvaTab />}
@@ -162,45 +160,6 @@ export function BudgetIntel() {
           { title: 'Close the 2027-28 gap to expected income', detail: 'Proposals are above the fee and grant estimate. Set Finance’s figures with KAI’s suggested cuts, salaries untouched.', owner: 'Finance Head', due: '5 Feb', cta: 'Open Budget Planning', to: '/admin/budget?tab=planning' },
         ]}
       />
-      <div className={s.mini}>
-        <Card>
-          <CardHeader
-            title={
-              <span className={s.row}>
-                Forecast against budget, by head
-                <InfoTip label="About the forecast">Spent plus committed plus KAI’s projection of the remaining months, from this year’s pace and last year’s pattern. The marker is 100% of budget.</InfoTip>
-              </span>
-            }
-          />
-          <HBar
-            max={120}
-            unit="%"
-            mark={100}
-            rows={[...H]
-              .sort((a, b) => b.forecast / b.budget - a.forecast / a.budget)
-              .map((h) => {
-                const v = (h.forecast / h.budget) * 100;
-                return { label: h.head, value: v, text: pc(v), tone: v > 100 ? 'danger' : v > 95 ? 'warning' : 'brand' };
-              })}
-          />
-        </Card>
-        <TCard title="Budget heads (₹ Cr)">
-          <Table head={['Head', 'Budget', 'Spent', 'Forecast']} numFrom={1} label="Budget by head">
-            {H.map((h) => (
-              <tr key={h.head}>
-                <td>
-                  {h.head} <span className="body-xs text-tertiary">· {h.kind}</span>
-                </td>
-                <N>{h.budget.toFixed(2)}</N>
-                <N>{h.spent.toFixed(2)}</N>
-                <N>
-                  <span className={h.forecast > h.budget ? 'text-danger' : undefined}>{h.forecast.toFixed(2)}</span>
-                </N>
-              </tr>
-            ))}
-          </Table>
-        </TCard>
-      </div>
 
         </>
       )}

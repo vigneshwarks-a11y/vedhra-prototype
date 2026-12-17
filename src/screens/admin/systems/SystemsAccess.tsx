@@ -19,7 +19,7 @@ const MODULE_LABEL: [AdminModule, string][] = [
   ['academic', 'Academic'],
   ['exams', 'Examination'],
   ['fees', 'Fees'],
-  ['budget', 'Budget'],
+  ['budget', 'Budgeting'],
   ['admissions', 'Admissions'],
   ['rankings', 'Ranking'],
   ['support', 'Support'],

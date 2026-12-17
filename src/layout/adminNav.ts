@@ -20,7 +20,7 @@ export const adminNav: NavGroup[] = [
     ],
   },
   // Budget is its own item, not intelligence: 2027-28 planning is a cycle HODs, Deans, Finance and the VC work through
-  { items: [{ label: 'Budget', to: '/admin/budget', icon: 'bank' }] },
+  { items: [{ label: 'Budgeting', to: '/admin/budget', icon: 'bank' }] },
   { items: [{ label: 'Support & Request', to: '/admin/requests', icon: 'support' }] },
   { items: [{ label: 'Systems and Access', to: '/admin/systems', icon: 'shield' }] },
   {

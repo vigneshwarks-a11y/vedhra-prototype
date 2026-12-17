@@ -223,7 +223,7 @@ const REC_CARD: Record<string, { icon: IconName; tone: CardTone; title: string; 
 const PERSONA_CARDS: Record<string, HomeCard[]> = {
   super: [
     { id: 'ch-collect', icon: 'wallet', tone: 'danger', title: 'Group collections at 81%, goal 95%', line: '₹10.01 Cr overdue · mostly Ken42 University', cta: 'Open fees', to: '/admin/intel/fees', urgency: 99 },
-    { id: 'ch-budget', icon: 'chart', tone: 'warning', title: '3 budget heads will overrun by ₹2.40 Cr', line: 'KAI’s reallocation and an order hold cover it; needs your approval', cta: 'Open budget', to: '/admin/budget', urgency: 97 },
+    { id: 'ch-budget', icon: 'chart', tone: 'warning', title: '3 budget heads will overrun by ₹2.40 Cr', line: 'KAI’s reallocation and an order hold cover it; needs your approval', cta: 'Open Budgeting', to: '/admin/budget', urgency: 97 },
     { id: 'ch-nirf', icon: 'trophy', tone: 'info', title: 'Two institutions near the NIRF top 100', line: 'Within 6 points of the cut-off', cta: 'Open ranking', to: '/admin/rankings', urgency: 94 },
   ],
   dean: [
@@ -341,7 +341,7 @@ function budgetCard(roleKey: string): HomeCard | null {
   const many = n === 1 ? '1 department' : `${n} departments`;
   const c =
     actor === 'hod'
-      ? { title: 'Submit your 2027-28 budget proposal', line: `${many} not sent · due 15 Jan · KAI can fill it`, cta: 'Open budget', tone: 'warning' as const, urgency: 94 }
+      ? { title: 'Submit your 2027-28 budget proposal', line: `${many} not sent · due 15 Jan · KAI can fill it`, cta: 'Open Budgeting', tone: 'warning' as const, urgency: 94 }
       : actor === 'dean'
         ? { title: `${n} budget ${n === 1 ? 'proposal' : 'proposals'} to review`, line: '2027-28 · your review is due 22 Jan', cta: 'Review', tone: 'info' as const, urgency: 90 }
         : actor === 'finance'

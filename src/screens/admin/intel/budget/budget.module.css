@@ -66,3 +66,36 @@
 .pipe { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-8); }
 .pipeStep { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); border-radius: var(--radius-md); background: var(--brand-50); border: 1px solid var(--brand-100); }
 .pipeEmpty { background: var(--bg-surface); border-color: var(--border-subtle); }
+
+/* KAI forecast */
+.fcHead { display: flex; justify-content: space-between; gap: var(--space-12); }
+.whatIf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); padding: var(--space-12); border-radius: var(--radius-md); background: var(--bg-ai, var(--brand-50)); }
+.whatIf > .label-sm, .whatIf > span:first-child { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--text-ai, var(--brand-600)); }
+.fcCols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-16); align-items: start; }
+@media (max-width: 1279px) { .fcCols { grid-template-columns: minmax(0, 1fr); } }
+.drivers { list-style: none; margin: var(--space-12) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-10, 10px); }
+.drivers li { font: var(--type-body-sm); color: var(--text-secondary); padding-left: var(--space-12); border-left: 2px solid var(--brand-200); }
+.drivers li .label-md { color: var(--text-primary); margin-right: var(--space-4); }
+.lineWrap { position: relative; display: flex; flex-direction: column; gap: var(--space-8); }
+.lineSvg { width: 100%; height: auto; display: block; overflow: visible; }
+.gridLine { stroke: var(--border-subtle); stroke-width: 1; }
+.axisText { font: 400 11px/1 var(--font-sans); fill: var(--text-tertiary); }
+.nowLine { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 2 3; }
+.bandArea { fill: #9db8ee; opacity: 0.28; }
+.budgetLine { stroke: var(--neutral-500, #6b7280); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.actualLine { fill: none; stroke: var(--brand-600); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.forecastLine { fill: none; stroke: var(--brand-600); stroke-width: 2; stroke-dasharray: 6 4; stroke-linecap: round; }
+.dotNow { fill: var(--brand-600); stroke: var(--bg-surface, #fff); stroke-width: 2; }
+.dotEnd { fill: var(--bg-surface, #fff); stroke: var(--brand-600); stroke-width: 2; }
+.dotOver { fill: var(--bg-surface, #fff); stroke: var(--red-500); stroke-width: 2; }
+.endLabel { font: 500 12px/1 var(--font-sans); fill: var(--text-secondary); }
+.endLabelStrong { font: 600 12px/1 var(--font-sans); fill: var(--text-primary); }
+.crosshair { stroke: var(--text-tertiary); stroke-width: 1; }
+.lineTip { position: absolute; top: 40px; transform: translateX(12px); pointer-events: none; padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); background: var(--bg-surface, #fff); border: 1px solid var(--border-default); box-shadow: 0 4px 16px rgb(16 24 40 / 0.12); white-space: nowrap; z-index: 2; }
+.lineTip p { margin: 0; }
+.lgSolid { width: 16px; height: 2px; background: var(--brand-600); }
+.lgDash { width: 16px; height: 0; border-top: 2px dashed var(--brand-600); }
+.lgBand { width: 14px; height: 10px; border-radius: 2px; background: #9db8ee; opacity: 0.5; }
+.lgBudget { width: 16px; height: 0; border-top: 2px dashed var(--neutral-500, #6b7280); }
+.why { min-width: 260px; }
+.drivers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }

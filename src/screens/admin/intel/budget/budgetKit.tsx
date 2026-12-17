@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useChartTip } from '@/components/ChartTip';
-import { DEPTS, INSTITUTIONS, LINES, SCHOOLS, type Dept, type Line } from '@/data/admin/budget.sample';
+import { DEPTS, HEADS, INSTITUTIONS, LINES, SCHOOLS, type Dept, type Line } from '@/data/admin/budget.sample';
 import s from './budget.module.css';
 
 /** ₹ Cr above 1 Cr, ₹ lakh below. */
@@ -22,6 +22,18 @@ export const scopeLines = (roleKey: string) => {
   const ids = new Set(scopeDepts(roleKey).map((d) => d.id));
   return LINES.filter((l) => ids.has(l.deptId));
 };
+/** 2026-27 budget heads for one role's departments. Spend comes from its lines; committed and the year-end forecast keep
+ *  each head's group pace, so the Chairman's figures equal the group's and every scope adds up. */
+export function scopedHeads(roleKey: string) {
+  const lines = scopeLines(roleKey);
+  return HEADS.map((h) => {
+    const ls = lines.filter((l) => l.head === h.head);
+    const budget = ls.reduce((n, l) => n + l.approved26, 0);
+    const sp = ls.reduce((n, l) => n + l.actual26, 0);
+    return { ...h, budget, spent: sp, committed: (sp * h.committed) / h.spent, forecast: (sp * h.forecast) / h.spent };
+  });
+}
+export type ScopedHead = ReturnType<typeof scopedHeads>[number];
 export const scopeLabel = (roleKey: string) =>
   roleKey === 'super' ? 'All 3 institutions' : roleKey === 'dept' ? 'School of Computing' : roleKey === 'dean' ? 'Academic schools · Ken42 University' : 'Ken42 University';
 
