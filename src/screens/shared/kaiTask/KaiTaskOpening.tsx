@@ -93,10 +93,12 @@ export function KaiTaskOpening({
 
   const extra = [...sug.more, ...sug.top].filter((x, i, a) => x.kind === 'q' && !asked.includes(x.text) && !cards.some((c) => c.key === x.text) && a.findIndex((y) => y.text === x.text) === i);
 
-  return (
-    <div className={h.page}>
-      {t.portal === 'admin' ? (
-        /* Admin: the chat is about one job, so it opens with that job, not the home greeting */
+  if (t.portal === 'admin') {
+    /* Admin: KAI opens the conversation itself and offers the next steps as answers to click */
+    const jobs = cards.filter((c) => c.cta !== 'Ask');
+    const qs = [...cards.filter((c) => c.cta === 'Ask'), ...extra.map((x) => ({ key: x.text, title: x.text, run: () => onQuestion(x as Extract<Suggestion, { kind: 'q' }>) }))];
+    return (
+      <div className={h.page}>
         <header className={o.taskHead}>
           <span className={o.taskIcon}>
             <Icon name="sparkles" size={20} />
@@ -104,18 +106,61 @@ export function KaiTaskOpening({
           <div className={o.taskText}>
             <p className="caption-overline text-tertiary">{t.from.label} · with KAI</p>
             <h1 className="heading-lg text-primary">{t.title}</h1>
-            {summary && (
-              <div className={o.taskTiles}>
-                {t.tiles.slice(0, 3).map((x) => (
-                  <span key={x.label} className={o.taskTile}>
-                    <b className="numeric-sm tabular">{x.value}</b> {lower(x.label)}
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
         </header>
-      ) : (
+        <div className={o.kaiMsg}>
+          <span className={o.kaiAv} aria-hidden="true">
+            <Icon name="sparkles" size={16} />
+          </span>
+          <div className={o.kaiBody}>
+            <p className="body-md text-primary">
+              I looked at {t.sources}. {summary && <>Right now: <b>{summary}</b>.</>}
+            </p>
+            <p className="body-md text-primary">
+              <b>{ins.title}</b>
+            </p>
+            <button type="button" className={`label-sm ${o.kaiLink}`} onClick={onReport}>
+              Show me the short report
+            </button>
+            {report !== 'off' && <div className={o.report}>{report === 'busy' ? <p className="body-sm text-tertiary">Writing your report…</p> : reportNode}</div>}
+            <p className="body-md text-primary">What would you like to do?</p>
+            <div className={o.chips}>
+              {jobs.map((c, i) => (
+                <button key={c.key} type="button" className={`${o.chip} ${i === 0 ? o.chipPrimary : ''}`} onClick={c.run} disabled={disabled}>
+                  {c.title}
+                </button>
+              ))}
+            </div>
+            {qs.length > 0 && (
+              <>
+                <p className="body-sm text-secondary">Or ask me</p>
+                <div className={o.chips}>
+                  {(more ? qs : qs.slice(0, 4)).map((c) => (
+                    <button key={c.key} type="button" className={o.chip} onClick={c.run} disabled={disabled}>
+                      {c.title}
+                    </button>
+                  ))}
+                  {qs.length > 4 && (
+                    <button type="button" className={`label-sm ${o.kaiLink}`} onClick={() => setMore((v) => !v)}>
+                      {more ? 'Fewer questions' : `${qs.length - 4} more questions`}
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+        <div className={h.ask}>
+          <Composer placeholder={`Or type your own, e.g. a question about ${t.from.label.toLowerCase()}`} label="Ask KAI" onSend={onSend} disabled={disabled} />
+        </div>
+        {chats.length > 0 && <RecentChats chats={chats} onPick={(c) => ask(c.title)} onAll={() => openPanel()} />}
+      </div>
+    );
+  }
+
+  return (
+    <div className={h.page}>
+      {(
         <header className={h.greet}>
           <h1 className="heading-lg text-primary">
             {greetingFor()}, {firstName}.
@@ -126,7 +171,7 @@ export function KaiTaskOpening({
       )}
 
       <div className={h.ask}>
-        <Composer placeholder={t.portal === 'admin' ? `Ask KAI about ${t.from.label.toLowerCase()}, or tell it what to do` : 'Ask anything'} label="Ask KAI" onSend={onSend} disabled={disabled} />
+        <Composer placeholder="Ask anything" label="Ask KAI" onSend={onSend} disabled={disabled} />
       </div>
 
       <BriefCard
@@ -141,7 +186,7 @@ export function KaiTaskOpening({
 
       <section className={h.section} aria-label="For you here">
         <div className={h.sectionHead}>
-          <h2 className="heading-sm text-primary">{t.portal === 'admin' ? 'What KAI can do here' : 'For you here'}</h2>
+          <h2 className="heading-sm text-primary">For you here</h2>
           <InfoTip label="How these are ordered">Jobs KAI can do come first, with the ones it suggests at the top, then the questions it can answer. Taken from this page’s own records.</InfoTip>
         </div>
         <div className={h.grid}>

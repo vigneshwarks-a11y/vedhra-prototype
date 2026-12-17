@@ -125,9 +125,9 @@ export function FeeIntel() {
 
   return (
     <div className={s.page}>
-      <PageHeader title="Fees and collections" subtitle="Demand, collections, risk and reconciliation" kaiLine={false} />
+      <PageHeader title="Fees and Collections" subtitle="Demand, collections, risk and reconciliation" kaiLine={false} />
       <ScopeChips extra={<Badge tone="neutral">Outstanding and overdue are separate</Badge>} />
-      <IntelTabs items={TAB_ITEMS} value={tab} onChange={setTab} label="Fees and collections sections" />
+      <IntelTabs items={TAB_ITEMS} value={tab} onChange={setTab} label="Fees and Collections sections" />
 
       {tab === 'command' && (
         <>

@@ -11,6 +11,7 @@ import { ago, needsAttention, sla, suggestion, useDesk, whyYou } from './store';
 import { isOpen as apOpen, mine as apMine, useApprovals, useAudit } from '@/screens/admin/approvals/store';
 import { Icon } from '@/components/Icon';
 import { cx } from './parts';
+import { TeacherConcernsCard } from './TeacherConcerns';
 import t from '@/components/table.module.css';
 import s from './serviceDesk.module.css';
 
@@ -202,6 +203,7 @@ export function Overview({ onAll }: { onAll: () => void }) {
         )}
       </Card>
 
+      <TeacherConcernsCard />
       <div className={s.deskStrip}>
         <span className={s.deskItem}>
           <span className={cx(s.deskIcon, s.deskWarn)}>

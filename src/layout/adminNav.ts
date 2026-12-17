@@ -6,16 +6,16 @@ import type { NavGroup } from './nav';
  * fees), rankings, and Support & Request (KAI answers first; unresolved questions come to the admin).
  */
 export const adminNav: NavGroup[] = [
-  { items: [{ label: 'My daily brief', to: '/admin', icon: 'home' }] },
+  { items: [{ label: 'My Daily Brief', to: '/admin', icon: 'home' }] },
   {
     label: 'Intelligence',
     icon: 'chart',
     items: [
       { label: 'Academic', to: '/admin/intel/academic', icon: 'book' },
       { label: 'Examination', to: '/admin/intel/exams', icon: 'exam' },
-      { label: 'Fees and collections', to: '/admin/intel/fees', icon: 'wallet' },
+      { label: 'Fees and Collections', to: '/admin/intel/fees', icon: 'wallet' },
       { label: 'Budget', to: '/admin/intel/budget', icon: 'chart' },
-      { label: 'Ranking and accreditation', to: '/admin/rankings', icon: 'trophy' },
+      { label: 'Ranking and Accreditation', to: '/admin/rankings', icon: 'trophy' },
     ],
   },
   { items: [{ label: 'Support & Request', to: '/admin/requests', icon: 'support' }] },
@@ -25,22 +25,22 @@ export const adminNav: NavGroup[] = [
     items: [
       { label: 'Students', to: '/admin/people/students', icon: 'student' },
       { label: 'Faculty', to: '/admin/people/faculty', icon: 'users' },
-      { label: 'Teaching assignments', to: '/admin/people/assignments', icon: 'briefcase' },
+      { label: 'Teaching Assignments', to: '/admin/people/assignments', icon: 'briefcase' },
     ],
   },
   {
-    label: 'Campus life',
+    label: 'Campus Life',
     icon: 'event',
     items: [
       { label: 'Events and OD', to: '/admin/campus/events', icon: 'event' },
-      { label: 'OD rules', to: '/admin/campus/od-rules', icon: 'file' },
+      { label: 'OD Rules', to: '/admin/campus/od-rules', icon: 'file' },
     ],
   },
 ];
 export const allAdminNavItems = adminNav.flatMap((g) => g.items);
 export const isAdminPath = (p: string) => p === '/admin' || p.startsWith('/admin/');
 
-/** Each “… with KAI” chat (/admin/kai/:task) belongs to the page that opened it: the sidebar lights that page, not My daily brief. */
+/** Each “… with KAI” chat (/admin/kai/:task) belongs to the page that opened it: the sidebar lights that page, not My Daily Brief. */
 const KAI_CHAT_HOME: Record<string, string> = {
   queue: '/admin/requests',
   quality: '/admin/requests',
@@ -53,6 +53,7 @@ const KAI_CHAT_HOME: Record<string, string> = {
   eligibility: '/admin/intel/exams',
   results: '/admin/intel/exams',
   'exam-schedule': '/admin/intel/exams',
+  accreditation: '/admin/rankings',
 };
 /** Pages that live inside another nav item (Approvals, Audit log and Reply quality are part of Support & Request). */
 const OWNED_BY: [string, string][] = [
@@ -66,6 +67,11 @@ const OWNED_BY: [string, string][] = [
   ['/admin/decisions', '/admin'],
 ];
 export function adminNavPath(p: string): string {
+  const act = p.match(/^\/admin\/act\/([a-z]+)/i);
+  if (act) {
+    const k = act[1].toLowerCase();
+    return k.startsWith('fee') ? '/admin/intel/fees' : k.startsWith('ac') ? '/admin/intel/academic' : k.startsWith('ex') ? '/admin/intel/exams' : k.startsWith('rk') ? '/admin/rankings' : k.startsWith('bud') ? '/admin/intel/budget' : '/admin';
+  }
   const m = p.match(/^\/admin\/kai\/([^/]+)/);
   if (m) return KAI_CHAT_HOME[m[1]] ?? p;
   const own = OWNED_BY.find(([from]) => p === from || p.startsWith(from + '/'));

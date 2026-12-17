@@ -22,7 +22,7 @@ export function OdRulesPage() {
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
   const put = <K extends keyof OdRules>(k: K, v: OdRules[K]) => setDraft((d) => ({ ...d, [k]: v }));
   const changed = (Object.keys(draft) as (keyof OdRules)[]).filter((k) => draft[k] !== rules[k]);
-  const last = audit.find((e) => e.area === 'OD rules');
+  const last = audit.find((e) => e.area === 'OD Rules');
 
   // Who each change affects, from the live activity records
   const events = eventsFrom(acts);

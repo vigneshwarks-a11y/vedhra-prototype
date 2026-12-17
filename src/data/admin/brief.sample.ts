@@ -4,10 +4,10 @@ export type Category = 'student' | 'fees' | 'exams' | 'support' | 'rankings' | '
 
 export const CATEGORIES: { id: Category; label: string; hint: string }[] = [
   { id: 'student', label: 'Student success', hint: 'Attendance, progression and students who may fall behind.' },
-  { id: 'fees', label: 'Fees and collections', hint: 'Collections, overdue fees, reconciliation and refunds.' },
+  { id: 'fees', label: 'Fees and Collections', hint: 'Collections, overdue fees, reconciliation and refunds.' },
   { id: 'exams', label: 'Examinations', hint: 'Question papers, seating, results and exam timetable.' },
   { id: 'support', label: 'Support and service', hint: 'Questions to KAI and the help desk that reach staff.' },
-  { id: 'rankings', label: 'Ranking and accreditation', hint: 'NIRF and NAAC data readiness.' },
+  { id: 'rankings', label: 'Ranking and Accreditation', hint: 'NIRF and NAAC data readiness.' },
   { id: 'faculty', label: 'Faculty and teaching', hint: 'Marking, timetable and teaching delivery.' },
   { id: 'risk', label: 'Risk and compliance', hint: 'Always delivered. Seating, safety and statutory items.' },
 ];
@@ -852,12 +852,12 @@ export const INTEL: Record<RoleKey, IntelTile[]> = {
   admin: [
     { id: 'academic', label: 'Academic', status: 'Watch', a: { label: 'Average attendance', value: '82.2%' }, b: { label: 'Students needing attention', value: '699' }, to: '/admin/intel/academic', icon: 'attendance' },
     { id: 'exams', label: 'Examination', status: 'At risk', a: { label: 'Question papers approved', value: '199 of 275' }, b: { label: 'Seating shortfalls', value: '3' }, to: '/admin/intel/exams', icon: 'exam' },
-    { id: 'fees', label: 'Fees and collections', status: 'Watch', a: { label: 'Overdue', value: '₹8.21 Cr' }, b: { label: 'Collection due to date', value: '89.0%' }, to: '/admin/intel/fees', icon: 'wallet' },
+    { id: 'fees', label: 'Fees and Collections', status: 'Watch', a: { label: 'Overdue', value: '₹8.21 Cr' }, b: { label: 'Collection due to date', value: '89.0%' }, to: '/admin/intel/fees', icon: 'wallet' },
   ],
   super: [
     { id: 'academic', label: 'Academic', status: 'Watch', a: { label: 'Average attendance', value: '81.4%' }, b: { label: 'Students needing attention', value: '1,126' }, to: '/admin/intel/academic', icon: 'attendance' },
     { id: 'exams', label: 'Examination', status: 'At risk', a: { label: 'Question papers approved', value: '241 of 353' }, b: { label: 'Seating shortfalls', value: '3' }, to: '/admin/intel/exams', icon: 'exam' },
-    { id: 'fees', label: 'Fees and collections', status: 'Watch', a: { label: 'Overdue', value: '₹10.01 Cr' }, b: { label: 'Collection due to date', value: '87.2%' }, to: '/admin/intel/fees', icon: 'wallet' },
+    { id: 'fees', label: 'Fees and Collections', status: 'Watch', a: { label: 'Overdue', value: '₹10.01 Cr' }, b: { label: 'Collection due to date', value: '87.2%' }, to: '/admin/intel/fees', icon: 'wallet' },
   ],
   dept: [
     {
@@ -870,7 +870,7 @@ export const INTEL: Record<RoleKey, IntelTile[]> = {
       icon: 'attendance',
     },
     { id: 'exams', label: 'Examination', status: 'Watch', a: { label: 'Question papers approved', value: '39 of 50' }, b: { label: 'Seating shortfalls', value: '0' }, to: '/admin/intel/exams', icon: 'exam' },
-    { id: 'fees', label: 'Fees and collections', status: 'On track', a: { label: 'Overdue', value: '₹1.48 Cr' }, b: { label: 'Collection due to date', value: '91.5%' }, to: '/admin/intel/fees', icon: 'wallet' },
+    { id: 'fees', label: 'Fees and Collections', status: 'On track', a: { label: 'Overdue', value: '₹1.48 Cr' }, b: { label: 'Collection due to date', value: '91.5%' }, to: '/admin/intel/fees', icon: 'wallet' },
   ],
 };
 

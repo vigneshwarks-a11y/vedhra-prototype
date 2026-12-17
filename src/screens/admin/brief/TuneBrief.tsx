@@ -43,7 +43,7 @@ export function TuneBrief() {
 
   return (
     <div className={s.page}>
-      <BackLink to="/admin">My daily brief</BackLink>
+      <BackLink to="/admin">My Daily Brief</BackLink>
       <PageHeader
         title="Tune my brief"
         subtitle={`${role.level} · ${role.scopeShort}`}

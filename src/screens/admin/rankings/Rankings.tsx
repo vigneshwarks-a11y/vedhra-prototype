@@ -47,12 +47,12 @@ export function Rankings() {
 
   return (
     <div className={s.page}>
-      <PageHeader title="Ranking and accreditation" subtitle={`${subtitle} · NIRF ranking and NAAC accreditation, and what to do to improve both`} kaiLine={false} />
+      <PageHeader title="Ranking and Accreditation" subtitle={`${subtitle} · NIRF ranking and NAAC accreditation, and what to do to improve both`} kaiLine={false} />
       <KaiNote source={<>Built from faculty, research, placement and evidence records in the portal. Rank bands come from last year's published NIRF and the 2021 NAAC result.</>}>
         KAI estimate, not an official score
       </KaiNote>
       <Tabs<'overview' | 'nirf' | 'naac' | 'gaps'>
-        label="Ranking and accreditation views"
+        label="Ranking and Accreditation views"
         value={BAR_OF[tab]}
         onChange={go}
         items={[
@@ -79,7 +79,7 @@ export function Rankings() {
       {tab === 'naac' && <NaacTab role={role} goal={naacGoal} setGoal={setNaacGoal} gaps={gaps} />}
       {tab === 'gaps' && <GapsTab role={role} gaps={gaps} setGaps={setGaps} notify={(message, action) => setToast({ message, action })} />}
       {(tab === 'gaps' || tab === 'actions') && <ActionQueueCard queue={queue} subject="IQAC and the rankings office" />}
-      {tab === 'decisions' && <DecisionsPanel areas={['Rankings']} from={{ to: '/admin/rankings?tab=decisions', label: 'Ranking and accreditation' }} />}
+      {tab === 'decisions' && <DecisionsPanel areas={['Rankings']} from={{ to: '/admin/rankings?tab=decisions', label: 'Ranking and Accreditation' }} />}
       {toast && (
         <Toast
           message={toast.message}

@@ -12,7 +12,7 @@ export type AdminRole = {
   id: AdminRoleId;
   /** Unique persona key (the “View as” choice). Same as `id` for the three base levels. */
   key: string;
-  /** Where this persona lands when switched to (default: My daily brief). */
+  /** Where this persona lands when switched to (default: My Daily Brief). */
   home?: string;
   /** Level shown in the switcher */
   level: string;

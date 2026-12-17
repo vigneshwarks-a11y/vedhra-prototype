@@ -20,10 +20,10 @@ export const adminSuggested: Record<string, Suggested[]> = {
   ],
   timetable: [
     { q: 'How many hours a week in all?', a: '31 hours across 9 Psychology courses in Semesters 4 and 6.', src: 'Course offerings · Even 2027' },
-    { q: 'Why can’t clashes be checked for 5?', a: 'PSY-304, PSY-308L, PSY-604, PSY-606 and PSY-610L have no teacher yet, so KAI only holds a slot for each.', src: 'Teaching assignments' },
+    { q: 'Why can’t clashes be checked for 5?', a: 'PSY-304, PSY-308L, PSY-604, PSY-606 and PSY-610L have no teacher yet, so KAI only holds a slot for each.', src: 'Teaching Assignments' },
     { q: 'When do labs run?', a: 'Each lab gets a 3-hour afternoon block in a lab.', src: 'Timetable rules' },
     { q: 'What are the class hours?', a: '09:00 to 17:00, with lunch from 13:00 to 14:00.', src: 'Timetable rules' },
-    { q: 'Who checks the slots?', a: '4 teachers get the draft to check before the Principal publishes Even 2027.', src: 'Teaching assignments' },
+    { q: 'Who checks the slots?', a: '4 teachers get the draft to check before the Principal publishes Even 2027.', src: 'Teaching Assignments' },
     { q: 'Can a teacher be double-booked?', a: 'No. No teacher, room or semester group is booked twice.', src: 'Timetable rules' },
   ],
   shortage: [
