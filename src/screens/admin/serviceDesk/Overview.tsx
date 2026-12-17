@@ -1,15 +1,20 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { Card, CardHeader } from '@/components/composites';
 import { InfoTip } from '@/components/controls';
 import { Badge } from '@/components/primitives';
+import { Icon } from '@/components/Icon';
 import { useAdminRole } from '@/screens/admin/adminRole';
+import { makeRecipient, type Recipient } from '@/screens/admin/kit/actionCatalogue';
+import { ActionPanel } from '@/screens/admin/kit/ActionPanel';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { withEffects } from '@/screens/admin/academics/nextSteps';
+import { applyDesk, assignPastSla } from './deskActions';
 import { QUESTION_TYPES, SUPPORT, fmtN, scaleN } from '@/screens/admin/brief/briefStore';
 import { ago, needsAttention, sla, suggestion, useDesk, whyYou } from './store';
 import { isOpen as apOpen, mine as apMine, useApprovals, useAudit } from '@/screens/admin/approvals/store';
-import { Icon } from '@/components/Icon';
 import { cx } from './parts';
 import { TeacherConcernsCard } from './TeacherConcerns';
 import t from '@/components/table.module.css';
@@ -55,20 +60,22 @@ const INSTITUTIONS = [
 /** Change vs the previous 30 days, in % (sample) */
 const DELTA = { raised: 6, kai: 3, staff: -4, open: -9, late: -12, esc: 15 };
 
-const dl = (v: number, goodWhen: 'up' | 'down') => ({ meta: `${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}% vs prior 30d`, metaTone: v >= 0 === (goodWhen === 'up') ? ('success' as const) : ('danger' as const) });
+const dl = (v: number, goodWhen: 'up' | 'down') => ({ meta: `${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}% vs prior`, metaTone: v >= 0 === (goodWhen === 'up') ? ('success' as const) : ('danger' as const) });
 
 export function Overview({ onAll }: { onAll: () => void }) {
   const role = useAdminRole();
   const navigate = useNavigate();
   const { list } = useDesk();
   const sup = SUPPORT(role.id);
+  const host = withEffects(useActionHost(), applyDesk);
+  const [lateOpen, setLateOpen] = useState(false);
   const staffDone = sup.raised - sup.answered - sup.pending;
   const kaiPct = Math.round((sup.answered / sup.raised) * 100);
 
   const kpis: Kpi[] = [
     { label: 'Raised', icon: 'support', value: fmtN(sup.raised), ...dl(DELTA.raised, 'up'), metaTone: undefined },
     { label: 'Answered by KAI', icon: 'sparkles', value: fmtN(sup.answered), ring: kaiPct, ...dl(DELTA.kai, 'up') },
-    { label: 'Resolved by staff', icon: 'check', value: fmtN(staffDone), ...dl(DELTA.staff, 'up'), metaTone: undefined },
+    { label: 'Staff resolved', icon: 'check', value: fmtN(staffDone), ...dl(DELTA.staff, 'up'), metaTone: undefined },
     { label: 'Still open', icon: 'clock', value: fmtN(sup.pending), tone: 'warning', ...dl(DELTA.open, 'down') },
     { label: 'Past SLA', icon: 'alert', value: fmtN(sup.pastSla), tone: 'danger', ...dl(DELTA.late, 'down') },
     { label: 'Escalated today', icon: 'flash', value: fmtN(sup.escalated), ...dl(DELTA.esc, 'down') },
@@ -132,6 +139,20 @@ export function Overview({ onAll }: { onAll: () => void }) {
   }, [list]);
   const escalated = list.filter((x) => x.open && (suggestion(x) || needsAttention(x))).length;
 
+  /* Past SLA: the real requests in the queue first, then sample requesters up to the headline figure (the rest of the institution) */
+  const lateItem = useMemo(() => {
+    const real: Recipient[] = list
+      .filter((x) => x.open && ['risk', 'overdue'].includes(sla(x).k))
+      .slice(0, sup.pastSla)
+      .map((x, i) => ({ id: i, name: x.req.name, prog: x.team.name, val: x.id, last: '—' }));
+    const stub = assignPastSla([]);
+    const pad = Array.from({ length: Math.max(0, sup.pastSla - real.length) }, (_, i) => {
+      const r = makeRecipient({ ...stub, key: 'sd-late', kind: 'student', fmt: 'txt', txt: ['Open'] }, real.length + i, role.id === 'dept');
+      return { ...r, prog: TEAMS[(real.length + i) % TEAMS.length].name, val: `SR-${3300 + i}` };
+    });
+    return assignPastSla([...real, ...pad]);
+  }, [list, sup.pastSla, role.id]);
+
   const approvals = useApprovals();
   const waiting = approvals.filter((a) => apOpen(a) && apMine(a));
   const audit = useAudit().slice(0, 3);
@@ -141,12 +162,42 @@ export function Overview({ onAll }: { onAll: () => void }) {
   void scaleN;
   return (
     <div className={s.ov}>
+      {host.toast}
       <div className={s.ovScope}>
         <Badge tone="info">{role.id === 'dept' ? 'School of Computing' : role.scopeShort}</Badge>
         <span className="body-sm text-tertiary">Last 30 days</span>
         <InfoTip label="About these figures">KAI answers first. Anything it can’t answer comes to you with a draft reply you can edit and send. “Still open” is every request with staff that isn’t closed.</InfoTip>
       </div>
-      <KpiCards items={kpis.filter((x) => x.label !== 'Resolved by staff' && x.label !== 'Escalated today')} label="Support in the last 30 days" className={s.kpi4} />
+      <KpiCards items={kpis.filter((x) => x.label !== 'Resolved by staff' && x.label !== 'Escalated today' && x.label !== 'Past SLA')} label="Support in the last 30 days" className={s.kpi4} />
+
+      <Card>
+        <div className={s.lateRow}>
+          <span className={s.lateTile}>
+            <Icon name="alert" size={16} />
+          </span>
+          <div className={s.grow}>
+            <div className="label-md text-primary tabular">{fmtN(sup.pastSla)} past SLA</div>
+            <div className="body-sm text-secondary">Not yet assigned to an owner</div>
+          </div>
+          <Button size="sm" icon="user" aria-expanded={lateOpen} onClick={() => setLateOpen(!lateOpen)}>
+            Assign {fmtN(sup.pastSla)} past SLA
+          </Button>
+        </div>
+        {lateOpen && (
+          <div className={s.latePanel}>
+            <ActionPanel
+              key={lateItem.people?.length}
+              item={lateItem}
+              role={role}
+              onCancel={() => setLateOpen(false)}
+              onSend={(r) => {
+                host.report(lateItem, r);
+                setLateOpen(false);
+              }}
+            />
+          </div>
+        )}
+      </Card>
 
       <Card>
         <CardHeader
