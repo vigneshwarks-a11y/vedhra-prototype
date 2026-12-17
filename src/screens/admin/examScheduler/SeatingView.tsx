@@ -7,7 +7,7 @@ import { SegmentedControl, SelectField } from '@/components/controls';
 import { IconButton, Progress } from '@/components/primitives';
 import { DAYS, cohortOf, examById, slotLabel } from '@/data/admin/examSchedule.sample';
 import type { Placements } from './engine';
-import { downloadSeating, plural, seatRows } from './seating';
+import { downloadSeating, plural, slotCmp, seatRows } from './seating';
 import { whenText } from './shared';
 import tb from '@/components/table.module.css';
 import s from './examScheduler.module.css';
@@ -30,7 +30,7 @@ export function SeatingView({ pl, part }: { pl: Placements; part: string }) {
       Object.keys(pl)
         .filter((id) => day === 'all' || pl[id].day === Number(day))
         .map((id) => ({ e: examById(id)!, p: pl[id] }))
-        .sort((a, b) => a.p.day - b.p.day || a.p.slot.localeCompare(b.p.slot) || a.e.code.localeCompare(b.e.code)),
+        .sort((a, b) => a.p.day - b.p.day || slotCmp(a.p.slot, b.p.slot) || a.e.code.localeCompare(b.e.code)),
     [pl, day],
   );
   const pagedRooms = usePaged(shownRows, [by, day, part]);

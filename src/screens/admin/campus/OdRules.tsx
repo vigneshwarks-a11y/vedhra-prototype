@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import { ActionPanel } from '@/screens/admin/kit/ActionPanel';
+import { defineAction } from '@/screens/admin/kit/actionCatalogue';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { useAdminRole } from '@/screens/admin/adminRole';
+import { useCampus } from '@/store/campus';
 import { Button } from '@/components/Button';
 import { PageHeader, SelectField, Toast } from '@/components/controls';
 import { useActivities } from '@/data/studentActivities.sample';
@@ -19,6 +24,11 @@ export function OdRulesPage() {
   const acts = useActivities();
   const audit = useAuditLog();
   const [draft, setDraft] = useState<OdRules>(rules);
+  const role = useAdminRole();
+  const host = useActionHost();
+  const campus = useCampus();
+  const [told, setTold] = useState<string | null>(null);
+  const [notifyOpen, setNotifyOpen] = useState(false);
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
   const put = <K extends keyof OdRules>(k: K, v: OdRules[K]) => setDraft((d) => ({ ...d, [k]: v }));
   const changed = (Object.keys(draft) as (keyof OdRules)[]).filter((k) => draft[k] !== rules[k]);
@@ -57,6 +67,14 @@ export function OdRulesPage() {
 
   const save = () => {
     const prev = saveRules(draft);
+    const bits = [
+      draft.cap !== prev.cap && `the OD cap is now ${draft.cap} days a semester`,
+      draft.proofDays !== prev.proofDays && `proof of participation is due within ${draft.proofDays} days of the event`,
+      draft.lapse !== prev.lapse && (draft.lapse === 'absent' ? 'OD lapses and counts as absent if proof is overdue' : 'overdue proof now gets a reminder and the OD stands'),
+      draft.deptEvents !== prev.deptEvents && `department events are now approved by ${draft.deptEvents === 'HOD' ? 'the HOD' : 'the Society coordinator'}`,
+    ].filter(Boolean);
+    setTold(bits.join('; '));
+    setNotifyOpen(false);
     const moved = draft.deptEvents !== prev.deptEvents ? reassignDeptEvents(draft.deptEvents) : null;
     setToast({
       msg: 'OD rules saved. Events and OD uses them now.',
@@ -145,6 +163,35 @@ export function OdRulesPage() {
           </span>
         </div>
       </section>
+      {told && (
+        <section className={`${p.card} ${p.cardPad}`} aria-label="Tell faculty">
+          <div className={p.toolbar}>
+            <span className="label-md text-primary">Rules saved</span>
+            <Button size="sm" icon="bell" aria-expanded={notifyOpen} onClick={() => setNotifyOpen(!notifyOpen)}>
+              Notify faculty of rule change
+            </Button>
+          </div>
+          {notifyOpen && (
+            <ActionPanel
+              item={defineAction({
+                id: 'od-rules-notify',
+                type: 'notify',
+                title: 'Notify faculty of OD rule change',
+                audience: 'faculty',
+                recipients: campus.faculty.filter((f) => f.dept === 'Psychology').map((f, i) => ({ id: i, name: f.name, prog: f.designation, val: 'OD rules', last: '—' })),
+                progHead: 'Role',
+                col: 'Change',
+                template: `Dear {name}, the Psychology OD rules have changed: ${told}. This applies from today to Events and OD and to the OD you see on Student activities.`,
+                fields: ['name'],
+              })}
+              role={role}
+              onCancel={() => setNotifyOpen(false)}
+              onSend={(r) => (host.report(defineAction({ id: 'od-rules-notify', type: 'notify', title: 'Notify faculty of OD rule change', audience: 'faculty', count: r.sent }), r), setNotifyOpen(false), setTold(null))}
+            />
+          )}
+        </section>
+      )}
+      {host.toast}
       {toast && (
         <Toast
           tone="success"

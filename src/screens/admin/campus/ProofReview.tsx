@@ -5,6 +5,9 @@ import { Icon } from '@/components/Icon';
 import { Avatar, Badge } from '@/components/primitives';
 import { BackLink, TextArea, Toast } from '@/components/controls';
 import { Card } from '@/components/composites';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { NextSteps } from '@/screens/admin/academics/nextSteps';
+import { odActions, useCredited, withOdEffects } from './eventOdActions';
 import { useActivities } from '@/data/studentActivities.sample';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { useOdRules } from '@/store/odRules';
@@ -37,6 +40,8 @@ export function ProofReview() {
   usePageBreadcrumb(`Events and OD / ${e?.title ?? 'Event'} / ${st?.name ?? 'Proof'}`);
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
   const [asking, setAsking] = useState(false);
+  const host = withOdEffects(useActionHost());
+  const credited = useCredited();
   const checks = e && a ? proofChecks(e, a) : [];
   const failing = checks.filter((x) => !x.ok);
   const [note, setNote] = useState(() =>
@@ -196,6 +201,8 @@ export function ProofReview() {
           </p>
         </Card>
       </div>
+      <NextSteps actions={odActions([{ e, a }], credited).filter((x) => x.key !== 'od-approve')} host={host} hint="What else this claim needs. Open one to do it here." />
+      {host.toast}
       {toast && (
         <Toast
           tone="success"

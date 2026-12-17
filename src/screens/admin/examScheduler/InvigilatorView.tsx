@@ -7,7 +7,7 @@ import { Pager, usePaged } from '@/components/Pager';
 import { Input, SegmentedControl, SelectField } from '@/components/controls';
 import { DAYS, FACULTY, examById, slotLabel } from '@/data/admin/examSchedule.sample';
 import type { Placements } from './engine';
-import { plural } from './seating';
+import { plural, slotCmp } from './seating';
 import { whenText } from './shared';
 import tb from '@/components/table.module.css';
 import s from './examScheduler.module.css';
@@ -17,9 +17,7 @@ type By = 'room' | 'faculty';
 /** Duties per faculty across a whole cycle (PG and UG share the pool) */
 export function dutiesByFaculty(all: Placements) {
   const m = new Map<string, { examId: string; room: string; day: number; slot: 'M' | 'E' }[]>();
-  Object.entries(all).forEach(([id, p]) =>
-    p.invigilators.forEach((f, i) => m.set(f, [...(m.get(f) ?? []), { examId: id, room: p.rooms[i]?.room ?? '', day: p.day, slot: p.slot }])),
-  );
+  Object.entries(all).forEach(([id, p]) => p.invigilators.forEach((f, i) => m.set(f, [...(m.get(f) ?? []), { examId: id, room: p.rooms[i]?.room ?? '', day: p.day, slot: p.slot }])));
   return m;
 }
 
@@ -38,12 +36,13 @@ export function InvigilatorView({ mine, all, cycleId, part, readOnly }: { mine: 
       Object.entries(mine)
         .flatMap(([id, p]) => p.rooms.map((r, i) => ({ id, i, p, room: r.room, who: p.invigilators[i] })))
         .filter((d) => day === 'all' || d.p.day === Number(day))
-        .sort((a, b) => a.p.day - b.p.day || a.p.slot.localeCompare(b.p.slot) || a.room.localeCompare(b.room, undefined, { numeric: true })),
+        .sort((a, b) => a.p.day - b.p.day || slotCmp(a.p.slot, b.p.slot) || a.room.localeCompare(b.room, undefined, { numeric: true })),
     [mine, day],
   );
   const byFac = useMemo(() => dutiesByFaculty(all), [all]);
   const faculty = useMemo(() => {
-    const max = Math.max(1, ...[...byFac.values()].map((v) => v.length));
+    const top = Math.max(1, ...[...byFac.values()].map((v) => v.length));
+    const max = Math.max(top, 6);
     return {
       max,
       list: FACULTY.map((f) => ({ f, n: byFac.get(f)?.length ?? 0 }))
@@ -121,8 +120,7 @@ export function InvigilatorView({ mine, all, cycleId, part, readOnly }: { mine: 
                   Duties
                 </th>
                 <th scope="col">
-                  Load{' '}
-                  <InfoTip label="About load">Duties in this cycle, PG and UG together. Hover a bar for the dates.</InfoTip>
+                  Load <InfoTip label="About load">Duties in this cycle, PG and UG together. Hover a bar for the dates.</InfoTip>
                 </th>
               </tr>
             </thead>
@@ -136,7 +134,7 @@ export function InvigilatorView({ mine, all, cycleId, part, readOnly }: { mine: 
                     <td>
                       <span className={s.loadTrack}>
                         <span
-                          className={`${s.loadFill} ${n >= faculty.max && n > 0 ? s.loadHot : ''}`}
+                          className={`${s.loadFill} ${n >= 5 && n >= faculty.max ? s.loadHot : ''}`}
                           style={{ width: `${Math.max(2, (n / faculty.max) * 100)}%` }}
                           {...bind(f, {
                             title: f,

@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Pager, usePaged } from '@/components/Pager';
 import tb from '@/components/table.module.css';
 import { Avatar, Badge } from '@/components/primitives';
-import { BackLink, Dialog, SelectField, Toast } from '@/components/controls';
+import { BackLink, SelectField, Toast } from '@/components/controls';
+import { Checkbox } from '@/components/Checkbox';
+import { ActionBar } from '@/screens/admin/kit/ActionBar';
+import { RowActions, RowActionPanel, useRowActions } from '@/screens/admin/kit/RowActions';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { NextSteps } from '@/screens/admin/academics/nextSteps';
+import { odActions, pairsOf, useCredited, withOdEffects } from './eventOdActions';
 import { Card } from '@/components/composites';
 import { useActivities, type Activity } from '@/data/studentActivities.sample';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
@@ -51,6 +57,17 @@ export function EventOdDetail() {
   const onToast = setToast;
   const [declining, setDeclining] = useState<Activity | null>(null);
   const paged = usePaged(e?.acts ?? [], [eventKey]);
+  const credited = useCredited();
+  const host = withOdEffects(useActionHost());
+  const ctl = useRowActions(host);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const toggle = (k: string) =>
+    setSel((c) => {
+      const n = new Set(c);
+      if (n.has(k)) n.delete(k);
+      else n.add(k);
+      return n;
+    });
   if (!e) return <Navigate to="/admin/campus/events" replace />;
   const eligible = e.acts.filter((a) => canApprove(e, a));
   const overdue = e.acts.filter((a) => proofOverdue(e, a));
@@ -64,12 +81,12 @@ export function EventOdDetail() {
   const name = (a: Activity) => studentOf(a.studentId)?.name ?? a.studentId;
 
   const status = (a: Activity) => {
-    if (a.proof === 'received') return <Badge tone="success">Proof accepted</Badge>;
+    if (a.proof === 'received') return <Badge tone="success">{credited.has(a.id) ? 'Proof accepted, attendance credited' : 'Proof accepted'}</Badge>;
     if (a.proof === 'submitted') return <Badge tone="warning">Proof to check</Badge>;
     if (a.proof === 'lapsed') return <Badge tone="danger">Lapsed, no proof</Badge>;
     if (a.proof === 'due')
       return a.proofAsk ? <Badge tone="info">Asked for a new copy</Badge> : proofOverdue(e, a) ? <Badge tone="danger">Proof overdue{a.reminded ? ', reminded' : ''}</Badge> : <Badge tone="info">Proof due</Badge>;
-    if (a.od === 'approved') return <Badge tone="success">OD approved</Badge>;
+    if (a.od === 'approved') return <Badge tone="success">{credited.has(a.id) ? 'OD approved, attendance credited' : 'OD approved'}</Badge>;
     if (a.od === 'declined') return <Badge tone="danger">Declined</Badge>;
     if (waitingForMe(a))
       return docMissing(a) ? (
@@ -90,10 +107,7 @@ export function EventOdDetail() {
   );
   const actions = (a: Activity) => {
     if (waitingForMe(a) && docMissing(a))
-      return [
-        !a.reminded && act('mail', 'Ask for it', () => onToast({ msg: `Asked ${name(a)} for the letter`, undo: askForDoc(e, a.id) })),
-        act('close', 'Decline', () => setDeclining(a), true),
-      ];
+      return [!a.reminded && act('mail', 'Ask for it', () => onToast({ msg: `Asked ${name(a)} for the letter`, undo: askForDoc(e, a.id) })), act('close', 'Decline', () => setDeclining(a), true)];
     if (waitingForMe(a))
       return overCap(e, a)
         ? [act('send', 'Send to the Principal', () => onToast({ msg: `${name(a)}’s request sent to the Principal`, undo: toPrincipal(e, a.id) }))]
@@ -123,6 +137,9 @@ export function EventOdDetail() {
   };
 
   const remind = overdue.filter((a) => !a.reminded);
+  const pairs = pairsOf([e]);
+  const picked = pairs.filter((x) => sel.has(x.a.id));
+  const allOn = paged.rows.length > 0 && paged.rows.every((a) => sel.has(a.id));
 
   return (
     <div className={p.page}>
@@ -198,9 +215,18 @@ export function EventOdDetail() {
             {due.length ? ` · proof due from ${due.length}` : ''}
           </span>
         </div>
+        <ActionBar count={picked.length} actions={odActions(picked, credited)} onClear={() => setSel(new Set())} host={host} />
         <table className={tb.table} aria-label="Students going">
           <thead>
             <tr>
+              <th scope="col" style={{ width: 40 }}>
+                <Checkbox
+                  aria-label="Select all students on this page"
+                  checked={allOn}
+                  indeterminate={!allOn && paged.rows.some((a) => sel.has(a.id))}
+                  onChange={() => setSel(allOn ? new Set() : new Set(paged.rows.map((a) => a.id)))}
+                />
+              </th>
               <th scope="col">Student</th>
               <th scope="col">Classes missed</th>
               <th scope="col">OD days</th>
@@ -211,57 +237,66 @@ export function EventOdDetail() {
             </tr>
           </thead>
           <tbody>
-            {paged.rows.map((a) => {
+            {paged.rows.map((a, ai) => {
               const st = studentOf(a.studentId);
               const miss = classesMissed(e, a.studentId);
               const after = usedAfter(e, a);
               const over = overCap(e, a) && a.od === 'pending';
               const w = why(a);
               return (
-                <tr key={a.id}>
-                  <td>
-                    <span className={p.cell}>
-                      <Avatar initials={st?.initials ?? '?'} size="sm" />
-                      <span className={p.rowMain}>
-                        <span className={`${p.rowTitle} ${c.nowrap}`}>{name(a)}</span>
-                        <span className={p.rowMeta}>{st?.roll ?? ''}</span>
+                <Fragment key={a.id}>
+                  <tr>
+                    <td>
+                      <Checkbox aria-label={`Select ${name(a)}`} checked={sel.has(a.id)} onChange={() => toggle(a.id)} />
+                    </td>
+                    <td>
+                      <span className={p.cell}>
+                        <Avatar initials={st?.initials ?? '?'} size="sm" />
+                        <span className={p.rowMain}>
+                          <span className={`${p.rowTitle} ${c.nowrap}`}>{name(a)}</span>
+                          <span className={p.rowMeta}>{st?.roll ?? ''}</span>
+                        </span>
                       </span>
-                    </span>
-                  </td>
-                  <td>
-                    {miss.length ? (
-                      <span className={c.chips}>
-                        {miss.map((m) => (
-                          <span key={`${m.code}${m.start}`} className={c.chip}>
-                            {m.code} · {m.start}
-                          </span>
-                        ))}
+                    </td>
+                    <td>
+                      {miss.length ? (
+                        <span className={c.chips}>
+                          {miss.map((m) => (
+                            <span key={`${m.code}${m.start}`} className={c.chip}>
+                              {m.code} · {m.start}
+                            </span>
+                          ))}
+                        </span>
+                      ) : (
+                        <span className={p.muted}>None</span>
+                      )}
+                    </td>
+                    <td>
+                      <span className={c.meter}>
+                        <span className={`body-sm tabular ${over ? p.bad : ''}`}>
+                          {a.od === 'pending' ? `${a.odUsed} → ${after}` : after} of {rules.cap}
+                        </span>
+                        <span className={`${c.meterBar} ${over ? c.meterOver : ''}`} aria-hidden="true">
+                          <span style={{ width: `${Math.min(100, (a.odUsed / rules.cap) * 100)}%` }} />
+                          {a.od === 'pending' && <span className={c.meterAdd} style={{ width: `${Math.min(100, ((after - a.odUsed) / rules.cap) * 100)}%` }} />}
+                        </span>
                       </span>
-                    ) : (
-                      <span className={p.muted}>None</span>
-                    )}
-                  </td>
-                  <td>
-                    <span className={c.meter}>
-                      <span className={`body-sm tabular ${over ? p.bad : ''}`}>
-                        {a.od === 'pending' ? `${a.odUsed} → ${after}` : after} of {rules.cap}
+                    </td>
+                    <td>
+                      <span className={c.statusCell}>
+                        {status(a)}
+                        {w && <span className={p.rowMeta}>{w}</span>}
                       </span>
-                      <span className={`${c.meterBar} ${over ? c.meterOver : ''}`} aria-hidden="true">
-                        <span style={{ width: `${Math.min(100, (a.odUsed / rules.cap) * 100)}%` }} />
-                        {a.od === 'pending' && <span className={c.meterAdd} style={{ width: `${Math.min(100, ((after - a.odUsed) / rules.cap) * 100)}%` }} />}
+                    </td>
+                    <td className={p.actionCell}>
+                      <span className={p.rowActions}>
+                        {actions(a)}
+                        <RowActions rowId={a.id} label={name(a)} ctl={ctl} up={ai >= paged.rows.length - 2 && paged.rows.length > 2} actions={odActions([{ e, a }], credited)} />
                       </span>
-                    </span>
-                  </td>
-                  <td>
-                    <span className={c.statusCell}>
-                      {status(a)}
-                      {w && <span className={p.rowMeta}>{w}</span>}
-                    </span>
-                  </td>
-                  <td className={p.actionCell}>
-                    <span className={p.rowActions}>{actions(a)}</span>
-                  </td>
-                </tr>
+                    </td>
+                  </tr>
+                  <RowActionPanel rowId={a.id} colSpan={6} ctl={ctl} />
+                </Fragment>
               );
             })}
           </tbody>
@@ -277,6 +312,7 @@ export function EventOdDetail() {
         )}
       </section>
 
+      <NextSteps actions={odActions(pairs, credited)} host={host} hint="What is still open on this event. Open one to do it here." />
       {declining && (
         <DeclineDialog
           who={name(declining)}
@@ -290,6 +326,7 @@ export function EventOdDetail() {
           }}
         />
       )}
+      {host.toast}
       {toast && (
         <Toast
           tone="success"
@@ -314,24 +351,18 @@ const REASONS = ['No letter from the organisers yet', 'Clashes with an internal 
 function DeclineDialog({ who, onClose, onDecline }: { who: string; onClose: () => void; onDecline: (reason: string) => void }) {
   const [reason, setReason] = useState(REASONS[0]);
   return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={`Decline ${who}’s OD?`}
-      description="They get a message with the reason, and the day counts as absent if they go."
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="danger" onClick={() => onDecline(reason)}>
-            Decline and tell them
-          </Button>
-        </>
-      }
-    >
+    <section className={`${p.card} ${p.cardPad}`} aria-label={`Decline ${who}’s OD`}>
+      <h2 className={p.h}>Decline {who}’s OD</h2>
       <label className={p.field}>
         <span className={p.fieldLabel}>Reason</span>
         <SelectField<string> label="Reason" value={reason} onChange={setReason} options={REASONS.map((r) => ({ value: r, label: r }))} />
       </label>
-    </Dialog>
+      <div className={p.formActions}>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button variant="danger" onClick={() => onDecline(reason)}>
+          Decline and tell them
+        </Button>
+      </div>
+    </section>
   );
 }

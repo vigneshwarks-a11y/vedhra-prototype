@@ -91,8 +91,7 @@ export function ChangeInvigilator() {
       <section className={s.card} aria-label="Free faculty">
         <div className={s.toolbar}>
           <h2 className={s.h}>
-            Free faculty · {free.length}{' '}
-            <InfoTip label="Who is listed">Faculty with no duty in this day and slot, fewest duties first. The course teacher is left out while that rule is on.</InfoTip>
+            Free faculty · {free.length} <InfoTip label="Who is listed">Faculty with no duty in this day and slot, fewest duties first. The course teacher is left out while that rule is on.</InfoTip>
           </h2>
           <Input icon="search" aria-label="Search faculty" placeholder="Search faculty" value={q} onChange={(e) => setQ(e.target.value)} className={`${s.search} ${s.grow}`} />
         </div>

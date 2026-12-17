@@ -28,7 +28,7 @@ export function seatRows(pl: Placements): SeatRow[] {
       at += r.students;
     });
   });
-  return out.sort((a, b) => a.day - b.day || a.slot.localeCompare(b.slot) || a.room.localeCompare(b.room, undefined, { numeric: true }));
+  return out.sort((a, b) => a.day - b.day || slotCmp(a.slot, b.slot) || a.room.localeCompare(b.room, undefined, { numeric: true }));
 }
 
 const q = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
@@ -48,5 +48,8 @@ export function downloadSeating(rows: SeatRow[], file: string) {
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+/** Morning before evening */
+export const slotCmp = (a: string, b: string) => (a === b ? 0 : a === 'M' ? -1 : 1);
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
