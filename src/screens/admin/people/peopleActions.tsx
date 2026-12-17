@@ -125,7 +125,7 @@ const FREASSIGN = defineAction({
   title: 'Reassign load',
   audience: 'faculty',
   col: 'Detail',
-  template: 'Hi {name}, part of the teaching load is being reassigned to {mentor}. Please check Teaching assignments.',
+  template: 'Hi {name}, part of the teaching load is being reassigned to {mentor}. Please check Teaching Assignments.',
 });
 const FESCALATE = defineAction({
   id: 'fac-escalate',

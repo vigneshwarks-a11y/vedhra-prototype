@@ -1,0 +1,21 @@
+/* New faculty first login: setup steps */
+.page { display: flex; flex-direction: column; gap: var(--space-16); max-width: 880px; }
+.progress { display: flex; align-items: center; gap: var(--space-12); }
+.track { flex: 1; height: 6px; border-radius: 999px; background: var(--neutral-100); overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: inherit; background: var(--brand-500); transition: width 200ms ease-out; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-12); }
+.step { display: flex; align-items: flex-start; gap: var(--space-16); }
+.step[data-state='next'] { border-color: var(--brand-500); box-shadow: 0 0 0 1px var(--brand-500); }
+.step[data-state='done'] { opacity: 0.75; }
+.num { flex: none; width: 28px; height: 28px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font: var(--type-label-md); background: var(--neutral-100); color: var(--text-secondary); }
+.step[data-state='next'] .num { background: var(--brand-500); color: #fff; }
+.step[data-state='done'] .num { background: var(--bg-success); color: var(--text-success); }
+.tile { flex: none; width: 40px; height: 40px; border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; background: var(--bg-ai); color: var(--brand-500); }
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.inline { margin-top: var(--space-8); }
+.actions { flex: none; display: flex; align-items: center; }
+.finish { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+@media (max-width: 640px) {
+  .step { flex-wrap: wrap; }
+  .actions { width: 100%; }
+}

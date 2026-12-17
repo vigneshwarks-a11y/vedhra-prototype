@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { Badge, IconButton, type BadgeTone } from '@/components/primitives';
-import { Card, KaiInsight } from '@/components/composites';
-import { Dialog, Toast } from '@/components/controls';
+import { Card, KaiInsight, StatStrip } from '@/components/composites';
+import { Dialog, PageHeader, Toast } from '@/components/controls';
 import { useKaiLauncher } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { sampleQuestionPapers, sampleSubmittedFiles, type QuestionPaper } from '@/data/exams.sample';
 import { setPaper, useExamsStore, type PaperState } from './examsStore';
 import { IconTile, cx, useToastState } from './parts';
-import { ApprovalsHeader } from '@/screens/faculty/approvals/ApprovalsChrome';
 import t from '@/components/table.module.css';
 import s from './QuestionPapers.module.css';
 import { PaperKaiBuilder } from './kaiPaper/PaperKaiBuilder';
@@ -80,13 +79,30 @@ export function QuestionPapers() {
 
   return (
     <>
-      <ApprovalsHeader
-        view="papers"
+      {/* An exam task (drafting your papers), not an approval: exam header and paper counts only */}
+      <PageHeader
+        title="Question papers"
+        icon="exam"
         actions={
           <Button variant="ai" to="/question-paper-maker">
             Build a paper with KAI
           </Button>
         }
+      />
+      <StatStrip
+        label="Your papers"
+        variant="compact"
+        stats={(() => {
+          const st = sampleQuestionPapers.map((p) => store.papers[p.id]?.status ?? p.status);
+          const todo = st.filter((x) => x === 'pending').length;
+          const back = st.filter((x) => x === 'alteration').length;
+          const done = st.filter((x) => x === 'submitted').length;
+          return [
+            { label: 'To draft', value: todo, meta: todo ? 'not submitted yet' : 'none', tone: todo ? ('warning' as const) : undefined },
+            { label: 'Sent back by HOD', value: back, meta: back ? 'changes asked' : 'none', tone: back ? ('danger' as const) : undefined },
+            { label: 'Submitted', value: done, meta: `of ${st.length} papers` },
+          ];
+        })()}
       />
 
       <Card className={s.card} aria-labelledby="qp-title">

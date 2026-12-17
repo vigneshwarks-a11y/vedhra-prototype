@@ -35,7 +35,7 @@ export function assignChat(): KaiTask {
     id: 'assign',
     portal: 'admin',
     title: 'Assign teachers with KAI',
-    from: { label: 'Teaching assignments', to: '/admin/people/assignments' },
+    from: { label: 'Teaching Assignments', to: '/admin/people/assignments' },
     sources: `${term.name} course offerings, each teacher’s subjects, past teaching and hours`,
     noticed: open.length
       ? `${open.length} ${open.length === 1 ? 'course' : 'courses'} in ${term.name} ${open.length === 1 ? 'has' : 'have'} no teacher. I can place ${placed.length === open.length ? 'all of them' : `${placed.length} of them`} without anyone going over their hours.`

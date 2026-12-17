@@ -12,7 +12,7 @@ import { useActionHost } from '@/screens/admin/kit/useActionHost';
 import { Avatar, Badge } from '@/components/primitives';
 import tb from '@/components/table.module.css';
 import { Input, PageHeader, SelectField, Tabs } from '@/components/controls';
-import { StatStrip } from '@/components/composites';
+import { KaiNudge, StatStrip } from '@/components/composites';
 import { DEPARTMENTS, type Student, type StudentStatus } from '@/data/admin/campus.sample';
 import { HOD } from '@/data/admin/approvals.sample';
 import { useCampus } from '@/store/campus';
@@ -96,6 +96,17 @@ export function Students() {
           </Button>
         }
       />
+      {noApaar > 0 && (
+        <KaiNudge
+          title={`${noApaar} ${noApaar === 1 ? 'student has' : 'students have'} no APAAR ID on record`}
+          line="APAAR IDs are needed for the ABC credit bank and NAAC student data. KAI can ask each student for theirs and fill it in when they reply."
+          action={
+            <Button variant="ai" onClick={() => setApaarOpen(true)}>
+              Request with KAI
+            </Button>
+          }
+        />
+      )}
       <StatStrip
         variant="compact"
         label="Students summary"

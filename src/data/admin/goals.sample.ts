@@ -1,0 +1,31 @@
+import type { Category } from './brief.sample';
+
+/**
+ * The institution's business plan for the year, as goals KAI can track. Each has a target, where it stands today and
+ * a progress value (0–100). Picking one moves its category to the top of the brief, so its recommendations rank first.
+ */
+export type GoalSuggestion = { id: string; label: string; cat: Category; why: string; area: string; now: string; target: string; pct: number };
+export const GOAL_SUGGESTIONS: Record<'super' | 'admin' | 'dept', GoalSuggestion[]> = {
+  super: [
+    { id: 'collect-95', area: 'Fees', label: 'Collect 95% of fees by 31 March', cat: 'fees', why: 'Group collections are at 81% with 15 weeks to go', now: '81%', target: '95%', pct: 85 },
+    { id: 'nirf-top100', area: 'Ranking', label: 'Enter the NIRF top 100', cat: 'rankings', why: 'Two institutions are within 6 points of the cut-off', now: 'Rank 128', target: 'Top 100', pct: 72 },
+    { id: 'naac-a-plus', area: 'Accreditation', label: 'Get NAAC A+ at the next visit', cat: 'rankings', why: 'Ken42 University is up for review in 2027', now: 'CGPA 3.18', target: '3.26+', pct: 80 },
+    { id: 'placements', area: 'Placements', label: 'Place 90% of the final-year batch', cat: 'student', why: '58% placed so far; most drives run January to March', now: '58%', target: '90%', pct: 64 },
+    { id: 'budget', area: 'Budget', label: 'Keep spending within the 2026-27 budget', cat: 'fees', why: 'Capital spend is at 71% with 4 months left', now: '71% used', target: '≤100%', pct: 71 },
+  ],
+  admin: [
+    { id: 'collect-95', area: 'Fees', label: 'Collect 95% of fees by 31 March', cat: 'fees', why: 'Collections are at 83% with 15 weeks to go', now: '83%', target: '95%', pct: 87 },
+    { id: 'results-on-time', area: 'Examinations', label: 'Publish every result within 30 days', cat: 'exams', why: 'Two programmes missed it last term', now: '13 of 16', target: '16 of 16', pct: 81 },
+    { id: 'attendance-75', area: 'Student success', label: 'Bring every student above 75% attendance', cat: 'student', why: '212 students are below 75% this term', now: '93%', target: '100%', pct: 93 },
+    { id: 'naac-ready', area: 'Accreditation', label: 'Have NAAC data ready by January', cat: 'rankings', why: '38 of 96 metrics still need proof', now: '58 of 96', target: '96 of 96', pct: 60 },
+    { id: 'support-sla', area: 'Service', label: 'Close every request within its SLA', cat: 'support', why: '14 requests are past SLA today', now: '88%', target: '100%', pct: 88 },
+  ],
+  dept: [
+    { id: 'attendance-75', area: 'Student success', label: 'Bring every student above 75% attendance', cat: 'student', why: '46 students in the school are below 75%', now: '94%', target: '100%', pct: 94 },
+    { id: 'marks-on-time', area: 'Teaching', label: 'Get internal marks in before the deadline', cat: 'faculty', why: '5 courses have not entered marks yet', now: '19 of 24', target: '24 of 24', pct: 79 },
+    { id: 'pass-90', area: 'Results', label: 'Raise the pass rate to 90%', cat: 'student', why: 'Last term it was 86%', now: '86%', target: '90%', pct: 96 },
+    { id: 'co-po', area: 'Accreditation', label: 'Meet CO–PO attainment in every course', cat: 'rankings', why: '3 courses are below target', now: '21 of 24', target: '24 of 24', pct: 88 },
+    { id: 'feedback', area: 'Faculty', label: 'Lift faculty feedback above 4 out of 5', cat: 'faculty', why: '2 faculty scored below 3.5 last term', now: '3.9', target: '4.0+', pct: 97 },
+    { id: 'placements', area: 'Placements', label: 'Place 90% of the school’s final years', cat: 'student', why: '61% placed; 3 drives left this term', now: '61%', target: '90%', pct: 68 },
+  ],
+};

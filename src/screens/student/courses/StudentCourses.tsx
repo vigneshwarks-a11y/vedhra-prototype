@@ -59,7 +59,7 @@ export function StudentCourses() {
   return (
     <div className={m.page}>
       <PageHeader
-        title="My courses"
+        title="Learn"
         actions={
           <SegmentedControl<'card' | 'list'>
             label="Layout"

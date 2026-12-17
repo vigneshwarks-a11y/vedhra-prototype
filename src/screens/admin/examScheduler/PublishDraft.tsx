@@ -17,7 +17,7 @@ import s from './examScheduler.module.css';
 export function PublishDraft() {
   const { cycleId = '' } = useParams();
   const cycle = cycleById(cycleId);
-  usePageBreadcrumb(`Exam cycles / Publish`);
+  usePageBreadcrumb(`Exam timetable / Publish`);
   const st = useExamSchedule();
   const nav = useNavigate();
   if (!cycle) return <Navigate to="/admin/exams/cycles" replace />;

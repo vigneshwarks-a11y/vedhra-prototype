@@ -31,10 +31,7 @@ const facultyAcademics: NavGroup[] = [
     section: 'Academics',
     label: 'Planning',
     icon: 'layers',
-    items: [
-      { label: 'Lesson planner', to: '/lesson-planner', icon: 'layers' },
-      { label: 'Thesis Management', to: '/thesis', icon: 'thesis' },
-    ],
+    items: [{ label: 'Thesis Management', to: '/thesis', icon: 'thesis' }],
   },
   {
     section: 'Exams & Evaluation',
@@ -56,7 +53,8 @@ const facultyAcademics: NavGroup[] = [
     icon: 'quiz',
     items: [
       { label: 'Invigilation', to: '/exams/invigilation', icon: 'eye' },
-      { label: 'Question paper maker', to: '/question-paper-maker', icon: 'quiz' },
+      // Drafting papers is the professor's own exam work (the paper maker opens from this page), not an approval
+      { label: 'Question papers', to: '/exams/papers', icon: 'file' },
     ],
   },
   {
@@ -65,7 +63,6 @@ const facultyAcademics: NavGroup[] = [
     icon: 'task',
     items: [
       { label: 'Leave approvals', to: '/attendance/leave', icon: 'task' },
-      { label: 'Question papers', to: '/exams/papers', icon: 'file' },
       { label: 'Class swaps', to: '/class-swaps', icon: 'refresh' },
     ],
   },
@@ -76,8 +73,6 @@ const facultyOffice: NavGroup[] = [
   {
     section: 'Office',
     items: [
-      { label: 'Student activities', to: '/activities', icon: 'trophy' },
-      { label: 'Interview', to: '/interview', icon: 'interview' },
       { label: 'Payroll', to: '/payroll', icon: 'wallet' },
       { label: 'Events', to: '/events', icon: 'event' },
     ],
@@ -85,8 +80,8 @@ const facultyOffice: NavGroup[] = [
   {
     section: 'Support',
     items: [
-      { label: 'Get help', to: '/support/new', icon: 'support' },
-      { label: 'My requests', to: '/support', icon: 'task' },
+      // Get help and My requests are one screen: raise a request and follow your requests in the same place
+      { label: 'Help & requests', to: '/support', icon: 'support' },
     ],
   },
 ];
@@ -99,6 +94,7 @@ const facultyPlacements: NavGroup[] = [
     items: [
       { label: 'My Mentees', to: '/placements/mentees', icon: 'users' },
       { label: 'Guidance', to: '/placements/guidance', icon: 'message', count: 3 },
+      { label: 'Interview', to: '/interview', icon: 'interview' },
     ],
   },
   {
@@ -112,8 +108,8 @@ const facultyPlacements: NavGroup[] = [
 
 export const facultyModules: NavModule[] = [
   { id: 'academics', label: 'Academics', icon: 'student', nav: facultyAcademics },
-  { id: 'office', label: 'Office', icon: 'building', nav: facultyOffice, owns: (p) => /^\/(activities|interview|payroll|events|support)(\/|$)/.test(p) },
-  { id: 'placements', label: 'Placements', icon: 'briefcase', nav: facultyPlacements, owns: (p) => /^\/placements(\/|$)/.test(p) },
+  { id: 'office', label: 'Office', icon: 'building', nav: facultyOffice, owns: (p) => /^\/(activities|payroll|events|support)(\/|$)/.test(p) },
+  { id: 'placements', label: 'Placements', icon: 'briefcase', nav: facultyPlacements, owns: (p) => /^\/(placements|interview)(\/|$)/.test(p) },
 ];
 
 /** The faculty module a path belongs to (Academics unless another module owns it). */
@@ -134,7 +130,6 @@ const facultyAll: NavGroup[] = [
       { label: 'Attendance', to: '/attendance', icon: 'attendance', count: 1 },
       { label: 'Time Table', to: '/timetable', icon: 'calendar' },
       { label: 'My Students', to: '/students', icon: 'users', count: 6 },
-      { label: 'Lesson planner', to: '/lesson-planner', icon: 'layers' },
       { label: 'Thesis Management', to: '/thesis', icon: 'thesis' },
     ],
   },
@@ -147,7 +142,7 @@ const facultyAll: NavGroup[] = [
       { label: 'Evaluation', to: '/exams/evaluation', icon: 'check' },
       { label: 'Evaluation assist', to: '/exams/evaluation-assist', icon: 'sparkles' },
       { label: 'Invigilation', to: '/exams/invigilation', icon: 'eye' },
-      { label: 'Question paper maker', to: '/question-paper-maker', icon: 'quiz' },
+      { label: 'Question papers', to: '/exams/papers', icon: 'file' },
     ],
   },
   {
@@ -155,13 +150,12 @@ const facultyAll: NavGroup[] = [
     icon: 'task',
     items: [
       { label: 'Leave approvals', to: '/attendance/leave', icon: 'task' },
-      { label: 'Question papers', to: '/exams/papers', icon: 'file' },
       { label: 'Class swaps', to: '/class-swaps', icon: 'refresh' },
     ],
   },
   { label: 'Placements', icon: 'briefcase', items: facultyPlacements.flatMap((g) => g.items) },
   { label: 'Office', icon: 'building', items: facultyOffice[0].items },
-  { label: 'Help', icon: 'support', items: facultyOffice[1].items },
+  { items: facultyOffice[1].items },
 ];
 
 /** The faculty sidebar: everything in one place. */

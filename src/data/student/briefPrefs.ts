@@ -29,7 +29,19 @@ export const TOGGLE_OF: Record<Category, ToggleId> = {
   'Fees & dues': 'fees',
 };
 
+/** The student's goal for the term (17 Dec review): picking one re-orders the brief around it. */
+export type GoalId = 'grades' | 'placements' | 'activities' | 'skills';
+export const GOALS: { id: GoalId; label: string; desc: string; first: Category[]; focus: FocusMode; numbers: string[]; on: ToggleId[] }[] = [
+  { id: 'grades', label: 'Top grades', desc: 'Exams, marks and CGPA first', first: ['Exams & results', 'Assignments & deadlines', 'Goals & study plan', 'Attendance'], focus: 'Mid-sem prep', numbers: ['CGPA', 'Next exam', 'Due this week', 'Goal progress'], on: ['goals'] },
+  { id: 'placements', label: 'Get placed', desc: 'Drives, resume and interviews first', first: ['Placements & career', 'Assignments & deadlines', 'Exams & results'], focus: 'Placement season', numbers: ['CGPA', 'Due this week', 'Next exam', 'Attendance %'], on: ['placements'] },
+  { id: 'activities', label: 'Clubs & sports', desc: 'Events and teams, without missing classes', first: ['Events & clubs', 'Assignments & deadlines', 'Attendance'], focus: 'Regular term', numbers: ['Attendance %', 'Due this week', 'Free hours today', 'Next exam'], on: ['events'] },
+  { id: 'skills', label: 'Extra courses', desc: 'Certifications and self-study hours', first: ['Goals & study plan', 'Assignments & deadlines', 'Exams & results'], focus: 'Regular term', numbers: ['Study hours this week', 'Goal progress', 'Due this week', 'Next exam'], on: ['goals'] },
+];
+export const CGPA_TARGETS = ['7.0', '7.5', '8.0', '8.5', '9.0', '9.5'];
+
 export type BriefPrefs = {
+  goal: GoalId;
+  targetCgpa: string;
   priorities: Category[];
   focus: FocusMode;
   focusCourses: string[];
@@ -47,7 +59,9 @@ export type BriefPrefs = {
   toggles: Record<ToggleId, boolean>;
 };
 
-export const defaultBriefPrefs: BriefPrefs = {
+const basePrefs: BriefPrefs = {
+  goal: 'grades',
+  targetCgpa: '8.5',
   priorities: [...CATEGORIES],
   focus: 'Mid-sem prep',
   focusCourses: ['CS-602', 'CS-604'],
@@ -64,6 +78,8 @@ export const defaultBriefPrefs: BriefPrefs = {
   thresholds: { attendance: 80, deadlineDays: 2, quiz: 50, missedTasks: 2 },
   toggles: { assign: true, exams: true, attendance: true, goals: true, placements: true, events: true, campus: false, fees: true, tips: false },
 };
+/** Defaults follow the default goal, so what is selected and what the brief shows agree from the start. */
+export const defaultBriefPrefs: BriefPrefs = withGoal(basePrefs, basePrefs.goal);
 
 const KEY = 'vedhra.student.briefPrefs';
 
@@ -116,4 +132,13 @@ export function applyBriefPrefs(cards: HomeCard[], prefs: BriefPrefs): HomeCard[
     .sort((a, b) => b[1] - a[1])
     .slice(0, 6)
     .map(([c]) => c);
+}
+
+/** Apply a goal: its categories move to the top (in its order), and focus, numbers and toggles follow. */
+export function withGoal(p: BriefPrefs, goal: GoalId): BriefPrefs {
+  const g = GOALS.find((x) => x.id === goal)!;
+  const rest = p.priorities.filter((c) => !g.first.includes(c));
+  const toggles = { ...p.toggles };
+  g.on.forEach((t) => (toggles[t] = true));
+  return { ...p, goal, priorities: [...g.first, ...rest], focus: g.focus, numbers: g.numbers, toggles };
 }

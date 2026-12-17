@@ -10,7 +10,8 @@ import { useNavigate } from 'react-router-dom';
 import { Avatar } from '@/components/primitives';
 import tb from '@/components/table.module.css';
 import { Input, PageHeader, SelectField } from '@/components/controls';
-import { StatStrip } from '@/components/composites';
+import { KaiNudge, StatStrip } from '@/components/composites';
+import { Button } from '@/components/Button';
 import { DEPARTMENTS, type Faculty } from '@/data/admin/campus.sample';
 import { HOD } from '@/data/admin/approvals.sample';
 import { coursesOf, loadOf, termById, useCampus } from '@/store/campus';
@@ -33,7 +34,7 @@ export function LoadBar({ hours, cap }: { hours: number; cap: number }) {
 
 /**
  * Admin · People · Faculty (/admin/people/faculty). Every teacher with their teaching load this term or next,
- * and the courses behind it. Assigning courses happens on Teaching assignments. Rows open the full record page
+ * and the courses behind it. Assigning courses happens on Teaching Assignments. Rows open the full record page
  * (FacultyRecord); Edit opens it with the form. The HOD edits their own department's records only.
  */
 type LoadKey = 'over' | 'full' | 'room' | 'none';
@@ -95,7 +96,18 @@ export function FacultyList() {
 
   return (
     <div className={s.page}>
-      <PageHeader title="Faculty" subtitle="Teachers in your department, with their teaching load. Assign courses on Teaching assignments." kaiLine={false} />
+      <PageHeader title="Faculty" subtitle="Teachers in your department, with their teaching load. Assign courses on Teaching Assignments." kaiLine={false} />
+      {termId !== 'odd26' && (noTeacher > 0 || none > 0 || over > 0) && (
+        <KaiNudge
+          title={`${noTeacher} ${noTeacher === 1 ? 'course has' : 'courses have'} no teacher for ${term.name}${none ? `, and ${none} ${none === 1 ? 'teacher has' : 'teachers have'} no course yet` : ''}`}
+          line="KAI can match them by subject and load, keeping everyone under their weekly hours. Nothing changes until you confirm."
+          action={
+            <Button variant="ai" to="/admin/kai/assign">
+              Assign teachers with KAI
+            </Button>
+          }
+        />
+      )}
       <StatStrip
         variant="compact"
         label="Faculty summary"

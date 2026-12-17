@@ -1,7 +1,8 @@
 import { useCallback, type ReactNode } from 'react';
 import { share, useChartTip } from '@/components/ChartTip';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { ActionQueueCard, type ActionItem, type ActionQueue } from './actions';
+import type { ActionDrawer } from '@/screens/admin/kit/ActionDrawer';
 import { Badge, Progress } from '@/components/primitives';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -289,5 +290,145 @@ export function CommandCentre<T extends string>({
       </TCard>
       <ActionQueueCard queue={queue} subject={queueSubject} />
     </>
+  );
+}
+
+/* ── CTAs that always do something: open the action drawer, or go to a page / KAI chat ── */
+export type Cta = { label: string; action?: ActionItem | null; to?: string; kai?: boolean; onClick?: () => void };
+export function CtaButton({ c, drawer, primary }: { c: Cta; drawer?: ActionDrawer; primary?: boolean }) {
+  const sent = c.action && drawer?.done[c.action.key];
+  if (sent)
+    return (
+      <Button size="sm" icon="check" disabled>
+        Sent
+      </Button>
+    );
+  const variant = c.kai ? 'ai' : primary ? 'primary' : 'secondary';
+  if (c.to)
+    return (
+      <Button size="sm" variant={variant} icon={c.kai ? undefined : null} to={c.to}>
+        {c.label}
+      </Button>
+    );
+  return (
+    <Button size="sm" variant={variant} icon={c.kai ? undefined : null} onClick={c.onClick ?? (() => drawer?.open(c.action ?? null))}>
+      {c.label}
+    </Button>
+  );
+}
+
+/* ── KAI brief: the blue card. A few findings, each with one line and the button that acts on it ── */
+export type BriefItem = { title: string; line: string; tone?: 'danger' | 'warning' | 'info'; cta: Cta; more?: Cta };
+export function KaiBrief({ items, drawer, title = 'KAI brief', note }: { items: BriefItem[]; drawer?: ActionDrawer; title?: string; note?: ReactNode }) {
+  return (
+    <section className={s.kb} aria-label={title}>
+      <div className={s.kbHead}>
+        <span className={s.kbIcon}>
+          <Icon name="sparkles" size={16} />
+        </span>
+        <p className="label-lg">{title}</p>
+        {note && <span className={`body-sm ${s.kbNote}`}>{note}</span>}
+      </div>
+      <ol className={s.kbList}>
+        {items.map((f, i) => (
+          <li key={f.title} className={s.kbItem}>
+            <span className={`${s.kbNum} ${f.tone ? s[`kb_${f.tone}`] : ''}`}>{i + 1}</span>
+            <div className={s.fBody}>
+              <p className="label-md text-primary">{f.title}</p>
+              <p className="body-sm text-secondary">{f.line}</p>
+            </div>
+            <div className={s.kbCtas}>
+              {f.more && <CtaButton c={f.more} drawer={drawer} />}
+              <CtaButton c={f.cta} drawer={drawer} primary />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/* ── Section tabs: Academic and Examination each hold their overview and their working pages ── */
+type SecTab = { id: string; label: string; to: string };
+const SECTIONS: Record<'academic' | 'exams', { title: string; tabs: SecTab[] }> = {
+  academic: {
+    title: 'Academic intelligence',
+    tabs: [
+      { id: 'overview', label: 'Overview', to: '/admin/intel/academic' },
+      { id: 'risk', label: 'Students at risk', to: '/admin/intel/academic?tab=risk' },
+      { id: 'attendance', label: 'Attendance', to: '/admin/academics/attendance' },
+      { id: 'timetable', label: 'Timetable', to: '/admin/academics/timetable' },
+      { id: 'calendar', label: 'Term calendar', to: '/admin/term' },
+    ],
+  },
+  exams: {
+    title: 'Examination intelligence',
+    tabs: [
+      { id: 'overview', label: 'Overview', to: '/admin/intel/exams' },
+      { id: 'timetable', label: 'Exam timetable', to: '/admin/exams/cycles' },
+      { id: 'internal', label: 'Internal marks', to: '/admin/exams/internal' },
+      { id: 'eligibility', label: 'Eligibility', to: '/admin/exams/eligibility' },
+      { id: 'results', label: 'Results', to: '/admin/exams/results' },
+    ],
+  },
+};
+export function SectionTabs({ section }: { section: 'academic' | 'exams' }) {
+  const { pathname, search } = useLocation();
+  const here = pathname + search;
+  const sec = SECTIONS[section];
+  // exact (with ?tab) first, then the longest path prefix
+  const active = sec.tabs.find((t) => t.to === here) ?? [...sec.tabs].filter((t) => !t.to.includes('?') && pathname.startsWith(t.to)).sort((a, b) => b.to.length - a.to.length)[0] ?? sec.tabs[0];
+  return (
+    <div className={s.secTabs}>
+      <p className="caption-overline text-tertiary">{sec.title}</p>
+      <Tabs items={sec.tabs.map((t) => ({ id: t.id, label: t.label, to: t.to }))} value={active.id} onChange={() => undefined} label={sec.title} />
+    </div>
+  );
+}
+
+/* ── action plan (Fees tabs): steps with owner and due, each button does the step ── */
+export type PlanStep = {
+  title: string;
+  detail: string;
+  owner?: string;
+  due?: string;
+  impact?: string;
+  cta: string;
+  action?: ActionItem | null;
+  to?: string;
+  kai?: boolean;
+};
+export function ActionPlan({ steps, drawer, basis, title = 'KAI action plan' }: { steps: PlanStep[]; drawer?: ActionDrawer; basis?: ReactNode; title?: string }) {
+  return (
+    <section className={s.kb} aria-label={title}>
+      <div className={s.kbHead}>
+        <span className={s.kbIcon}>
+          <Icon name="sparkles" size={16} />
+        </span>
+        <p className="label-lg">{title}</p>
+        {basis && <span className={`body-sm ${s.kbNote}`}>{basis}</span>}
+      </div>
+      <ol className={s.kbList}>
+        {steps.map((st, i) => (
+          <li key={st.title} className={s.kbItem}>
+            <span className={s.kbNum}>{i + 1}</span>
+            <div className={s.fBody}>
+              <p className="label-md text-primary">{st.title}</p>
+              <p className="body-sm text-secondary">{st.detail}</p>
+              {(st.owner || st.due || st.impact) && (
+                <p className={`body-xs text-tertiary ${s.planMeta}`}>
+                  {st.owner && <span>Owner: {st.owner}</span>}
+                  {st.due && <span>Due {st.due}</span>}
+                  {st.impact && <span className={s.planImpact}>{st.impact}</span>}
+                </p>
+              )}
+            </div>
+            <div className={s.kbCtas}>
+              <CtaButton c={{ label: st.cta, action: st.action, to: st.to, kai: st.kai }} drawer={drawer} primary />
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

@@ -39,7 +39,7 @@ export function StudentSupport() {
   );
   useKaiLauncher(launcher);
   const c = requestId ? cases.find((x) => x.id === requestId) : undefined;
-  usePageBreadcrumb(c ? `Service & Support / ${c.id}` : 'Service & Support');
+  usePageBreadcrumb(c ? `Service and Support / ${c.id}` : 'Service and Support');
 
   return (
     <div className={s.page}>
@@ -87,7 +87,7 @@ function History({ cases, onRaise }: { cases: SupportCase[]; onRaise: () => void
   return (
     <>
       <PageHeader
-        title="Service & Support"
+        title="Service and Support"
         subtitle="Raise a request with KAI. It answers what it can from university policies and your records, and sends the rest to the right team."
         actions={
           <Button variant="primary" icon="plus" onClick={onRaise}>

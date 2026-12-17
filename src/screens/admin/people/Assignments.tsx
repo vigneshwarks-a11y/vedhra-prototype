@@ -20,7 +20,7 @@ type View = 'all' | 'open';
 const NONE = '__none';
 
 /**
- * Admin · People · Teaching assignments (/admin/people/assignments). Who teaches each course offering next term.
+ * Admin · People · Teaching Assignments (/admin/people/assignments). Who teaches each course offering next term.
  * The picker shows each teacher's load; the side column shows the department's load as it changes.
  * Teachers see their courses (Courses → Upcoming) once the term is published.
  */
@@ -102,7 +102,7 @@ export function Assignments() {
   return (
     <div className={s.page}>
       <PageHeader
-        title="Teaching assignments"
+        title="Teaching Assignments"
         subtitle="Who teaches each Psychology course next term. Teachers see their courses once the Principal publishes the term."
         kaiLine={false}
         actions={
@@ -111,7 +111,7 @@ export function Assignments() {
           </Button>
         }
       />
-      <KpiCards label={`Teaching assignments, ${term.name}`} items={kpis} className={s.kpis4} />
+      <KpiCards label={`Teaching Assignments, ${term.name}`} items={kpis} className={s.kpis4} />
       <div className={s.split}>
         <section className={s.card} aria-label="Course offerings">
           <Tabs<View>

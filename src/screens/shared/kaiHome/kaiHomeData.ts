@@ -2,7 +2,7 @@ import type { IconName } from '@/components/Icon';
 import type { Phase } from '@/layout/PortalContext';
 import { SUPPORT, fmtN, awaitingMe, briefFor, recById, viewFor, decisionFor, getBriefState } from '@/screens/admin/brief/briefStore';
 import type { AdminRole } from '@/screens/admin/adminRole';
-import { applyBriefPrefs, loadBriefPrefs } from '@/data/student/briefPrefs';
+import { GOALS, applyBriefPrefs, loadBriefPrefs } from '@/data/student/briefPrefs';
 import { applyBriefPrefs as applyFacultyBriefPrefs, loadFacultyBriefPrefs } from '@/data/faculty/briefPrefs';
 
 export type CardTone = 'danger' | 'warning' | 'info' | 'success' | 'ai';
@@ -166,11 +166,14 @@ export const studentCandidateCards = (): HomeCard[] => [
 
 export function studentHome(): HomeModel {
   const cards = studentCandidateCards();
+  const prefs = loadBriefPrefs();
+  const goal = GOALS.find((g) => g.id === prefs.goal);
   return {
     portal: 'student',
     firstName: 'Arjun',
-    line: '3 classes today · Assignment 2 due Sun',
-    cards: applyBriefPrefs(cards, loadBriefPrefs()),
+    // The goal set in Tune my brief leads the line, so the brief reads as built around it
+    line: `${goal ? `Goal: ${goal.label} · CGPA ${prefs.targetCgpa} · ` : ''}3 classes today · Assignment 2 due Sun`,
+    cards: applyBriefPrefs(cards, prefs),
     reportTask: 'day',
     includeOptions: [
       { id: 'classes', label: 'Classes and timetable' },

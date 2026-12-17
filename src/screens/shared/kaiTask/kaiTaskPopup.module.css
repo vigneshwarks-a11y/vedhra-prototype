@@ -1,0 +1,37 @@
+/* Faculty “… with KAI” task as a pop-up over the current page */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-24);
+  background: var(--scrim);
+  pointer-events: auto;
+}
+.box {
+  position: relative;
+  width: min(920px, 100%);
+  height: min(86dvh, 860px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg, 16px);
+  background: var(--bg-app);
+  box-shadow: var(--shadow-xl, 0 24px 64px rgb(0 0 0 / 0.24));
+  outline: none;
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.close {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-12);
+  z-index: 10;
+}

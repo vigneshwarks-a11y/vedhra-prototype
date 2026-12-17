@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
+import { Sparkline } from './composites';
 import s from './kpiCards.module.css';
 
 /**
@@ -18,6 +19,8 @@ export type Kpi = {
   /** Colours only the detail line (e.g. "1 course below 75%"). */
   metaTone?: 'warning' | 'danger' | 'success';
   to?: string;
+  /** Recent values, oldest first: draws a small blue trend line under the figure. */
+  trend?: number[];
 };
 
 function Ring({ value }: { value: number }) {
@@ -51,6 +54,7 @@ export function KpiCards({ items, label, className }: { items: Kpi[]; label: str
                   {k.meta}
                 </span>
               )}
+              {k.trend && <Sparkline values={k.trend} />}
             </div>
             {k.ring !== undefined && <Ring value={k.ring} />}
           </>

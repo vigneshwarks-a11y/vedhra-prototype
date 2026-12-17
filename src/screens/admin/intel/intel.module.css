@@ -51,3 +51,43 @@
 .spread { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
 .warnTile { background: var(--bg-warning); color: var(--text-warning); }
 @media (max-width: 1279px) { .cols { grid-template-columns: minmax(0, 1fr); } .kpis6 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+/* action plan */
+.plan { border-color: var(--brand-200) !important; background: linear-gradient(180deg, var(--bg-ai) 0%, var(--bg-surface, #fff) 72px) !important; }
+.planHead { display: flex; align-items: flex-start; gap: var(--space-12); }
+.planHeadText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.planIcon { width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--brand-500); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.planList { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-12); }
+.planStep { display: grid; grid-template-columns: 24px minmax(0, 1fr); grid-template-rows: 1fr auto; gap: var(--space-8) var(--space-10, 10px); padding: var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface, #fff); }
+.planNum { width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--bg-ai); color: var(--text-ai); display: inline-flex; align-items: center; justify-content: center; font: 600 12px/1 var(--font-sans); }
+.planMeta { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-12); margin-top: var(--space-4); }
+.planImpact { color: var(--text-success); font-weight: 500; }
+.planCta { grid-column: 2; display: flex; }
+.risk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-8) var(--space-16); align-items: center; }
+.riskBands { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.hero { display: grid !important; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--space-16); align-items: center; border-color: var(--brand-200) !important; background: linear-gradient(120deg, var(--bg-ai) 0%, var(--bg-surface, #fff) 70%) !important; }
+.heroIcon { width: 44px; height: 44px; border-radius: var(--radius-lg); background: var(--brand-500); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.heroText { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.heroCta { display: flex; gap: var(--space-8); flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 1100px) { .hero { grid-template-columns: 44px minmax(0, 1fr); } .heroCta { grid-column: 1 / -1; justify-content: flex-start; } }
+/* KAI brief: the blue card */
+.kb { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16) var(--space-20, 20px); border-radius: var(--radius-xl, 16px); border: 1px solid var(--brand-300, var(--brand-200)); background: linear-gradient(135deg, var(--brand-50, var(--bg-ai)) 0%, var(--bg-ai) 100%); }
+.kbHead { display: flex; align-items: center; gap: var(--space-10, 10px); color: var(--brand-700, var(--text-ai)); flex-wrap: wrap; }
+.kbIcon { width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--brand-600, var(--brand-500)); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.kbNote { color: var(--text-secondary); }
+.kbList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.kbItem { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding: var(--space-12) var(--space-16); background: var(--bg-surface, #fff); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle); }
+.kbNum { width: 24px; height: 24px; border-radius: 50%; background: var(--bg-ai); color: var(--text-ai); display: inline-flex; align-items: center; justify-content: center; font: 600 12px/1 var(--font-sans); }
+.kb_danger { background: var(--bg-danger); color: var(--text-danger); }
+.kb_warning { background: var(--bg-warning); color: var(--text-warning); }
+.kbCtas { display: flex; gap: var(--space-8); justify-content: flex-end; flex-wrap: wrap; }
+/* section tabs */
+.secTabs { display: flex; flex-direction: column; gap: var(--space-8); margin-bottom: var(--space-8); }
+/* highlighted KPI row */
+.kpiHi { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.kpiHi > * { box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06); }
+.mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); align-items: start; }
+@media (max-width: 1100px) { .mini { grid-template-columns: minmax(0, 1fr); } .kbItem { grid-template-columns: 24px minmax(0, 1fr); } .kbCtas { grid-column: 2; justify-content: flex-start; } }
+.riskList { list-style: none; margin: 0; padding: 0; }
+.riskRow { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding: var(--space-12) var(--space-16); border-top: 1px solid var(--border-subtle); }
+.riskScore { width: 36px; height: 36px; border-radius: var(--radius-md); display: inline-flex; align-items: center; justify-content: center; font: 600 14px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.planSteps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: var(--space-8); }
