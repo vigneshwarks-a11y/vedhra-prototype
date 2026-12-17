@@ -637,7 +637,7 @@ export const RECS: Rec[] = [
         happened: 'Students who paid are told they are overdue, ask KAI, and it hands the question to staff.',
         evidence: [
           { label: 'Escalated this week', value: '41' },
-          { label: 'Open past SLA', value: '9' },
+          { label: 'Late replies', value: '9' },
           { label: 'Linked to unreconciled', value: '88%' },
           { label: 'Median wait', value: '2.4 days' },
         ],
@@ -669,7 +669,7 @@ export const RECS: Rec[] = [
         happened: 'Students who paid are told they are overdue, ask KAI, and it hands the question to staff.',
         evidence: [
           { label: 'Escalated this week', value: '7' },
-          { label: 'Open past SLA', value: '2' },
+          { label: 'Late replies', value: '2' },
           { label: 'Linked to unreconciled', value: '86%' },
           { label: 'Median wait', value: '2.1 days' },
         ],
@@ -905,9 +905,9 @@ export type Indicator = { id: string; label: string; admin: number | string; kin
 export const INDICATORS: { id: string; label: string }[] = [
   { id: 'raised', label: 'Questions raised' },
   { id: 'answered', label: 'Answered by KAI' },
-  { id: 'pending', label: 'Pending with staff' },
-  { id: 'pastSla', label: 'Open past SLA' },
-  { id: 'escalated', label: 'Escalated to admin today' },
+  { id: 'pending', label: 'Waiting for staff' },
+  { id: 'pastSla', label: 'Late replies' },
+  { id: 'escalated', label: 'Sent up to admin today' },
   { id: 'attendance', label: 'Average attendance' },
   { id: 'attention', label: 'Students needing attention' },
   { id: 'papers', label: 'Question papers approved' },
