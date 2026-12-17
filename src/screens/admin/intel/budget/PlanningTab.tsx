@@ -5,11 +5,11 @@ import { Input, SegmentedControl, SelectField, Toast } from '@/components/contro
 import { Icon } from '@/components/Icon';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { Badge, type BadgeTone } from '@/components/primitives';
-import { DEPTS, HEADS, REVENUE27, SCHOOLS, type PlanStatus } from '@/data/admin/budget.sample';
+import { DEPTS, HEADS, REVENUE27, SCHOOLS, STATUS_ORDER, type PlanStatus } from '@/data/admin/budget.sample';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { KaiBrief, type BriefItem } from '../IntelKit';
 import { actorFor, approvedOf, canAct, move, notesOf, proposedOf, setApproved, setProposed, statusOf, useBudget } from './budgetStore';
-import { amt, buildTree, Field, FilterBar, levelsFor, PairBars, pct, scopeDepts, scopeLines, sum, type Level, type Node } from './budgetKit';
+import { amt, buildTree, Field, FilterBar, levelsFor, PairBars, pct, reviewFlags, scopeDepts, scopeLines, sum, type Level, type Node } from './budgetKit';
 import t from '@/components/table.module.css';
 import s from './budget.module.css';
 
@@ -58,6 +58,8 @@ export function PlanningTab() {
   const approvedDepts = deptIds.filter((id) => statusOf(st, id) === 'Approved').length;
   const finalAmt = A(lines.filter((l) => statusOf(st, l.deptId) === 'Approved'));
   const mine = depts.filter((d) => canAct(actor, statusOf(st, d.id)));
+  const flagsOf = (deptId: string) => reviewFlags(all.filter((l) => l.deptId === deptId), (k) => proposedOf(st, k));
+  const pipeline = STATUS_ORDER.map((x) => ({ st: x, n: depts.filter((d) => statusOf(st, d.id) === x).length }));
   const income = sum([...new Set(depts.map((d) => d.instId))], (id) => REVENUE27[id]);
   const plannedSpend = sum(all, (l) => approvedOf(st, l.key) ?? proposedOf(st, l.key));
 
@@ -95,6 +97,14 @@ export function PlanningTab() {
           },
         },
       });
+    const pre = draftDepts.filter((d) => flagsOf(d.id).length);
+    if (pre.length)
+      brief.push({
+        title: `KAI checked your drafts: ${sum(pre, (d) => flagsOf(d.id).length)} lines the Dean is likely to question`,
+        line: `${pre.map((d) => d.name).join(', ')}. Each line is compared with what it is likely to cost next year, from this year’s spend.`,
+        tone: 'info',
+        cta: { label: 'See KAI’s notes', onClick: () => (setLevel('dept'), setOpen(new Set(pre.map((d) => `r/${d.id}`)))) },
+      });
     const back = depts.find((d) => statusOf(st, d.id) === 'Returned');
     if (back) brief.push({ title: `${back.name} came back from the Dean`, line: notesOf(st, back.id).slice(-1)[0]?.text ?? 'See the note on the department.', tone: 'danger', cta: { label: 'Open it', onClick: () => (setLevel('dept'), setOpen(new Set([`r/${back.id}`]))) } });
   } else if (actor === 'dean' || actor === 'finance' || actor === 'approver') {
@@ -102,9 +112,12 @@ export function PlanningTab() {
     if (mine.length)
       brief.push({
         title: `${mine.length} department ${mine.length === 1 ? 'proposal is' : 'proposals are'} waiting for you · ${amt(sum(all.filter((l) => mine.some((d) => d.id === l.deptId)), (l) => approvedOf(st, l.key) ?? proposedOf(st, l.key)))}`,
-        line: actor === 'dean' ? 'Check the growth against this year and send each one to Finance, or back to the HOD with a reason.' : actor === 'finance' ? 'Set the approved figure line by line, then send to the Vice-Chancellor.' : 'Finance has set the figures. Approve, or send back to Finance.',
+        line: `${(() => {
+          const fl = mine.filter((d) => flagsOf(d.id).length);
+          return fl.length ? `KAI reviewed them: ${sum(fl, (d) => flagsOf(d.id).length)} lines to question in ${fl.length} ${fl.length === 1 ? 'department' : 'departments'}. ` : 'KAI reviewed them and found nothing out of line. ';
+        })()}${actor === 'dean' ? 'Send each to Finance, or back to the HOD with KAI’s note.' : actor === 'finance' ? 'Set the approved figures, or use KAI’s, then send to the Vice-Chancellor.' : 'Approve, or send back to Finance.'}`,
         tone: 'warning',
-        cta: { label: 'Show them', onClick: () => (setStatus(stage), setLevel('dept')) },
+        cta: { label: 'Show them', onClick: () => (setStatus(stage), setLevel('dept'), setOpen(new Set(mine.map((d) => `r/${d.id}`)))) },
       });
     if (actor === 'finance' && income - plannedSpend < 0) {
       const waiting = all.filter((l) => statusOf(st, l.deptId) === 'With Finance' && l.head !== 'Salaries and benefits');
@@ -197,6 +210,51 @@ export function PlanningTab() {
     const v = ((A(w) - P(w)) / P(w)) * 100;
     return <span className={`${s.varPill} ${v < 0 ? s.varNeg : ''}`}>{pct(v)}</span>;
   };
+  /** KAI's review of a department's proposal, with what the person acting on it can do. */
+  const reviewRow = (deptId: string, depth: number) => {
+    const d = DEPTS.find((x) => x.id === deptId)!;
+    const fl = flagsOf(deptId);
+    const mineNow = canAct(actor, statusOf(st, deptId));
+    const note = `KAI review: ${fl.map((f) => f.text).join(' ')}`;
+    return (
+      <tr className={s.trailRow}>
+        <td colSpan={8}>
+          <div className={s.review} style={{ marginLeft: depth * 20 + 28 }}>
+            <span className={`label-sm ${s.reviewHead}`}>
+              <Icon name="sparkles" size={14} /> {actor === 'hod' ? 'KAI pre-check before you submit' : 'KAI review'}
+            </span>
+            <ul>
+              {fl.map((f) => (
+                <li key={f.line.key} className="body-sm">
+                  {f.text}
+                </li>
+              ))}
+            </ul>
+            {mineNow && (
+              <span className={s.actRow}>
+                {actor === 'hod' && (
+                  <Button size="sm" variant="secondary" onClick={() => (fl.forEach((f) => setProposed(f.line.key, f.expect)), setToast(`${d.name}: KAI’s figures are in. Check them, then submit.`))}>
+                    Use KAI’s figures
+                  </Button>
+                )}
+                {actor === 'finance' && (
+                  <Button size="sm" variant="secondary" onClick={() => (fl.forEach((f) => setApproved(f.line.key, f.expect)), setToast(`${d.name}: approved figures set to KAI’s for ${fl.length} lines.`))}>
+                    Set KAI’s figures as approved
+                  </Button>
+                )}
+                {actor !== 'hod' && (
+                  <Button size="sm" variant="secondary" onClick={() => act(deptId, actor === 'approver' ? 'With Finance' : 'Returned', note, actor === 'approver' ? `${d.name}: sent back to Finance with KAI’s note` : `${d.name}: sent back to the HOD with KAI’s note`)}>
+                    Send back with KAI’s note
+                  </Button>
+                )}
+              </span>
+            )}
+          </div>
+        </td>
+      </tr>
+    );
+  };
+
   const row = (n: Node, depth: number, parentTotal: number): React.ReactNode => {
     const isOpen = open.has(n.id);
     const p = P(n.lines);
@@ -218,6 +276,11 @@ export function PlanningTab() {
               <span className={s.entityText}>
                 <span className={n.kind === 'line' ? 'body-sm' : 'label-md'}>{n.label}</span>
                 {n.sub && <span className="body-xs text-tertiary">{n.sub}</span>}
+                {n.kind === 'dept' && n.deptId && flagsOf(n.deptId).length > 0 && (
+                  <span className={`body-xs ${s.kaiNote}`}>
+                    <Icon name="sparkles" size={12} /> KAI: {flagsOf(n.deptId).length} to question
+                  </span>
+                )}
               </span>
             </span>
           </td>
@@ -230,6 +293,7 @@ export function PlanningTab() {
           <td>{n.kind === 'line' ? null : statusCell(n)}</td>
           <td>{actionCell(n)}</td>
         </tr>
+        {isOpen && n.kind === 'dept' && n.deptId && flagsOf(n.deptId).length > 0 && reviewRow(n.deptId, depth)}
         {isOpen && n.children.map((c) => row(c, depth + 1, p))}
         {isOpen && trail.length > 0 && (
           <tr className={s.trailRow}>
@@ -274,6 +338,21 @@ export function PlanningTab() {
 
       <KpiCards items={kpis} label="Budget planning key figures" className={s.kpis5} />
       {brief.length > 0 && <KaiBrief items={brief} title="KAI on the 2027-28 budget" note="From the proposals, this year’s spend and the 2027-28 fee and grant estimate" />}
+
+      <Card>
+        <div className={s.pipeHead}>
+          <h2 className="heading-sm">Where the 2027-28 proposals are</h2>
+          <span className="body-sm text-secondary">HODs submit by 15 Jan · Deans review by 22 Jan · Finance closes 5 Feb · VC signs off 28 Feb</span>
+        </div>
+        <div className={s.pipe}>
+          {pipeline.map((p) => (
+            <button key={p.st} type="button" className={`${s.pipeStep} ${p.n ? '' : s.pipeEmpty} ${status === p.st ? s.pipeOn : ''}`} aria-pressed={status === p.st} onClick={() => (setStatus(status === p.st ? 'all' : p.st), setLevel('dept'))}>
+              <span className="numeric-md tabular">{p.n}</span>
+              <span className="body-sm text-secondary">{LABEL[p.st]}</span>
+            </button>
+          ))}
+        </div>
+      </Card>
 
       <Card>
         <div>

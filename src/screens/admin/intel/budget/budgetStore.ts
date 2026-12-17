@@ -7,7 +7,9 @@ import { DEPTS, LINES, type PlanStatus } from '@/data/admin/budget.sample';
  * approved figures → Vice-Chancellor approves (the Chairman can too). Anyone up the chain can send it back with a note.
  */
 export type Note = { who: string; at: number; text: string };
-type State = { status: Record<string, PlanStatus>; proposed: Record<string, number>; approved: Record<string, number>; notes: Record<string, Note[]> };
+/** What someone did about a KAI spend alert. */
+export type AlertState = { state: 'held' | 'asked' | 'cleared' | 'replied'; who: string; at: number; text?: string };
+type State = { status: Record<string, PlanStatus>; proposed: Record<string, number>; approved: Record<string, number>; notes: Record<string, Note[]>; alerts: Record<string, AlertState> };
 
 const KEY = 'vedhra.admin.budget.v1';
 const DAY = 86400000;
@@ -16,6 +18,7 @@ const seed = (): State => ({
   status: {},
   proposed: {},
   approved: {},
+  alerts: {},
   notes: {
     aiml: [{ who: 'Prof. Lakshmi Rao, Dean', at: now - 2 * DAY, text: 'Lab equipment is 22% above this year. Add the two vendor quotes, or bring it within 10%.' }],
     bca: [{ who: 'Dr. Suresh Rao, HOD', at: now - 3 * DAY, text: 'Submitted. Main increase is two new labs for the BCA data science track.' }],
@@ -73,6 +76,12 @@ export function move(deptId: string, to: PlanStatus, who: string, text: string) 
   if (to === 'With Finance')
     for (const l of LINES.filter((x) => x.deptId === deptId)) if (state.approved[l.key] === undefined && l.approved27 === undefined) extra[l.key] = proposedOf(state, l.key);
   save({ ...state, status: { ...state.status, [deptId]: to }, approved: { ...state.approved, ...extra }, notes: note(deptId, who, text) });
+}
+export function setAlert(id: string, a: AlertState | null) {
+  const alerts = { ...state.alerts };
+  if (a) alerts[id] = a;
+  else delete alerts[id];
+  save({ ...state, alerts });
 }
 /** Read outside React (KAI home cards). */
 export const budgetNow = () => state;

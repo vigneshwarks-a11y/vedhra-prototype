@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useChartTip } from '@/components/ChartTip';
-import { DEPTS, HEADS, INSTITUTIONS, LINES, SCHOOLS, type Dept, type Line } from '@/data/admin/budget.sample';
+import { DEPTS, HEADS, INSTITUTIONS, LINES, SCHOOLS, SPEND_ALERTS, type Dept, type Line } from '@/data/admin/budget.sample';
 import s from './budget.module.css';
 
 /** ₹ Cr above 1 Cr, ₹ lakh below. */
@@ -159,4 +159,36 @@ export function Field({ label, children, grow }: { label: string; children: Reac
       {children}
     </div>
   );
+}
+
+/** What KAI expects a line to cost in 2027-28: this year's spend at year-end pace, plus 7% on salaries and 4% elsewhere. */
+export function expected27(l: Line) {
+  const h = HEADS.find((x) => x.head === l.head)!;
+  const fc = (l.actual26 * h.forecast) / h.spent;
+  return { fc, expect: fc * (l.head === 'Salaries and benefits' ? 1.07 : 1.04) };
+}
+export type ReviewFlag = { line: Line; proposed: number; expect: number; fc: number; high: boolean; text: string };
+/** KAI's review of one department's proposal: at most 2 lines worth a question. */
+export function reviewFlags(lines: Line[], proposedOf: (key: string) => number): ReviewFlag[] {
+  return lines
+    .map((line) => {
+      const { fc, expect } = expected27(line);
+      const proposed = proposedOf(line.key);
+      const high = proposed > expect * 1.2 && proposed - expect > 0.03;
+      const low = line.head === 'Salaries and benefits' && proposed < expect * 0.92 && expect - proposed > 0.06;
+      if (!high && !low) return null;
+      const text = high
+        ? `${line.name} asks ${amt(proposed)}, ${Math.round((proposed / expect - 1) * 100)}% more than KAI expects to be spent (${amt(expect)}). This year it is heading for ${amt(fc)}.`
+        : `${line.name} asks ${amt(proposed)}, which may be too little: this year is already heading for ${amt(fc)}, and with about 7% in rises KAI expects ${amt(expect)}.`;
+      return { line, proposed, expect, fc, high, text };
+    })
+    .filter((x): x is ReviewFlag => !!x)
+    .sort((a, b) => Number(b.high) - Number(a.high) || Math.abs(b.proposed - b.expect) - Math.abs(a.proposed - a.expect))
+    .slice(0, 2);
+}
+
+/** KAI's spend alerts on this role's departments. */
+export function scopedAlerts(roleKey: string) {
+  const ids = new Set(scopeDepts(roleKey).map((d) => d.id));
+  return SPEND_ALERTS.filter((a) => ids.has(a.deptId));
 }

@@ -10,6 +10,8 @@ import { DEPTS, HEADS, transactions, type Line } from '@/data/admin/budget.sampl
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { downloadBlob } from '@/screens/admin/rankings/download';
 import { amt, buildTree, Field, FilterBar, levelsFor, PairBars, rupees, scopeLines, sum, type Level, type Node } from './budgetKit';
+import { SPEND_ALERTS } from '@/data/admin/budget.sample';
+import { SpendAlerts } from './SpendAlerts';
 import t from '@/components/table.module.css';
 import s from './budget.module.css';
 
@@ -34,7 +36,7 @@ function spendKpis(ls: Line[], extra?: Kpi): Kpi[] {
     { label: 'Actual spend', icon: 'check', value: amt(sp), meta: 'From Tally, Oracle and Business Central' },
     { label: 'Budget utilization', icon: 'trend-up', value: `${((sp / a) * 100).toFixed(1)}%`, meta: 'About 67% expected by now', ring: (sp / a) * 100 },
     { label: 'Remaining budget', icon: 'wallet', value: amt(a - sp), meta: 'For Jan to Mar' },
-    extra ?? { label: 'Over-budget line items', icon: 'alert', value: String(over), meta: over ? 'already past their budget' : 'none past budget', metaTone: over ? 'danger' : 'success', tone: over ? 'warning' : undefined },
+    extra ?? { label: 'Department lines over budget', icon: 'alert', value: String(over), meta: over ? `in ${new Set(ls.filter((l) => l.actual26 > l.approved26).map((l) => l.deptId)).size} departments` : 'none past budget', metaTone: over ? 'danger' : 'success', tone: over ? 'warning' : undefined },
   ];
 }
 
@@ -192,6 +194,7 @@ export function ActualsTab() {
   return (
     <>
       <KpiCards items={spendKpis(lines)} label="Actuals key figures" className={s.kpis5} />
+      <SpendAlerts />
       <Card className={s.tableCard}>
         <div className={s.tableHead}>
           <div>
@@ -261,9 +264,12 @@ export function ActualsTab() {
 }
 
 function LineDetail({ name, lines, txns }: { name: string; lines: Line[]; txns: ReturnType<typeof transactions> }) {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const flag = params.get('flag');
+  const flagged = SPEND_ALERTS.find((a) => a.id === flag);
   const back = new URLSearchParams(params);
   back.delete('line');
+  back.delete('flag');
   const [school, setSchool] = useState('all');
   const [dept, setDept] = useState('all');
   const [source, setSource] = useState('all');
@@ -279,7 +285,7 @@ function LineDetail({ name, lines, txns }: { name: string; lines: Line[]; txns: 
   const shown = txns
     .filter((x) => {
       const d = deptOf(x.deptId);
-      return (school === 'all' || d.school === school) && (dept === 'all' || x.deptId === dept) && (source === 'all' || x.source === source) && (vendor === 'all' || x.vendor === vendor) && inRange(x.date, from, to) && (!q.trim() || `${x.text} ${x.voucher}`.toLowerCase().includes(q.trim().toLowerCase()));
+      return (!flagged || x.flag === flagged.id) && (school === 'all' || d.school === school) && (dept === 'all' || x.deptId === dept) && (source === 'all' || x.source === source) && (vendor === 'all' || x.vendor === vendor) && inRange(x.date, from, to) && (!q.trim() || `${x.text} ${x.voucher}`.toLowerCase().includes(q.trim().toLowerCase()));
     })
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   const tree = buildTree(lines, 'school');
@@ -374,6 +380,25 @@ function LineDetail({ name, lines, txns }: { name: string; lines: Line[]; txns: 
             Showing {shown.length} · total {rupees(sum(shown, (x) => x.amount))}
           </span>
         </div>
+        {flagged && (
+          <div className={s.flagBar}>
+            <Icon name="sparkles" size={14} />
+            <span className="body-sm">
+              Showing the payments behind KAI’s alert: <strong>{flagged.title}</strong>
+            </span>
+            <button
+              type="button"
+              className={`${s.linkText} label-sm`}
+              onClick={() => {
+                const n = new URLSearchParams(params);
+                n.delete('flag');
+                setParams(n);
+              }}
+            >
+              Show all payments
+            </button>
+          </div>
+        )}
         <div className={t.wrap}>
           <table className={t.table} aria-label="ERP transactions">
             <thead>
@@ -395,7 +420,15 @@ function LineDetail({ name, lines, txns }: { name: string; lines: Line[]; txns: 
                   <td className="body-sm">{deptOf(x.deptId).school}</td>
                   <td className="body-sm">{deptOf(x.deptId).name}</td>
                   <td className={`body-sm tabular ${s.nowrap}`}>{x.voucher}</td>
-                  <td className="body-sm">{x.text}</td>
+                  <td className="body-sm">
+                    {x.text}
+                    {x.flag && (
+                      <>
+                        {' '}
+                        <Badge tone="warning">KAI flag</Badge>
+                      </>
+                    )}
+                  </td>
                   <td className="body-sm">{x.vendor}</td>
                   <td className={s.num}>{rupees(x.amount)}</td>
                   <td>

@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { Dialog, PageHeader, Toast } from '@/components/controls';
 import { Button } from '@/components/Button';
-import { Card, CardHeader } from '@/components/composites';
 import { Badge } from '@/components/primitives';
-import { KpiCards, type Kpi } from '@/components/KpiCards';
-import { ActionPlan, IntelTabs, KaiBrief, ScopeChips, useScale, useTab, cr, pc, type BriefItem } from './IntelKit';
+import { ActionPlan, IntelTabs, ScopeChips, useScale, useTab, cr } from './IntelKit';
 import { allowedTabs } from '@/screens/admin/roleAccess';
 import { HEADS } from '@/data/admin/budget.sample';
 import { PlanningTab } from './budget/PlanningTab';
@@ -12,20 +10,16 @@ import { ForecastTab } from './budget/ForecastTab';
 import { ActualsTab, BvaTab } from './budget/SpendTabs';
 import { scopedHeads, scopeDepts, scopeLabel, scopeLines } from './budget/budgetKit';
 import { actorFor, canAct, statusOf, useBudget } from './budget/budgetStore';
-import { STATUS_ORDER, type PlanStatus } from '@/data/admin/budget.sample';
 import { makeAction, type ActionKey } from './actions';
 import { useActionDrawer } from '@/screens/admin/kit/ActionDrawer';
-import b from './budget/budget.module.css';
 
-const STAGE: Record<PlanStatus, string> = { Draft: 'Draft with HOD', Returned: 'Sent back', 'With Dean': 'With the Dean', 'With Finance': 'With Finance', 'With VC': 'With the VC', Approved: 'Approved' };
 import s from './intel.module.css';
 
 /**
- * Admin · Budget (P0 “Institutional budget planning”, Vedhra use-case list, 17 Dec 2026). Where the 2026-27 budget
- * stands, which heads will overrun at today's pace, and KAI's reallocation plan to approve. SAMPLE figures (₹ Cr).
- * Every button acts: the plan opens for approval, or the decision goes to Decisions.
+ * Admin · Budgeting (P0 “Institutional budget planning”, Vedhra use-case list, 17 Dec 2026). Opens on KAI Forecast:
+ * where 2026-27 spend will land, what changes it, and the action plan for this role. Then Budget Planning (2027-28,
+ * with KAI's review of each proposal), Actuals (with KAI's spend alerts) and Budget vs Actuals. SAMPLE figures (₹ Cr).
  */
-const MONTHS_LEFT = 4;
 
 /** KAI's reallocation: covers the three overrunning heads from under-used ones, and the order hold covers the rest. */
 const PLAN = (C: (v: number) => number) => [
@@ -36,9 +30,8 @@ const PLAN = (C: (v: number) => number) => [
   'KAI re-checks the forecast every Monday and tells you if any head goes over again.',
 ];
 
-type Tab = 'overview' | 'forecast' | 'planning' | 'actuals' | 'bva';
+type Tab = 'forecast' | 'planning' | 'actuals' | 'bva';
 const TAB_ITEMS: { id: Tab; label: string }[] = [
-  { id: 'overview', label: 'Overview' },
   { id: 'forecast', label: 'KAI Forecast' },
   { id: 'planning', label: 'Budget Planning' },
   { id: 'actuals', label: 'Actuals' },
@@ -56,25 +49,18 @@ export function BudgetIntel() {
   const f = H.reduce((n, h) => n + h.budget, 0) / HEADS.reduce((n, h) => n + h.budget, 0);
   const C = (v: number) => v * f;
   const actor = actorFor(role.key);
-  const manages = actor === 'finance' || actor === 'approver';
   const [planOpen, setPlanOpen] = useState(false);
   const [approved, setApproved] = useState<false | 'approved' | 'sent'>(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const total = H.reduce((n, h) => n + h.budget, 0);
-  const spent = H.reduce((n, h) => n + h.spent, 0);
-  const committed = H.reduce((n, h) => n + h.committed, 0);
   const forecast = H.reduce((n, h) => n + h.forecast, 0);
-  const capital = H.filter((h) => h.kind === 'Capital');
-  const capUsed = capital.reduce((n, h) => n + h.spent + h.committed, 0) / capital.reduce((n, h) => n + h.budget, 0);
   const over = H.filter((h) => h.forecast > h.budget);
   const overBy = over.reduce((n, h) => n + h.forecast - h.budget, 0);
   const canApprove = role.approveLimitLakh === Infinity || role.approveLimitLakh >= 130;
-  const room = H.filter((h) => h.forecast < h.budget).reduce((n, h) => n + h.budget - h.forecast, 0);
   const A = (key: ActionKey) => makeAction(key, { S: (v: number) => Math.round(v * k), k, role });
   const drawer = useActionDrawer();
   const bst = useBudget();
-  const pipeline = STATUS_ORDER.map((st) => ({ st, n: scopeDepts(role.key).filter((d) => statusOf(bst, d.id) === st).length }));
   const waiting = scopeDepts(role.key).filter((d) => canAct(actor, statusOf(bst, d.id)));
   const notSent = scopeDepts(role.key).filter((d) => ['Draft', 'Returned'].includes(statusOf(bst, d.id)));
   // Counted like the Actuals tab: a line item summed across the role's departments
@@ -84,32 +70,6 @@ export function BudgetIntel() {
   });
   const overLines = overNames.length;
   const overText = (who: string) => (overLines ? `${overLines} ${overLines === 1 ? 'line item' : 'line items'} ${who} ${overLines === 1 ? 'is' : 'are'} already over budget` : `No line item ${who} is over budget yet`);
-
-  const kpis: Kpi[] = [
-    { label: 'Budget 2026-27', icon: 'wallet', value: cr(total), meta: `${MONTHS_LEFT} months left` },
-    { label: 'Spent', icon: 'check', value: cr(spent), meta: `${pc((spent / total) * 100)} of budget`, ring: (spent / total) * 100 },
-    { label: 'Committed', icon: 'file', value: cr(committed), meta: 'orders placed, not yet paid' },
-    { label: 'Forecast at 31 Mar', icon: 'trend-up', to: '/admin/budget?tab=forecast', value: cr(forecast), meta: forecast > total ? `${cr(forecast - total)} over` : 'within budget', metaTone: forecast > total ? 'danger' : 'success', tone: forecast > total ? 'warning' : undefined },
-  ];
-  const brief: BriefItem[] = [
-    {
-      title: `${over.length} budget heads will overrun by ${cr(overBy)} at today’s pace`,
-      line: `${over.map((h) => h.head).join(', ')}. ${room >= overBy ? `Under-used heads have ${cr(room)} to spare, which covers it.` : `KAI found ${cr(room)} in under-used heads; holding large lab orders until April covers the rest, so the year ends within budget.`}`,
-      tone: 'danger',
-      cta: { label: 'See KAI’s forecast', to: '/admin/budget?tab=forecast' },
-    },
-    {
-      title: `Capital heads are ${pc(capUsed * 100)} spent or ordered, with ${MONTHS_LEFT} months left`,
-      line: 'Labs and equipment orders are running ahead of plan. Holding orders above ₹5 lakh until April keeps the year within budget.',
-      tone: 'warning',
-      cta: { label: 'See lab spend', to: '/admin/budget?tab=actuals&line=Lab%20equipment' },
-    },
-    {
-      title: `Research matching funds are ${pc((H[5].spent / H[5].budget) * 100)} used`,
-      line: 'Three grant decisions slipped to next year. This money can move without hurting any approved project.',
-      cta: manages ? { label: 'See it in the plan', onClick: () => setPlanOpen(true) } : { label: 'See research lines', to: '/admin/budget?tab=actuals&line=Matching%20funds' },
-    },
-  ];
 
   const hodSteps = [
     { title: notSent.length ? `Submit your 2027-28 proposal · ${notSent.length} ${notSent.length === 1 ? 'department' : 'departments'} not sent` : 'Your 2027-28 proposals are submitted', detail: 'KAI can fill each line from this year’s budget. Change what is different next year, then submit to the Dean.', owner: 'You', due: '15 Jan', cta: notSent.length ? 'Open Budget Planning' : 'See where they are', to: '/admin/budget?tab=planning' },
@@ -127,29 +87,12 @@ export function BudgetIntel() {
       <PageHeader title="Budgeting" subtitle={`${scopeLabel(role.key)} · this year’s spend, next year’s plan and KAI’s forecast`} kaiLine={false} />
       <ScopeChips extra={<Badge tone="neutral">Sample figures</Badge>} />
       {tabItems.length > 1 && <IntelTabs items={tabItems} value={tab} onChange={setTab} label="Budget sections" />}
-      {tab === 'forecast' && <ForecastTab />}
       {tab === 'planning' && <PlanningTab />}
       {tab === 'actuals' && <ActualsTab />}
       {tab === 'bva' && <BvaTab />}
-      {tab === 'overview' && (
+      {tab === 'forecast' && (
         <>
-      <KpiCards items={kpis} label="Budget key figures" className={`${s.kpis} ${s.kpiHi}`} />
-      <KaiBrief items={brief} drawer={drawer} title="Summary" note="From the finance ledger, purchase orders and last year’s spending pattern" />
-      <Card>
-        <CardHeader title="2027-28 budget planning at a glance" link={{ label: 'Open Budget Planning', to: '/admin/budget?tab=planning' }} />
-        <div className={b.pipe}>
-          {pipeline.map((p) => (
-            <div key={p.st} className={`${b.pipeStep} ${p.n ? '' : b.pipeEmpty}`}>
-              <span className="numeric-md tabular">{p.n}</span>
-              <span className="body-sm text-secondary">{STAGE[p.st]}</span>
-            </div>
-          ))}
-        </div>
-        <p className="body-sm text-secondary">
-          HODs submit by 15 Jan · Deans review by 22 Jan · Finance closes 5 Feb · Vice-Chancellor signs off 28 Feb.{' '}
-          {waiting.length ? <strong className="text-primary">{`${waiting.length} ${waiting.length === 1 ? 'department is' : 'departments are'} waiting for you.`}</strong> : null}
-        </p>
-      </Card>
+      <ForecastTab />
       <ActionPlan
         drawer={drawer}
         basis={`Forecast ${cr(forecast)} against ${cr(total)}: ${forecast > total ? 'these steps bring 2026-27 back within budget' : 'these steps keep 2026-27 within budget'} and keep 2027-28 on time.`}

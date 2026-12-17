@@ -4,7 +4,7 @@ import { SUPPORT, fmtN, awaitingMe, briefFor, recById, viewFor, decisionFor, get
 import type { AdminRole } from '@/screens/admin/adminRole';
 import { approvesForOthers, briefFocus, inFocus } from '@/screens/admin/roleAccess';
 import { actorFor, budgetNow, canAct, statusOf } from '@/screens/admin/intel/budget/budgetStore';
-import { scopeDepts } from '@/screens/admin/intel/budget/budgetKit';
+import { scopeDepts, scopedAlerts } from '@/screens/admin/intel/budget/budgetKit';
 import { GOALS, applyBriefPrefs, loadBriefPrefs } from '@/data/student/briefPrefs';
 import { applyBriefPrefs as applyFacultyBriefPrefs, loadFacultyBriefPrefs } from '@/data/faculty/briefPrefs';
 
@@ -310,6 +310,8 @@ export function adminHome(role: AdminRole): HomeModel {
   (PERSONA_CARDS[role.key] ?? []).forEach((c) => cards.push(c));
   const bc = budgetCard(role.key);
   if (bc) cards.push(bc);
+  const ac = alertCard(role.key);
+  if (ac) cards.push(ac);
   briefFor(st, role.id).filter((r) => inFocus(role.key, r.rec.category)).forEach((r, i) => {
     if (approvals.some((d) => d.recId === r.rec.id)) return;
     const m = REC_CARD[r.rec.id] ?? { icon: 'idea' as IconName, tone: 'info' as CardTone, title: 'Review recommendation', cta: 'Open' };
@@ -329,6 +331,18 @@ export function adminHome(role: AdminRole): HomeModel {
     includeOptions: [],
     suggestions: PERSONA_ASK[role.key] ?? ['Which requests are past SLA?', 'What is overdue in fees?'],
   };
+}
+
+/** KAI's spend alerts: Finance checks the payments, the HOD answers for their departments. */
+function alertCard(roleKey: string): HomeCard | null {
+  if (roleKey !== 'finance' && roleKey !== 'dept') return null;
+  const st = budgetNow();
+  const open = scopedAlerts(roleKey).filter((a) => (roleKey === 'dept' ? st.alerts[a.id]?.state !== 'replied' : !st.alerts[a.id] || ['asked', 'replied'].includes(st.alerts[a.id].state)));
+  if (!open.length) return null;
+  const n = open.length === 1 ? '1 payment' : `${open.length} payments`;
+  return roleKey === 'finance'
+    ? { id: 'budget-alerts', icon: 'alert', tone: 'warning', title: `KAI flagged ${n} to check`, line: ((x) => x.charAt(0).toUpperCase() + x.slice(1))(open.map((a) => a.kind.toLowerCase()).filter((x, i, xs) => xs.indexOf(x) === i).join(', ')), cta: 'Check them', to: '/admin/budget?tab=actuals', urgency: 92 }
+    : { id: 'budget-alerts', icon: 'alert', tone: 'warning', title: `Finance may ask about ${n} in your departments`, line: open.map((a) => a.title).slice(0, 1).join(''), cta: 'Answer', to: '/admin/budget?tab=actuals', urgency: 88 };
 }
 
 /** The 2027-28 budget step waiting for this role, counted live from the budget cycle (none for the Chairman: his own card covers it). */

@@ -219,7 +219,7 @@ export const SCHOOLS = STRUCTURE.flatMap((i) => i.schools.map((s) => ({ id: s.id
 export const REVENUE27: Record<string, number> = { ku: 64.1, ksd: 9.9, kol: 6.9 };
 
 /* ── ERP transactions (2026-27), per department line ── */
-export type Txn = { id: string; date: string; deptId: string; lineKey: string; voucher: string; text: string; vendor: string; amount: number; source: 'Tally' | 'Oracle' | 'Business Central' };
+export type Txn = { id: string; date: string; deptId: string; lineKey: string; voucher: string; text: string; vendor: string; amount: number; source: 'Tally' | 'Oracle' | 'Business Central'; /** a KAI spend alert id */ flag?: string };
 /** Vendors and descriptions per line item; `lab` ones only for lab departments, `ai` ones only for the School of Computing. */
 type V = { v: string; t: string; lab?: boolean; ai?: boolean };
 const VENDORS: Record<string, V[]> = {
@@ -287,6 +287,90 @@ export function transactions(): Txn[] {
       });
     });
   }
+  // KAI's spend alerts: their payments sit inside the line's spend, so every total stays the same
+  for (const al of SPEND_ALERTS) {
+    const l = LINES.find((x) => x.key === al.lineKey)!;
+    const own = out.filter((x) => x.lineKey === al.lineKey);
+    const flagged = al.payments.map((p, i) => ({ id: `${al.id}-${i}`, date: p.date, deptId: l.deptId, lineKey: l.key, voucher: p.voucher, text: p.text, vendor: p.vendor, amount: p.amount, source: SOURCE[l.head], flag: al.id }));
+    const k = (l.actual26 - flagged.reduce((n, x) => n + x.amount, 0)) / own.reduce((n, x) => n + x.amount, 0);
+    own.forEach((x) => (x.amount *= k));
+    out.push(...flagged);
+  }
+  out.sort((a, b) => MONTHS.indexOf(a.date.split(' ')[1]) - MONTHS.indexOf(b.date.split(' ')[1]) || parseInt(a.date) - parseInt(b.date));
   txnCache = out;
   return out;
 }
+
+/* ── KAI spend alerts: payments in the ERP that look wrong (SAMPLE) ── */
+export type AlertKind = 'Possible duplicate' | 'Split order' | 'Above usual price' | 'No purchase order';
+export type SpendAlert = {
+  id: string;
+  kind: AlertKind;
+  lineKey: string;
+  deptId: string;
+  title: string;
+  why: string;
+  /** ₹ Cr KAI thinks may be wrong */
+  atRisk: number;
+  payments: { date: string; voucher: string; text: string; vendor: string; amount: number }[];
+};
+const L = 0.01; // ₹1 lakh in ₹ Cr
+export const SPEND_ALERTS: SpendAlert[] = [
+  {
+    id: 'al1',
+    kind: 'Possible duplicate',
+    lineKey: 'cse:comp',
+    deptId: 'cse',
+    title: 'Dell India paid twice for the same invoice',
+    why: 'Same vendor, same amount (₹4.82 lakh) and the same invoice number DI-7741, paid 3 days apart under two vouchers.',
+    atRisk: 4.82 * L,
+    payments: [
+      { date: '11 Nov 2026', voucher: 'PO-2714', text: 'Desktops for labs and staff · invoice DI-7741', vendor: 'Dell India', amount: 4.82 * L },
+      { date: '14 Nov 2026', voucher: 'PO-2731', text: 'Desktops for labs and staff · invoice DI-7741', vendor: 'Dell India', amount: 4.82 * L },
+    ],
+  },
+  {
+    id: 'al2',
+    kind: 'Above usual price',
+    lineKey: 'aiml:comp',
+    deptId: 'aiml',
+    title: 'GPU workstations bought at ₹6.90 lakh each, against ₹5.10 lakh paid in August',
+    why: 'Same model from NVIDIA Partners. Computer Science paid ₹5.10 lakh each in August. 2 units, so about ₹3.60 lakh more than needed.',
+    atRisk: 3.6 * L,
+    payments: [{ date: '2 Dec 2026', voucher: 'PO-2802', text: 'GPU workstations, 2 units at ₹6.90 lakh', vendor: 'NVIDIA Partners', amount: 13.8 * L }],
+  },
+  {
+    id: 'al3',
+    kind: 'Split order',
+    lineKey: 'ece:labeq',
+    deptId: 'ece',
+    title: '3 orders to Keysight India in 9 days, each just under ₹5 lakh',
+    why: 'Together ₹14.20 lakh, which needs the Dean’s approval and three quotes. Each order was kept below the ₹5 lakh limit.',
+    atRisk: 14.2 * L,
+    payments: [
+      { date: '18 Nov 2026', voucher: 'PO-2745', text: 'Oscilloscopes and signal generators, lot 1', vendor: 'Keysight India', amount: 4.6 * L },
+      { date: '22 Nov 2026', voucher: 'PO-2758', text: 'Oscilloscopes and signal generators, lot 2', vendor: 'Keysight India', amount: 4.9 * L },
+      { date: '27 Nov 2026', voucher: 'PO-2769', text: 'Oscilloscopes and signal generators, lot 3', vendor: 'Keysight India', amount: 4.7 * L },
+    ],
+  },
+  {
+    id: 'al4',
+    kind: 'Above usual price',
+    lineKey: 'admin:outr',
+    deptId: 'admin',
+    title: 'Shiksha.com lead package at ₹6.20 lakh, against ₹3.80 lakh paid by the School of Design',
+    why: 'Same package and lead count. The School of Design paid ₹3.80 lakh in October; this is 63% more.',
+    atRisk: 2.4 * L,
+    payments: [{ date: '6 Dec 2026', voucher: 'JV-2811', text: 'Lead listing package, 2027 intake', vendor: 'Shiksha.com', amount: 6.2 * L }],
+  },
+  {
+    id: 'al5',
+    kind: 'No purchase order',
+    lineKey: 'prod:maint',
+    deptId: 'prod',
+    title: 'New vendor paid ₹3.40 lakh with no purchase order',
+    why: 'Urban Decor Works was added as a vendor on 24 Nov and paid on 26 Nov by journal voucher, with no purchase order or quotes.',
+    atRisk: 3.4 * L,
+    payments: [{ date: '26 Nov 2026', voucher: 'JV-2779', text: 'Studio repairs and repainting', vendor: 'Urban Decor Works', amount: 3.4 * L }],
+  },
+];
