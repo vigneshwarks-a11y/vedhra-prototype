@@ -399,6 +399,32 @@ export function reopen(t: Ticket) {
   log(t, 'status', 'Reopened');
   emit();
 }
+/** Take a copy of a request's state; the returned function puts it back (Undo for the action kit) */
+export function checkpoint(t: Ticket) {
+  const c = t.c;
+  const m = metas[t.id];
+  return () => {
+    updateCase(t, () => c);
+    metas[t.id] = m;
+    emit();
+  };
+}
+/** Raise to Urgent and tell the team lead (past-SLA requests) */
+export function escalate(t: Ticket) {
+  if (t.meta.priority !== 'Urgent') {
+    log(t, 'priority', `Priority ${t.meta.priority} → Urgent`);
+    setMeta(t, { priority: 'Urgent' });
+  }
+  log(t, 'status', `Escalated to the ${t.team.name} lead (past SLA)`);
+  emit();
+}
+/** Close a request as resolved, with no message to the requester */
+export function closeResolved(t: Ticket) {
+  const time = clockNow();
+  updateCase(t, (c) => ({ ...c, status: 'resolved', res: { state: 'staff', team: t.portalTeam, at: `Today, ${time}` }, thread: [...c.thread, ev(t, 'ok', '', `Closed by ${teamLabel(t)} · resolved`)] }) as AnyCase);
+  log(t, 'status', 'Closed as resolved');
+  emit();
+}
 /** Prototype: the requester answers (as if from their portal) */
 export function simulateRequesterReply(t: Ticket) {
   updateCase(t, (c) => ({

@@ -1,5 +1,5 @@
 import { Pager, usePaged } from '@/components/Pager';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Overview } from './Overview';
 import { DecisionsPanel } from '@/screens/admin/brief/Decisions';
@@ -7,7 +7,12 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Input, PageHeader, SelectField, Tabs, Toast } from '@/components/controls';
 import { ADMIN_TEAMS, PRIORITIES, type Priority } from '@/data/admin/serviceDesk.sample';
-import { assign, isMine, markViewed, needsAttention, ownerName, setPriority, sla, useDesk, ME, type Ticket } from './store';
+import { ActionBar } from '@/screens/admin/kit/ActionBar';
+import { RowActions, RowActionPanel, useRowActions } from '@/screens/admin/kit/RowActions';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { withEffects } from '@/screens/admin/academics/nextSteps';
+import { applyDesk, deskActions } from './deskActions';
+import { isMine, markViewed, needsAttention, ownerName, sla, useDesk, type Ticket } from './store';
 import { Badge } from '@/components/primitives';
 import { Owner, Prio, Sla, StatusBadge, cx, displayStatus } from './parts';
 import { TicketDetail } from './TicketDetail';
@@ -79,6 +84,8 @@ export function RequestCenter() {
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [fopen, setFopen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const host = withEffects(useActionHost(), applyDesk);
+  const ctl = useRowActions(host);
   const shown = useMemo(() => applyFilters(list, f), [list, f]);
   const paged = usePaged(shown, [f]);
   const sel = requestId ? list.find((t) => t.id === requestId) : undefined;
@@ -160,31 +167,9 @@ export function RequestCenter() {
           <span>↑ ↓ to browse</span>
         </div>
       )}
-      {checked.size > 0 && (
-        <div className={s.bulk}>
-          <span className="label-md">{checked.size} selected</span>
-          <Button size="sm" icon="user" onClick={() => bulk((t) => assign(t, ME), 'assigned to you')}>
-            Assign to me
-          </Button>
-          <SelectField label="Set priority" size="sm" value={'' as Priority} onChange={(v) => v && bulk((t) => setPriority(t, v), `set to ${v} priority`)}>
-            <option value="">Set priority…</option>
-            {PRIORITIES.map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-          </SelectField>
-          <button type="button" className={s.linkBtn} onClick={() => setChecked(new Set())}>
-            Clear selection
-          </button>
-        </div>
-      )}
+      {!inSplit && checked.size > 0 && <ActionBar count={checked.size} actions={deskActions(list.filter((t) => checked.has(t.id)))} onClear={() => setChecked(new Set())} host={host} />}
     </>
   );
-  const bulk = (fn: (t: Ticket) => void, what: string) => {
-    const ts = list.filter((t) => checked.has(t.id));
-    ts.forEach(fn);
-    setChecked(new Set());
-    setToast(`${ts.length} request${ts.length === 1 ? '' : 's'} ${what}`);
-  };
   const toggle = (id: string, on: boolean) =>
     setChecked((c) => {
       const n = new Set(c);
@@ -268,7 +253,7 @@ export function RequestCenter() {
                     <col style={{ width: 108 }} />
                     <col style={{ width: 132 }} />
                     <col style={{ width: 136 }} />
-                    <col style={{ width: 64 }} />
+                    <col style={{ width: 88 }} />
                   </colgroup>
                   <thead>
                     <tr>
@@ -303,51 +288,51 @@ export function RequestCenter() {
                       </tr>
                     )}
                     {paged.rows.map((t) => (
-                      <tr key={t.id} className={s.tr} onClick={() => open(t)}>
-                        <td className={s.cb} onClick={(e) => e.stopPropagation()}>
-                          <input type="checkbox" className={s.cbx} aria-label={`Select ${t.id}`} checked={checked.has(t.id)} onChange={(e) => toggle(t.id, e.target.checked)} />
-                        </td>
-                        <td className={s.cell}>
-                          <a
-                            href={`#/admin/requests/${t.id}`}
-                            className={s.reqTitle}
-                            style={{ color: 'inherit', textDecoration: 'none' }}
-                            title={t.c.title}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              open(t);
-                            }}
-                          >
-                            {t.c.title}
-                          </a>
-                        </td>
-                        <td className={cx('body-sm', s.cell)} title={`${t.req.name} · ${t.portal === 'faculty' ? 'Faculty' : 'Student'}`}>
-                          {t.req.name}
-                        </td>
-                        <td className={cx('body-sm', s.cell)}>{t.team.name}</td>
-                        <td className={s.cell}>{t.meta.priority === 'Urgent' || t.meta.priority === 'High' ? <Prio p={t.meta.priority} /> : <span className="text-tertiary">—</span>}</td>
-                        <td className={cx('body-sm text-secondary', s.cell)}>{agoText(t)}</td>
-                        <td className={s.cell}>
-                          <StatusBadge stage={t.stage} />
-                        </td>
-                        <td className={s.cell}>
-                          {t.meta.owner ? (
-                            <Owner t={t} />
-                          ) : (
-                            <span className={cx('body-sm', s.unOwner)}>
-                              <Badge tone="neutral">Unassigned</Badge>
-                            </span>
-                          )}
-                        </td>
-                        <td className={s.cell}>{t.open || sla(t).k !== 'none' ? <Sla t={t} /> : <span className="text-tertiary">—</span>}</td>
-                        <td className={s.actionCell}>
-                          <span className={s.viewLink}>
-                            <Icon name="eye" size={16} />
-                            View
-                          </span>
-                        </td>
-                      </tr>
+                      <Fragment key={t.id}>
+                        <tr className={s.tr} onClick={() => open(t)}>
+                          <td className={s.cb} onClick={(e) => e.stopPropagation()}>
+                            <input type="checkbox" className={s.cbx} aria-label={`Select ${t.id}`} checked={checked.has(t.id)} onChange={(e) => toggle(t.id, e.target.checked)} />
+                          </td>
+                          <td className={s.cell}>
+                            <a
+                              href={`#/admin/requests/${t.id}`}
+                              className={s.reqTitle}
+                              style={{ color: 'inherit', textDecoration: 'none' }}
+                              title={t.c.title}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                open(t);
+                              }}
+                            >
+                              {t.c.title}
+                            </a>
+                          </td>
+                          <td className={cx('body-sm', s.cell)} title={`${t.req.name} · ${t.portal === 'faculty' ? 'Faculty' : 'Student'}`}>
+                            {t.req.name}
+                          </td>
+                          <td className={cx('body-sm', s.cell)}>{t.team.name}</td>
+                          <td className={s.cell}>{t.meta.priority === 'Urgent' || t.meta.priority === 'High' ? <Prio p={t.meta.priority} /> : <span className="text-tertiary">—</span>}</td>
+                          <td className={cx('body-sm text-secondary', s.cell)}>{agoText(t)}</td>
+                          <td className={s.cell}>
+                            <StatusBadge stage={t.stage} />
+                          </td>
+                          <td className={s.cell}>
+                            {t.meta.owner ? (
+                              <Owner t={t} />
+                            ) : (
+                              <span className={cx('body-sm', s.unOwner)}>
+                                <Badge tone="neutral">Unassigned</Badge>
+                              </span>
+                            )}
+                          </td>
+                          <td className={s.cell}>{t.open || sla(t).k !== 'none' ? <Sla t={t} /> : <span className="text-tertiary">—</span>}</td>
+                          <td className={s.actionCell}>
+                            <RowActions rowId={t.id} label={t.id} ctl={ctl} onView={() => open(t)} actions={deskActions([t])} />
+                          </td>
+                        </tr>
+                        <RowActionPanel rowId={t.id} colSpan={10} ctl={ctl} />
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
@@ -357,6 +342,7 @@ export function RequestCenter() {
           )}
         </>
       )}
+      {host.toast}
       {toast && <Toast tone="success" message={toast} onClose={() => setToast(null)} />}
     </div>
   );

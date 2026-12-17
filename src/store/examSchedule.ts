@@ -104,3 +104,26 @@ export function publishCycle(cycle: string) {
   });
   set(next);
 }
+
+/** Mark every draft part as changed since it was built (a rule or template changed) */
+export function markDraftsEdited() {
+  const next = { ...state };
+  Object.keys(next).forEach((k) => {
+    if (next[k].state === 'draft' && !next[k].edited) next[k] = { ...next[k], edited: true };
+  });
+  set(next);
+}
+
+/** Replace one room's invigilator on an exam. The caller picks someone free in that slot. */
+export function setInvigilator(cycle: string, examId: string, roomIdx: number, name: string): boolean {
+  const part = examById(examId)?.level;
+  if (!part) return false;
+  const p = state[partKey(cycle, part)];
+  const pl = p.placements[examId];
+  if (!pl || !pl.rooms[roomIdx]) return false;
+  const taken = Object.entries(allPlacements(cycle)).some(([id, x]) => x.day === pl.day && x.slot === pl.slot && x.invigilators.some((f, i) => f === name && !(id === examId && i === roomIdx)));
+  if (taken) return false;
+  const invigilators = pl.invigilators.map((f, i) => (i === roomIdx ? name : f));
+  patch(cycle, part, (x) => ({ ...x, placements: { ...x.placements, [examId]: { ...pl, invigilators } }, edited: true }));
+  return true;
+}

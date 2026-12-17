@@ -35,6 +35,8 @@ const ACTION_TONE: Record<string, BadgeTone> = {
   Approve: 'success',
   Reject: 'danger',
   Undo: 'warning',
+  Forwarded: 'info',
+  Delegated: 'info',
   'Mark done': 'info',
   'Auto-closed': 'info',
   'Requester replied': 'warning',
@@ -86,7 +88,7 @@ export function AuditLog() {
           action: e.action,
           recordId: '',
           title: e.title,
-          detail: e.text ?? `${e.count} ${e.noun ?? ''}${e.channel ? ` · ${e.channel}` : ''}${e.approval ? ` · for approval to ${e.approval}` : ''}`.trim(),
+          detail: `${e.text ?? `${e.count} ${e.noun ?? ''}${e.channel ? ` · ${e.channel}` : ''}`.trim()}${e.approval ? ` · sent for approval to ${e.approval}` : ''}`,
         })),
         ...audit.map((e) => ({ at: e.at, by: e.by, area: e.area, action: e.action, detail: e.detail, ...splitRecord(e.record) })),
         ...list.flatMap((tk) =>
@@ -108,7 +110,7 @@ export function AuditLog() {
     ];
   }, [rows]);
 
-  const areas = useMemo(() => [...new Set(rows.map((r) => r.area))].sort(), [rows]);
+  const areas = useMemo(() => [...new Set([...rows.map((r) => r.area), 'Actions'])].sort(), [rows]);
   const actions = useMemo(() => [...new Set(rows.map((r) => r.action))].sort(), [rows]);
 
   const term = q.trim().toLowerCase();
