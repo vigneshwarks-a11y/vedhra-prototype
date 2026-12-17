@@ -1,0 +1,276 @@
+/* F13 KAI Settings (Figma 102:14491). The shell content area provides padding 32; gap 12 throughout. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--space-12);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* Toggle row: text left, switch right */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.permRow {
+  padding: var(--space-8) 0;
+}
+.rowText {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.rowLocked .rowTitle {
+  color: var(--text-tertiary);
+}
+
+/* KAI can use / Never shared */
+.lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+}
+.listBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-12);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+}
+.listBox > * {
+  transition: opacity 120ms ease;
+}
+.listBoxOff > :not(.offNote) {
+  opacity: 0.55;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.listItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+.listIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: var(--space-2);
+}
+.iconYes {
+  color: var(--text-success);
+}
+.iconNo {
+  color: var(--text-danger);
+}
+.offNote {
+  margin-top: var(--space-2);
+}
+
+/* Memory */
+.memoryList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.memoryItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.memoryText {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.forget {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-6)) calc(-1 * var(--space-4)) 0;
+  border-radius: var(--radius-sm);
+  color: var(--icon-secondary);
+}
+.forget:hover {
+  background: var(--bg-muted);
+  color: var(--icon-primary);
+}
+.forget:active {
+  background: var(--bg-subtle);
+}
+.memoryEmpty {
+  padding: var(--space-12);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+}
+.memoryFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+/* Writing style: full-width segmented control (Figma: bg/subtle track, 2 padding, equal segments) */
+.styleSeg {
+  display: flex;
+  width: 100%;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--bg-subtle);
+}
+.styleSeg > * {
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .lists {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Figma spaces title, subtitle and content 12 apart (PageHeader default is 4) */
+.header > header > div {
+  gap: var(--space-12);
+}
+
+.switchWrap {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* AI settings tabs: Where AI appears · KAI activity log · Usage & policy */
+.stack { display: flex; flex-direction: column; gap: var(--space-12); }
+.featureList { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.featureList > li { border-top: 1px solid var(--border-subtle); }
+.lockIcon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: var(--radius-md); background: var(--bg-muted); color: var(--icon-secondary); }
+.logWrap { overflow-x: auto; }
+.barList { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.barRow { display: grid; grid-template-columns: 160px minmax(0, 1fr) 40px; align-items: center; gap: var(--space-12); }
+.barRow > span:last-child { text-align: right; }
+.card p { margin: 0; }
+@media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.nowrap { white-space: nowrap; }
+
+/* Read-only note (Connectors, Usage & policy) */
+.readOnly {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
+  color: var(--icon-secondary);
+}
+.readOnly > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.cardHeadRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.cardHeadRow h2 {
+  margin: 0;
+}
+
+/* Connectors */
+.connList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.connRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.connRow:first-child {
+  border-top: 0;
+}
+.connMark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font: var(--type-label-md);
+}
+.connName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+}
+.connOrder {
+  display: inline-flex;
+  gap: var(--space-4);
+}
+.connDetails {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: var(--space-8) var(--space-12);
+  margin: 0;
+}
+.connDetails dd {
+  margin: 0;
+}
+.watchList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.watchRow { display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-10, 10px) 0; }
+.watchRow + .watchRow { border-top: 1px solid var(--border-subtle); }
+.watchText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }

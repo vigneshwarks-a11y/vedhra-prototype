@@ -1,0 +1,13 @@
+/* Schedule a class with KAI (Timetable side panel) */
+.title { display: flex; align-items: center; gap: var(--space-8); }
+.titleText { display: flex; flex-direction: column; }
+.mark { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--bg-brand); color: var(--icon-inverse); flex-shrink: 0; }
+.step { display: flex; flex-direction: column; gap: var(--space-8); }
+.step h3 { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-6); padding: var(--space-6) var(--space-12); border: 1px solid transparent; border-radius: var(--radius-full); background: var(--bg-ai-subtle); color: var(--text-primary); cursor: pointer; }
+.chip svg { color: var(--text-ai); }
+.chip:hover { background: var(--bg-ai); }
+.chipOn, .chipOn:hover { background: var(--bg-ai); border-color: var(--border-ai); color: var(--text-ai); }
+.foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-8); }
+.foot > span { flex: 1; min-width: 0; }

@@ -1,0 +1,30 @@
+/* Student system states (DESIGN §12, S24.1–S24.6) */
+.grow { flex: 1; min-width: 0; }
+.grow p { margin: 0; }
+.link { padding: 0; border: 0; background: none; cursor: pointer; }
+.row { display: flex; gap: var(--space-8); }
+
+.skeletonPage { display: flex; flex-direction: column; gap: var(--space-12); }
+.sk { display: block; border-radius: var(--radius-sm); background: var(--bg-muted); }
+.skStrip { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.skCell { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); }
+.skCell + .skCell { border-left: 1px solid var(--border-subtle); }
+.skCols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-12); }
+.skCard { display: flex; flex-direction: column; gap: var(--space-16); min-height: 220px; padding: var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-32) var(--space-16); text-align: center; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.empty h1, .empty p { margin: 0; max-width: 420px; }
+.emptyTile { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin-bottom: var(--space-4); border-radius: var(--radius-lg); background: var(--bg-info); color: var(--icon-brand); }
+
+.error { display: flex; align-items: flex-start; gap: var(--space-12); margin-bottom: var(--space-12); padding: var(--space-16); border: 1px solid var(--status-danger); border-radius: var(--radius-lg); background: var(--bg-danger); }
+.error > svg { color: var(--status-danger); margin-top: 2px; flex-shrink: 0; }
+.faded { opacity: 0.5; pointer-events: none; }
+
+.offline, .kaiOff { display: flex; align-items: center; gap: var(--space-8); margin-bottom: var(--space-12); padding: var(--space-8) var(--space-12) var(--space-8) var(--space-16); border-radius: var(--radius-lg); }
+.offline p, .kaiOff p { flex: 1; margin: 0; }
+.offline { background: var(--bg-warning); }
+.offline > svg { color: var(--status-warning); }
+.kaiOff { background: var(--bg-subtle); border: 1px solid var(--border-default); }
+.kaiOff > svg { color: var(--icon-secondary); }
+.kaiDim [data-kai-area] { opacity: 0.4; pointer-events: none; }
+:global(body[data-kai-off]) [data-kai-launcher] { display: none; }

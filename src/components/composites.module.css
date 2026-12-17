@@ -1,0 +1,298 @@
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.textLink {
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.textLink:hover {
+  text-decoration: underline;
+}
+
+.aiIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-ai);
+}
+
+/* ── Card ── */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--layout-card-padding);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.cardTitle {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+/* ── Summary strip ── one bordered strip, cells separated by 1px border/subtle */
+.statStrip {
+  display: flex;
+  margin: 0;
+  /* Plain white strip with hairlines (Cloudflare style, Dec 2026) */
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.statCell {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-16);
+}
+.statCell + .statCell {
+  border-left: 1px solid var(--border-default);
+}
+.statValueWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+/* ── KAI note ── */
+.kaiNote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  background: var(--bg-ai-subtle);
+  border-radius: var(--radius-md);
+}
+.kaiNoteIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: var(--space-2);
+  color: var(--text-ai);
+}
+.kaiNoteText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.kaiNoteActions {
+  display: flex;
+  gap: var(--space-8);
+  align-self: center;
+  flex-shrink: 0;
+}
+
+/* ── KAI Insight ── */
+.kaiInsight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--bg-ai-subtle);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.kaiInsightMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.kaiInsightActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+/* A plain (non-KAI) main action: brand outline on white, so it still leads the softer dismiss on the AI tint */
+.kaiInsight .kaiInsightActions .kaiInsightPlain {
+  background: var(--bg-surface);
+  border-color: var(--border-brand);
+}
+.kaiInsight .kaiInsightActions .kaiInsightPlain:hover {
+  background: var(--bg-info);
+}
+/* "KAI is working" line that replaces the actions while a draft is being made */
+.kaiWorkingLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 32px;
+  color: var(--text-ai);
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border-ai);
+  border-top-color: var(--text-ai);
+  border-radius: var(--radius-full);
+  animation: kai-spin 800ms linear infinite;
+}
+@keyframes kai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+/* ── Attention Row ── first row no top padding, last row no divider */
+.attentionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.attentionRow:first-child {
+  padding-top: 0;
+}
+.attentionRow:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--icon-primary);
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── Schedule Item ── */
+.scheduleItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+.scheduleTime {
+  width: 48px;
+  flex-shrink: 0;
+}
+.scheduleBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-12);
+  border-left: 2px solid var(--border-default);
+}
+.scheduleBodyNow {
+  border-left-color: var(--status-info);
+}
+.scheduleTitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  max-width: 100%;
+}
+.kaiPrep {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--bg-ai);
+  color: var(--text-ai);
+}
+
+/* ── Action bar ── */
+.actionBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.actionBarSummary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* ── Alert (93:11446) ── */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+}
+.alertIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.alertText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.alert_danger { background: var(--bg-danger); }
+.alert_danger .alertIcon, .alert_danger .alertTitle { color: var(--text-danger); }
+.alert_warning { background: var(--bg-warning); }
+.alert_warning .alertIcon, .alert_warning .alertTitle { color: var(--text-warning); }
+.alert_success { background: var(--bg-success); }
+.alert_success .alertIcon, .alert_success .alertTitle { color: var(--text-success); }
+.alert_info { background: var(--bg-info); }
+.alert_info .alertIcon, .alert_info .alertTitle { color: var(--text-brand); }
+
+/* StatStrip metaInline: value and meta on one baseline */
+.statStripInline .statCell {
+  padding: var(--space-12) var(--space-16);
+}
+.statStripInline .statValueWrap {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-8);
+  white-space: nowrap;
+}
+
+/* Text-light pass: sources sit behind an info icon; insight bodies stop at two lines (full text on hover) */
+.inlineTip { margin-left: var(--space-4); vertical-align: middle; }
+.inlineTip button { width: 18px; height: 18px; }
+.clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Cloudflare card style (Dec 2026): a card that opens with its header gets a grey title strip */
+.card > .cardHeader:first-child { margin: calc(var(--layout-card-padding) * -1) calc(var(--layout-card-padding) * -1) 0; padding: 10px var(--layout-card-padding); background: var(--neutral-25); border-bottom: 1px solid var(--neutral-100); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.card > .cardHeader:first-child .cardTitle { font: 500 14px/20px var(--font-sans); letter-spacing: 0; color: var(--neutral-700); }

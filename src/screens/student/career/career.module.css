@@ -1,0 +1,103 @@
+/* S09 Career Prep · S10 Internships · S11 Placements (shared by the three career screens) */
+.page { display: flex; flex-direction: column; gap: var(--space-12); }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-12); align-items: start; }
+.columnsWide { grid-template-columns: minmax(0, 1fr) 360px; }
+.columnsResume { grid-template-columns: minmax(0, 1fr) 400px; }
+@media (max-width: 1199px) { .columns, .columnsWide, .columnsResume { grid-template-columns: minmax(0, 1fr); } }
+.left, .right { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.textBtn { padding: 0; border: 0; background: none; cursor: pointer; text-align: left; align-self: flex-start; }
+.textBtn:hover { text-decoration: underline; }
+.iconBtn { display: inline-flex; align-items: center; gap: var(--space-4); }
+
+/* Feed post (S09) */
+.post { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.postHead { display: flex; align-items: center; gap: var(--space-12); }
+.postText { margin: 0; }
+.postFoot { display: flex; align-items: center; gap: var(--space-16); }
+.postFoot > :first-child { margin-right: auto; }
+.saved { color: var(--text-brand); }
+
+/* Rows with a tile */
+.rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; border-bottom: 1px solid var(--border-subtle); }
+.rowBtn { width: 100%; border-left: 0; border-right: 0; border-top: 0; background: none; text-align: left; cursor: pointer; }
+.rowBtn:hover .label-md, .rowBtn:hover { background: var(--bg-subtle); }
+.tile { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--icon-primary); }
+.kv { display: flex; justify-content: space-between; gap: var(--space-12); }
+.kv dd { margin: 0; text-align: right; }
+.kvList { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; }
+.eventList { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.eventList li { display: flex; justify-content: space-between; gap: var(--space-12); }
+.eventList li > :last-child { white-space: nowrap; }
+
+/* KAI strip */
+.note { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
+.note > svg { color: var(--text-ai); flex-shrink: 0; }
+.note p { flex: 1; margin: 0; }
+
+/* Opportunity card (Figma 170:361) */
+.opp { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.oppInit { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: var(--radius-md); background: var(--bg-info); color: var(--text-brand); }
+.oppTitle { display: flex; align-items: center; gap: var(--space-8); }
+.reason { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--text-ai); }
+.oppList { display: flex; flex-direction: column; gap: var(--space-12); }
+
+/* Résumé (S09.1) */
+.paper { padding: var(--space-32); }
+.paper h2, .paper p { margin: 0; }
+.paperWithTools { position: relative; }
+.paperTools { position: absolute; top: var(--space-16); right: var(--space-16); }
+.resSection { display: flex; flex-direction: column; gap: var(--space-8); }
+.resSection > .caption-overline { padding-bottom: var(--space-8); border-bottom: 1px solid var(--border-subtle); }
+.resItem { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6) var(--space-8); border: 1px solid transparent; border-radius: var(--radius-sm); }
+.resItemHi { border-color: var(--border-ai); background: var(--bg-ai-subtle); }
+.resItemChanged { border-color: var(--status-success); background: var(--bg-success); }
+.sugg { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: 1px solid var(--border-ai); border-radius: var(--radius-md); }
+.sugg p { margin: 0; }
+.suggHead { display: flex; align-items: center; gap: var(--space-8); }
+.suggHead > svg { color: var(--text-ai); }
+.warnLine { display: flex; align-items: flex-start; gap: var(--space-4); }
+.btnRow { display: flex; gap: var(--space-8); flex-wrap: wrap; }
+.btnRow > * { flex: 1; }
+.editArea { min-height: 80px; width: 100%; }
+
+/* Internships */
+.progressMeta { display: flex; flex-direction: column; gap: var(--space-8); }
+.logDue { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12); border-radius: var(--radius-md); background: var(--bg-warning); }
+.logDone { background: var(--bg-success); }
+.req { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.req p { margin: 0; }
+.reqGap { border-color: var(--status-warning); background: var(--bg-warning); }
+.reqHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.reqList { display: flex; flex-direction: column; gap: var(--space-12); }
+.bigNum { display: flex; align-items: baseline; gap: var(--space-12); }
+.needsForm { display: flex; flex-direction: column; gap: var(--space-8); }
+.needsForm label { display: flex; flex-direction: column; gap: var(--space-4); }
+.needsForm textarea { min-height: 96px; }
+
+/* Placements */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); }
+.choice { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-20); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); text-align: left; cursor: pointer; }
+.choice p { margin: 0; }
+.choiceOn { border: 2px solid var(--border-focus); background: var(--bg-ai-subtle); padding: calc(var(--space-20) - 1px); }
+.checks { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.checks li { display: flex; align-items: center; gap: var(--space-8); }
+.checks li > svg { color: var(--status-success); flex-shrink: 0; }
+.prompt { display: flex; align-items: center; gap: var(--space-8); width: 100%; padding: var(--space-12); border: 0; border-radius: var(--radius-md); background: var(--bg-ai-subtle); text-align: left; cursor: pointer; color: var(--text-primary); }
+.prompt > span { flex: 1; }
+.prompt > svg { color: var(--text-link); flex-shrink: 0; }
+.prompt:hover { background: var(--bg-ai); }
+.confirmRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.confirmRow p { margin: 0; }
+.reasons { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+
+.oppActions { display: inline-flex; align-items: center; gap: var(--space-8); flex-shrink: 0; }
+
+/* Notifications: unread dot · icon · text · one aligned action */
+.notifHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.notifHead h2 { margin: 0; }
+.notifRow { gap: var(--space-12); }
+.dot { width: 8px; height: 8px; flex-shrink: 0; border-radius: 50%; background: transparent; }
+.dotOn { background: var(--bg-brand); }
+.notifAction { flex-shrink: 0; width: 96px; display: flex; justify-content: flex-end; }

@@ -1,0 +1,6 @@
+/* Info icon with a dark tooltip on hover or keyboard focus */
+.infoTip { position: relative; display: inline-flex; flex-shrink: 0; }
+.infoTipBtn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 0; border-radius: var(--radius-full); background: none; color: var(--icon-secondary); cursor: help; }
+.infoTipBtn:hover, .infoTipBtn:focus-visible { color: var(--icon-brand); background: var(--bg-info); }
+.infoTipText { position: absolute; top: calc(100% + 6px); left: 50%; z-index: 40; width: max-content; max-width: 320px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); background: var(--bg-inverse); color: var(--text-inverse); box-shadow: var(--elevation-overlay); text-align: left; white-space: normal; transform: translateX(-50%); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 120ms ease; }
+.infoTip:hover .infoTipText, .infoTipBtn:focus-visible + .infoTipText { opacity: 1; visibility: visible; }

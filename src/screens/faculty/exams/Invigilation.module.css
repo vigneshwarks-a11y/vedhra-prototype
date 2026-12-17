@@ -1,0 +1,48 @@
+/* Ken42 Exams › Invigilation: counts, then one duties card with Ahead / Past. */
+section.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.head h2 {
+  margin: 0;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+}
+.list > li:last-child {
+  padding-bottom: 0;
+}
+.list > li > div:nth-child(2) {
+  gap: var(--space-4);
+  align-items: stretch;
+}
+.past {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.past > li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+.pastRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-10, 10px) 0;
+}
+.pastText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

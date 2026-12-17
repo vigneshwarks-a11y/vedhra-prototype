@@ -1,0 +1,719 @@
+/* F01 Home: Teaching 85:6021 / 85:6568 · Setup 90:6686 / 90:7110 · Closure 90:7419 / 90:7831 */
+
+/* ── Header band ── */
+.headerBand {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* ── Layout ── */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.right {
+  width: 400px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.rightNarrow {
+  width: 380px;
+}
+
+.card {
+  gap: 0;
+}
+.cardGap {
+  gap: var(--space-8);
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding-bottom: var(--space-8);
+}
+.cardHeadFlush {
+  padding-bottom: 0;
+}
+.overlineRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.cardHeadText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.textLink {
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  color: var(--text-link);
+  text-decoration: none;
+}
+.textLink:hover,
+.plainLink:hover {
+  text-decoration: underline;
+}
+.plainLink {
+  border-radius: var(--radius-xs);
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Rows: divider between rows (last row none) */
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+.rows > li + li,
+.rowsRuled > li:first-child {
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Whole-row link with hover (Needs Attention, duties, updates) */
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: calc(var(--space-8) + var(--space-2)) var(--space-8);
+  margin: 0 calc(-1 * var(--space-8));
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+.linkRow:hover {
+  background: var(--bg-subtle);
+}
+.linkRow:active {
+  background: var(--bg-muted);
+}
+.linkRowTight {
+  gap: var(--space-12);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.rowText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chevron {
+  display: inline-flex;
+  color: var(--icon-secondary);
+}
+
+/* ── Today: four columns (Figma 85:6539) ── */
+.todayRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+.todayItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-8) 0 var(--space-8) var(--space-12);
+  border-left: 3px solid var(--status-info);
+  min-width: 0;
+}
+.bar_info {
+  border-left-color: var(--status-info);
+}
+.bar_success {
+  border-left-color: var(--status-success);
+}
+.bar_warning {
+  border-left-color: var(--status-warning);
+}
+.bar_danger {
+  border-left-color: var(--status-danger);
+}
+.bar_neutral {
+  border-left-color: var(--border-strong);
+}
+.todayLink {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 100%;
+  border-radius: var(--radius-xs);
+  color: inherit;
+  text-decoration: none;
+}
+.todayLink:hover .todayTitle {
+  text-decoration: underline;
+}
+.todayTime {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.prepButton {
+  margin-top: var(--space-2);
+  border-radius: var(--radius-full);
+}
+.prepButton:hover > span {
+  background: var(--brand-200);
+}
+.calendarLink {
+  align-self: flex-start;
+}
+
+/* ── Teaching workbench ── */
+.workbenchRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+}
+.workbenchRow + .workbenchRow {
+  border-top: 1px solid var(--border-subtle);
+}
+.workbenchTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+/* Details line up with the title: 40 tile + 12 gap */
+.workbenchDetails {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-left: calc(40px + var(--space-12));
+}
+.workbenchProgress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.workbenchProgress > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.workbenchProgress > :last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  color: var(--icon-primary);
+}
+.tile_info {
+  background: var(--bg-info);
+}
+.tile_success {
+  background: var(--bg-success);
+}
+.tile_warning {
+  background: var(--bg-warning);
+}
+.workbenchTitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+/* ── Setup / Closure workbench (status badges, arrow buttons) ── */
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: calc(var(--space-8) + var(--space-2)) 0;
+}
+.statusBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* ── Checklist ── */
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: calc(var(--space-8) + var(--space-2)) 0;
+}
+.checkText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.checkTitle {
+  align-self: flex-start;
+}
+.checkDone .checkTitle {
+  color: var(--text-tertiary);
+}
+.checkActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* ── Countdown / mid-term review ── */
+.countdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-16);
+  background: var(--bg-info);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.countdownMain {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-8);
+}
+.countdownText {
+  display: flex;
+  flex-direction: column;
+}
+.midTerm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-16);
+  background: var(--bg-info);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.fullWidth {
+  width: 100%;
+}
+.disabledReason {
+  margin-top: var(--space-2);
+}
+
+/* ── Quick actions ── */
+.quickTiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.quickTile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  color: var(--icon-primary);
+  text-decoration: none;
+  transition: filter 120ms ease;
+}
+.quickTile:hover {
+  filter: brightness(0.97);
+}
+.quickTile:active {
+  filter: brightness(0.94);
+}
+.quick_success {
+  background: var(--bg-success);
+}
+.quick_info {
+  background: var(--bg-info);
+}
+.quick_warning {
+  background: var(--bg-warning);
+}
+.quickGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.quickCell {
+  display: flex;
+  align-items: center;
+  padding: calc(var(--space-8) + var(--space-2)) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.quickCell:hover {
+  background: var(--bg-muted);
+}
+
+/* ── Campus updates ── */
+.updateRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-8);
+  margin: 0 calc(-1 * var(--space-8));
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+.updateRow:hover {
+  background: var(--bg-subtle);
+}
+.updateMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+/* ── For you (teaching): row with a button ── */
+.simpleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+}
+
+/* ── Wellbeing pulse ── */
+.pulseButtons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-8);
+}
+.pulseButton {
+  height: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.pulseButton:hover {
+  background: var(--bg-subtle);
+}
+.pulseSelected,
+.pulseSelected:hover {
+  border: 1.5px solid var(--bg-brand);
+  background: var(--bg-info);
+}
+.offer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: var(--bg-ai-subtle);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-md);
+}
+.offerTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.offerList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.offerList li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.offerActions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+/* ── Meet KAI ── */
+.meetTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.meetTitle > span {
+  display: inline-flex;
+}
+.prompts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+  color: var(--text-ai);
+  text-align: left;
+}
+.prompt > span {
+  flex: 1;
+}
+.prompt:hover {
+  background: var(--bg-ai);
+}
+.moreLink {
+  align-self: flex-start;
+  border-radius: var(--radius-xs);
+  color: var(--text-link);
+}
+.moreLink:hover {
+  text-decoration: underline;
+}
+
+/* ── KAI draft dialogs ── */
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.source :global(.hi-icon) {
+  color: var(--text-ai);
+}
+.draftList {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.draftList > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+}
+.draftList > li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right,
+  .rightNarrow {
+    width: auto;
+  }
+  .todayRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .quickTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Date filter (new): header actions, strip with its scope row ── */
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  flex-shrink: 0;
+}
+.stripBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Campus update row: 40 icon tile, title then meta line, date right-aligned */
+.updateIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--icon-secondary);
+}
+.updateRow .updateMeta {
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-8);
+  margin-top: var(--space-4);
+}
+.updateDate {
+  flex-shrink: 0;
+  align-self: flex-start;
+  padding-top: var(--space-2);
+}
+
+/* Mid-term review as one compact row (less scroll, 1 Dec 2026) */
+.midTermRow { display: flex; align-items: center; gap: var(--space-12); }
+.midTermRow p { margin: 0; }
+.midTermText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* Attendance alerts (AttendanceAlerts.tsx) */
+.alertBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.lineToggle {
+  display: inline-flex;
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.lineBtn {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: var(--space-4) var(--space-8);
+  border-radius: calc(var(--radius-md) - 2px);
+  cursor: pointer;
+}
+.lineBtnOn {
+  background: var(--bg-surface, #fff);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.lineBtn:focus-visible {
+  outline: 2px solid var(--border-focus, var(--color-primary));
+  outline-offset: 1px;
+}
+.alertRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: calc(var(--space-8) + var(--space-2)) 0;
+}
+.alertText {
+  color: inherit;
+  text-decoration: none;
+}
+.alertText:hover > span:first-child {
+  text-decoration: underline;
+}
+.alertMore {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.alertFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ── SaaS redesign (step 1 · docs/design-exploration-saas.md): Things to do list and Quick actions tiles ── */
+.headerBand { align-items: center; }
+.todoCount { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: var(--space-8); padding: 0 6px; border-radius: var(--radius-full); background: var(--bg-subtle); color: var(--text-secondary); vertical-align: 1px; }
+.todoRow { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; }
+.todoText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); color: inherit; text-decoration: none; }
+.todoText:hover .label-md, .todoText:hover > span:first-child { color: var(--text-brand); }
+.todoText > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.todoEmpty { padding: var(--space-12) 0 var(--space-4); }
+.quickGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); margin: 0; padding: var(--space-4) 0 0; list-style: none; }
+.quickTile { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); height: 100%; padding: var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: inherit; text-decoration: none; transition: border-color 120ms ease, background-color 120ms ease; }
+.quickTile:hover { border-color: var(--brand-200); background: var(--brand-50); }
+.quickIcon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--brand-50); color: var(--brand-600); }
+.quickTile:hover .quickIcon { background: var(--bg-surface); }
+.quickTile { flex-direction: row; align-items: center; gap: var(--space-10, 10px); padding: var(--space-8) var(--space-10, 10px); }
+.quickIcon { flex-shrink: 0; width: 30px; height: 30px; }
+
+/* Fit (10 Dec 2026): Home fills the window and the page never scrolls. Header, brief, term figures and tabs stay put;
+   the tab panel takes the rest and each column scrolls on its own when its cards are taller than the space. */
+.fit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+  /* The page's bottom padding (40) drops to 24 here: the columns get the space */
+  height: calc(100dvh - var(--layout-topbar-height) - var(--space-24) - var(--space-24));
+  margin-bottom: calc(var(--space-24) - var(--space-40));
+  min-height: 640px;
+}
+.fit > * {
+  flex-shrink: 0;
+}
+.fit > .panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+.fit .columns {
+  height: 100%;
+  align-items: stretch;
+}
+.fit .left,
+.fit .right {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.fit .left > *,
+.fit .right > * {
+  flex-shrink: 0;
+}
+
+/* Text-light alert rows: course code chip, a small bar and the count instead of a sentence */
+.alertMeta { display: flex; align-items: center; gap: var(--space-8); }
+.alertCode { padding: 0 var(--space-6); border: 1px solid var(--border-default); border-radius: var(--radius-xs); color: var(--text-secondary); font: var(--type-label-sm); }

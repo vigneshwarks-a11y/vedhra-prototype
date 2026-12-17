@@ -1,0 +1,13 @@
+/* Question bank KAI chats, on the Study planning / Lesson planning guide layout */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); width: 100%; }
+.grid2 > button { width: 100%; max-width: none; }
+.review { display: flex; flex-direction: column; gap: var(--space-12); width: 100%; }
+.reviewHead { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.reviewHead > :first-child { flex: 1; min-width: 200px; }
+.bar { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; padding: var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+.bar > :first-child { flex: 1; min-width: 200px; }
+.dataList { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: var(--space-12) 0 0; border-top: 1px solid var(--border-subtle); }
+.dataList > div { display: flex; justify-content: space-between; gap: var(--space-8); }
+.dataList dd { margin: 0; text-align: right; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+.list { margin: 0; padding-left: var(--space-20); list-style: disc; display: flex; flex-direction: column; gap: var(--space-2); }

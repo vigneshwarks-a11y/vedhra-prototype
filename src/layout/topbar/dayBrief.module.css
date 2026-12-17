@@ -1,0 +1,33 @@
+/* Student Day brief (S01.1 173:1472): solid bg/brand header, no gradients */
+.pill { display: inline-flex; align-items: center; gap: var(--space-6); padding: 5px var(--space-6) 5px 10px; border: 0; border-radius: var(--radius-full); background: var(--bg-brand); color: var(--text-inverse); cursor: pointer; flex-shrink: 0; }
+.pill:hover { background: var(--bg-brand-hover); }
+.count { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--bg-surface); color: var(--text-brand); }
+
+.scrim { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding-top: 145px; background: rgb(23 26 31 / 0.32); }
+.popup { width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 160px); overflow-y: auto; display: flex; flex-direction: column; background: var(--bg-surface); border-radius: var(--radius-xl); box-shadow: var(--elevation-overlay); }
+.head { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-24); background: var(--bg-brand); color: var(--text-inverse); }
+.headTop { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.eyebrow { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--text-inverse); opacity: 0.9; }
+.close { color: var(--icon-inverse); }
+.close:hover { background: rgb(255 255 255 / 0.12); }
+.title { color: var(--text-inverse); margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.chip { display: inline-flex; align-items: center; gap: var(--space-6); padding: var(--space-4) var(--space-8); border: 1px solid rgb(255 255 255 / 0.45); border-radius: var(--radius-full); }
+.progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-top: var(--space-8); }
+.seg { height: 3px; border-radius: var(--radius-full); background: rgb(255 255 255 / 0.3); }
+.segDone { background: var(--bg-surface); }
+
+.body { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-20) var(--space-24); }
+.items { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.item { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.itemFirst { background: var(--bg-info); border: 1.5px solid var(--border-ai); }
+.itemDone { opacity: 0.6; }
+.num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: var(--radius-full); background: var(--bg-muted); color: var(--text-secondary); }
+.numFirst { background: var(--bg-brand); color: var(--text-inverse); }
+.itemText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.itemTitle { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); }
+.kai { display: inline-flex; align-items: center; gap: var(--space-4); margin-left: var(--space-8); }
+.also { display: flex; gap: var(--space-8); padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); background: var(--bg-subtle); }
+.foot { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-16) var(--space-24); border-top: 1px solid var(--border-subtle); }
+.check { flex: 1; display: inline-flex; align-items: center; gap: var(--space-8); cursor: pointer; }
+

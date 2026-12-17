@@ -1,0 +1,20 @@
+.page { display: flex; flex-direction: column; gap: var(--space-16); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-16); align-items: start; }
+@media (max-width: 1099px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.main, .side { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.main p, .main h1, .main h2, .side h2 { margin: 0; }
+.hero { gap: var(--space-12); }
+.badges { display: flex; gap: var(--space-8); flex-wrap: wrap; }
+.lead { max-width: 680px; }
+.why { display: flex; align-items: flex-start; gap: var(--space-6); color: var(--text-ai); }
+.why svg { flex-shrink: 0; margin-top: 3px; }
+.actions { display: flex; gap: var(--space-8); flex-wrap: wrap; padding-top: var(--space-4); }
+.roles { margin: 0; padding-left: 20px; list-style: disc; display: grid; gap: var(--space-4); }
+.facts { margin: 0; display: flex; flex-direction: column; }
+.facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-12); padding: var(--space-10, 10px) 0; }
+.facts > div + div { border-top: 1px solid var(--border-subtle); }
+.facts dd { margin: 0; text-align: right; }
+.more { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.more li + li { border-top: 1px solid var(--border-subtle); }
+.moreRow { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--space-10, 10px) 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.moreRow:hover span:first-child { text-decoration: underline; }

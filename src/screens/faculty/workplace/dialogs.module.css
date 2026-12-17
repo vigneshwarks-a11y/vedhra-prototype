@@ -1,0 +1,154 @@
+/* Shared bits for the F10.1 / F11.1 / F12.1 dialogs (Figma 101:15237, 101:15529, 101:15888).
+ * Content slot: gap 8 between fields; each field is a label-md label over a 36px control, gap 4. */
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.field > label,
+.field > span:first-child {
+  color: var(--text-primary);
+}
+
+/* Full-width SelectField */
+.fullSelect {
+  width: 100%;
+}
+.fullSelect select {
+  width: 100%;
+}
+
+/* Details text area: two lines high (Figma 101:15910) */
+.textareaShort.textareaShort {
+  min-height: 64px;
+}
+
+/* Validation: outline a missing field with status/danger */
+.invalid {
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 1px var(--status-danger);
+}
+
+/* Drop zone: dashed border/strong, radius 12, 24/16 padding, two centred lines (gap 6) */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  width: 100%;
+  padding: var(--space-24) var(--space-16);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: center;
+  cursor: pointer;
+}
+.dropzone:hover {
+  background: var(--bg-subtle);
+}
+.dropzone:active {
+  background: var(--bg-muted);
+}
+.dropzoneOver {
+  border-color: var(--border-focus);
+  background: var(--bg-info);
+}
+.dropzoneFilled {
+  border-style: solid;
+}
+.fileName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.hiddenInput {
+  display: none;
+}
+
+/* KAI note strip inside a dialog: bg/ai-subtle, 8/12 padding, radius 8, body-xs */
+.kaiNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+  color: var(--text-primary);
+}
+.kaiNote p {
+  margin: 0;
+  flex: 1;
+}
+
+/* Checkbox row: 20px box + body-sm label, gap 8 */
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  align-self: flex-start;
+  cursor: pointer;
+}
+/* A select still on its prompt option reads like a placeholder (text/tertiary) */
+.placeholderSelect select {
+  color: var(--text-tertiary);
+}
+/* Details text area while it still holds what KAI filled in: border/ai. Doubled class wins over the shared .textarea border */
+.textareaAi.textareaAi {
+  border-color: var(--border-ai);
+}
+
+/* Attachment field: looks like a 36px input, opens the file picker */
+.fileField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.fileField:hover {
+  background: var(--bg-subtle);
+}
+.fileField:active {
+  background: var(--bg-muted);
+}
+.fileField > span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.fileRow > .fileField {
+  flex: 1;
+}
+.textLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-danger);
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+  flex-shrink: 0;
+}
+.textLink:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,192 @@
+/* Create H5P content (Resources › Interactive content) */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0 0 var(--space-16);
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 36px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.step:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.stepOn {
+  border-color: var(--bg-brand);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.stepNo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.hubHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-8);
+}
+.type {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  text-align: left;
+  cursor: pointer;
+}
+.type:hover {
+  background: var(--bg-subtle);
+}
+.typeOn {
+  border-color: var(--bg-brand);
+  box-shadow: inset 0 0 0 1px var(--bg-brand);
+}
+.typeHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.row2,
+.row3,
+.row4 {
+  display: grid;
+  gap: var(--space-12);
+  grid-template-columns: 1fr auto;
+}
+.row3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.row4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.body > .row2 {
+  grid-template-columns: 1fr 1fr;
+}
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.itemsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.itemTop,
+.opt,
+.at {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.opts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-left: var(--space-32);
+}
+.opts > button {
+  align-self: flex-start;
+}
+.summary {
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+.tick {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  cursor: pointer;
+}
+.tick > span,
+.passRow > span {
+  display: flex;
+  flex-direction: column;
+}
+.passRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.footNote {
+  margin-right: auto;
+}
+@media (max-width: 720px) {
+  .row3,
+  .row4,
+  .body > .row2 {
+    grid-template-columns: 1fr;
+  }
+}

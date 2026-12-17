@@ -1,0 +1,28 @@
+/* Campus with KAI: cards inside the thread */
+.top { position: sticky; top: 0; z-index: 2; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-8) 0 var(--space-12); background: var(--bg-page, var(--bg-canvas, #f8f8f7)); }
+.pinned { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-8); padding: var(--space-8) var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.topics { display: flex; gap: var(--space-8); flex-wrap: wrap; }
+.topic { border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-secondary); border-radius: 999px; padding: var(--space-4) var(--space-12); cursor: pointer; }
+.topicOn { background: var(--brand-50); border-color: var(--brand-200); color: var(--brand-700); }
+
+.suggest { border: 1px solid var(--brand-200); background: var(--bg-surface); color: var(--brand-700); border-radius: 999px; padding: var(--space-4) var(--space-12); cursor: pointer; }
+.suggest:hover { background: var(--brand-50); }
+
+.yours { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-16); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.yours section { display: flex; flex-direction: column; gap: var(--space-4); }
+.yList { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.yList li { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+
+.source { margin-top: var(--space-8); }
+.msgChips { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-8); }
+.ctxX { border: 0; background: none; padding: 0 0 0 6px; cursor: pointer; color: inherit; font-size: 14px; line-height: 1; }
+.watchList { display: flex; flex-direction: column; gap: var(--space-8); }
+.stopWatch { align-self: flex-start; border: 0; background: none; padding: 0; margin-top: var(--space-4); cursor: pointer; }
+
+/* Ask KAI (student) · Chat history and New chat */
+.headWithIcon { display: inline-flex; align-items: center; gap: var(--space-4); }
+.historyRow { display: flex; align-items: stretch; gap: var(--space-6); }
+.historyRow > button:first-child { flex: 1; min-width: 0; }
+.historyDelete { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); cursor: pointer; }
+.historyDelete:hover { border-color: var(--border-danger, var(--status-danger)); color: var(--text-danger); }
+.historyDelete:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }

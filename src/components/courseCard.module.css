@@ -1,0 +1,13 @@
+.card { display: flex; flex-direction: column; gap: var(--space-12); height: 259px; padding: var(--space-16); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.top { display: flex; justify-content: space-between; gap: var(--space-8); color: var(--text-tertiary); }
+.titleBlock { display: flex; flex-direction: column; gap: var(--space-2); }
+.titleBlock h3, .titleBlock p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.syllabus { display: flex; flex-direction: column; gap: var(--space-6); }
+.row { display: flex; justify-content: space-between; }
+.track { height: 6px; border-radius: var(--radius-full); background: var(--bg-muted); overflow: hidden; }
+.track span { display: block; height: 100%; border-radius: var(--radius-full); background: var(--bg-brand); }
+.hint { display: flex; align-items: center; gap: var(--space-6); margin: 0; padding: var(--space-6) var(--space-8); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
+.hint svg { color: var(--text-ai); flex-shrink: 0; }
+.spacer { flex: 1; }
+.footer { display: inline-flex; align-items: center; gap: var(--space-4); align-self: flex-start; color: var(--text-link); text-decoration: none; }
+.footer:hover { text-decoration: underline; }

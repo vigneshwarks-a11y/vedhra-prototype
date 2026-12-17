@@ -1,0 +1,25 @@
+.targets { display: flex; gap: var(--space-12); flex-wrap: wrap; margin-top: var(--space-8); }
+.gap { margin-top: var(--space-20); }
+.file { display: flex; align-items: center; gap: var(--space-12); margin-top: var(--space-8); padding: var(--space-12) var(--space-16); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); color: var(--text-secondary); }
+.file > :nth-child(2) { flex: 1; }
+.actions { display: flex; gap: var(--space-8); align-items: center; margin-top: var(--space-20); }
+.summary { margin: 0; font: var(--type-body-md); color: var(--text-primary); }
+.summary b { font-weight: 500; }
+.issue { padding: var(--space-12) 0; }
+.issue + .issue { border-top: 1px solid var(--border-subtle); }
+.issueText { display: flex; gap: 6px; align-items: flex-start; margin: 2px 0 var(--space-8); color: var(--text-warning); }
+.issueText svg { flex-shrink: 0; margin-top: 3px; }
+.fixes { list-style: none; margin: var(--space-8) 0 0; padding: 0; }
+.fix { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-10, 10px) 0; }
+.fix + .fix { border-top: 1px solid var(--border-subtle); }
+.fix > :first-child { flex: 1; }
+.old { text-decoration: line-through; color: var(--text-tertiary); }
+.new { color: var(--text-primary); font-weight: 500; }
+.bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: 0 -4px 16px rgb(0 0 0 / 0.04); }
+.bar > :first-child { flex: 1; }
+.done { display: flex; align-items: center; gap: var(--space-8); margin: 0 0 var(--space-8); font: var(--type-heading-md); color: var(--text-success); }
+/* Template preview */
+.preview { display: flex; flex-direction: column; gap: var(--space-8); margin-top: var(--space-12); }
+.previewScroll { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.col { font: 500 14px/20px var(--font-mono, ui-monospace, monospace); color: var(--text-primary); background: var(--bg-subtle); padding: 1px 6px; border-radius: 4px; }
+.example { color: var(--text-secondary); white-space: nowrap; }

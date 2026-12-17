@@ -1,0 +1,67 @@
+/* Shared pieces for the Evaluation screens (12–15). */
+
+.promptRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.promptChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 28px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-full);
+  background: var(--bg-ai-subtle);
+  color: var(--text-ai);
+  white-space: nowrap;
+}
+.promptChip:hover {
+  background: var(--bg-ai);
+}
+
+/* Dropdown */
+.select {
+  position: relative;
+  flex-shrink: 0;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-4));
+  right: 0;
+  z-index: 30;
+  min-width: 100%;
+  width: max-content;
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-overlay);
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-align: left;
+  white-space: nowrap;
+}
+.menuItem:hover {
+  background: var(--bg-subtle);
+}
+.menuItem[aria-selected='true'] {
+  color: var(--text-brand);
+}
+
+.kaiSource {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}

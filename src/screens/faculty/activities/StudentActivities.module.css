@@ -1,0 +1,81 @@
+/* Type scale: 20/600 class title · 16/600 section · 14/500 names · 14/400 body · 13/400 meta · 12/400 notes */
+.page { display: flex; flex-direction: column; gap: var(--space-16); }
+
+/* Two panes */
+.layout { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: var(--space-16); align-items: start; }
+.agenda, .panel { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.agenda { position: sticky; top: var(--space-12); max-height: calc(100vh - 120px); overflow: auto; padding-bottom: var(--space-8); }
+.agendaHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-16) var(--space-16) 0; }
+.tabs { margin: 0; }
+.kinds { display: flex; gap: var(--space-6); flex-wrap: wrap; padding: var(--space-12) var(--space-16) var(--space-4); }
+.kindBtn { border: 1px solid var(--border-default); background: var(--bg-surface); border-radius: 999px; padding: 4px 12px; font: var(--type-label-md); color: var(--text-secondary); cursor: pointer; }
+.kindBtn:hover { border-color: var(--border-strong); }
+.kindOn, .kindOn:hover { background: var(--brand-50); border-color: var(--brand-400); color: var(--brand-600); font-weight: 500; }
+.kindBtn:focus-visible, .cls:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+.dayGroup { padding: var(--space-8) var(--space-8) 0; }
+.dayName { margin: var(--space-8) var(--space-8) var(--space-4); font: var(--type-label-sm); color: var(--text-tertiary); }
+.cls { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--space-8); align-items: center; width: 100%; text-align: left; padding: var(--space-10, 10px) var(--space-8); border: 0; border-radius: var(--radius-md); background: none; font: inherit; color: inherit; cursor: pointer; }
+.cls:hover { background: var(--bg-subtle); }
+.clsOn, .clsOn:hover { background: var(--brand-50); }
+.clsOn .clsName { color: var(--brand-600); font-weight: 600; }
+.clsTime { font: 500 14px/18px var(--font-sans); color: var(--text-secondary); }
+.clsMain { display: flex; flex-direction: column; min-width: 0; }
+.clsName { font: 500 14px/20px var(--font-sans); color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clsMeta { font: var(--type-body-sm); color: var(--text-secondary); }
+.clsWarn { color: var(--text-warning); }
+.stack { display: flex; }
+.stack > * + * { margin-left: -8px; }
+.ring { border-radius: 50%; padding: 2px; display: inline-flex; background: var(--bg-surface); }
+.ring_event { box-shadow: inset 0 0 0 2px #7cc0ee; }
+.ring_club { box-shadow: inset 0 0 0 2px #e9b949; }
+.ring_sport { box-shadow: inset 0 0 0 2px #4cc3ad; }
+.empty { margin: 0; padding: var(--space-24) var(--space-16); font: var(--type-body-md); color: var(--text-tertiary); }
+
+/* Class panel */
+.panel { padding: var(--space-20) var(--space-24) var(--space-24); min-height: 420px; }
+.pHead { padding-bottom: var(--space-16); border-bottom: 1px solid var(--border-subtle); }
+.pTitle { margin: 0; font: var(--type-heading-lg); color: var(--text-primary); }
+.pMeta { margin: 2px 0 var(--space-12); font: var(--type-body-sm); color: var(--text-secondary); }
+.bar { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; background: var(--bg-subtle); }
+.barIn { background: var(--neutral-600); opacity: 0.35; }
+.barOk { background: var(--green-700); opacity: 0.75; }
+.barNo { background: var(--amber-700); opacity: 0.85; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin: var(--space-8) 0 0; font: var(--type-body-sm); color: var(--text-secondary); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+.h { margin: var(--space-20) 0 var(--space-8); font: var(--type-heading-md); color: var(--text-primary); }
+.awayList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-12); padding: var(--space-12) var(--space-16); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.cMain { min-width: 0; }
+.cTop { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.name { font: 500 14px/20px var(--font-sans); color: var(--text-primary); text-decoration: none; }
+.name:hover, .inline:hover { text-decoration: underline; }
+.cWhat { margin: 2px 0 0; font: var(--type-body-md); color: var(--text-primary); }
+.cWhere { margin: 0; font: var(--type-body-sm); color: var(--text-secondary); }
+.status { display: flex; align-items: flex-start; gap: 6px; margin: var(--space-8) 0 0; font: var(--type-body-sm); }
+.status svg { flex-shrink: 0; margin-top: 3px; }
+.stOk { color: var(--text-success); }
+.stWait { color: var(--text-warning); }
+.stNo { color: var(--text-secondary); }
+.impact { margin: 2px 0 0 20px; font: var(--type-body-sm); color: var(--text-secondary); }
+.impact b { font-weight: 500; color: var(--text-primary); }
+.warn { color: var(--text-danger) !important; }
+.muted { color: var(--text-tertiary); }
+.allIn { display: flex; align-items: center; gap: var(--space-8); margin: var(--space-20) 0 0; font: var(--type-body-md); color: var(--text-success); }
+.names { margin: 0; font: var(--type-body-md); color: var(--text-primary); line-height: 24px; }
+.inline { color: var(--text-primary); text-decoration: none; }
+
+/* Category pills: Event sky, Club yellow (as on the student Events page), Sport teal */
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font: var(--type-label-sm); white-space: nowrap; }
+.pill_event { background: #d6ecfb; color: #0b4a6f; }
+.pill_club { background: #fde68a; color: #713f12; }
+.pill_sport { background: #c8f2ea; color: #115e59; }
+
+.foot { display: flex; gap: var(--space-8); align-items: flex-start; margin: 0; font: var(--type-body-xs); color: var(--text-tertiary); }
+.foot svg { flex-shrink: 0; margin-top: 2px; }
+
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .agenda { position: static; max-height: none; }
+}

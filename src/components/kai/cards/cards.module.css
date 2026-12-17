@@ -1,0 +1,56 @@
+/* KAI card library · shared by every KAI chat (components/kai/cards) */
+.card { display: flex; flex-direction: column; gap: var(--space-8); margin-top: var(--space-8); padding: var(--space-12) var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.cardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-12); }
+.cardTitle { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.cardActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-top: var(--space-4); }
+.grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-8) 0; }
+.row + .row { border-top: 1px solid var(--border-subtle); }
+.pre { white-space: pre-line; }
+.struck { text-decoration: line-through; color: var(--text-tertiary); }
+.field { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.slot { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--space-8) var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; text-align: left; }
+.slotOn { border-color: var(--brand-600); background: var(--brand-50); box-shadow: inset 0 0 0 1px var(--brand-600); }
+.slotBusy .body-xs, .slotBusy > span:last-child { color: var(--text-warning, #b54708); }
+
+.person { display: inline-flex; align-items: center; gap: 2px; padding: 2px var(--space-8); border-radius: 999px; background: var(--bg-subtle); color: var(--text-primary); }
+.person_me { background: var(--brand-50); color: var(--brand-700); }
+.person_accepted { background: var(--bg-success, #ecfdf3); color: var(--text-success, #067647); }
+.person_pending { background: var(--bg-subtle); color: var(--text-secondary); }
+.person_declined { background: var(--bg-danger, #fef3f2); color: var(--text-danger, #b42318); text-decoration: line-through; }
+.personX { border: 0; background: none; padding: 0 0 0 4px; cursor: pointer; color: inherit; }
+.addPerson { border: 1px dashed var(--border-default); background: transparent; border-radius: 999px; padding: 2px var(--space-8); color: var(--text-secondary); cursor: pointer; }
+.addOn { border-style: solid; border-color: var(--brand-600); color: var(--brand-700); background: var(--brand-50); }
+.rosterBtn { border: 0; background: none; padding: 0; cursor: pointer; display: inline-flex; align-items: center; }
+.rosterBtn:disabled { cursor: default; }
+.suggest { border: 1px solid var(--brand-200); background: var(--bg-surface); color: var(--brand-700); border-radius: 999px; padding: var(--space-4) var(--space-12); cursor: pointer; }
+.suggest:hover { background: var(--brand-50); }
+
+.option { width: 100%; display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-8) var(--space-12); margin-bottom: var(--space-8); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); text-align: left; cursor: pointer; }
+.optionOn { border-color: var(--brand-600); background: var(--brand-50); }
+.box { width: 18px; height: 18px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-default); border-radius: 4px; color: var(--brand-700); font-size: 13px; }
+
+.timeline { display: flex; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.step { flex: 1; padding: var(--space-4) var(--space-8); border-radius: var(--radius-sm); background: var(--bg-subtle); color: var(--text-tertiary); text-align: center; }
+.stepDone { background: var(--brand-50); color: var(--brand-700); }
+.stepNow { box-shadow: inset 0 0 0 1px var(--brand-600); }
+.stats { display: flex; gap: var(--space-16); }
+.stats > span { display: flex; flex-direction: column; }
+/* Student KAI cards (layout/askKai/student/StudentCards.tsx) */
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-4) var(--space-12); margin: 0; }
+.kv > div { display: contents; }
+.kv dt, .kv dd { margin: 0; }
+.draftBox { padding: var(--space-8) var(--space-12); border: 1px dashed var(--border-default); border-radius: var(--radius-md); background: var(--bg-subtle); }
+.happens { margin: 0; padding-left: var(--space-20); display: flex; flex-direction: column; gap: var(--space-4); }
+.rowOn { background: var(--brand-50); border-radius: var(--radius-sm); padding-inline: var(--space-8); }
+.answerParts { display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-4); }
+.answerParts p { margin: 0; }
+
+/* Quick questions that open the student chat: stacked pill buttons, bold (KAI questions are bold) */
+.chipsStacked { flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.quickQ { display: inline-flex; align-items: center; min-height: 40px; padding: var(--space-8) var(--space-20); border: 1px solid var(--border-default); border-radius: var(--radius-full); background: var(--bg-surface); color: var(--text-primary); font: 600 14px/20px var(--font-sans); text-align: left; cursor: pointer; }
+.quickQ:hover { border-color: var(--border-ai); background: var(--bg-ai-subtle); color: var(--text-brand); }
+.quickQ:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }

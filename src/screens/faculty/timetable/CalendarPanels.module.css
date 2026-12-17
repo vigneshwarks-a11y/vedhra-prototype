@@ -1,0 +1,56 @@
+/* Calendar features mapped from the KAI LMS reference Calendar into Timetable */
+.card { display: flex; flex-direction: column; gap: 0; padding: 0; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-12); padding: var(--space-16); border-bottom: 1px solid var(--border-subtle); }
+.head h2, .head p { margin: 0; }
+.link { border: 0; background: none; padding: 0; color: var(--text-brand); cursor: pointer; }
+.link:hover { text-decoration: underline; }
+.link:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.filters { margin: 0; padding: var(--space-8) var(--space-16) var(--space-12); list-style: none; display: flex; flex-direction: column; gap: var(--space-4); }
+.filterRow { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-4) 0; cursor: pointer; }
+.filterRow input { width: 16px; height: 16px; accent-color: var(--bg-brand); }
+.grow { flex: 1; }
+.empty { margin: 0; padding: var(--space-16); }
+
+.agenda { display: flex; flex-direction: column; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); min-width: 0; flex: 1; }
+.agendaHead { padding: var(--space-16) var(--space-20); border-bottom: 1px solid var(--border-subtle); }
+.agendaHead h2, .agendaHead p { margin: 0; }
+.agendaList { margin: 0; padding: var(--space-8) var(--space-12) var(--space-12); list-style: none; display: flex; flex-direction: column; gap: var(--space-8); }
+.agendaRow { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.agendaLink { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-12) var(--space-16); color: inherit; text-decoration: none; border-radius: inherit; }
+a.agendaLink:hover { background: var(--bg-subtle); }
+a.agendaLink:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.rowTop { display: flex; align-items: center; gap: var(--space-8); }
+.past { opacity: 0.7; }
+
+.proposal { display: flex; flex-direction: column; gap: var(--space-8); margin: var(--space-12) var(--space-16) 0; padding: var(--space-12); border: 1.5px solid var(--border-ai); border-radius: var(--radius-md); background: var(--bg-surface); }
+.proposal p { margin: 0; }
+.propList { margin: 0; padding: 0 0 0 var(--space-16); display: flex; flex-direction: column; gap: var(--space-4); }
+.propActions { display: flex; gap: var(--space-8); }
+
+.tasks { margin: 0; padding: 0; list-style: none; max-height: 640px; overflow-y: auto; }
+.task { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-12) var(--space-16); border-bottom: 1px solid var(--border-subtle); }
+.task:last-child { border-bottom: 0; }
+.task p { margin: 0; }
+.taskTop { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-8); }
+.taskActions { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-4); }
+.taskDone .taskTop p { color: var(--text-tertiary); text-decoration: line-through; }
+
+/* My Teaching Tasks as a full-width strip at the top of the Timetable */
+.headActions { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; justify-content: flex-end; }
+.tasksWide { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); max-height: none; overflow: visible; }
+.tasksWide .task { border-bottom: 0; border-right: 1px solid var(--border-subtle); justify-content: space-between; }
+.tasksWide .task:last-child { border-right: 0; }
+@media (max-width: 599px) { .tasksWide .task { border-right: 0; border-bottom: 1px solid var(--border-subtle); } }
+
+.typeTag { display: inline-block; padding: 0 var(--space-6, 6px); margin-right: var(--space-4); border-radius: var(--radius-sm); background: var(--bg-info); color: var(--text-link); font-weight: 600; font-size: 13px; line-height: 18px; }
+.todayHead { display: flex; flex-direction: column; gap: var(--space-6, 6px); padding: var(--space-12) var(--space-16) var(--space-4); }
+.todayTop { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-8); }
+.todayBar { height: 6px; border-radius: var(--radius-full); background: var(--bg-subtle); overflow: hidden; }
+.todayBar > i { display: block; height: 100%; border-radius: inherit; background: var(--text-link); }
+.groupHead { margin: 0; padding: var(--space-12) var(--space-16) var(--space-4); border-top: 1px solid var(--border-subtle); }
+.moreBtn { align-self: stretch; padding: var(--space-12) var(--space-16); border: 0; border-top: 1px solid var(--border-subtle); background: none; color: var(--text-link); cursor: pointer; text-align: center; }
+.moreBtn:hover { background: var(--bg-subtle); }
+
+/* Task row: title + due line on the left, status badge and menu on the right, all on one band */
+.taskRow { display: flex; align-items: center; gap: var(--space-12); }
+.taskMain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }

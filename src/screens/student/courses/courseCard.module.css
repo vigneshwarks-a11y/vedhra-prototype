@@ -1,0 +1,5 @@
+/* Course card footer: three labelled counts, divided from the card body */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); margin: var(--space-4) 0 0; padding-top: var(--space-12); border-top: 1px solid var(--neutral-200); }
+.stat { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.stat dt { font: 400 14px/18px var(--font-sans); color: var(--neutral-600); }
+.stat dd { margin: 0; font: 600 15px/20px var(--font-sans); color: var(--neutral-900); font-variant-numeric: tabular-nums; }

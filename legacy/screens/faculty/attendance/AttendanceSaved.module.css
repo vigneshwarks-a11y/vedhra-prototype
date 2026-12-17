@@ -1,0 +1,39 @@
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-16);
+  width: 560px;
+  max-width: 100%;
+  padding: var(--space-24);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.card > div {
+  align-self: stretch;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--bg-success);
+  color: var(--status-success);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.actions {
+  display: flex;
+  gap: var(--space-8);
+}

@@ -1,0 +1,233 @@
+/* Assessment details strip */
+.infoStrip {
+  display: flex;
+  margin: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.infoCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-16);
+  white-space: nowrap;
+}
+.infoCell + .infoCell {
+  border-left: 1px solid var(--border-subtle);
+}
+.infoCell dd {
+  margin: 0;
+}
+.infoGrow {
+  flex: 1;
+  min-width: 0;
+}
+
+/* KAI strip */
+.kaiStrip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-ai-subtle);
+  border-radius: var(--radius-md);
+}
+.kaiStrip > p {
+  flex: 1;
+  min-width: 0;
+}
+.textLink {
+  flex-shrink: 0;
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+.textLink:hover {
+  text-decoration: underline;
+}
+
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.right {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right {
+    width: auto;
+  }
+}
+
+/* Mark grid */
+.gridCard {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.grid {
+  width: 100%;
+}
+.grid th,
+.grid td {
+  padding: var(--space-12) 0 var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: middle;
+  font-weight: inherit;
+}
+.grid tr > :last-child {
+  padding-right: var(--space-16);
+}
+.grid tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.grid thead th {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  background: var(--bg-subtle);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.grid tbody th > span {
+  display: block;
+  white-space: nowrap;
+}
+.grid tbody th > span + span {
+  margin-top: var(--space-2);
+}
+.rowActive > * {
+  background: var(--bg-info);
+}
+.colMark {
+  width: 80px;
+}
+.colTotal {
+  width: 76px;
+  white-space: nowrap;
+}
+.colStatus {
+  width: 96px;
+}
+
+.markInput {
+  width: 64px;
+  height: 32px;
+  padding: 0 var(--space-4);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+}
+.markInput:hover:not(:read-only) {
+  border-color: var(--border-strong);
+}
+.markInput:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 1px var(--border-focus);
+}
+.markInput:read-only {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+.markOver,
+.markOver:hover:not(:read-only) {
+  background: var(--bg-danger);
+  border: 1.5px solid var(--status-danger);
+  color: var(--text-danger);
+}
+.markUnclear,
+.markUnclear:hover:not(:read-only) {
+  background: var(--bg-warning);
+  border: 1.5px solid var(--status-warning);
+  color: var(--text-warning);
+}
+
+/* Right column */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+}
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.summaryRow dd {
+  margin: 0;
+}
+.insight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--bg-ai-subtle);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.insightActions {
+  display: flex;
+  gap: var(--space-8);
+  padding-top: var(--space-4);
+}
+.problem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-16);
+  background: var(--bg-danger);
+  border-radius: var(--radius-lg);
+}
+
+.progressSummary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Photo panel */
+.photoStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.photo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  min-height: 160px;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.photoReading {
+  color: var(--text-primary);
+  font-style: italic;
+}
+
+.launcherSpace {
+  height: var(--space-48);
+  flex-shrink: 0;
+}

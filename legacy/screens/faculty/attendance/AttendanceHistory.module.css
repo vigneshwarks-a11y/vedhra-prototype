@@ -1,0 +1,220 @@
+/* Columns: Left (fill) | Right (360) */
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.right {
+  width: 360px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right {
+    width: auto;
+  }
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.textButton {
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+}
+.textButton:hover {
+  text-decoration: underline;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: inherit;
+  text-align: left;
+}
+
+/* Sessions table: inside card padding */
+.tableWrap {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.tableWrap tbody th {
+  display: table-cell;
+}
+.tableWrap tbody th > span {
+  display: block;
+}
+.tableWrap tbody th > span + span {
+  margin-top: var(--space-2);
+}
+.tableWrap th,
+.tableWrap td {
+  padding-left: var(--space-12) !important;
+  padding-right: 0 !important;
+}
+.tableWrap tr > :first-child {
+  padding-left: var(--space-16) !important;
+}
+.tableWrap tr > :last-child {
+  padding-right: var(--space-16) !important;
+}
+.colDate {
+  width: 96px;
+  white-space: nowrap;
+}
+.colNum {
+  width: 56px;
+}
+.colLeave {
+  width: 48px;
+}
+.colStatus {
+  width: 80px;
+}
+.colAction {
+  width: 100px;
+  text-align: right !important;
+}
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  border-radius: var(--radius-xs);
+}
+.sortButton:hover {
+  color: var(--text-primary);
+}
+
+/* Reports */
+.reports {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.report {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  padding: var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  text-align: left;
+}
+.report:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+.report:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.report > .stack {
+  flex: 1;
+}
+.reportIcon,
+.chevron {
+  display: inline-flex;
+  color: var(--icon-primary);
+}
+.chevron {
+  color: var(--icon-secondary);
+}
+
+/* Panels */
+.panelFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  width: 100%;
+}
+.panelFooter > p {
+  margin-right: auto;
+}
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-ai);
+}
+.roster {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rosterRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.rosterRow:hover {
+  background: var(--bg-subtle);
+}
+.rosterRow > .stack {
+  flex: 1;
+}
+.locked {
+  cursor: default;
+}
+.locked:hover {
+  background: none;
+}
+.letters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.letter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.letterSelected {
+  border: 1.5px solid var(--bg-brand);
+}
+.letterHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  cursor: pointer;
+}
+.letterHead > :nth-child(2) {
+  flex: 1;
+}

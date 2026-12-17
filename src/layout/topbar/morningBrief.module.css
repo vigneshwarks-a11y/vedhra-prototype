@@ -1,0 +1,267 @@
+/* Morning brief in the top bar: pill + dropdown (F01h 122:16933), login pop-up (F01g 122:16502), Tune sheet (F01i 122:17390). */
+
+/* ── Pill ── */
+.wrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 30px;
+  padding: 0 var(--space-12) 0 var(--space-8);
+  background: var(--bg-ai-subtle);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-full);
+  color: var(--text-ai);
+  white-space: nowrap;
+}
+.pill:hover {
+  background: var(--bg-ai-subtle);
+  border-color: var(--border-focus);
+}
+.pill:active {
+  transform: translateY(1px);
+}
+/* Open: 2px focus border, as in F01h */
+.pillOpen {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 1px var(--border-focus);
+}
+.count {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+
+/* ── Dropdown: 420 wide, radius 12, 16 padding, gap 10, 6px below the pill, right edges aligned ── */
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-6));
+  right: 0;
+  z-index: 30;
+  width: 420px;
+  max-width: calc(100vw - var(--space-32));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-overlay);
+}
+.menuHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--text-ai);
+}
+.menuHead > p {
+  flex: 1;
+  min-width: 0;
+}
+.linkButton {
+  padding: var(--space-2) var(--space-4);
+  margin-right: calc(-1 * var(--space-4));
+  border-radius: var(--radius-xs);
+  color: var(--text-link);
+}
+.linkButton:hover {
+  text-decoration: underline;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-4);
+  margin: 0 calc(-1 * var(--space-4));
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.rows > li + li .row {
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+.row:hover {
+  background: var(--bg-subtle);
+}
+.row:active {
+  background: var(--bg-muted);
+}
+.row > :global(.hi-icon),
+.row > svg {
+  flex-shrink: 0;
+  color: var(--icon-secondary);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.itemSource {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-ai);
+}
+.empty {
+  padding: var(--space-8) 0;
+}
+
+/* ── Login pop-up: 600 wide, radius 16, 24 padding, gap 16 ── */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(120px, 12vh) var(--space-24) var(--space-24);
+  background: var(--scrim);
+  overflow-y: auto;
+}
+.popup {
+  width: 600px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-overlay);
+}
+.popupHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.popupIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.popupTitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-lg);
+}
+.num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+}
+.item .itemButton {
+  flex-shrink: 0;
+  height: 28px;
+  border-radius: var(--radius-sm);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  cursor: pointer;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+
+/* ── Tune sheet ── */
+.tuneTitle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.tuneBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.areaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  cursor: pointer;
+}
+.areaText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.segmented {
+  width: 100%;
+}
+.segmented > * {
+  flex: 1;
+  justify-content: center;
+}
+.note {
+  padding: var(--space-8) var(--space-12);
+  background: var(--bg-ai-subtle);
+  border-radius: var(--radius-md);
+}
+.tuneActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  padding-top: var(--space-8);
+}
+.tuneActions > p {
+  flex: 1;
+}
+
+@media (max-width: 720px) {
+  .pillLabel {
+    display: none;
+  }
+  .item {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,71 @@
+/* Exam timetable with KAI: conversation pieces, preview grid, Exams page card. Semantic tokens only. */
+.field { display: flex; flex-direction: column; gap: var(--space-4); max-width: 440px; }
+.select { height: 36px; width: 100%; padding: 0 var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); }
+.select:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.select:disabled { opacity: 0.6; }
+.grow { flex: 1; min-width: 0; }
+.plainList { margin: 0; padding-left: var(--space-16); display: flex; flex-direction: column; gap: var(--space-2); }
+
+.ruleList, .instList { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.lastRule { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12); border: 1px dashed var(--border-ai); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
+.instList li { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.instList li > span:first-child { flex-shrink: 0; }
+
+/* Cohort table */
+.tableWrap { overflow-x: auto; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); }
+.cohTable, .grid { width: 100%; border-collapse: collapse; }
+.cohTable th, .grid thead th { padding: var(--space-8) var(--space-12); background: var(--bg-subtle); font: var(--type-caption-overline); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-tertiary); text-align: left; white-space: nowrap; }
+.cohTable td { padding: var(--space-8) var(--space-12); border-top: 1px solid var(--border-subtle); font: var(--type-body-sm); vertical-align: middle; }
+.cohTable input { width: 16px; height: 16px; accent-color: var(--bg-brand); margin: 0; }
+.cohName { display: inline-flex; align-items: center; gap: var(--space-8); cursor: pointer; }
+.rowPick { cursor: pointer; }
+.rowPick:hover td { background: var(--bg-subtle); }
+.rowOn td, .rowOn:hover td { background: var(--bg-ai-subtle); }
+.rowLocked td { color: var(--text-tertiary); }
+.rowLocked .cohName { cursor: not-allowed; }
+
+/* Preview */
+.preview { display: flex; flex-direction: column; gap: var(--space-16); }
+.previewHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-12); flex-wrap: wrap; }
+.previewHead h3, .previewHead p { margin: 0; }
+.gridHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); flex-wrap: wrap; }
+.legend { display: inline-flex; align-items: center; gap: var(--space-6); }
+.legend i { width: 8px; height: 8px; border-radius: var(--radius-full); display: inline-block; }
+.lgPg { background: var(--status-info); }
+.lgUg { background: var(--status-success); margin-left: var(--space-8); }
+.grid { min-width: 760px; table-layout: fixed; }
+.grid thead th:first-child, .grid tbody th { width: 112px; }
+.grid thead th > span, .grid tbody th > span { display: block; text-transform: none; letter-spacing: 0; }
+.grid tbody th { padding: var(--space-8) var(--space-12); background: var(--bg-subtle); text-align: left; vertical-align: top; border-top: 1px solid var(--border-subtle); }
+.grid td { padding: var(--space-8); border-top: 1px solid var(--border-subtle); border-left: 1px solid var(--border-subtle); vertical-align: top; }
+.closed { background: var(--bg-subtle); text-align: center; vertical-align: middle !important; }
+.chipList { display: flex; flex-direction: column; gap: var(--space-4); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+.examChip { display: flex; justify-content: space-between; gap: var(--space-6); padding: var(--space-4) var(--space-8); border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--bg-surface); }
+.pg { box-shadow: inset 3px 0 var(--status-info); }
+.ug { box-shadow: inset 3px 0 var(--status-success); }
+.more { margin-top: var(--space-4); padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-xs); background: none; color: var(--text-link); cursor: pointer; }
+.more:hover { text-decoration: underline; }
+.backlog { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.backlogHead { display: flex; align-items: center; justify-content: space-between; }
+.backlogHead h4 { margin: 0; }
+.backlogRow { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); flex-wrap: wrap; }
+.backlogRow p { margin: 0; display: flex; align-items: center; gap: var(--space-6); flex-wrap: wrap; }
+.fix { margin-top: var(--space-4) !important; }
+.toggleChat { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-6); padding: var(--space-4) var(--space-8); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-link); cursor: pointer; }
+.toggleChat:hover { background: var(--bg-ai-subtle); }
+.pastChat { padding-bottom: var(--space-16); border-bottom: 1px solid var(--border-default); }
+.publish { display: flex; flex-direction: column; gap: var(--space-12); }
+.publish p { margin: 0; }
+
+/* Exams page card */
+.card { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.cardHead { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; }
+.cardHead p, .card p { margin: 0; }
+.cardTile { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius-md); background: var(--bg-ai-subtle); color: var(--text-ai); }
+.cardText { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: var(--space-2); }
+.cardTitle { display: inline-flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.cardActions { display: flex; gap: var(--space-8); flex-wrap: wrap; }
+.cardStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-8); margin: 0; }
+.cardStats > div { display: flex; flex-direction: column-reverse; padding: var(--space-8) var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.cardStats dd { margin: 0; }
+@media (max-width: 640px) { .hideS { display: none; } }

@@ -1,0 +1,9 @@
+.page { display: flex; flex-direction: column; gap: var(--space-24); }
+.columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: var(--space-24); align-items: start; }
+@media (max-width: 1100px) { .columns { grid-template-columns: 1fr; } }
+.rows { list-style: none; margin: var(--space-12) 0 0; padding: 0; display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-12) 0; }
+.row + .row { border-top: 1px solid var(--border-subtle); }
+.rowText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.score { display: flex; flex-direction: column; gap: var(--space-4); width: 120px; flex-shrink: 0; }
+.total { justify-content: space-between; }

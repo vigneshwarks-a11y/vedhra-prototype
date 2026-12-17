@@ -1,0 +1,12 @@
+/* S17 Sports updates feed (180:6501) */
+.post { display: flex; flex-direction: column; gap: var(--space-4); }
+.post p, .post h2 { margin: 0; }
+.postHead { display: flex; align-items: center; gap: var(--space-8); margin-bottom: var(--space-4); }
+.avatar { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-full); background: var(--bg-subtle); color: var(--text-secondary); }
+.postActions { display: flex; align-items: center; gap: var(--space-16); }
+
+/* Sports as a view of the shared campus data */
+.list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.item { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; }
+.item + .item { border-top: 1px solid var(--border-subtle); }
+.grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }

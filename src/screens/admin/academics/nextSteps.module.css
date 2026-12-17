@@ -1,0 +1,10 @@
+.card { display: flex; flex-direction: column; gap: var(--space-8); }
+.head { display: flex; align-items: center; gap: var(--space-8); }
+.row { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-8) 0; border-top: 1px solid var(--border-subtle); }
+.row:first-of-type { border-top: 0; }
+.tile { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--bg-info); color: var(--text-brand); flex: none; }
+.main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.title { font: var(--type-label-md); color: var(--text-primary); }
+.meta { font: var(--type-body-sm); color: var(--text-secondary); }
+.panel { padding: var(--space-4) 0 var(--space-12); }
+.done { display: inline-flex; align-items: center; gap: var(--space-4); font: var(--type-label-md); color: var(--text-success); }

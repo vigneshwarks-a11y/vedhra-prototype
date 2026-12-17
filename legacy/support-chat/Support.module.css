@@ -1,0 +1,519 @@
+/* F12 Service & Support, KAI-first (Figma 124:17109 · 124:17381 · 124:17681) */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--space-12);
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Conversation card: padding 20, gap 14 in Figma (12 on the spacing scale) ── */
+.chat {
+  /* Fills the viewport below the page header; only the conversation scrolls, the composer stays put. */
+  height: calc(100vh - var(--layout-topbar-height) - 2 * var(--layout-content-padding) - 68px);
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-20);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+.chatHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 20px;
+}
+.chatHead > svg {
+  color: var(--text-ai);
+  flex-shrink: 0;
+}
+.chatHead h2 {
+  flex: 1;
+  min-width: 0;
+}
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.log > li {
+  scroll-margin-block: var(--space-24);
+}
+
+/* You: brand bubble on the right, 420 wide in Figma */
+.you {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+.youBubble {
+  width: 420px;
+  max-width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-lg);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+  overflow-wrap: anywhere;
+}
+.youFiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
+/* KAI or a person: avatar 28 + bordered bubble, 620 wide in Figma */
+.them {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.avatarPerson {
+  background: var(--bg-info);
+  color: var(--text-brand);
+}
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 620px;
+  max-width: calc(100% - 36px);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  min-width: 0;
+}
+.bubbleAuthor {
+  color: var(--text-secondary);
+}
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.doneLine {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--text-secondary);
+}
+.doneLine > svg {
+  color: var(--text-success);
+}
+
+/* 28px buttons as in Figma (Button at 28 high, radius 6). Doubled class wins over Button.sm. */
+.compact.compact {
+  height: 28px;
+  padding: 0 var(--space-12);
+  gap: var(--space-6);
+  border-radius: var(--radius-sm);
+  font: var(--type-label-sm);
+}
+
+/* Starter prompts: bg/ai-subtle pills */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  padding: var(--space-6) var(--space-12);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-ai-subtle);
+  color: var(--text-primary);
+}
+.chip:hover:not(:disabled) {
+  background: var(--bg-ai);
+}
+.chip:active:not(:disabled) {
+  background: var(--border-ai);
+}
+.chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Request card filled by KAI ── */
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.requestHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.requestHead h3 {
+  flex: 1;
+  min-width: 0;
+}
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+.field {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: baseline;
+}
+.field dt {
+  color: var(--text-secondary);
+}
+.field dd {
+  margin: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.fieldEdit {
+  align-items: center;
+}
+.fieldInput {
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.fieldInput:hover {
+  border-color: var(--border-strong);
+}
+.fieldInput[aria-invalid='true'] {
+  border-color: var(--status-danger);
+}
+.fieldError {
+  grid-column: 2;
+  color: var(--text-danger);
+}
+.sentLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--text-secondary);
+}
+.sentLine > svg {
+  color: var(--text-success);
+  flex-shrink: 0;
+}
+
+/* ── Hand-over to a person ── */
+.handoff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+}
+.handoffHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.file {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.file > svg {
+  color: var(--icon-secondary);
+}
+.file:hover {
+  background: var(--bg-subtle);
+}
+.file:active {
+  background: var(--bg-muted);
+}
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-success);
+  color: var(--text-success);
+}
+.banner > svg {
+  flex-shrink: 0;
+}
+.bannerInfo {
+  background: var(--bg-info);
+  color: var(--text-brand);
+}
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* Person typing… */
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-secondary);
+}
+.dots {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+.dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--text-tertiary);
+  animation: blink 1s infinite ease-in-out;
+}
+.dots span:nth-child(2) {
+  animation-delay: 160ms;
+}
+.dots span:nth-child(3) {
+  animation-delay: 320ms;
+}
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dots span {
+    animation: none;
+  }
+}
+
+/* ── Composer: 48 high, border/ai ── */
+.composerWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.composer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 48px;
+  padding: 0 var(--space-6) 0 var(--space-12);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.composer:focus-within {
+  border-color: var(--border-focus);
+}
+.composerInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+.composerInput::placeholder {
+  color: var(--text-tertiary);
+}
+.composerInput:focus-visible {
+  outline: none;
+}
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--icon-secondary);
+}
+.tool:hover {
+  background: var(--bg-subtle);
+  color: var(--icon-primary);
+}
+.tool:active {
+  background: var(--bg-muted);
+}
+.toolOn,
+.toolOn:hover {
+  background: var(--bg-ai);
+  color: var(--text-ai);
+}
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-8);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+}
+.attachment button {
+  display: inline-flex;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--icon-secondary);
+}
+.attachment button:hover {
+  background: var(--bg-subtle);
+}
+.hint {
+  color: var(--text-tertiary);
+}
+
+/* ── Right column ── */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.trackerHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.trackerHead h2 {
+  flex: 1;
+}
+.textLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-link);
+}
+.textLink:hover {
+  text-decoration: underline;
+}
+.tracker {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tracker > li {
+  border-top: 1px solid var(--border-subtle);
+}
+.trackRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: calc(100% + var(--space-16));
+  margin: 0 calc(var(--space-8) * -1);
+  padding: var(--space-12) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  text-align: left;
+}
+.trackRow:hover {
+  background: var(--bg-subtle);
+}
+.trackRow:active {
+  background: var(--bg-muted);
+}
+.trackRow:disabled {
+  cursor: not-allowed;
+}
+.trackRowNew {
+  background: var(--bg-info);
+}
+.trackText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.trackText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+.chatHead,
+.composerWrap {
+  flex-shrink: 0;
+}

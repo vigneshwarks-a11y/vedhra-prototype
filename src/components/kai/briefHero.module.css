@@ -1,0 +1,93 @@
+/* Morning brief hero: soft mesh gradient (deep brand blue → bright blue, white cloud on the right, away from the text) */
+.brief {
+  display: flex; align-items: center; gap: var(--space-20); min-height: 0; padding: var(--space-20) var(--space-28, 28px);
+  border-radius: var(--radius-lg); color: var(--text-inverse); background: var(--bg-brand);
+  /* Sky: deep navy → blue → light blue → white haze on the right (text sits on the dark side), with fine grain */
+  background-image: var(--gradient-hero);
+}
+.brief:focus { outline: none; }
+.mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: var(--radius-lg); background: var(--neutral-0); color: var(--text-brand); }
+.body { flex: 1; min-width: 0; max-width: 70%; display: flex; flex-direction: column; gap: 8px; }
+.body > * { margin: 0; }
+.label { color: var(--text-inverse); opacity: 0.85; }
+.text { color: var(--text-inverse); font: var(--type-heading-sm); line-height: 1.5; }
+.source { color: var(--brand-200); }
+@media (max-width: 1023px) {
+  .body { max-width: none; }
+  .brief { background-image: var(--gradient-hero-compact); padding: var(--space-20); min-height: 0; }
+}
+
+/* Actions from the brief: first one solid white (the one thing to do now), the rest glass */
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-4); }
+.action { display: inline-flex; align-items: center; gap: var(--space-6); height: 34px; padding: 0 var(--space-14, 14px); border-radius: var(--radius-md); border: 1px solid rgb(255 255 255 / 0.35); background: rgb(255 255 255 / 0.12); color: var(--text-inverse); text-decoration: none; backdrop-filter: blur(4px); }
+.action:hover { background: rgb(255 255 255 / 0.22); }
+.actionFirst { background: var(--neutral-0); border-color: transparent; color: var(--text-brand); }
+.actionFirst:hover { background: var(--brand-50); }
+.action:focus-visible { outline: 2px solid var(--neutral-0); outline-offset: 2px; }
+
+/* Brief as bullet points (headline + one bullet per item) */
+.points { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding-left: var(--space-20); list-style: disc; color: var(--text-inverse); }
+.points li { display: list-item; }
+.points li::marker { color: var(--brand-200); }
+
+/* ── Ken42-style Home header: dark hero with glass tiles or quick links on the right ── */
+.briefDark {
+  align-items: stretch;
+  gap: var(--space-24);
+  background-image:
+    radial-gradient(60% 120% at 100% 0%, rgb(63 151 211 / 0.35) 0%, rgb(63 151 211 / 0) 70%),
+    linear-gradient(100deg, #0b1f3f 0%, #133466 45%, #1f4f93 100%);
+}
+.briefDark .body { max-width: none; flex: 1 1 360px; }
+.aside { display: flex; align-items: flex-start; justify-content: flex-end; flex: 0 1 auto; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(168px, 200px)); gap: var(--space-12); }
+.links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-8); }
+.tile { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding: var(--space-16); border: 1px solid rgb(255 255 255 / 0.16); border-radius: var(--radius-lg); background: rgb(255 255 255 / 0.08); backdrop-filter: blur(6px); }
+.tile > * { margin: 0; }
+.tileLabel { display: flex; align-items: center; gap: var(--space-8); color: var(--brand-200); }
+.tileIcon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-sm); background: rgb(255 255 255 / 0.14); color: var(--neutral-0); }
+.tileTitle { margin-top: var(--space-4) !important; color: var(--text-inverse); }
+.tileMeta { color: var(--brand-100); }
+.tileLink { display: inline-flex; align-items: center; gap: var(--space-4); margin-top: auto !important; padding-top: var(--space-8); color: var(--neutral-0); text-decoration: none; }
+.tileLink:hover { text-decoration: underline; }
+.heroLink { display: inline-flex; align-items: center; gap: var(--space-8); height: 36px; padding: 0 var(--space-12); border: 1px solid rgb(255 255 255 / 0.35); border-radius: var(--radius-md); background: rgb(255 255 255 / 0.08); color: var(--text-inverse); text-decoration: none; white-space: nowrap; }
+.heroLink:hover { background: rgb(255 255 255 / 0.18); }
+.heroLink:focus-visible, .tileLink:focus-visible { outline: 2px solid var(--neutral-0); outline-offset: 2px; }
+@media (max-width: 1279px) {
+  .briefDark { flex-direction: column; }
+  .aside { justify-content: flex-start; }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+}
+.labelRow { display: flex; align-items: center; gap: var(--space-4); }
+.tip button { color: var(--brand-200); }
+.tip button:hover, .tip button:focus-visible { color: var(--neutral-0); background: rgb(255 255 255 / 0.14); }
+
+/* ── Brief as a light task strip: headline + quick links on top, three columns split by hairlines (no boxes) ── */
+.briefTasks { flex-wrap: wrap; row-gap: var(--space-12); padding: var(--space-20) var(--space-24); }
+.briefTasks .body { flex: 1 1 360px; justify-content: center; }
+.briefTasks .aside { align-items: center; }
+.tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 100%; margin: 0; padding: var(--space-12) 0 0; border-top: 1px solid rgb(255 255 255 / 0.14); list-style: none; }
+.task { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: var(--space-8); row-gap: var(--space-4); align-items: start; min-width: 0; padding: 0 var(--space-16); border-left: 1px solid rgb(255 255 255 / 0.14); }
+.task:first-child { padding-left: 0; border-left: 0; }
+.task > * { margin: 0; }
+.taskIcon { display: inline-flex; padding-top: 2px; color: var(--brand-200); }
+.taskStep { display: none; }
+.taskTitle { font: var(--type-body-md); color: var(--text-inverse); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.taskAction { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: var(--space-4); color: var(--brand-100); text-decoration: none; }
+.taskAction:hover { color: var(--neutral-0); text-decoration: underline; }
+.taskActionFirst { color: var(--neutral-0); font-weight: 600; }
+.taskAction:focus-visible { outline: 2px solid var(--neutral-0); outline-offset: 2px; border-radius: var(--radius-xs); }
+@media (max-width: 1023px) { .tasks { grid-template-columns: 1fr; row-gap: var(--space-12); } .task { padding: 0; border-left: 0; } }
+
+/* Light facts (student Next class / Next exam / Exam period): no boxes, hairline-divided, whole fact clickable */
+.tiles { display: flex; grid-template-columns: none; gap: 0; }
+.tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 220px; padding: var(--space-4) var(--space-16); border: 0; border-left: 1px solid rgb(255 255 255 / 0.14); border-radius: 0; background: none; backdrop-filter: none; color: inherit; text-decoration: none; }
+.tile:first-child { border-left: 0; }
+a.tile:hover .tileTitle { text-decoration: underline; }
+a.tile:focus-visible { outline: 2px solid var(--neutral-0); outline-offset: 2px; border-radius: var(--radius-xs); }
+.tileLabel { gap: var(--space-6); color: var(--brand-200); }
+.tileTitle { margin: 0 !important; font: 600 14px/20px var(--font-sans); color: var(--text-inverse); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tileMeta { color: var(--brand-100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Task titles may wrap to two lines rather than cut off */
+.taskTitle { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (max-width: 1279px) { .tiles { width: 100%; } .tile { flex: 1; max-width: none; } }

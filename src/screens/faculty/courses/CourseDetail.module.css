@@ -1,0 +1,383 @@
+/* Course home (KAI LMS faculty portal): KPI cards with a coloured top border, Needs your attention,
+ * Syllabus coverage with unit cards, Recent activity, KAI teaching recommendations */
+
+/* ── KPI cards ── */
+.kpi {
+  gap: var(--space-4);
+  padding: var(--space-16) var(--space-20);
+  border-top-width: 3px;
+}
+.kpiSuccess {
+  border-top-color: var(--status-success);
+}
+.kpiWarning {
+  border-top-color: var(--status-warning);
+}
+.kpiInverse {
+  border-top-color: var(--bg-inverse);
+}
+.kpiInfo {
+  border-top-color: var(--status-info);
+}
+.kpiValue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-2);
+}
+.oneLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Card heads (title + subtitle, divider under) ── */
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-16) var(--space-20);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* ── Needs your attention ── */
+.attnList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-12) var(--space-20) var(--space-16);
+  list-style: none;
+}
+.attnRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+}
+.attnRow + .attnRow {
+  border-top: 1px solid var(--border-subtle);
+}
+/* Tone shows on a tinted icon tile, never a coloured side border */
+.attnTile {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--neutral-50);
+  color: var(--neutral-600);
+}
+.attn_warning {
+  background: var(--amber-50);
+  color: var(--amber-700);
+}
+.attn_danger {
+  background: var(--red-50);
+  color: var(--red-700);
+}
+.attn_info,
+.attn_ai {
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+.attn_success {
+  background: var(--green-50);
+  color: var(--green-700);
+}
+.attnText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── Two columns: coverage (+ recommendations) | recent activity ── */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--layout-gap);
+  align-items: start;
+}
+@media (max-width: 1199px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+  min-width: 0;
+}
+
+/* ── Syllabus coverage ── */
+.coverageHead {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-24);
+  padding: var(--space-20) var(--space-20) var(--space-16);
+}
+.coverageTitle {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.coverageStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) 0;
+}
+.coverageStat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-20);
+}
+.coverageStat + .coverageStat {
+  border-left: 1px solid var(--border-default);
+}
+.units {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0 var(--space-20) var(--space-16);
+  list-style: none;
+}
+.unit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.unitTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.unitName {
+  flex: 1;
+  min-height: 32px;
+}
+.unitBar {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+.unitFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--status-info);
+}
+.unitFillDone {
+  background: var(--status-success);
+}
+.coverageFoot {
+  padding: var(--space-12) var(--space-20);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ── Recent activity ── */
+.activityList {
+  margin: 0;
+  padding: var(--space-4) var(--space-20) var(--space-12);
+  list-style: none;
+}
+.activityRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-12) 0;
+}
+.activityRow + .activityRow {
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ── KAI teaching recommendations (Card with flush rows) ── */
+.listCard {
+  gap: 0;
+}
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.link {
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.link:hover {
+  text-decoration: underline;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.row:last-child {
+  padding-bottom: 0;
+}
+.recRow {
+  align-items: flex-start;
+}
+.cardHead + .recRow {
+  border-top: 0;
+}
+.iconTile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+  color: var(--text-ai);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.working {
+  margin-top: var(--space-8);
+}
+
+/* ── Your next sessions ── */
+.nextHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-16) var(--space-20); border-bottom: 1px solid var(--border-subtle); }
+.nextMeta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); }
+
+/* ── Faculty Course home, compact (1440×900 with less scrolling). New classes only: the student Course home
+ * reuses the shared ones above, so those keep their spacing. ── */
+/* One-line card head: title · subtitle · action at the right */
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-12);
+  padding: var(--space-12) var(--space-20);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.headRow > h2,
+.headRow > p {
+  margin: 0;
+}
+.headSub {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.headAction,
+.more {
+  margin-left: auto;
+}
+.more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-link);
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.more:hover {
+  text-decoration: underline;
+}
+.attnListCompact {
+  padding: var(--space-8) var(--space-20) var(--space-12);
+}
+.attnRowCompact {
+  padding: var(--space-8) var(--space-12);
+}
+/* Coverage by unit: one line per unit */
+.unitRows {
+  margin: 0;
+  padding: var(--space-4) var(--space-20) var(--space-8);
+  list-style: none;
+}
+.unitRow {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) minmax(80px, 140px) 104px 40px;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-6) 0;
+}
+.unitRow + .unitRow {
+  border-top: 1px solid var(--border-subtle);
+}
+.unitPct {
+  text-align: right;
+}
+.activityListCompact {
+  padding: 0 var(--space-20) var(--space-4);
+}
+.activityRowCompact {
+  gap: var(--space-2);
+  padding: var(--space-8) 0;
+}
+.nextTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.recsHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+}
+.recsHead > .cardHead {
+  flex: 1;
+  min-width: 0;
+}
+.recsCard {
+  padding: var(--space-12) var(--space-20);
+  gap: var(--space-4);
+}
+.recRowCompact {
+  align-items: center;
+  padding: var(--space-8) 0;
+}
+.recsList > .recRow:first-child {
+  border-top: 0;
+}
+/* Right column wide enough for a one-line session meta (date · time · unit · room) */
+@media (min-width: 1200px) {
+  div.columnsWide {
+    grid-template-columns: minmax(0, 1fr) 384px;
+  }
+}
+
+/* Course home: My tasks and Needs your attention side by side, one row, two equal columns */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--layout-gap);
+  align-items: start;
+}
+.pair > * {
+  min-width: 0;
+  margin: 0;
+}
+@media (max-width: 1023px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

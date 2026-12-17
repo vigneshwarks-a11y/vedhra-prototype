@@ -1,0 +1,189 @@
+/* Quiz and Assignment tabs (KAI LMS faculty portal): header, All / Pending / Completed pills, one card per item */
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-16);
+  padding: var(--space-16) var(--space-20);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* ── Filter pills ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-16) var(--space-20) var(--space-12);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 36px;
+  padding: 0 var(--space-12) 0 var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.pill:hover {
+  background: var(--bg-subtle);
+}
+.pillOn,
+.pillOn:hover {
+  background: var(--bg-brand);
+  border-color: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.pillCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+.pillOn .pillCount {
+  background: rgb(255 255 255 / 0.2);
+  color: var(--text-inverse);
+}
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-secondary);
+  border-radius: var(--radius-xs);
+}
+.sortButton:hover {
+  color: var(--text-primary);
+}
+.note {
+  padding: 0 var(--space-20) var(--space-12);
+}
+.emptyWrap {
+  padding: var(--space-16);
+}
+
+/* ── Cards ── */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0 var(--space-20) var(--space-20);
+  list-style: none;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-24);
+  padding: var(--space-16) var(--space-20);
+}
+.cardMain {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.title {
+  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+}
+.title:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+.stats {
+  display: flex;
+  gap: var(--space-24);
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 64px;
+}
+.cardActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0 var(--space-20);
+  padding: var(--space-16) 0 var(--space-20);
+  border-top: 1px solid var(--border-subtle);
+}
+.italic {
+  font-style: italic;
+}
+.track {
+  height: 6px;
+  margin-top: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--status-success);
+}
+.cardFoot {
+  padding: 0 var(--space-20) var(--space-16);
+}
+
+/* ── Faculty Quiz and Assignment, compact (new classes: the student tabs reuse the ones above) ── */
+.pillSm {
+  height: 32px;
+}
+div.cardTopTight {
+  gap: var(--space-8) var(--space-24);
+  padding: var(--space-12) var(--space-16);
+}
+div.cardTopTight > :first-child {
+  gap: var(--space-4);
+}
+div.cardBodyTight {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+  margin: 0 var(--space-16);
+  padding: var(--space-8) 0 var(--space-12);
+}
+div.cardBodyTight > p {
+  margin: 0;
+}
+div.cardBodyTight > [role='progressbar'] {
+  flex: 1 1 200px;
+}

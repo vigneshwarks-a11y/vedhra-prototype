@@ -1,0 +1,562 @@
+/* Talk to a person: handover cards, live chat bubbles, people block, urgent help. Semantic tokens only. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.grow p {
+  margin: 0;
+}
+.wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+/* Status dot + words */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+.dotOn {
+  background: var(--status-success);
+}
+.dotWarn {
+  background: var(--status-warning);
+}
+
+/* Team line inside the options card */
+.teamLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.teamSelect {
+  height: 32px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--type-body-sm);
+}
+.teamSelect:focus {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -1px;
+}
+
+/* Live chat */
+.sys {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  margin: 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.sys::before,
+.sys::after {
+  content: '';
+  flex: 1;
+  max-width: 120px;
+  height: 1px;
+  background: var(--border-subtle);
+}
+.staff {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  animation: msgIn 180ms ease-out;
+}
+.staffBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.staffBody p {
+  margin: 0;
+}
+.staffBubble {
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+  background: var(--bg-surface);
+  max-width: 85%;
+  align-self: flex-start;
+}
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
+  align-self: flex-start;
+}
+.dots {
+  display: inline-flex;
+  gap: var(--space-4);
+}
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+  animation: blink 1s infinite;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .staff {
+    animation: none;
+  }
+  .dots i {
+    animation: none;
+  }
+}
+
+.queue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.queueIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  color: var(--icon-primary);
+}
+
+/* “Shared with …” */
+.shared {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+  background: var(--bg-ai-subtle);
+}
+.shared p {
+  margin: 0;
+}
+.sharedHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--text-ai);
+}
+.sharedList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sharedList li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--space-8);
+}
+@media (max-width: 600px) {
+  .sharedList li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* Rating */
+.stars {
+  display: inline-flex;
+  gap: var(--space-4);
+}
+.star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 36px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.star:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+}
+.starOn {
+  border-color: var(--text-primary);
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+}
+.starOn:hover {
+  background: var(--bg-inverse-hover);
+}
+.comment {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--type-body-sm);
+  resize: vertical;
+  box-sizing: border-box;
+}
+.comment:focus,
+.phone:focus {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -1px;
+}
+.phone {
+  height: 36px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--type-body-sm);
+  min-width: 0;
+  width: 200px;
+}
+
+/* Urgent help */
+.urgent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.urgent p {
+  margin: 0;
+}
+.contacts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  flex-wrap: wrap;
+}
+.contactDanger {
+  border-color: var(--status-danger);
+}
+.contactIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  color: var(--icon-primary);
+}
+.contactDanger .contactIcon {
+  background: var(--bg-danger);
+  color: var(--text-danger);
+}
+.callLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 32px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  font: var(--type-label-md);
+  white-space: nowrap;
+}
+.callLink:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+.callLink:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+.urgentBtn {
+  color: var(--text-danger) !important;
+  border-color: var(--status-danger) !important;
+}
+.urgentBtn:hover {
+  background: var(--bg-danger) !important;
+}
+
+/* People who can help (rail) */
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.people p {
+  margin: 0;
+}
+.peopleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.person {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.urgentLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-danger);
+  color: var(--text-danger);
+}
+.urgentLine button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-danger);
+  font: var(--type-label-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Thread items on the request page */
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.transcript p {
+  margin: 0;
+}
+.transcriptHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-link);
+  cursor: pointer;
+  font: var(--type-label-sm);
+}
+.toggle:hover {
+  text-decoration: underline;
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: var(--space-8) 0 0;
+  border-top: 1px solid var(--border-subtle);
+  list-style: none;
+}
+.lines li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: var(--space-8);
+}
+.cbItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.cbItem p {
+  margin: 0;
+}
+
+/* Waiting too long (request page) */
+.overdue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-warning);
+}
+.overdue p {
+  margin: 0;
+}
+.overdueHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.overdueIcon {
+  display: inline-flex;
+  color: var(--text-warning);
+  padding-top: 2px;
+}
+.escOpts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-8);
+}
+.escOpt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.escOpt:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+}
+.escOpt:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.escOpt:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+.escForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.escForm select {
+  height: 36px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--type-body-sm);
+}
+.escForm label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  justify-content: flex-end;
+}
+
+/* Ask KAI prompt */
+.askRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-subtle);
+}
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-left: auto;
+}

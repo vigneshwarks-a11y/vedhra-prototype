@@ -1,0 +1,87 @@
+/* Import drop zone: dashed border/ai on bg/ai-subtle (Figma 22:2291) */
+.drop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  background: var(--bg-ai-subtle);
+  border: 1px dashed var(--border-ai);
+  border-radius: var(--radius-lg);
+  transition: border-color 120ms ease;
+}
+.dropActive {
+  border-color: var(--border-focus);
+  background: var(--bg-ai);
+}
+.dropIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-ai);
+  color: var(--icon-brand);
+}
+.dropText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.dropActions {
+  display: flex;
+  gap: var(--space-8);
+}
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.colFormat {
+  width: 162px;
+}
+.colSem {
+  width: 102px;
+}
+.colStudents {
+  width: 92px;
+}
+.colStatus {
+  width: 150px;
+}
+.colAction {
+  width: 110px;
+  text-align: right !important;
+}
+
+.sortBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  border-radius: var(--radius-xs);
+}
+.sortBtn:hover {
+  color: var(--text-primary);
+}
+.sortOn {
+  color: var(--text-primary);
+}
+.sortOff {
+  visibility: hidden;
+}
+.sortBtn:hover .sortOff {
+  visibility: visible;
+}
+
+.danger {
+  color: var(--text-danger);
+}

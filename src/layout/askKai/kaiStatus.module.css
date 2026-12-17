@@ -1,0 +1,48 @@
+/* App-wide KAI banner (simulated outage / student exam mode). First item in <main>. */
+.banner {
+  order: -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-12) var(--space-8) var(--space-16);
+  border: 1px solid var(--status-warning);
+  border-radius: var(--radius-lg);
+  background: var(--bg-warning);
+  color: var(--text-warning);
+}
+.banner p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.banner strong {
+  font-weight: 600;
+}
+.bannerExam {
+  border-color: var(--border-ai);
+  background: var(--bg-ai-subtle);
+  color: var(--text-brand);
+}
+.bannerBtn {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.bannerBtn:hover {
+  background: var(--bg-subtle);
+}
+.bannerBtn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* KAI buttons paused while KAI is unavailable */
+:global(body[data-kai-down]) :global([data-kai-paused]) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

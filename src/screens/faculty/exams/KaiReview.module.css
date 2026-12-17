@@ -1,0 +1,256 @@
+/* F06.6b Review KAI scores (Figma 126:17538) */
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.headText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: start;
+}
+@media (max-width: 1023px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Booklet list: card with 8px padding, rows 8px padding, radius 8 */
+.list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-8);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.bookletBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+.bookletBtn:hover {
+  background: var(--bg-subtle);
+}
+.bookletBtn[aria-current='true'] {
+  background: var(--bg-info);
+}
+.bookletText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+/* Answer review card */
+section.review {
+  gap: var(--space-12);
+}
+.reviewHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.reviewHeadText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.linkBtn {
+  font: var(--type-label-sm);
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.linkBtn:hover {
+  text-decoration: underline;
+}
+
+/* Question switcher (not in the frame: lets the faculty move between Q1 and Q8) */
+.qNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.qBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 28px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  font: var(--type-label-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.qBtn:hover {
+  background: var(--bg-subtle);
+}
+.qBtn[aria-current='true'] {
+  border-color: var(--bg-brand);
+  box-shadow: inset 0 0 0 0.5px var(--bg-brand);
+  background: var(--bg-info);
+  color: var(--text-brand);
+}
+.qDone {
+  color: var(--text-success);
+}
+.qFlag {
+  color: var(--text-warning);
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+  align-items: start;
+}
+.answerBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+/* KAI suggestion: bg/ai-subtle + border/ai */
+.kaiBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+}
+.kaiIcon {
+  display: inline-flex;
+  color: var(--text-ai);
+  flex-shrink: 0;
+}
+.kaiText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.scoreField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-shrink: 0;
+}
+.scoreInput {
+  width: 52px;
+  height: 32px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font: var(--type-label-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.scoreInput:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+.scoreInput:focus-visible,
+.scoreInput:focus {
+  outline: none;
+  border-color: var(--border-focus);
+}
+.scoreInput:disabled {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+.scoreInvalid,
+.scoreInvalid:focus {
+  border-color: var(--status-danger);
+  background: var(--bg-danger);
+}
+
+/* Flags */
+.flag {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-warning);
+}
+.flag > p {
+  flex: 1;
+  min-width: 0;
+}
+.flagIcon {
+  display: inline-flex;
+  color: var(--text-warning);
+  flex-shrink: 0;
+}
+.flagInfo {
+  background: var(--bg-info);
+}
+.flagInfo .flagIcon {
+  color: var(--icon-brand);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.error {
+  color: var(--text-danger);
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* Compare dialog + scanned page */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-24);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  min-height: 240px;
+}
+.illegible {
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-xs);
+  background: var(--bg-muted);
+  color: var(--text-tertiary);
+  filter: blur(1.5px);
+}

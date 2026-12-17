@@ -1,0 +1,203 @@
+/* Resources (KAI LMS faculty portal): H5P, SCORM and Course resources stacked as cards */
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-16);
+  padding: var(--space-16) var(--space-20);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.emptyText {
+  padding: var(--space-40) var(--space-20);
+  text-align: center;
+}
+
+/* ── H5P / SCORM rows: bordered boxes ── */
+.boxList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: var(--space-16) var(--space-20) var(--space-20);
+  list-style: none;
+}
+.box {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-16);
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+/* ── Course resource rows: flush, divided ── */
+.fileList {
+  margin: 0;
+  padding: 0 var(--space-20) var(--space-8);
+  list-style: none;
+}
+.fileRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-16);
+  padding: var(--space-16) 0;
+}
+.fileRow + .fileRow {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--icon-secondary);
+}
+.tileAi {
+  background: var(--bg-ai-subtle);
+  color: var(--text-ai);
+}
+.tileDanger {
+  background: var(--bg-danger);
+  color: var(--text-danger);
+}
+.tileWarning {
+  background: var(--bg-warning);
+  color: var(--text-warning);
+}
+.tileInfo {
+  background: var(--bg-info);
+  color: var(--text-link);
+}
+.tileSuccess {
+  background: var(--bg-success);
+  color: var(--text-success);
+}
+.tileNeutral {
+  background: var(--bg-subtle);
+  color: var(--icon-secondary);
+}
+.main {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.stats {
+  display: flex;
+  gap: var(--space-24);
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 72px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.downloads {
+  min-width: 88px;
+  text-align: right;
+}
+.actions .danger,
+.actions .danger:hover {
+  color: var(--text-danger);
+}
+
+/* ── Unit filter pills ── */
+.unitPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-20) var(--space-8);
+}
+.unitPill {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.unitPill:hover {
+  background: var(--bg-subtle);
+}
+.unitPillOn,
+.unitPillOn:hover {
+  background: var(--bg-brand);
+  border-color: var(--bg-brand);
+  color: var(--text-inverse);
+}
+
+/* Type filter row with the "n of m" count */
+.typeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  padding: 0 var(--space-20) var(--space-8);
+}
+.typeRow > .unitPills {
+  padding: 0;
+}
+
+/* ── Faculty Resources, compact (new classes: the student Resources tab reuses the ones above) ── */
+.pillsTight {
+  gap: var(--space-6);
+  padding: var(--space-12) var(--space-20) var(--space-6);
+}
+.unitPillSm {
+  height: 28px;
+  padding: 0 var(--space-12);
+}
+.fileRowTight {
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-8) 0;
+}
+.fileRowTight > :first-child {
+  width: 32px;
+  height: 32px;
+}
+.nameLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+}
+.nameLine > p {
+  margin: 0;
+}
+.moreRow {
+  padding: var(--space-8) var(--space-20) var(--space-12);
+  border-top: 1px solid var(--border-subtle);
+}
+.moreBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-link);
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+.moreBtn:hover {
+  text-decoration: underline;
+}

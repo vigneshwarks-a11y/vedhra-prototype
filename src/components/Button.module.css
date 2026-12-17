@@ -1,0 +1,109 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  /* Colours only: a gradient (background-image) can't animate, so animating `background` flashed see-through on hover */
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.md {
+  height: 36px;
+  padding: 0 var(--space-16);
+  gap: var(--space-8);
+  border-radius: var(--radius-sm);
+  font: var(--type-label-md);
+}
+
+.sm {
+  height: 32px;
+  padding: 0 var(--space-12);
+  gap: var(--space-6);
+  border-radius: var(--radius-sm);
+  font: var(--type-label-sm);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Danger: red Primary, only for destructive actions */
+.danger {
+  background-color: var(--status-danger);
+  background-image: linear-gradient(180deg, #dc4a39 0%, var(--status-danger) 100%);
+  border-color: var(--red-700);
+  color: var(--text-inverse);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 1px 2px rgb(16 24 40 / 0.14);
+}
+.danger:hover:not(:disabled) {
+  background-image: none;
+  background-color: var(--text-danger);
+}
+
+/* Cloudflare button match (Dec 2026): 8px corners, brighter blue, lighter secondary edge, soft lift */
+.md,
+.sm {
+  border-radius: var(--radius-md);
+}
+.md {
+  height: 36px;
+  padding: 0 14px;
+  font: 500 14px/20px var(--font-sans);
+}
+/* Primary and KAI: Signal Blue (#2456E3, brand guide "action and connection"; user, 17 Dec). White label 6:1, AA.
+   KAI buttons use it too (user, 17 Dec); their sparkle follows the white label (Active Cyan is too faint on blue).
+   Edge, hover and press are darker steps of the same blue; hover and press are solid. */
+.primary,
+.ai {
+  --btn: var(--button-primary, var(--brand-600));
+  color: var(--text-inverse);
+  background-color: var(--btn);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--btn) 92%, #fff) 0%, var(--btn) 100%);
+  border-color: color-mix(in srgb, var(--btn) 88%, #000);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 1px 2px rgb(16 24 40 / 0.16);
+}
+.primary:hover:not(:disabled),
+.ai:hover:not(:disabled) {
+  background-image: none;
+  background-color: color-mix(in srgb, var(--btn) 90%, #000);
+  border-color: color-mix(in srgb, var(--btn) 82%, #000);
+}
+.primary:active:not(:disabled),
+.ai:active:not(:disabled) {
+  background-image: none;
+  background-color: color-mix(in srgb, var(--btn) 82%, #000);
+  border-color: color-mix(in srgb, var(--btn) 78%, #000);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+}
+
+.secondary {
+  background-color: var(--neutral-0);
+  background-image: none;
+  border-color: var(--neutral-200);
+  color: var(--neutral-900);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.06);
+}
+.secondary:hover:not(:disabled) {
+  background-color: var(--neutral-50);
+  border-color: var(--neutral-300);
+}
+.secondary:active:not(:disabled) {
+  background-color: var(--neutral-100);
+  border-color: var(--neutral-300);
+  box-shadow: none;
+}

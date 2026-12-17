@@ -1,0 +1,2 @@
+.pager { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-top: 1px solid var(--border-subtle); }
+.btns { display: inline-flex; align-items: center; gap: var(--space-8); }

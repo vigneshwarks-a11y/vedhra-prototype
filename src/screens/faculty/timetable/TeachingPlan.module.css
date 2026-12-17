@@ -1,0 +1,222 @@
+/* F04.3 KAI teaching plan (Figma 92:8952) · F04.4 Apply plan dialog (92:9288) */
+
+.headRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.headRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--space-12);
+  align-items: start;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+@media (max-width: 1199px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Insight extras ── */
+.reasons {
+  margin: 0;
+  padding-left: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.regen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-ai);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.insightRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+/* ── Week-by-week plan ── */
+.planCard {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.planHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-16);
+}
+.planTitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.weeks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.week {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+.weekMoved {
+  background: var(--bg-info);
+}
+.weekDate {
+  flex: none;
+  width: 110px;
+}
+.weekBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.weekBody .note {
+  margin-top: var(--space-2);
+}
+.weekSide {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.moveBtns {
+  display: flex;
+  gap: var(--space-2);
+}
+.planFoot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-link);
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+.textButton:hover {
+  text-decoration: underline;
+}
+
+/* ── Checks + summary ── */
+.checkList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.check > :first-child {
+  flex: none;
+  display: inline-flex;
+  margin-top: var(--space-2);
+}
+.ok {
+  color: var(--status-success);
+}
+.warn {
+  color: var(--status-warning);
+}
+.sumList {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.sumRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sumRow > dt {
+  flex: 1;
+}
+.sumRow > dd {
+  margin: 0;
+}
+
+/* ── Dialog ── */
+.dlgRows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.notify {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  cursor: pointer;
+}
+
+.emptyCard {
+  padding: var(--space-32) var(--space-16);
+}
+
+.tightCard {
+  gap: var(--space-8);
+}
+
+/* ── Teaching plan with KAI (chat) ── */
+.review { display: flex; flex-direction: column; gap: var(--space-12); }
+.review .weeks { margin: 0; }
+.reviewCols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); padding-top: var(--space-12); border-top: 1px solid var(--border-subtle); }
+.reviewCols > section { display: flex; flex-direction: column; gap: var(--space-8); }
+.reviewCols p { margin: 0; }
+.kaiNoteLine { margin: 0; }
+.reasonList { margin: 0; padding-left: var(--space-20); display: flex; flex-direction: column; gap: var(--space-6); }
+.followRow { display: flex; flex-wrap: wrap; gap: var(--space-8); padding-left: 48px; }
+.followChip { display: inline-flex; align-items: center; gap: var(--space-6); padding: var(--space-6) var(--space-12); border: 1px solid var(--border-ai); border-radius: var(--radius-full); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; }
+.followChip > svg { color: var(--text-ai); }
+.followChip:hover { background: var(--bg-ai-subtle); }
+.followChip:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.diffList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-12); }
+.diffRow { display: flex; flex-direction: column; gap: var(--space-6); }
+.diffRow p { margin: 0; }
+.diffCols { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-12); color: var(--icon-secondary); }
+.diffBefore, .diffAfter { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); }
+.diffBefore { background: var(--bg-subtle); }
+.diffBefore :global(.label-md) { text-decoration: line-through; }
+.diffAfter { background: var(--bg-ai-subtle); border: 1px solid var(--border-ai); }
+@media (max-width: 640px) { .reviewCols, .diffCols { grid-template-columns: minmax(0, 1fr); } .diffCols > svg { transform: rotate(90deg); } .followRow { padding-left: 0; } }

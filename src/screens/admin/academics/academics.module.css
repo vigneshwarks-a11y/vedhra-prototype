@@ -1,0 +1,23 @@
+/* HOD · Academics (Timetable, Attendance). Shares people.module.css for page, card, toolbar and panel parts. */
+.weekNav { display: inline-flex; align-items: center; gap: var(--space-8); }
+.weekTitle { font: var(--type-label-md); color: var(--text-primary); min-width: 168px; text-align: center; }
+.dayRow > th {
+  background: var(--bg-subtle);
+  font: var(--type-label-md) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  color: var(--text-primary) !important;
+}
+.time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gone > td { color: var(--text-tertiary); }
+.gone .strike { text-decoration: line-through; }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.checks li { display: flex; align-items: center; gap: var(--space-8); font: var(--type-body-sm); }
+.pct { font-variant-numeric: tabular-nums; }
+.empty { padding: var(--space-32) var(--space-16); text-align: center; font: var(--type-body-sm); color: var(--text-secondary); }
+
+/* Unmarked classes strip (Attendance) */
+.unmarked { display: flex; flex-direction: column; gap: var(--space-12); }
+.unmarkedRow { display: flex; align-items: center; gap: var(--space-12); }
+.unmarkedTile { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--bg-warning); color: var(--text-warning); flex: none; }
+.unmarkedMain { display: inline-flex; align-items: center; gap: var(--space-6); flex: 1; min-width: 0; }

@@ -1,0 +1,603 @@
+/* 10 Timetable (Figma 29:3114) */
+
+/* ── Event hues ──
+ * Local custom properties, all derived from DESIGN.md semantic tokens (Figma uses only palette hues here).
+ * --ev-bg: pastel fill · --ev-accent: 3px inset bar · --ev-ink: hue-tinted title and time. */
+.kind_lecture {
+  --ev-bg: var(--bg-info);
+  --ev-accent: var(--bg-brand);
+  --ev-ink: var(--text-brand);
+}
+.kind_lab {
+  --ev-bg: var(--bg-success);
+  --ev-accent: var(--status-success);
+  --ev-ink: var(--text-success);
+}
+.kind_meeting {
+  --ev-bg: var(--bg-muted);
+  --ev-accent: var(--border-strong);
+  --ev-ink: var(--text-secondary);
+}
+.kind_clash {
+  --ev-bg: var(--bg-warning);
+  --ev-accent: var(--status-warning);
+  --ev-ink: var(--text-warning);
+}
+.suggested {
+  --ev-bg: var(--bg-surface);
+  --ev-accent: var(--bg-brand);
+  --ev-ink: var(--text-brand);
+}
+
+.flex1 {
+  flex: 1;
+}
+.grow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.textBrand {
+  color: var(--text-brand);
+}
+.textWarning {
+  color: var(--text-warning);
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.titleBlock {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  white-space: nowrap;
+}
+.weekNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.navIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--icon-primary);
+}
+.navIcon:hover {
+  background: var(--bg-subtle);
+}
+.navIcon:active {
+  background: var(--bg-muted);
+}
+.viewSwitch {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--bg-muted);
+}
+.viewOption {
+  padding: var(--space-6) var(--space-16);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+.viewOption:hover {
+  color: var(--text-primary);
+}
+.viewOptionActive {
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+
+/* ── Columns: grid card (fill) | right (320) ── */
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.right {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right {
+    width: auto;
+  }
+}
+
+.gridCard {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+/* Day header */
+.dayHeader {
+  display: flex;
+  border-bottom: 1px solid var(--border-default);
+}
+.gutterHead {
+  width: 48px;
+  flex-shrink: 0;
+}
+.dayHead {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-8);
+  border-left: 1px solid var(--border-subtle);
+}
+.dayHeadText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  white-space: nowrap;
+}
+.dateTile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  font: var(--type-heading-md);
+  letter-spacing: var(--tracking-heading-md);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.dateTileToday {
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+
+/* Grid: 08:00–17:00 at 72px/hour = 648 */
+.grid {
+  display: flex;
+}
+.hours {
+  position: relative;
+  width: 48px;
+  flex-shrink: 0;
+  height: 648px;
+}
+.hourLabel,
+.nowLabel {
+  position: absolute;
+  left: var(--space-6);
+}
+.nowLabel {
+  color: var(--text-danger);
+}
+.column {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 648px;
+  border-left: 1px solid var(--border-subtle);
+}
+/* Today column. Figma uses bg/ai-subtle; this is not KAI, so bg/info (same value) is used. */
+.columnToday {
+  background: var(--bg-info);
+}
+.hourLine {
+  position: absolute;
+  left: -1px;
+  right: 0;
+  height: 1px;
+  background: var(--border-subtle);
+}
+.nowLine {
+  position: absolute;
+  left: -1px;
+  right: 0;
+  height: 2px;
+  background: var(--status-danger);
+  z-index: 2;
+  pointer-events: none;
+}
+.nowDot {
+  position: absolute;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--status-danger);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Event card */
+.event {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-6);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--ev-bg);
+  color: var(--ev-ink);
+  text-align: left;
+  overflow: hidden;
+  transition: filter 120ms ease;
+}
+.event:hover {
+  filter: brightness(0.97);
+}
+.event:active {
+  filter: brightness(0.94);
+}
+.eventPast {
+  opacity: 0.55;
+}
+.eventPast:hover {
+  opacity: 0.8;
+}
+.eventSelected {
+  box-shadow: 0 0 0 1.5px var(--ev-accent);
+  opacity: 1;
+  z-index: 3;
+}
+.suggested {
+  border: 1.5px dashed var(--bg-brand);
+}
+.accent {
+  width: 3px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--ev-accent);
+}
+.eventText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) 0;
+}
+.eventTitleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.eventTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.eventIcon {
+  flex-shrink: 0;
+  margin-top: var(--space-2);
+}
+.eventMeta {
+  opacity: 0.8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Popover with event details */
+.popover {
+  position: absolute;
+  z-index: 5;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16) var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-overlay);
+}
+.popoverRight {
+  left: calc(100% + var(--space-4));
+}
+.popoverLeft {
+  right: calc(100% + var(--space-4));
+}
+.popHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-right: calc(-1 * var(--space-8));
+}
+.popBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.popPrep {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-ai);
+}
+.popActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.key {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.keyLecture {
+  background: var(--bg-brand);
+}
+.keyLab {
+  background: var(--status-success);
+}
+.keyMeeting {
+  background: var(--border-strong);
+}
+.keyClash {
+  background: var(--status-warning);
+}
+.keySuggested {
+  border: 1.5px dashed var(--bg-brand);
+}
+
+/* Month view */
+.month {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.month th {
+  padding: var(--space-8);
+  text-align: left;
+  border-bottom: 1px solid var(--border-default);
+}
+.month td {
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+.monthCell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  min-height: 88px;
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+.monthCell:hover {
+  background: var(--bg-subtle);
+}
+.monthCellOut {
+  opacity: 0.4;
+}
+
+/* ── KAI move-tutorial panel ── */
+.kaiPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--bg-ai-subtle);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.kaiMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+.option:hover {
+  background: var(--bg-subtle);
+}
+/* Selected option card: 1.5px bg/brand border */
+.optionOn,
+.optionOn:hover {
+  background: var(--bg-surface);
+  border-color: var(--bg-brand);
+  box-shadow: 0 0 0 0.5px var(--bg-brand);
+}
+.radio {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+}
+.radioOn {
+  border-color: var(--bg-brand);
+  box-shadow: inset 0 0 0 3px var(--bg-surface);
+  background: var(--bg-brand);
+}
+.optionText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.actions {
+  display: flex;
+  gap: var(--space-8);
+}
+.moveSummary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.moveSummary div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.moveSummary dd {
+  margin: 0;
+}
+.strike {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+.notifyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.notifyText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.draft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.draftHead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-ai);
+}
+
+/* ── Up next ── */
+.upNext {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.upNextAccent {
+  width: 3px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--ev-accent);
+}
+.prep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+}
+.prepHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.prepList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.prepPoint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  width: 100%;
+  text-align: left;
+  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+}
+.prepPoint:hover .prepCheck {
+  color: var(--icon-primary);
+}
+.prepCheck {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: var(--space-2);
+  color: var(--icon-secondary);
+}
+.prepPointDone {
+  color: var(--text-tertiary);
+  text-decoration: line-through;
+}
+.prepPointDone .prepCheck {
+  color: var(--status-success);
+}
+.upNextActions {
+  display: flex;
+  gap: var(--space-8);
+}
+.inlineIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}

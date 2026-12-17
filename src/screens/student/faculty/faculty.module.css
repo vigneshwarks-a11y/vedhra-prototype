@@ -1,0 +1,36 @@
+/* S05 My Faculty (176:3212) · S05.1 Book office hours (176:3610) · S05.2 extension task (190:11621) */
+.page { display: flex; flex-direction: column; gap: var(--space-12); }
+.note { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
+.note > svg { color: var(--text-ai); flex-shrink: 0; }
+.note p { flex: 1; margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
+@media (max-width: 1199px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { display: flex; flex-direction: column; gap: var(--space-12); }
+.who { display: flex; align-items: center; gap: var(--space-12); }
+.who > span:last-child { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+.code { display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-8); border-radius: var(--radius-full); background: var(--bg-muted); color: var(--text-secondary); }
+.facts { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.facts li { display: flex; align-items: center; gap: var(--space-8); }
+.facts svg { color: var(--icon-secondary); flex-shrink: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.booked { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); background: var(--bg-success); }
+.booked > svg { color: var(--status-success); }
+.pendingBox { background: var(--bg-info); }
+.pendingBox > svg { color: var(--status-info); }
+
+.panelHead { display: flex; align-items: center; gap: var(--space-12); }
+.panelHead > span:last-child { display: flex; flex-direction: column; gap: var(--space-2); }
+.body { display: flex; flex-direction: column; gap: var(--space-16); }
+.body p { margin: 0; }
+.slots { display: flex; flex-direction: column; gap: var(--space-12); }
+.slot { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-md); cursor: pointer; }
+.slot:has(input:checked) { border: 1.5px solid var(--border-focus); }
+.slot input { accent-color: var(--bg-brand); width: 16px; height: 16px; margin: 0; }
+.slotText { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); }
+.questions { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: 1px solid var(--border-ai); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
+.questions textarea { min-height: 132px; }
+.source { display: inline-flex; align-items: center; gap: var(--space-4); }
+.foot { display: flex; justify-content: flex-end; gap: var(--space-8); }
+.email { margin: var(--space-8) 0 0; white-space: pre-wrap; }
+.reason { display: flex; flex-direction: column; gap: var(--space-8); }

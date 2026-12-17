@@ -1,0 +1,62 @@
+
+/* ── Toolbar: course switcher left, segmented nav right ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.courseField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-right: auto;
+}
+
+/* ── Notices ── */
+.notice {
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  font: var(--type-body-xs);
+}
+.notice_warning {
+  background: var(--bg-warning);
+  color: var(--text-warning);
+}
+.notice_info {
+  background: var(--bg-info);
+  color: var(--text-brand);
+}
+.notice_success {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  background: var(--bg-success);
+  color: var(--text-success);
+}
+
+.textLink {
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+.textLink:hover {
+  text-decoration: underline;
+}
+
+.twoLine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+@media (max-width: 1199px) {
+  .toolbar {
+    row-gap: var(--space-12);
+  }
+}
+
+/* Course picker at the right end of the Overview / History / Leave requests tab bar */
+.tabCourse { display: flex; align-items: center; gap: var(--space-8); flex-shrink: 0; padding: var(--space-6) 0 var(--space-6) var(--space-12); }
+@media (max-width: 699px) { .tabCourse > span { display: none; } }

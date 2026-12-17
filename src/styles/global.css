@@ -1,0 +1,107 @@
+@import './tokens.css';
+@import './typography.css';
+@import './brand.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font: var(--type-body-sm);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/* Focus: 2px border/focus ring outside every interactive element (DESIGN §7). */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 0;
+}
+
+/* Hugeicons: force every path to inherit the parent colour (DESIGN §5 known bug). */
+.hi-icon,
+.hi-icon * {
+  stroke: currentColor;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The floating Ask KAI pill hides while KAI is open as a full page */
+body[data-ask-full] [data-kai-launcher] {
+  display: none;
+}
+
+/* Cloudflare tables (Dec 2026): grey sentence-case headers on a faint strip, hairline rows */
+[data-app-shell] main table thead th,
+[data-app-shell] main table th[class] {
+  font: 500 14px/20px var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--neutral-600);
+}
+/* Cloudflare tables: white header row with a hairline under it (not a grey band) */
+[data-app-shell] main table thead th {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--neutral-200);
+}

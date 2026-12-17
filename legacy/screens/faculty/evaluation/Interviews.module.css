@@ -1,0 +1,178 @@
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.right {
+  width: 400px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right {
+    width: auto;
+  }
+}
+
+.colAction {
+  width: 120px;
+  text-align: right !important;
+}
+
+/* KAI note under the table */
+.kaiNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16) var(--space-12) var(--space-12);
+  background: var(--bg-ai-subtle);
+  border-radius: var(--radius-md);
+}
+.kaiNote > p,
+.noteBody {
+  flex: 1;
+  min-width: 0;
+}
+.noteBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.noteActions {
+  display: flex;
+  gap: var(--space-8);
+  flex-shrink: 0;
+}
+.textLink {
+  flex-shrink: 0;
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+.textLink:hover {
+  text-decoration: underline;
+}
+
+/* Brief */
+.briefHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.briefHeadText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: var(--bg-ai-subtle);
+  border-radius: var(--radius-md);
+}
+.briefLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--text-ai);
+}
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.question {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.question > p {
+  flex: 1;
+  min-width: 0;
+}
+.briefActions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+/* Scoresheet panel */
+.panelTitle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.criterion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.criterion legend {
+  padding: 0;
+  margin-bottom: var(--space-8);
+}
+.scoreRow {
+  display: flex;
+  gap: var(--space-8);
+}
+.score {
+  width: 40px;
+  height: 36px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.score:hover {
+  background: var(--bg-subtle);
+}
+.scoreSuggested {
+  border: 1.5px dashed var(--bg-brand);
+  background: var(--bg-ai-subtle);
+  color: var(--text-ai);
+}
+.scoreOn,
+.scoreOn:hover {
+  border-color: var(--bg-brand);
+  box-shadow: 0 0 0 0.5px var(--bg-brand);
+  background: var(--bg-info);
+  color: var(--text-brand);
+}
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.footerNote {
+  flex: 1;
+  min-width: 0;
+  padding-right: var(--space-12);
+}

@@ -1,0 +1,47 @@
+/* S15 Events (180:5716): featured banner on bg/brand */
+.hero { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-24); border-radius: var(--radius-lg); background: var(--bg-brand); color: var(--text-inverse); }
+.hero p, .hero h2 { margin: 0; }
+
+/* “Picked for you this week”: same dark banner as Placements and My Progress (readable white text across) */
+.picks { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24); border-radius: var(--radius-lg); background: linear-gradient(100deg, #0b1f3f 0%, #17386d 55%, #24599b 100%); color: var(--text-inverse); }
+.picksHead { display: flex; flex-direction: column; gap: var(--space-4); }
+.picksHead > * { margin: 0; }
+.picksHead p { opacity: 0.85; }
+.pickGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
+@media (max-width: 1100px) { .pickGrid { grid-template-columns: 1fr; } }
+.pick { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-16); border-radius: var(--radius-md); background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.18); min-width: 0; }
+.pickTag { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-4); padding: 2px var(--space-8); border-radius: 999px; background: rgb(255 255 255 / 0.16); }
+.pick > .body-xs { opacity: 0.8; }
+.pickWhy { opacity: 0.92; }
+.pickFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); margin-top: auto; padding-top: var(--space-8); border-top: 1px solid rgb(255 255 255 / 0.14); }
+.pickFoot > span { opacity: 0.8; }
+.pickBtn { height: 32px; padding: 0 var(--space-12); border-radius: var(--radius-md); border: 1px solid rgb(255 255 255 / 0.35); background: rgb(255 255 255 / 0.12); color: var(--text-inverse); cursor: pointer; }
+.pickBtn:hover { background: rgb(255 255 255 / 0.22); }
+.pickBtnOn { background: var(--bg-surface); color: var(--text-brand); border-color: transparent; }
+.pickBtn:focus-visible { outline: 2px solid var(--text-inverse); outline-offset: 2px; }
+/* Reason labels in contrasting colours, so each kind of pick reads at a glance on the dark banner */
+.tag_club { background: #fde68a; color: #713f12; }
+.tag_popular { background: #fecdd3; color: #881337; }
+.tag_friends { background: #a7f3d0; color: #064e3b; }
+.pickTitle { color: var(--text-inverse); margin: 2px 0 0; }
+
+/* "View all events" at the foot of This week */
+.viewAll { display: flex; align-items: center; justify-content: center; gap: var(--space-8); height: 40px; border: 1px solid var(--border-default); border-radius: var(--radius-md); color: var(--text-brand); text-decoration: none; background: var(--bg-surface); }
+.viewAll:hover { background: var(--bg-subtle); }
+.viewAll:focus-visible { outline: 2px solid var(--border-focus, var(--brand-600)); outline-offset: 2px; }
+
+/* All events page */
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.search { width: 280px; max-width: 100%; }
+.evCell { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.evInit { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--bg-brand-subtle, #eef2fb); color: var(--text-brand); }
+.evText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.evReason { display: inline-flex; align-items: center; gap: 4px; color: var(--text-brand); }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.nowrap { white-space: nowrap; }
+.rsvpBtn { white-space: nowrap; }
+.right { text-align: right; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.filters > span { min-width: 160px; }
+.clear { border: 0; background: none; padding: 0 var(--space-4); color: var(--text-brand); cursor: pointer; }
+.clear:hover { text-decoration: underline; }

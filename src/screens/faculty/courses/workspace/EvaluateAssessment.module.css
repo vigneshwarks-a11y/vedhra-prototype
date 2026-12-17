@@ -1,0 +1,174 @@
+/* F02.10 Course · Evaluate with KAI (Figma 113:16321) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+
+/* Submission list: 300 wide card, 8px padding, 52px rows, selected row bg/info */
+.list {
+  width: 300px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: var(--space-8);
+  list-style: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+.item:hover {
+  background: var(--bg-subtle);
+}
+.itemSelected,
+.itemSelected:hover {
+  background: var(--bg-info);
+}
+.itemText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.feedback {
+  flex: 1;
+  min-width: 0;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.headerText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.textButton {
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.textButton:hover {
+  text-decoration: underline;
+}
+
+.criterion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.criterionTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.criterionName {
+  flex: 1;
+  min-width: 0;
+}
+.score {
+  width: 48px;
+  height: 32px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font: var(--type-label-md);
+  color: var(--text-primary);
+}
+.score:read-only {
+  border-color: var(--border-default);
+  background: var(--bg-subtle);
+}
+.scoreInvalid {
+  border-color: var(--status-danger);
+}
+.comment {
+  width: 100%;
+  min-height: 20px;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-6));
+  padding: var(--space-2) var(--space-6);
+  box-sizing: content-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: var(--type-body-sm);
+  color: var(--text-secondary);
+  resize: none;
+  field-sizing: content;
+}
+.comment:hover:not(:read-only) {
+  background: var(--bg-subtle);
+}
+.comment:focus {
+  border-color: var(--border-focus);
+  background: var(--bg-surface);
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--bg-info);
+}
+.total > :first-child {
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.flagActions {
+  display: flex;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.excerpt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.dialogList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .list {
+    width: auto;
+  }
+}

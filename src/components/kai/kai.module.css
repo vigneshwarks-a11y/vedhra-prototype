@@ -1,0 +1,54 @@
+/* Shared KAI interaction patterns: SlotPicker (suggested times) and ReplyAssist (drafting help). */
+.grow { flex: 1; min-width: 0; }
+
+.slots { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.slot { display: flex; align-items: center; gap: var(--space-8); width: 100%; padding: var(--space-8) var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); text-align: left; cursor: pointer; }
+.slot > svg { color: var(--text-ai); flex-shrink: 0; }
+.slot:hover:not(:disabled) { border-color: var(--border-ai); background: var(--bg-ai-subtle); }
+.slot:disabled { opacity: 0.4; cursor: not-allowed; }
+.slotPicked, .slotPicked:disabled { opacity: 1; border-color: var(--border-ai); background: var(--bg-ai-subtle); }
+.slotText { display: flex; flex-direction: column; }
+
+.assist { display: flex; flex-direction: column; gap: var(--space-8); }
+.assistChips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.assistChips > svg { color: var(--text-ai); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-6); padding: var(--space-6) var(--space-12); border: 0; border-radius: var(--radius-full); background: var(--bg-ai-subtle); color: var(--text-primary); cursor: pointer; }
+.chip svg { color: var(--text-ai); }
+.chip:hover:not(:disabled) { background: var(--bg-ai); }
+.chip:disabled { opacity: 0.4; cursor: not-allowed; }
+.assistInfo { display: flex; align-items: flex-start; gap: var(--space-8); padding: var(--space-8) var(--space-12); background: var(--bg-ai-subtle); border-radius: var(--radius-md); }
+.assistInfo > svg { margin-top: 2px; color: var(--text-ai); flex-shrink: 0; }
+.assistBox { display: flex; flex-direction: column; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.assistBox:focus-within { border-color: var(--border-focus); }
+.assistBox textarea { min-height: 110px; padding: var(--space-12); border: 0; border-radius: var(--radius-lg); background: transparent; resize: vertical; color: var(--text-primary); }
+.assistBox textarea:focus-visible { outline: none; }
+.assistKai { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-8) var(--space-12); border-top: 1px solid var(--border-subtle); background: var(--bg-ai-subtle); color: var(--text-ai); }
+.assistKai span { flex: 1; min-width: 0; color: var(--text-secondary); }
+.assistKai button { background: none; border: 0; cursor: pointer; padding: 0; }
+.assistFoot { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8); border-top: 1px solid var(--border-subtle); }
+
+/* FloatingPanel: above the Ask KAI pill (pill 24 from bottom, ~42 high, 12 gap) */
+.float {
+  position: fixed;
+  right: var(--space-24);
+  bottom: calc(var(--space-24) + 42px + var(--space-12));
+  z-index: 45;
+  width: min(440px, calc(100vw - 2 * var(--space-16)));
+  height: min(660px, calc(100vh - var(--layout-topbar-height) - 110px));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-overlay);
+  overflow: hidden;
+  animation: floatIn 0.18s ease-out;
+  transform-origin: bottom right;
+}
+@keyframes floatIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+@media (max-width: 600px) { .float { right: var(--space-16); } }
+.floatHead { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-12) var(--space-12) var(--space-12) var(--space-16); border-bottom: 1px solid var(--border-subtle); }
+.floatBody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-16); display: flex; flex-direction: column; gap: var(--space-16); background: var(--bg-app); }
+.floatFoot { padding: var(--space-12) var(--space-16); border-top: 1px solid var(--border-subtle); background: var(--bg-surface); }
+

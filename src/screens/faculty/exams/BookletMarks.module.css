@@ -1,0 +1,170 @@
+/* F06.6 Enter booklet marks (Figma 78:4396) */
+
+section.head {
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.headText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.notice {
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-info);
+  color: var(--text-brand);
+}
+
+section.grid {
+  padding: 0;
+  overflow: hidden;
+}
+.scroll {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  min-width: 1060px;
+}
+.table th,
+.table td {
+  padding: var(--space-12) var(--space-6);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border-subtle);
+  font: var(--type-body-sm);
+  color: var(--text-primary);
+}
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-16);
+}
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--space-16);
+}
+.table thead th {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  font: var(--type-caption-overline);
+  letter-spacing: var(--tracking-caption-overline);
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 0;
+}
+.groupRow th {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+.colRow th {
+  background: var(--bg-subtle);
+  color: var(--text-tertiary);
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.row:hover > * {
+  background: var(--bg-subtle);
+}
+.rowActive > *,
+.rowActive:hover > * {
+  background: var(--bg-info);
+}
+.booklet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.bookletId {
+  font: var(--type-label-md);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Mark cell: input 58 × 32, radius 8 */
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.input {
+  width: 58px;
+  height: 32px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font: var(--type-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.input:hover {
+  border-color: var(--border-strong);
+}
+.input:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 0;
+}
+.input::placeholder {
+  color: var(--text-ai);
+}
+/* Suggested draft in place: dashed bg/brand border */
+.inputDraft {
+  border: 1px dashed var(--bg-brand);
+  background: var(--bg-ai-subtle);
+}
+.inputInvalid,
+.inputInvalid:hover {
+  border-color: var(--status-danger);
+  background: var(--bg-danger);
+}
+.inputDropped {
+  color: var(--text-tertiary);
+  text-decoration: line-through;
+}
+.accept {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 20px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--bg-ai);
+  color: var(--text-ai);
+  font: var(--type-label-sm);
+  white-space: nowrap;
+}
+.accept:hover {
+  background: var(--status-ai);
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+.errors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text-danger);
+}
+.footLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}

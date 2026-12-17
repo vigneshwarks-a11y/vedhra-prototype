@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+standalone
+
+# local / generated
+.claude/
+*.tsbuildinfo
+.env
+.env.*
+
+# kept out of the public repo (third-party reference prototypes, internal brand PDF, loose screenshots)
+Reference html Files/
+Brand-guidelines-and-logo/*.pdf
+/*.png

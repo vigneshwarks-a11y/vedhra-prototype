@@ -1,0 +1,123 @@
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* KAI quick mark */
+.quickMark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-ai-subtle);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.mic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+}
+.mic:hover {
+  background: var(--bg-brand-hover);
+}
+.quickMarkText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Roster: card with no padding, real <table> */
+.rosterCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.roster {
+  width: 100%;
+}
+.roster th,
+.roster td {
+  padding: var(--space-12) 0 var(--space-12) var(--space-12);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: middle;
+  font-weight: inherit;
+  box-sizing: content-box; /* widths below are content widths, as in Figma */
+}
+.roster tr > :first-child {
+  padding-left: var(--space-16);
+}
+.roster tr > :last-child {
+  padding-right: var(--space-16);
+}
+.roster tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* Header: bg/subtle, 8 vertical */
+.roster thead th {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  background: var(--bg-subtle);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.row {
+  cursor: pointer;
+}
+.row:hover > * {
+  background: var(--bg-subtle);
+}
+.rowLocked {
+  cursor: default;
+}
+
+.colCheck {
+  width: 20px;
+  line-height: 0;
+}
+.colAvatar {
+  width: 32px;
+  line-height: 0;
+}
+.colName {
+  white-space: nowrap;
+}
+.colName > span {
+  display: block;
+}
+.colName > span + span {
+  margin-top: var(--space-2);
+}
+.colNote {
+  text-align: right !important;
+  white-space: nowrap;
+}
+.colTerm {
+  width: 48px;
+  text-align: right !important;
+  white-space: nowrap;
+}
+.colStatus {
+  width: 96px;
+  text-align: right !important;
+}
+
+.kaiNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-ai);
+}

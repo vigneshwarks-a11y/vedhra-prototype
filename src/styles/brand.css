@@ -1,0 +1,116 @@
+/* ══ Vedhra brand theme (Brand-guidelines-and-logo · Ken42, KAI and Vedhra Brand Guidelines, Dec 2026) ══
+   Turned on by data-brand="vedhra" on the app shell. Set on <html> in index.html, so it covers all three portals.
+
+   Colours (guide p.9, Vedhra; plus two values the guide gives for UI): only the guide's values, no invented shades.
+     Deep Field     #0E2038  primary canvas → sidebar, primary buttons, headings and body text
+     Vedhra Blue    #2779D6  discovery and data accent → icons, selection, focus, data points, KAI marks
+     Warm White     #FBF1E9  not used as page canvas (user wants white)
+     Teal Indicator #4E9D96  secondary metric and comparison → success / on-track
+     Graphite       #4A4E55  secondary text
+     Mineral Graphite #6B6E74 (Ken42) supporting text · Cloud #E3F2FC (Ken42) subtle highlight · #E5E7EB structural 1px lines (guide p.6)
+   Vedhra Blue on white is 4.4:1, just under WCAG AA for small text, so text and button labels never sit in Vedhra Blue:
+   primary buttons are Deep Field with white text and links are Deep Field with an underline.
+
+   Fonts: three only (user, 17 Dec). Inter for UI, navigation and body · Manrope for headings and KAI's insight line (--font-display) ·
+   DM Mono for codes and raw data values (--font-mono); KPI figures use Manrope with tabular digits (DM Mono spaced '9 of 9' apart). No Instrument Serif, no IBM Plex.
+   Body text uses SM (14px); XS is folded into SM; nothing below 13px (user, 17 Dec). */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/manrope/latin-500.css';
+@import '@fontsource/manrope/latin-600.css';
+@import '@fontsource/manrope/latin-700.css';
+@import '@fontsource/dm-mono/latin-400.css';
+@import '@fontsource/dm-mono/latin-500.css';
+
+[data-brand='vedhra'] {
+  --vb-deep-field: #0e2038;
+  --vb-blue: #2779d6;
+  --vb-warm-white: #fbf1e9;
+  --vb-teal: #4e9d96;
+  --vb-graphite: #4a4e55;
+  --vb-mineral: #6b6e74;
+  --vb-cloud: #e3f2fc;
+  --vb-line: #e5e7eb;
+  --vb-signal: #2456e3; /* Signal Blue · action and connection → Primary and KAI buttons (user, 17 Dec) */
+
+  /* Brand scale the components already use, mapped onto guide values */
+  --brand-50: var(--vb-cloud);
+  --brand-100: var(--vb-cloud);
+  --brand-200: var(--vb-line);
+  --brand-400: var(--vb-blue);
+  --brand-500: var(--vb-blue);
+  --brand-600: var(--vb-blue);
+  --brand-700: var(--vb-deep-field);
+  --brand-900: var(--vb-deep-field);
+
+  /* Buttons: Primary and KAI fill */
+  --button-primary: var(--vb-signal);
+  /* Selected 'good' toggles (Present, on): Teal Indicator edge and tint, Deep Field label (teal text is 3:1, under AA).
+     Red and amber stay for absent / late / leave: the guide has none and people need them to tell states apart (user, 17 Dec). */
+  --toggle-good-edge: var(--vb-teal);
+  --toggle-good-bg: color-mix(in srgb, var(--vb-teal) 12%, #fff);
+  --toggle-good-ink: var(--vb-deep-field);
+
+  /* Surfaces */
+  --bg-app: #ffffff; /* user: keep the page white, no Warm White canvas */
+  --bg-surface: #ffffff;
+  --bg-subtle: #f7f8fa;
+  --bg-brand: var(--vb-deep-field);
+  --bg-brand-hover: #1a2540; /* Institutional Ink (KAI palette) */
+  --bg-ai: var(--vb-cloud);
+  --bg-ai-subtle: var(--vb-cloud);
+  --bg-ai-strong: var(--vb-cloud);
+  --bg-info: var(--vb-cloud);
+
+  /* Text: never Vedhra Blue for words (contrast) */
+  --text-primary: var(--vb-deep-field);
+  --text-secondary: var(--vb-graphite);
+  --text-tertiary: var(--vb-mineral);
+  --text-link: var(--vb-deep-field);
+  --text-brand: var(--vb-deep-field);
+  --text-ai: var(--vb-deep-field);
+  --icon-secondary: var(--vb-mineral);
+
+  /* Lines and focus */
+  --border-default: var(--vb-line);
+  --border-subtle: var(--vb-line);
+  --border-ai: var(--vb-blue);
+  --border-focus: var(--vb-blue);
+  --border-brand: var(--vb-blue);
+  --icon-brand: var(--vb-blue);
+  --icon-primary: var(--vb-deep-field);
+
+  /* Fonts */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Type scale re-declared here so it picks up the brand font (custom properties resolve where they are declared) */
+  --type-display-lg: 700 32px/40px var(--font-display);
+  --type-heading-xl: 700 28px/36px var(--font-display);
+  --type-heading-lg: 700 24px/32px var(--font-display);
+  --type-heading-md: 600 18px/26px var(--font-display);
+  --type-heading-sm: 600 16px/24px var(--font-display);
+  --type-body-md: 400 14px/22px var(--font-sans);
+  --type-body-sm: 400 14px/20px var(--font-sans);
+  --type-body-xs: 400 14px/20px var(--font-sans);
+  --type-label-md: 500 14px/20px var(--font-sans);
+  --type-label-sm: 500 13px/18px var(--font-sans);
+  --type-caption-overline: 500 13px/18px var(--font-sans);
+  --type-numeric-lg: 700 28px/32px var(--font-display);
+  --type-numeric-md: 700 20px/24px var(--font-display);
+
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+/* Links read as links without relying on colour (guide p.12: never colour alone) */
+[data-brand='vedhra'] main a:not([class*='btn']):not([class*='Btn']):not([role]) {
+  text-underline-offset: 3px;
+}
+/* KAI's insight line reads in the display face */
+[data-brand='vedhra'] .font-insight {
+  font-family: var(--font-display);
+  font-weight: 500;
+}

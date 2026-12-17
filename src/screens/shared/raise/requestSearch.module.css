@@ -1,0 +1,189 @@
+/* Search-as-you-type for requests: box like the KAI prompt bar, results panel of case-type cards */
+.wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-6) var(--space-6) var(--space-6) var(--space-16);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-ai);
+}
+.box:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--bg-info);
+}
+.box input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  outline: none;
+}
+.clear {
+  display: inline-flex;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--icon-secondary);
+  cursor: pointer;
+}
+.clear:hover {
+  background: var(--bg-muted);
+}
+.ask {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 36px;
+  padding: 0 var(--space-14, 14px);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+  cursor: pointer;
+}
+.ask:hover:not(:disabled) {
+  background: var(--bg-brand-hover);
+}
+.ask:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.panel {
+  position: absolute;
+  top: calc(52px + var(--space-8));
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-20);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--elevation-overlay);
+  animation: drop 140ms ease-out;
+}
+.panel p {
+  margin: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: var(--space-12);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  cursor: pointer;
+}
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 0.82;
+  border: 1px solid var(--border-default);
+  border-bottom-width: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-brand);
+  transition:
+    transform 120ms ease,
+    border-color 120ms ease;
+}
+.tile svg {
+  width: 36px;
+  height: 36px;
+}
+.tileType {
+  background: var(--bg-info);
+  border-color: var(--border-brand);
+}
+.card:hover .tile,
+.cardActive .tile {
+  border-color: var(--bg-brand);
+  transform: translateY(-2px);
+}
+.card:focus-visible {
+  outline: none;
+}
+.card:focus-visible .tile {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.cardLabel {
+  line-height: 1.3;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  align-self: center;
+  padding: var(--space-4) var(--space-12);
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-12);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-ai-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.chip svg {
+  color: var(--text-ai);
+}
+.chip:hover {
+  background: var(--bg-ai);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+  .tile {
+    transition: none;
+  }
+}

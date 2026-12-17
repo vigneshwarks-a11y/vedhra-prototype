@@ -1,0 +1,61 @@
+/*
+ * Data table styles (DESIGN §6). Use with real <table> markup:
+ *   import t from '@/components/table.module.css';
+ *   <div className={t.wrap}><table className={t.table}>…
+ * Rows: 16 horizontal, 12 vertical. Header: 8 vertical, caption/overline. Dense: add t.dense (44px rows).
+ */
+.wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.table {
+  width: 100%;
+}
+.table th,
+.table td {
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: middle;
+  font: var(--type-body-sm);
+  color: var(--text-primary);
+}
+.table thead th {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  background: var(--bg-subtle);
+  font: var(--type-caption-overline);
+  letter-spacing: var(--tracking-caption-overline);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.dense td,
+.dense tbody th {
+  height: 44px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+.clickable {
+  cursor: pointer;
+}
+.clickable:hover > * {
+  background: var(--bg-subtle);
+}
+.selected > *,
+.selected:hover > * {
+  background: var(--bg-info);
+}
+
+/* Finnulate wireframe style: white header with uppercase labels, 48px rows, soft hover */
+.table thead th { background: var(--bg-surface); border-bottom-color: var(--border-default); padding-top: var(--space-12); padding-bottom: var(--space-12); }
+.table td, .table tbody th { height: 48px; }

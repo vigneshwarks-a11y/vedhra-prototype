@@ -1,0 +1,107 @@
+/* Course report: wide marks table, sticky header, sticky student column and Total row, sideways scroll */
+.head {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.frame {
+  margin: var(--space-16) var(--space-16) 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.scroll {
+  max-height: 620px;
+  overflow: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table th,
+.table td {
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font: var(--type-body-sm);
+  color: var(--text-primary);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.table th:last-child,
+.table td:last-child {
+  border-right: 0;
+}
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  vertical-align: bottom;
+  background: var(--bg-subtle);
+  font: var(--type-caption-overline);
+  letter-spacing: var(--tracking-caption-overline);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.table tfoot th,
+.table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-default);
+  border-bottom: 0;
+}
+.stickyCol {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.table thead .stickyCol,
+.table tfoot .stickyCol {
+  z-index: 3;
+}
+.studentCol {
+  min-width: 240px;
+  box-shadow: 1px 0 0 var(--border-subtle);
+}
+.studentHead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.rollCol {
+  min-width: 112px;
+}
+.markHead {
+  min-width: 200px;
+  max-width: 260px;
+  text-align: right !important;
+}
+.markHead > span {
+  display: block;
+}
+.markKind {
+  color: var(--text-primary);
+}
+.markTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.num {
+  text-align: right !important;
+}
+.rowOn > th,
+.rowOn > td {
+  background: var(--bg-info);
+}
+/* Shorter body rows */
+.table tbody th,
+.table tbody td {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+}

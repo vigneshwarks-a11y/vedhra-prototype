@@ -1,0 +1,50 @@
+/* F03.4 Leave requests (75:3297) · F03.5 Leave declined (75:3536) · redesigned: one card per request */
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-12); flex-wrap: wrap; }
+.top > :first-child { flex: 1; min-width: 0; }
+.course { display: inline-flex; align-items: center; gap: var(--space-8); padding-bottom: var(--space-6); }
+.top p { margin: 0; }
+.list { display: flex; flex-direction: column; gap: var(--space-12); }
+.empty { padding: var(--layout-card-padding); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+
+.req { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-20) var(--space-24); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.req p, .req dl, .req dd { margin: 0; }
+.reqHead { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; }
+.who { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: var(--space-2); }
+.reason { padding-left: var(--space-12); border-left: 3px solid var(--border-default); }
+
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
+@media (max-width: 899px) { .facts { grid-template-columns: minmax(0, 1fr); } }
+.facts > div { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-12); border-radius: var(--radius-md); background: var(--bg-subtle); }
+.fact { display: flex; align-items: flex-start; gap: var(--space-8); color: var(--text-primary); }
+.fact > svg { flex-shrink: 0; margin-top: 2px; color: var(--icon-brand); }
+.fact > span { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.docOk > svg { color: var(--text-success); }
+.docMissing { color: var(--text-danger); }
+.docMissing > svg { color: var(--text-danger); }
+.docNa { color: var(--text-secondary); }
+.docNa > svg { color: var(--text-tertiary); }
+
+.impact { display: flex; flex-direction: column; gap: var(--space-6); }
+.meter { position: relative; height: 10px; border-radius: var(--radius-full); background: var(--bg-muted); }
+.meterFill { position: absolute; inset: 0 auto 0 0; border-radius: var(--radius-full); background: var(--status-success); }
+.meterLow { background: var(--status-danger); }
+.meterDeclined { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--status-warning); }
+.meterLine { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--text-primary); }
+.impactRow { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-20); }
+.impactRow > span:last-child { margin-left: auto; }
+
+.kai { display: flex; align-items: flex-start; gap: var(--space-8); padding: var(--space-12) var(--space-16); border: 1px solid var(--border-ai); border-radius: var(--radius-md); background: var(--bg-ai-subtle); color: var(--text-ai); }
+.kai > svg { flex-shrink: 0; margin-top: 3px; }
+
+.actions { display: flex; gap: var(--space-8); flex-wrap: wrap; }
+.compose { padding-top: var(--space-4); }
+.declinedKey { display: inline-block; width: 8px; height: 8px; margin-right: 2px; border-radius: 2px; background: var(--status-warning); }
+
+/* Compact row: who · type · dates, KAI's one-line call, actions, details on demand */
+.req { gap: var(--space-10, 10px); padding: var(--space-16) var(--space-20); }
+.suggest { display: flex; align-items: flex-start; gap: var(--space-6); color: var(--text-primary); }
+.suggest > svg { flex-shrink: 0; margin-top: 3px; color: var(--text-ai); }
+.actions { align-items: center; }
+.detailsBtn { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-4); border: 0; background: none; padding: 4px; color: var(--text-link); cursor: pointer; }
+.detailsBtn:hover { text-decoration: underline; }
+.details { display: flex; flex-direction: column; gap: var(--space-16); padding-top: var(--space-12); border-top: 1px solid var(--border-subtle); }

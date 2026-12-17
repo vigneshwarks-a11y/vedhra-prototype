@@ -1,0 +1,139 @@
+/* Guided course builders (quiz, assignment, announcement, evaluate): only what the shared guide/agent styles lack. */
+.formLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.formLink:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.headActions {
+  display: flex;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-8) var(--space-12);
+  border-top: 1px solid var(--border-subtle);
+}
+.row:first-child {
+  border-top: 0;
+}
+.row dd {
+  margin: 0;
+  text-align: right;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1;
+}
+.field {
+  width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  resize: vertical;
+}
+.field:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+.marks {
+  width: 72px;
+}
+.message {
+  white-space: pre-wrap;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: var(--space-8) var(--space-12);
+  border-top: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+.table thead th {
+  border-top: 0;
+  background: var(--bg-subtle);
+}
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.warnList {
+  margin: 0;
+  padding-left: var(--space-16);
+}
+/* Answer cards: two columns next to the rail (the shared grid falls to one column at this width) */
+.twoCol [role='group'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 1100px) {
+  .twoCol [role='group'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

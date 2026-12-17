@@ -1,0 +1,50 @@
+/* Shared pieces for the Exams screens (F06 to F06.6). Tokens only. */
+
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-info);
+  color: var(--icon-brand);
+}
+.tileSubtle {
+  background: var(--bg-subtle);
+  color: var(--icon-primary);
+}
+
+/* Attention row (border-top subtle, padding 12 0, gap 12) */
+.attentionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.attentionText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.decisionLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Inline invigilation review (replaces the pop-up) */
+.review { display: flex; flex-direction: column; gap: var(--space-12); margin: 0 0 var(--space-8); padding: var(--space-16); border-radius: var(--radius-lg); background: var(--bg-subtle); }
+.review p { margin: 0; }
+.reviewActions { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.reviewSpacer { flex: 1; }

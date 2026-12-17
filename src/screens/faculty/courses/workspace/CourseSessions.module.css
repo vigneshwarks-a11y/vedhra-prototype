@@ -1,0 +1,716 @@
+/* F02.3 Course · Plan course with KAI (Figma 112:15659), the Sessions tab of the course workspace */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+
+/* KAI status strip: bg/ai-subtle, sparkles, summary, Regenerate */
+.kaiStatus {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+  background: var(--bg-ai-subtle);
+  border-radius: var(--radius-lg);
+}
+.kaiStatusIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-ai);
+}
+.kaiStatusText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.kaiStatusActions {
+  display: flex;
+  gap: var(--space-8);
+  flex-shrink: 0;
+}
+.working {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Cards */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.instructionsForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.instructionsInput {
+  height: 40px;
+  border-color: var(--border-ai);
+}
+
+/* Proposed sessions: header + real table, card padding 0 so rows run edge to edge */
+.planCard {
+  padding: 0;
+  overflow: hidden;
+}
+.planHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.planHeadActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.planTitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* Figma columns: 12 gap between cells, 16 at the row edges; widths below include the 12 gap */
+.table {
+  table-layout: fixed;
+}
+.table th,
+.table td {
+  padding: var(--space-12) var(--space-12) var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 0;
+}
+.table thead th {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  border-top: 0;
+}
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-16);
+}
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--space-16);
+}
+.colSession {
+  width: 118px;
+}
+.colCo {
+  width: 72px;
+}
+.colBloom {
+  width: 112px;
+}
+.colActivity {
+  width: 202px;
+}
+.colStatus {
+  width: 124px;
+}
+.colActions {
+  width: 196px;
+}
+.table .sessionCell {
+  font: var(--type-label-md);
+  white-space: nowrap;
+}
+.table .topic {
+  font: var(--type-label-md);
+}
+.table .activity {
+  font: var(--type-body-xs);
+  color: var(--text-secondary);
+}
+.table .bloom {
+  color: var(--text-secondary);
+}
+.table .actionsCell {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.rowActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+}
+.rowIcon {
+  width: 28px;
+  height: 28px;
+}
+.prepare {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-right: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+  color: var(--text-link);
+  white-space: nowrap;
+}
+.prepare:hover {
+  background: var(--bg-ai-subtle);
+}
+.prepare:active {
+  background: var(--bg-ai);
+}
+.rowMoved > * {
+  background: var(--bg-info);
+  transition: background 600ms ease;
+}
+.table .emptyRow td {
+  padding: 0;
+}
+
+/* Checks before sending */
+.checkList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 20px;
+}
+.checkIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.checkOk {
+  color: var(--status-success);
+}
+.checkWarn {
+  color: var(--status-warning);
+}
+.checkText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Session dialog */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+}
+.fieldError {
+  border-color: var(--status-danger);
+}
+.dialogFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  width: 100%;
+}
+.sendList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-left: var(--space-16);
+  list-style: disc;
+}
+
+/* KAI session plan saved on a row */
+.planReady { display: block; margin-top: var(--space-4); }
+.when { display: block; margin-top: var(--space-2); font-weight: 400; }
+
+/* Spotlight (KAI insight) */
+.spotlight { border-color: var(--border-ai); }
+
+/* Plan course with KAI revision banner */
+.revision {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border: 1px dashed var(--bg-brand);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.revisionDone { border-style: solid; border-color: var(--border-ai); background: var(--bg-ai-subtle); }
+.revisionIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-ai-subtle);
+  color: var(--text-ai);
+}
+.revisionDone .revisionIcon { background: var(--bg-success); color: var(--text-success); }
+.revisionText { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: var(--space-2); }
+.revisionText p { margin: 0; }
+
+/* Tabs + drafts */
+.tabsRow { padding: 0 var(--space-16); border-bottom: 1px solid var(--border-subtle); }
+.drafts { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); }
+.draftCard {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border: 1px dashed var(--bg-brand);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.draftText { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: var(--space-2); }
+.draftText p { margin: 0; }
+/* Lesson Planning: unit chips under the plan header, topic links to the session view */
+.unitChips {
+  gap: var(--space-6);
+  padding: var(--space-12) var(--space-16);
+}
+/* Unit filter chips on one line each: name · hours delivered */
+button.unitChip {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-6);
+  max-width: 320px;
+  padding: var(--space-4) var(--space-8);
+}
+button.unitChip > :first-child {
+  min-width: 0;
+}
+button.unitChip > :last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.topicLink {
+  display: block;
+  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+}
+.topicLink:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+
+/* ── KAI LMS layout: plan (left) | Today · Spotlight · Quick actions (right) ── */
+.planLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--layout-gap);
+  align-items: start;
+}
+@media (max-width: 1199px) {
+  .planLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.planMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+  min-width: 0;
+}
+.planAside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+  min-width: 0;
+}
+.asideHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.asideFoot {
+  padding: var(--space-8) var(--space-16) var(--space-12);
+}
+.todayEmpty {
+  padding: var(--space-12) var(--space-16) 0;
+  text-align: center;
+}
+.todayList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--space-16) var(--space-20) 0;
+  list-style: none;
+}
+.spot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.spot p {
+  color: var(--text-inverse);
+}
+.spotIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: rgb(255 255 255 / 0.16);
+  color: var(--icon-inverse);
+}
+.quickGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16) var(--space-16);
+}
+.quickTile {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 40px;
+  padding: var(--space-6) var(--space-8);
+  text-align: left;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  text-align: left;
+}
+.quickTile:hover:not(:disabled) {
+  background: var(--bg-muted);
+}
+.quickTile:disabled {
+  opacity: 0.4;
+}
+.quickIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--icon-brand);
+}
+
+/* ── KAI plans not added to the course yet ── */
+.unfinished {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: var(--space-16) var(--space-20) 0;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+  background: var(--bg-ai-subtle);
+}
+.unfinishedList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.unfinishedRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  padding: var(--space-6) 0;
+}
+.unfinishedGo {
+  margin-left: auto;
+}
+
+/* ── Week rows ── */
+.weekList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.week {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+.weekTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.weekMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+/* Title and actions on one line */
+.weekTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-12);
+  min-width: 0;
+}
+.weekChips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
+.weekTitle {
+  min-width: 0;
+  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+}
+.weekTitle:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+.weekActions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--space-8);
+}
+.weekActions .danger,
+.weekActions .danger:hover {
+  color: var(--text-danger);
+}
+/* Outcome · hours · activity · attachments, one wrapped line */
+.weekMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-6);
+  margin: 0;
+}
+.weekMeta > * + *::before {
+  content: '·';
+  margin-right: var(--space-6);
+  color: var(--text-tertiary);
+}
+.weekMaterials {
+  margin-top: var(--space-2);
+}
+/* Recording state (replaces the old 88px thumbnail): upload link, or the recording when there is one */
+.recPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 22px;
+  padding: 0 var(--space-8);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.recPill:hover {
+  color: var(--text-primary);
+}
+.recPillOn,
+.recPillOn:hover {
+  border-style: solid;
+  border-color: var(--bg-brand);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.weekDelivered {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.weekBar {
+  display: block;
+  width: 48px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+.weekFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--status-success);
+}
+.weekMore {
+  padding: var(--space-8) var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+.moreBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-link);
+  cursor: pointer;
+  border-radius: var(--radius-xs);
+}
+.moreBtn:hover {
+  text-decoration: underline;
+}
+.weekEmpty {
+  padding: var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Checks before sending sit in the 300px side column: a check's action drops under its text */
+.planAside .check {
+  flex-wrap: wrap;
+}
+.planAside .checkText {
+  flex: 1 1 200px;
+}
+.planAside .check > button {
+  margin-left: var(--space-24);
+}
+
+/* Unit filter: one row of equal unit tabs (short label, hours, progress bar); the full unit name shows below for the picked unit */
+.unitBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+}
+.unitTabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(104px, 1fr);
+  gap: var(--space-6);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.unitTab {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+  min-width: 0;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.unitTab:hover {
+  background: var(--bg-subtle);
+}
+.unitTab:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.unitTabOn,
+.unitTabOn:hover {
+  border-color: var(--bg-brand);
+  box-shadow: inset 0 0 0 1px var(--bg-brand);
+  background: var(--bg-info);
+}
+.unitTabTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-6);
+  white-space: nowrap;
+}
+.unitTrack {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+.unitFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bg-brand);
+}
+.unitFillDone {
+  background: var(--text-success);
+}
+.unitNow {
+  margin: 0;
+}
+
+/* “S1–S13 · 13 earlier sessions delivered · Show” at the top of the All units list */
+.earlierRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-10, 10px) var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Side column: quick actions as one-line white rows (tinted icon tile + label), ticks aligned to the first line of each check */
+.planAside .quickGrid,
+.quickGrid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+.quickTile,
+.planAside .quickTile {
+  min-height: 40px;
+  padding: var(--space-6) var(--space-12) var(--space-6) var(--space-6);
+  background: var(--neutral-0);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius-md);
+  white-space: nowrap;
+  color: var(--neutral-800);
+}
+.quickTile:hover:not(:disabled) {
+  background: var(--neutral-25);
+  border-color: var(--neutral-300);
+}
+.quickIcon {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+.check,
+.planAside .check {
+  align-items: flex-start;
+}
+.checkIcon {
+  height: 20px;
+  align-items: center;
+}

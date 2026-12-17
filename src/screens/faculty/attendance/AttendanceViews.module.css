@@ -1,0 +1,104 @@
+/* Attendance · Today / Pending / Trend tabs */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--layout-card-padding);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.actionCol {
+  width: 120px;
+  text-align: right !important;
+}
+.checkCol {
+  width: 48px;
+}
+.bulk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.spacer {
+  flex: 1;
+}
+
+.chartHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.legend {
+  display: flex;
+  gap: var(--space-16);
+  margin-left: auto;
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--space-4);
+  border-radius: 999px;
+}
+.chartWrap {
+  position: relative;
+}
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.chart rect:focus-visible {
+  outline: 2px solid var(--brand-500);
+}
+.grid {
+  stroke: var(--border-subtle);
+}
+.threshold {
+  stroke: var(--status-danger);
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+.cursor {
+  stroke: var(--border-default);
+}
+.axis {
+  font: 400 13px/1 var(--font-sans);
+  fill: var(--text-tertiary);
+}
+.tip {
+  position: absolute;
+  top: 8px;
+  transform: translateX(12px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px rgb(16 24 40 / 0.1);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.riskBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.eye {
+  display: inline-flex;
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+.eye:hover {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+}

@@ -1,0 +1,196 @@
+/* KAI is creating: same look as Create resource with KAI (orbit ring, %, bar, step checklist), semantic tokens only */
+.loader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+  background: var(--bg-ai-subtle);
+}
+.loader p {
+  margin: 0;
+}
+.compact {
+  padding: var(--space-12);
+  gap: var(--space-8);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pct {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.orbit {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+.compact .orbit {
+  width: 40px;
+  height: 40px;
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--bg-ai);
+  border-top-color: var(--bg-brand);
+  border-right-color: var(--status-info);
+  animation: spin 1.1s linear infinite;
+}
+.dot,
+.dot2 {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  animation: spin 2.4s linear infinite;
+}
+.dot::after,
+.dot2::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--status-info);
+}
+.dot2 {
+  animation-duration: 3.6s;
+  animation-direction: reverse;
+}
+.dot2::after {
+  width: 6px;
+  height: 6px;
+  background: var(--status-success);
+}
+.core {
+  position: absolute;
+  inset: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.compact .core {
+  inset: 6px;
+}
+.stage {
+  display: block;
+  animation: rise 320ms ease-out;
+}
+.bar {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-ai);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bg-brand);
+  transition: width 120ms linear;
+}
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.done {
+  color: var(--text-secondary);
+}
+.done .icon {
+  background: var(--status-success);
+  color: var(--icon-inverse);
+}
+.now {
+  color: var(--text-brand);
+  font-weight: 600;
+}
+.next {
+  color: var(--text-tertiary);
+}
+.next .icon {
+  border: 1.5px solid var(--border-default);
+}
+.spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-ai);
+  border-top-color: var(--bg-brand);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.9);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .dot,
+  .dot2,
+  .core,
+  .spin,
+  .stage {
+    animation: none;
+  }
+  .bar span {
+    transition: none;
+  }
+}

@@ -1,0 +1,40 @@
+/* HOD · Campus life. Shares people.module.css for page, card, panel and form parts. */
+.nowrap { white-space: nowrap; }
+.people { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.person { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12); }
+.person + .person { border-top: 1px solid var(--border-subtle); }
+.person > :nth-child(2) { flex: 1; min-width: 0; }
+.personSide { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-4); text-align: right; }
+.rules { display: flex; flex-direction: column; }
+.rule { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--space-16); align-items: center; padding: var(--space-16) 0; }
+.rule + .rule { border-top: 1px solid var(--border-subtle); }
+.impact { margin: var(--space-16) 0 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: var(--bg-subtle); }
+.impact ul { margin: var(--space-4) 0 0; padding-left: var(--space-20); }
+.foot { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin-top: var(--space-16); padding-top: var(--space-16); border-top: 1px solid var(--border-subtle); }
+/* Proof of participation: the uploaded document, drawn as a page */
+.doc { margin: var(--space-12) 0 0; padding: var(--space-32) var(--space-32) var(--space-24); border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--bg-surface); box-shadow: 0 1px 3px rgb(0 0 0 / 0.06); text-align: center; }
+.docPhoto { background: var(--bg-subtle); transform: rotate(-1.2deg); }
+.docIssuer { margin: 0; font: var(--type-label-md); color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+.docTitle { margin: var(--space-12) 0 var(--space-16); font: var(--type-heading-md); color: var(--text-primary); }
+.docBody { margin: 0 auto; max-width: 46ch; font: var(--type-body-md); color: var(--text-primary); }
+.docFoot { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-16); margin-top: var(--space-32); font: var(--type-body-sm); color: var(--text-secondary); text-align: left; }
+.docSign { padding-top: var(--space-4); border-top: 1px solid var(--border-strong, var(--border-default)); min-width: 180px; text-align: center; color: var(--text-primary); }
+.docUnsigned { color: var(--text-tertiary); }
+.docFile { display: flex; align-items: center; gap: var(--space-8); margin: var(--space-12) 0 0; font: var(--type-body-sm); color: var(--text-secondary); }
+
+/* Event page: facts strip, students table */
+.eventFacts { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-16); padding: var(--space-16) var(--space-20); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+@media (max-width: 1099px) { .eventFacts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.eventFacts dt { font: var(--type-body-xs); color: var(--text-tertiary); }
+.eventFacts dd { margin: 2px 0 0; font: var(--type-body-md); color: var(--text-primary); }
+.tableHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); padding: var(--space-16) var(--space-16) var(--space-12); }
+.tableFoot { padding: var(--space-12) var(--space-16); border-top: 1px solid var(--border-subtle); margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font: var(--type-body-xs); color: var(--text-secondary); background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1px 6px; white-space: nowrap; }
+.meter { display: flex; flex-direction: column; gap: 4px; min-width: 110px; }
+.meterBar { position: relative; display: flex; height: 6px; border-radius: 3px; background: var(--bg-subtle); overflow: hidden; }
+.meterBar > span:first-child { background: var(--brand-600); }
+.meterAdd { background: var(--brand-300, #9fb5e6); }
+.meterOver .meterAdd { background: var(--red-500); }
+.statusCell { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.dangerLink { color: var(--text-danger) !important; }

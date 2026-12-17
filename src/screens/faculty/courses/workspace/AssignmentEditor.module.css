@@ -1,0 +1,255 @@
+/* F02.9 Course · Create assignment with KAI (Figma 113:16047) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.side {
+  width: 360px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .side {
+    width: auto;
+  }
+}
+
+/* Brief: border/ai while it is a KAI draft nobody has edited */
+section.briefAi {
+  border-color: var(--border-ai);
+}
+.invalid {
+  border-color: var(--status-danger) !important;
+}
+.briefTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.spacer {
+  flex: 1;
+}
+.briefText {
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+.facts {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.factValue {
+  font: var(--type-label-md);
+  color: var(--text-primary);
+}
+.dueInvalid > button {
+  border-color: var(--status-danger);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.formActions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+/* Refine with KAI: prompt pills, then the proposed brief as a draft in place (dashed bg/brand border) */
+.refine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 28px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-ai);
+}
+.pill:hover {
+  background: var(--bg-ai-strong);
+}
+.proposal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 1px dashed var(--bg-brand);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+/* Rubric */
+section.rubric {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+.rubricHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-16);
+}
+.rubricTitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.textButton {
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.textButton:hover {
+  text-decoration: underline;
+}
+.rubricTable {
+  width: 100%;
+  table-layout: fixed;
+}
+.rubricTable th,
+.rubricTable td {
+  padding: var(--space-12) var(--space-6);
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--border-subtle);
+}
+.rubricTable th:first-child,
+.rubricTable td:first-child {
+  padding-left: var(--space-16);
+}
+.rubricTable th:last-child,
+.rubricTable td:last-child {
+  padding-right: var(--space-16);
+}
+.rubricTable thead th {
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-8);
+  border-top: 0;
+  background: var(--bg-subtle);
+  font: var(--type-caption-overline);
+  letter-spacing: var(--tracking-caption-overline);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.colLevel {
+  width: 182px;
+}
+.colMarks {
+  width: 80px;
+}
+.cell {
+  display: block;
+  width: 100%;
+  min-height: 20px;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-6));
+  padding: var(--space-4) var(--space-6);
+  box-sizing: content-box;
+  text-align: left;
+  border-radius: var(--radius-sm);
+}
+.cell:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+.cell:disabled {
+  cursor: default;
+}
+.cellEmpty {
+  outline: 1px solid var(--status-danger);
+  outline-offset: -1px;
+}
+.cellInput {
+  width: 100%;
+  min-height: 36px;
+  padding: var(--space-6) var(--space-8);
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font: var(--type-body-xs);
+  color: var(--text-primary);
+  resize: vertical;
+}
+.markInput {
+  width: 56px;
+  height: 32px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-md);
+  font: var(--type-label-md);
+}
+.totalRow td {
+  background: var(--bg-subtle);
+}
+
+/* AI policy */
+.policyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.policyIcon {
+  display: inline-flex;
+  color: var(--status-success);
+}
+
+.dialogRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.dialogRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+.dialogRow > :first-child {
+  width: 112px;
+  flex-shrink: 0;
+}

@@ -1,0 +1,156 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { PORTAL_HOME, PORTAL_LOCK } from '@/config/portals';
+import { AskKaiPanel } from './AskKaiPanel';
+import { BreadcrumbProvider, useBreadcrumbOverride } from './BreadcrumbContext';
+import { KaiProvider } from './KaiContext';
+import { PortalProvider, usePortal } from './PortalContext';
+import { allNavItems, facultyNav } from './nav';
+import { allStudentNavItems, isStudentPath, studentNav } from './studentNav';
+import { KaiLauncher } from './KaiLauncher';
+import { useAdminRole } from '@/screens/admin/adminRole';
+import { adminNav, allAdminNavItems, isAdminPath } from './adminNav';
+import { Sidebar } from './Sidebar';
+import { GlobalRaise } from './GlobalRaise';
+import { StudentStateLayer } from './StudentStates';
+import { ASK_FULL_EVENT, MobileShell, useSettledMediaQuery, useStudentMobile } from '@/screens/student/mobile/MobileShell';
+import { TopBar } from './TopBar';
+import s from './Shell.module.css';
+
+const COLLAPSE_QUERY = '(max-width: 1023px)';
+
+/** SAMPLE user until auth is wired (Figma Sidebar / Faculty 63:420). */
+const sampleUser = { name: 'Mallika K', initials: 'MK', role: 'Asst. Professor · Psychology', idLine: 'Employee ID F-1042' };
+/** SAMPLE student (DESIGN §11 persona). */
+const sampleStudent = { name: 'Arjun R', initials: 'AR', role: 'Semester 6 · B.Tech CS', idLine: 'Roll no. CS23-018' };
+
+function useBreadcrumb() {
+  const { pathname } = useLocation();
+  const override = useBreadcrumbOverride();
+  if (override) return override;
+  if (pathname === '/' || pathname === '/student') return 'Home';
+  if (isStudentPath(pathname)) {
+    if (pathname.startsWith('/student/settings')) return 'KAI settings';
+    if (pathname.startsWith('/student/ask')) return 'Ask KAI';
+    const m = allStudentNavItems.filter((n) => n.to !== '/student' && pathname.startsWith(n.to)).sort((a, b) => b.to.length - a.to.length)[0];
+    return m?.label ?? 'Page not found';
+  }
+  if (isAdminPath(pathname)) {
+    if (pathname === '/admin/kai/quality') return 'Reply quality / Improve KAI’s replies with KAI';
+    if (pathname === '/admin/kai/queue') return 'Support & Request / Work through the queue with KAI';
+    if (pathname === '/admin/kai/approvals') return 'Approvals / Clear today’s approvals with KAI';
+    if (pathname === '/admin/kai/assign') return 'Teaching assignments / Assign teachers with KAI';
+    if (pathname === '/admin/kai/timetable') return 'Timetable / Build the Even 2027 timetable with KAI';
+    if (pathname === '/admin/kai/shortage') return 'Attendance / Act on the shortage list with KAI';
+    if (pathname === '/admin/kai/event-od') return 'Events and OD / Approve event OD with KAI';
+    if (pathname === '/admin/kai/internal-marks') return 'Internal marks / Check internal marks with KAI';
+    if (pathname === '/admin/kai/eligibility') return 'Exam eligibility / Prepare the eligibility list with KAI';
+    if (pathname === '/admin/kai/results') return 'Results / Check the results with KAI';
+    if (pathname === '/admin/kai/exam-schedule') return 'Exam cycles / Create timetable with KAI';
+    if (pathname === '/admin/people/students/import') return 'Students / Import students';
+    if (pathname === '/admin/settings/brief') return 'My daily brief / Tune my brief';
+    const a = allAdminNavItems.filter((n) => pathname === n.to || pathname.startsWith(n.to + '/')).sort((x, y) => y.to.length - x.to.length)[0];
+    return a?.label ?? 'Page not found';
+  }
+  if (pathname.startsWith('/foundations')) return 'Foundations';
+  const match = allNavItems.filter((n) => n.to !== '/' && pathname.startsWith(n.to)).sort((a, b) => b.to.length - a.to.length)[0];
+  if (pathname.startsWith('/settings')) return 'KAI settings';
+  return match?.label ?? 'Page not found';
+}
+
+function ShellFrame() {
+  const [collapsed, setCollapsed] = useState(() => window.matchMedia(COLLAPSE_QUERY).matches);
+
+  // View setting (profile menu): Mobile = icon sidebar, Desktop = full sidebar, Auto = follow the window width.
+  // Settled query: a momentary resize (full-page screenshot, print) must not toggle the sidebar.
+  const { view } = usePortal();
+  const narrowWindow = useSettledMediaQuery(COLLAPSE_QUERY);
+  useEffect(() => {
+    if (view === 'mobile') return setCollapsed(true);
+    if (view === 'desktop') return setCollapsed(false);
+    setCollapsed(narrowWindow);
+  }, [view, narrowWindow]);
+
+  const breadcrumb = useBreadcrumb();
+  const { pathname } = useLocation();
+  const student = isStudentPath(pathname);
+  const admin = isAdminPath(pathname);
+  const adminRole = useAdminRole();
+  const studentMobile = useStudentMobile();
+  // Browser tab name follows the portal, so open tabs read Student / Faculty / Admin
+  useEffect(() => {
+    document.title = `Vedhra · ${admin ? 'Admin' : student ? 'Student' : 'Faculty'} portal`;
+  }, [admin, student]);
+  // The phone's Ask KAI tab asks for the panel's full view; remounting the panel makes it read that view
+  const [askKey, setAskKey] = useState(0);
+  useEffect(() => {
+    const on = () => setAskKey((k) => k + 1);
+    window.addEventListener(ASK_FULL_EVENT, on);
+    return () => window.removeEventListener(ASK_FULL_EVENT, on);
+  }, []);
+  if (student && studentMobile)
+    return (
+      <>
+        <MobileShell />
+        <AskKaiPanel key={askKey} />
+      </>
+    );
+
+  return (
+    <div className={s.shell} data-app-shell="" data-view={view} data-collapsed={collapsed || undefined} data-skin="saas" data-canvas="">
+      <Sidebar
+        collapsed={collapsed}
+        onToggle={() => setCollapsed((c) => !c)}
+        user={admin ? { name: adminRole.name, initials: adminRole.initials, role: adminRole.title } : student ? sampleStudent : sampleUser}
+        nav={admin ? adminNav : student ? studentNav : facultyNav}
+        collapsibleGroups
+        accordion
+        workspace={admin ? 'Admin workspace' : student ? undefined : 'Faculty workspace'}
+      />
+      <div className={s.canvasFrame} aria-hidden="true" />
+      <div className={s.main}>
+        <TopBar breadcrumb={breadcrumb} />
+        <main className={s.content} id="main">
+          {student ? (
+            <StudentStateLayer>
+              <Outlet />
+            </StudentStateLayer>
+          ) : (
+            <Outlet />
+          )}
+        </main>
+      </div>
+      {admin ? (
+        <AskKaiPanel />
+      ) : (
+        <>
+          <KaiLauncher />
+          <AskKaiPanel />
+          <GlobalRaise />
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Standalone single-portal file: any other portal's address goes to this portal's home. */
+function PortalGate({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  if (!PORTAL_LOCK) return <>{children}</>;
+  const here = isAdminPath(pathname) ? 'admin' : isStudentPath(pathname) ? 'student' : 'faculty';
+  return here === PORTAL_LOCK ? <>{children}</> : <Navigate to={PORTAL_HOME[PORTAL_LOCK]} replace />;
+}
+
+export function AppShell() {
+  return (
+    <PortalProvider>
+      <KaiProvider>
+        <BreadcrumbProvider>
+          <PortalGate>
+            <ShellFrame />
+          </PortalGate>
+        </BreadcrumbProvider>
+      </KaiProvider>
+    </PortalProvider>
+  );
+}

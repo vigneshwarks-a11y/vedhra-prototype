@@ -1,0 +1,327 @@
+/* Shared pieces of the Faculty task chat (TimelineChat): page, back link, pills, reply note, pinned composer. */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--layout-topbar-height) - 64px);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-link);
+  cursor: pointer;
+}
+.back:hover {
+  text-decoration: underline;
+}
+.column {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* Pills (jobs and answers) */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+}
+.card .pills {
+  justify-content: flex-start;
+  margin-top: var(--space-4);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 34px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: var(--type-label-md);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.pill:hover {
+  border-color: var(--brand-200);
+  background: var(--brand-50);
+}
+/* Selected: light blue, the same as selected chips in the KAI builders (blue border, pale fill, blue text) */
+.pill[aria-pressed='true'],
+.pill[aria-pressed='true']:hover {
+  border-color: var(--bg-brand);
+  box-shadow: inset 0 0 0 0.5px var(--bg-brand);
+  background: var(--bg-info);
+  color: var(--text-brand);
+}
+.pill[aria-pressed='true'] .spark {
+  color: var(--text-brand);
+}
+.pill > svg {
+  flex-shrink: 0;
+  color: var(--icon-secondary);
+}
+.pill[aria-pressed='true'] > svg {
+  color: inherit;
+}
+.spark {
+  display: inline-flex;
+  color: var(--text-ai);
+  line-height: 1;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-link);
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+/* After starting: one summary line, then the focus card */
+.summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-top: var(--space-24);
+}
+.summary p {
+  margin: 0;
+  min-width: 0;
+}
+.answers {
+  margin: calc(-1 * var(--space-8)) 0 0;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-24);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 8px 24px rgb(16 24 40 / 0.05);
+  animation: fcIn 0.25s ease both;
+}
+@keyframes fcIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.card h1 {
+  margin: 0;
+}
+.card p {
+  margin: 0;
+}
+.ask {
+  font-weight: 600;
+}
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.dots > span {
+  width: 16px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+}
+.dots > span[data-on] {
+  background: var(--brand-600);
+}
+.cardActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+.reply {
+  padding: var(--space-10, 10px) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+}
+.reply p {
+  margin: 0;
+}
+
+.drafts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.draft {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.draft summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  cursor: pointer;
+  list-style: none;
+}
+.draft summary::-webkit-details-marker {
+  display: none;
+}
+.draft summary > svg {
+  color: var(--icon-secondary);
+  transition: transform 120ms ease;
+}
+.draft[open] summary > svg {
+  transform: rotate(90deg);
+}
+.draft summary > span:last-child {
+  margin-left: auto;
+}
+.draft textarea {
+  display: block;
+  width: calc(100% - 24px);
+  margin: 0 12px 12px;
+}
+.doneList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0 0 var(--space-8);
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.doneList li {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+}
+.doneList svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--text-success, #13734a);
+}
+
+/* Composer: the same box as every other KAI chat (Plan course, Study plan, builders): 1.5px AI border, xl radius, overlay shadow */
+.composer {
+  position: sticky;
+  bottom: var(--space-16);
+  margin-top: auto !important;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 760px;
+  margin: auto auto 0;
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-ai);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-overlay);
+}
+.composer::after {
+  content: 'KAI can make mistakes. Check what matters before you confirm.';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  text-align: center;
+  font: var(--type-body-xs);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+.composer:focus-within {
+  border-color: var(--border-focus);
+}
+.composer input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+}
+.composer input::placeholder {
+  color: var(--text-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+  .draft summary > svg {
+    transition: none;
+  }
+}
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+  cursor: pointer;
+}
+.send:hover:not(:disabled) {
+  background: var(--bg-brand-hover);
+}
+.send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Typing box always at the bottom of the screen (7 Dec 2026): fixed dock over the content area, page scrolls behind it */
+.dock {
+  position: fixed;
+  left: var(--layout-sidebar-width);
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: var(--space-24) var(--space-32) var(--space-32);
+  background: linear-gradient(to top, var(--bg-app) 65%, rgb(250 250 250 / 0));
+  pointer-events: none;
+}
+:global([data-app-shell][data-collapsed]) .dock {
+  left: var(--layout-sidebar-collapsed-width);
+}
+.dock .composer {
+  position: relative;
+  margin: 0 auto !important;
+  max-width: 760px;
+  pointer-events: auto;
+}

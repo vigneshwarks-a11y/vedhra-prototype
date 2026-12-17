@@ -1,0 +1,114 @@
+/* ── Icon Button (6:141) ── 32×32, ghost | secondary */
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  color: var(--icon-primary);
+  border: 1px solid transparent;
+  background-color: transparent;
+  /* Same hover as Button: solid fills, colours only in the transition */
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+.iconButton:hover:not(:disabled) {
+  background-color: var(--neutral-50);
+}
+.iconButton:active:not(:disabled) {
+  background-color: var(--neutral-100);
+}
+/* Secondary matches Button / Secondary: white, grey edge, soft lift */
+.iconButtonSecondary {
+  background-color: var(--neutral-0);
+  border-color: var(--neutral-200);
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.06);
+}
+.iconButtonSecondary:hover:not(:disabled) {
+  background-color: var(--neutral-50);
+  border-color: var(--neutral-300);
+}
+.iconButtonSecondary:active:not(:disabled) {
+  background-color: var(--neutral-100);
+  border-color: var(--neutral-300);
+  box-shadow: none;
+}
+
+/* ── Badge (6:154) ── status only, never clickable */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-shrink: 0;
+  height: 20px;
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-full);
+  font: var(--type-label-sm);
+  white-space: nowrap;
+}
+.badgeNeutral { background: var(--bg-muted); color: var(--text-secondary); }
+.badgeDanger { background: var(--bg-danger); color: var(--text-danger); }
+.badgeWarning { background: var(--bg-warning); color: var(--text-warning); }
+.badgeSuccess { background: var(--bg-success); color: var(--text-success); }
+.badgeInfo { background: var(--bg-info); color: var(--text-link); }
+.badgeAi { background: var(--bg-ai); color: var(--text-ai); }
+
+/* ── Avatar (6:163) ── neutral fill, initials */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  font: var(--type-label-sm);
+}
+.avatarSm { width: 24px; height: 24px; font-size: 13px; }
+.avatarMd { width: 32px; height: 32px; }
+.avatarLg { width: 40px; height: 40px; font: var(--type-label-md); }
+
+/* ── Kbd (7:93) ── */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  color: var(--text-tertiary);
+  font: var(--type-label-sm);
+}
+
+/* ── Progress (7:132) ── 6px track, always paired with the number in text */
+.progressTrack {
+  position: relative;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+.progressValue {
+  height: 100%;
+  border-radius: var(--radius-full);
+}
+.progressNeutral { background: var(--status-info); }
+.progressSuccess { background: var(--status-success); }
+.progressWarning { background: var(--status-warning); }
+.progressDanger { background: var(--status-danger); }
+
+.iconButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ══════════ Finnulate wireframe style: pills are soft rectangles with a tinted hairline ══════════ */
+.badge { height: 24px; padding: 0 var(--space-8); border: 1px solid transparent; border-radius: var(--radius-sm); font: var(--type-label-md); }
+.badgeNeutral { background: var(--bg-surface); border-color: var(--border-default); color: var(--text-secondary); }
+.badgeDanger { border-color: color-mix(in srgb, var(--status-danger) 28%, transparent); }
+.badgeWarning { border-color: color-mix(in srgb, var(--status-warning) 32%, transparent); }
+.badgeSuccess { border-color: color-mix(in srgb, var(--status-success) 28%, transparent); }
+.badgeInfo { border-color: var(--border-ai); }
+.badgeAi { background: var(--bg-ai-subtle); border-color: var(--border-ai); }

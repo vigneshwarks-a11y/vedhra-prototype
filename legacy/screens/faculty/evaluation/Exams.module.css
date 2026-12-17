@@ -1,0 +1,204 @@
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.right {
+  width: 360px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right {
+    width: auto;
+  }
+}
+
+/* Needs attention: Figma rows are 12 apart with their own 12 padding + divider */
+.rowList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.attentionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.attentionRow:first-child {
+  padding-top: 0;
+}
+.attentionRow:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.tile,
+.typeTile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--icon-primary);
+}
+.typeTile {
+  background: var(--bg-info);
+  color: var(--icon-brand);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Grade distribution */
+.chartHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.chartHead > p {
+  flex: 1;
+  min-width: 0;
+}
+.kaiNoteRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+}
+.kaiNoteRow > p {
+  flex: 1;
+  min-width: 0;
+}
+.textLink {
+  flex-shrink: 0;
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+.textLink:hover {
+  text-decoration: underline;
+}
+
+/* Schedule */
+.weekStrip {
+  display: flex;
+  gap: var(--space-4);
+}
+.day {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) 0;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+.day > :nth-child(2) {
+  color: var(--text-primary);
+}
+.day:hover {
+  background: var(--bg-subtle);
+}
+.daySelected,
+.daySelected:hover {
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.daySelected > :nth-child(2) {
+  color: var(--text-inverse);
+}
+.dayDot {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--status-info);
+}
+.daySelected .dayDot {
+  background: var(--icon-inverse);
+}
+.dayDotNone {
+  visibility: hidden;
+}
+.schedList {
+  display: flex;
+  flex-direction: column;
+}
+.schedItem {
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.schedTime {
+  width: 36px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* By type */
+.typeList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.typeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  padding: var(--space-12) var(--space-12) var(--space-12) var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+.typeRow:hover {
+  background: var(--bg-subtle);
+}
+.typeRowActive,
+.typeRowActive:hover {
+  border-color: var(--bg-brand);
+  box-shadow: 0 0 0 0.5px var(--bg-brand);
+  background: var(--bg-info);
+}
+.chev {
+  color: var(--icon-secondary);
+}
+
+.panelStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.footerNote {
+  flex: 1;
+  min-width: 0;
+  padding-right: var(--space-12);
+}

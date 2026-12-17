@@ -1,0 +1,222 @@
+/* F11 Events (Figma 88:6910). Tokens only. */
+
+.headerTools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: start;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+@media (max-width: 1199px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Featured conference */
+.featured {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.cover {
+  height: 140px;
+  background: var(--bg-muted);
+}
+.featuredBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+}
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+/* Event grid: 350 wide cards (Figma 88:7143) */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-12);
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eventCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  height: 100%;
+}
+.grid > li {
+  display: flex;
+}
+.eventCard {
+  width: 100%;
+}
+.eventCard > * {
+  max-width: 100%;
+  margin: 0;
+}
+/* Buttons line up along the bottom of every card */
+.cardAction {
+  margin-top: auto !important;
+  padding-top: var(--space-8);
+}
+.why {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  color: var(--text-ai);
+}
+.why svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.when {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--icon-secondary);
+}
+.fullWidth {
+  width: 100%;
+}
+
+/* Right column lists */
+.flatCard {
+  gap: 0;
+}
+.flatCard > :first-child {
+  padding-bottom: var(--space-12);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.row:last-child {
+  padding-bottom: 0;
+}
+.rowText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.dateTile {
+  flex-shrink: 0;
+  width: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-6) var(--space-8);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.emptyCard {
+  padding: var(--space-32) var(--space-16);
+}
+
+/* Abstract panel */
+.panelStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.draftPreview {
+  margin: 0;
+  padding: var(--space-12);
+  background: var(--bg-ai-subtle);
+  border: 1px dashed var(--border-ai);
+  border-radius: var(--radius-md);
+  white-space: pre-wrap;
+  max-height: 320px;
+  overflow: auto;
+}
+.editor {
+  min-height: 320px;
+  resize: vertical;
+}
+.editorHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.panelFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+/* Share dialog */
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) 0;
+  cursor: pointer;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Card title opens the event detail page; the whole card is clickable via the stretched link */
+.eventCard { position: relative; }
+.titleLink { color: inherit; text-decoration: none; }
+.titleLink::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.titleLink:hover { text-decoration: underline; }
+.titleLink:focus-visible { outline: none; }
+.titleLink:focus-visible::after { box-shadow: 0 0 0 2px var(--border-focus); }
+.eventCard button, .cardAction { position: relative; z-index: 1; }

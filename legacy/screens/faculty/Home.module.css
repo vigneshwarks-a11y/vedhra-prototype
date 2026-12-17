@@ -1,0 +1,164 @@
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* KAI daily brief */
+.brief {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.kaiMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-strong);
+  color: var(--text-ai);
+}
+.briefBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Columns: Left (fill) | Right (360) */
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.right {
+  width: 360px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+
+/* Until responsive layouts are designed: right column collapses under the left below 1200px. */
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right {
+    width: auto;
+  }
+}
+
+/* Course pacing */
+.courseRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.courseRow:first-child {
+  padding-top: 0;
+}
+.courseText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.coursePacing {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Today */
+.todayList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* Ask KAI */
+.askHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.askHead h2 {
+  flex: 1;
+}
+.prompts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--icon-secondary);
+  text-align: left;
+}
+.prompt > span {
+  flex: 1;
+  min-width: 0;
+}
+.prompt:hover {
+  background: var(--bg-muted);
+}
+
+/* Teaching week check-in */
+.weekOptions {
+  display: flex;
+  gap: var(--space-8);
+}
+.weekOption {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+.weekOption:hover {
+  background: var(--bg-subtle);
+}
+/* Selected option card: 1.5px bg/brand border */
+.weekOption[aria-checked='true'] {
+  border-color: var(--bg-brand);
+  box-shadow: 0 0 0 0.5px var(--bg-brand);
+  background: var(--bg-info);
+}
+
+/* Figma cards are a 12-gap column: rows keep their own 12 padding + divider AND sit 12 apart. */
+.rowList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}

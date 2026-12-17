@@ -1,0 +1,72 @@
+import { Link } from 'react-router-dom';
+import { Icon, type IconName } from './Icon';
+import s from './kpiCards.module.css';
+
+/**
+ * KPI card row (Ken42-style Home): icon + label, the figure, one detail line, an optional progress ring.
+ * `tone: 'warning'` gives the card a warm tint for figures that need action (To mark, Fees due). Colour is support only:
+ * the detail line always says it in words.
+ */
+export type Kpi = {
+  label: string;
+  icon: IconName;
+  value: string;
+  meta?: string;
+  /** 0–100: draws a ring on the right. */
+  ring?: number;
+  tone?: 'warning' | 'danger' | 'success';
+  /** Colours only the detail line (e.g. "1 course below 75%"). */
+  metaTone?: 'warning' | 'danger' | 'success';
+  to?: string;
+};
+
+function Ring({ value }: { value: number }) {
+  const r = 18;
+  const c = 2 * Math.PI * r;
+  const v = Math.max(0, Math.min(100, value));
+  return (
+    <svg className={s.ring} width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r={r} className={s.ringTrack} />
+      <circle cx="24" cy="24" r={r} className={s.ringValue} strokeDasharray={`${(v / 100) * c} ${c}`} transform="rotate(-90 24 24)" />
+    </svg>
+  );
+}
+
+export function KpiCards({ items, label, className }: { items: Kpi[]; label: string; className?: string }) {
+  return (
+    <ul className={`${s.grid} ${className ?? ''}`} aria-label={label}>
+      {items.map((k) => {
+        const body = (
+          <>
+            <div className={s.text}>
+              <span className={`body-sm text-secondary ${s.label}`}>
+                <span className={s.icon} aria-hidden="true">
+                  <Icon name={k.icon} size={14} />
+                </span>
+                {k.label}
+              </span>
+              <span className={`numeric-lg tabular ${s.value}`}>{k.value}</span>
+              {k.meta && (
+                <span className={`body-xs ${k.metaTone ? `text-${k.metaTone}` : 'text-tertiary'} ${s.meta}`} title={k.meta}>
+                  {k.meta}
+                </span>
+              )}
+            </div>
+            {k.ring !== undefined && <Ring value={k.ring} />}
+          </>
+        );
+        return (
+          <li key={k.label} className={`${s.card} ${k.tone ? s[`tone_${k.tone}`] : ''} ${k.ring !== undefined ? s.hasRing : ''}`}>
+            {k.to ? (
+              <Link to={k.to} className={s.link}>
+                {body}
+              </Link>
+            ) : (
+              <div className={s.link}>{body}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

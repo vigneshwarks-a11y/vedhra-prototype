@@ -1,0 +1,54 @@
+/* S19 Fee Payment (181:6563 · 181:6971 · 181:7315 · 191:13751) */
+.page { display: flex; flex-direction: column; gap: var(--space-12); }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-12); align-items: start; }
+@media (max-width: 1199px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+.main { gap: var(--space-16); }
+.side { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th { padding: var(--space-8) var(--space-12); background: var(--bg-subtle); text-align: left; font-weight: inherit; }
+.table td { padding: var(--space-12); border-top: 1px solid var(--border-subtle); vertical-align: middle; }
+.cell { display: flex; flex-direction: column; gap: var(--space-2); }
+.table .num { width: 120px; }
+
+.sum, .kv { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; }
+.sum { padding: var(--space-12); border-radius: var(--radius-md); background: var(--bg-subtle); }
+.sum > div, .kv > div { display: flex; justify-content: space-between; gap: var(--space-12); }
+.sum dt, .kv dt { font: inherit; color: var(--text-secondary); }
+.sum dd:not([class]), .kv dd:not([class]) { color: var(--text-primary); }
+.sum dd, .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+.sumTotal { align-items: center; padding-top: var(--space-4); }
+
+.actions { display: flex; justify-content: flex-end; }
+.actionsLeft { display: flex; gap: var(--space-8); }
+.actionsSplit { display: flex; align-items: center; gap: var(--space-8); }
+.actionsSplit p { flex: 1; margin: 0; }
+
+.fieldset { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; border: 0; }
+.fieldset legend { padding: 0; margin-bottom: var(--space-12); }
+.option { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-md); cursor: pointer; }
+.option input { accent-color: var(--bg-brand); margin: 0; }
+.optionOn { border: 1.5px solid var(--bg-brand); background: var(--bg-info); }
+.optText { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); }
+.methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+.method { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); height: 42px; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; }
+.method > svg { color: var(--icon-secondary); }
+.methodOn { border: 1.5px solid var(--bg-brand); background: var(--bg-info); color: var(--text-brand); }
+.methodOn > svg { color: var(--icon-brand); }
+
+.success { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: var(--space-24); border-radius: var(--radius-md); background: var(--bg-success); text-align: center; }
+.success p { margin: 0; }
+.successMark { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--status-success); color: var(--icon-inverse); }
+
+.kaiCard { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
+.kaiCard > svg { color: var(--text-ai); flex-shrink: 0; }
+.kaiCard p { flex: 1; margin: 0; }
+.kaiCard button { padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap; }
+
+.history { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.history li { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; border-bottom: 1px solid var(--border-subtle); }
+.tick { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--icon-primary); }
+.bank { display: flex; gap: var(--space-8); align-items: flex-start; }
+.bank > svg { color: var(--icon-brand); flex-shrink: 0; margin-top: 2px; }
+.bank p { margin: 0; }

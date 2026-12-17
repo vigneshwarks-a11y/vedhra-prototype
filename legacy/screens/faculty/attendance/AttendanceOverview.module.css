@@ -1,0 +1,238 @@
+/* KAI prompts row under the page header */
+.prompts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.promptChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 28px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-full);
+  background: var(--bg-ai-subtle);
+  color: var(--text-ai);
+  white-space: nowrap;
+}
+.promptChip:hover {
+  background: var(--bg-ai);
+}
+
+/* Columns: Left (fill) | Right (400) */
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.right {
+  width: 400px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right {
+    width: auto;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-weight: inherit;
+}
+
+/* Pending session */
+.pendingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.pendingRow > .stack {
+  flex: 1;
+  min-width: 0;
+}
+
+/* At risk table: sits inside the card padding */
+.tableWrap {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.tableWrap tbody th {
+  display: table-cell;
+}
+.tableWrap tbody th > span {
+  display: block;
+}
+.tableWrap tbody th > span + span {
+  margin-top: var(--space-2);
+}
+.colPct {
+  width: 120px;
+}
+.colAction {
+  width: 150px;
+  text-align: right !important;
+}
+.danger {
+  color: var(--text-danger) !important;
+}
+.warning {
+  color: var(--text-warning) !important;
+}
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  border-radius: var(--radius-xs);
+}
+.sortButton:hover {
+  color: var(--text-primary);
+}
+
+/* Last 7 class days */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-12);
+  list-style: none;
+  margin: 0;
+  padding: var(--space-12) 0 0;
+}
+.day {
+  flex: 1;
+  min-width: 0;
+}
+.dayButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-6);
+  width: 100%;
+  padding: var(--space-4) 0;
+  border-radius: var(--radius-md);
+}
+.dayButton:hover {
+  background: var(--bg-subtle);
+}
+.daySelected,
+.daySelected:hover {
+  background: var(--bg-info);
+}
+.bar {
+  width: 28px;
+  border-radius: var(--radius-xs);
+}
+.barBrand {
+  background: var(--bg-brand);
+}
+.barWarning {
+  background: var(--status-warning);
+}
+.barDue {
+  background: var(--bg-muted);
+}
+.dueText {
+  color: var(--text-warning);
+  font-weight: 500;
+}
+.dayDetail {
+  min-height: 18px;
+}
+.inlineLink {
+  color: var(--text-link);
+  font-weight: 500;
+}
+.inlineLink:hover {
+  text-decoration: underline;
+}
+
+/* Leave requests */
+.leaveList {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.leave {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.leave:first-child {
+  padding-top: 0;
+}
+.leave:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.leaveHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.leaveHead > p {
+  flex: 1;
+  min-width: 0;
+}
+.impact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--text-ai);
+}
+.leaveActions {
+  display: flex;
+  gap: var(--space-8);
+}
+.leaveTab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+  max-width: 720px;
+}
+
+/* Suggested slot (KAI draft in place) */
+.slotCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--bg-ai-subtle);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-12);
+  background: var(--bg-surface);
+  border: 1px dashed var(--bg-brand);
+  border-radius: var(--radius-md);
+}

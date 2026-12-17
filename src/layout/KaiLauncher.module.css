@@ -1,0 +1,169 @@
+/* KAI Launcher (Figma 45:264): fixed 24 from the viewport's bottom-right, above content, below modals. */
+.root {
+  position: fixed;
+  right: var(--space-24);
+  bottom: var(--space-24);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-12);
+  transition: bottom 160ms ease;
+}
+:global(body[data-overlay]) .root {
+  display: none;
+}
+
+/* Collapsed pill */
+.launcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-6) var(--space-12) var(--space-6) var(--space-6);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-full);
+  box-shadow: var(--elevation-overlay);
+}
+.launcher:hover {
+  background: var(--bg-ai-subtle);
+}
+.launcher:active {
+  background: var(--bg-ai);
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+}
+
+/* Expanded box: 360 wide, radius 16, padding 16, gap 12 */
+.box {
+  width: 360px;
+  max-width: calc(100vw - 2 * var(--space-24));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-overlay);
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.markSm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+}
+.title {
+  flex: 1;
+  min-width: 0;
+}
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.suggestion {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+  color: var(--text-primary);
+  text-align: left;
+}
+.suggestion:hover {
+  background: var(--bg-ai);
+}
+.suggestion > :last-child {
+  color: var(--text-ai);
+}
+.suggestionText {
+  flex: 1;
+  min-width: 0;
+}
+.input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.input:focus-within {
+  outline: 2px solid var(--border-focus);
+}
+.field {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+.field::placeholder {
+  color: var(--text-tertiary);
+}
+.field:focus-visible {
+  outline: none;
+}
+.send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+}
+.send:hover:not(:disabled) {
+  background: var(--bg-brand-hover);
+}
+.send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Below 768px: round KAI mark only, 44×44 */
+@media (max-width: 767px) {
+  .launcher {
+    padding: var(--space-8);
+  }
+  .mark {
+    width: 26px;
+    height: 26px;
+  }
+  .pillLabel {
+    display: none;
+  }
+}
+
+/* KAI unavailable / exam mode: the pill stays reachable but reads as paused */
+.launcherPaused {
+  border-color: var(--border-default);
+  background: var(--bg-subtle);
+}
+.launcherPaused .mark {
+  background: var(--neutral-400);
+}

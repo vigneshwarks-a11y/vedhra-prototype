@@ -1,0 +1,238 @@
+.prompts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.right {
+  width: 360px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right {
+    width: auto;
+  }
+}
+
+/* Roster */
+.rosterHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.textLink {
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+}
+.textLink:hover {
+  text-decoration: underline;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.tableWrap {
+  overflow-x: auto;
+}
+.colAttendance {
+  width: 172px;
+}
+.colSubs {
+  width: 122px;
+}
+.colStatus {
+  width: 116px;
+}
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  border-radius: var(--radius-xs);
+}
+.sortButton:hover {
+  color: var(--text-primary);
+}
+.sortMark {
+  opacity: 0;
+}
+.sortButton:hover .sortMark,
+.sortButton:focus-visible .sortMark,
+.sortMarkOn {
+  opacity: 1;
+}
+.student {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.studentText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.attendance {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.danger {
+  color: var(--text-danger);
+}
+.selectionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-info);
+}
+
+/* Weekly schedule */
+.weekly {
+  display: flex;
+  flex-direction: column;
+}
+.weeklyRow {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.weeklyRow:first-child {
+  padding-top: 0;
+}
+.weeklyText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Course health */
+.health {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+}
+.healthRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.healthRow dd {
+  margin: 0;
+}
+
+/* Nudge sent */
+.sentCard {
+  flex-direction: row;
+  align-items: center;
+}
+.sentIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-success);
+  color: var(--text-success);
+}
+
+/* Panels */
+.panelTitle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.panelFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  width: 100%;
+}
+.working {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+}
+.source {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  color: var(--text-ai);
+}
+
+/* Assessments / doubts lists */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+.listRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.listRow:first-child {
+  padding-top: 0;
+}
+.listRow:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.listText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.rowLink {
+  color: var(--text-primary);
+  align-self: flex-start;
+  border-radius: var(--radius-xs);
+}
+.rowLink:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}

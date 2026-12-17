@@ -1,0 +1,190 @@
+/* Shared layout for the Workplace / Thesis screens (18 to 21). Tokens only. */
+
+/* Columns: Left (fill) | Right (fixed, set per screen via --right-width) */
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--layout-gap);
+}
+.left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+.right {
+  width: var(--right-width, 340px);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}
+@media (max-width: 1199px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .right {
+    width: auto;
+  }
+}
+
+/* Card header with a button-style text link (the shared CardHeader only links to routes). */
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.cardHead h2 {
+  flex: 1;
+  min-width: 0;
+}
+.textButton {
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.textButton:hover {
+  text-decoration: underline;
+}
+.textButton:disabled {
+  opacity: 0.4;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+/* KAI note with a button action */
+.kaiNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: var(--bg-ai-subtle);
+  border-radius: var(--radius-md);
+}
+.kaiNote > p {
+  flex: 1;
+  min-width: 0;
+}
+.aiIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-ai);
+}
+
+/* KAI insight with flexible actions (shared KaiInsight is fixed to 2 buttons) */
+.insight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--bg-ai-subtle);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.insightMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.insightActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding-top: var(--space-4);
+}
+
+/* KAI working steps */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-tertiary);
+}
+.stepDone {
+  color: var(--text-primary);
+}
+.stepDone .stepMark {
+  color: var(--status-success);
+}
+.stepActive {
+  color: var(--text-primary);
+}
+.stepMark {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+}
+.spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--border-ai);
+  border-top-color: var(--text-ai);
+  animation: spin 0.8s linear infinite;
+}
+.pending {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+/* Form fields inside side panels */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.panelFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.panelFooter > p {
+  flex: 1;
+  min-width: 0;
+}
+.sourceLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.glyphLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}

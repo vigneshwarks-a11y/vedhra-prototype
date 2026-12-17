@@ -1,0 +1,93 @@
+/* S01 Student Home (173:917) */
+.page { display: flex; flex-direction: column; gap: var(--space-12); }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--space-12); align-items: start; }
+@media (max-width: 1199px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+.left, .right { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.schedule { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+
+.rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-8) 0; border-bottom: 1px solid var(--border-subtle); }
+.row:last-child { border-bottom: 0; padding-bottom: 0; }
+.tile { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--icon-primary); }
+.rowText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+.quickTile { display: flex; align-items: center; gap: var(--space-8); min-height: 40px; padding: var(--space-6) var(--space-8); border: 1px solid var(--border-default); border-radius: var(--radius-md); color: var(--icon-primary); text-decoration: none; }
+.quickTile > svg { flex-shrink: 0; }
+.quickTile:hover { background: var(--bg-subtle); }
+
+.updates { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.update { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6) 0; border-top: 1px solid var(--border-subtle); text-decoration: none; }
+.updates li:first-child .update { border-top: 0; padding-top: 0; }
+.update:hover .label-md, .update:hover span:last-child { text-decoration: underline; }
+.updateTop { display: flex; align-items: center; gap: var(--space-8); }
+
+.prompts { display: flex; flex-direction: column; gap: var(--space-8); }
+.prompt { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-12); border: 0; border-radius: var(--radius-md); background: var(--bg-ai-subtle); color: var(--text-primary); text-align: left; cursor: pointer; }
+.prompt span { flex: 1; }
+.prompt svg { color: var(--text-ai); flex-shrink: 0; }
+.prompt:hover { background: var(--bg-ai); }
+
+
+/* Today + Next actions in one row */
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); align-items: stretch; }
+@media (max-width: 1023px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+
+/* Lower section: 4 columns, each a learning card stacked over a shorter card; the last card in a column grows so the
+   columns end level (2 columns, then 1, on narrower screens) */
+.stacks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); align-items: stretch; }
+.stack { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.stack > :last-child { flex: 1; }
+@media (max-width: 1279px) { .stacks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .stacks { grid-template-columns: minmax(0, 1fr); } }
+
+/* For you right now: text, then badge and action on one line under it */
+.rowCompact { display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-8) 0; border-bottom: 1px solid var(--border-subtle); }
+.rowCompact:first-child { padding-top: 0; }
+.rowCompact:last-child { border-bottom: 0; padding-bottom: 0; }
+.rowLink { display: inline-flex; align-items: center; gap: var(--space-2); vertical-align: baseline; text-decoration: none; white-space: nowrap; }
+.rowLink:hover { text-decoration: underline; }
+
+/* Learning cards (Continue learning · How am I doing? · My week · Learning Picture) */
+.learnBody { display: flex; flex-direction: column; gap: var(--space-4); }
+.learnBar { display: flex; justify-content: space-between; gap: var(--space-8); }
+.continueRow { display: flex; align-items: flex-end; gap: var(--space-12); margin-top: var(--space-2); }
+.grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+/* One line per item: code · title · score, and time · task for My week */
+.lineList { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.lineItem { display: flex; align-items: baseline; gap: var(--space-8); padding: var(--space-6) 0; border-bottom: 1px solid var(--border-subtle); color: inherit; text-decoration: none; }
+.lineList li:first-child > a { padding-top: 0; }
+.lineList li:last-child > a { border-bottom: 0; }
+.lineItem:hover .lineText, .weekItem:hover .label-md { text-decoration: underline; }
+.lineText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.weekItem { display: flex; align-items: baseline; gap: var(--space-8); padding: var(--space-6) 0; border-bottom: 1px solid var(--border-subtle); color: inherit; text-decoration: none; }
+/* Learning Picture: name · bar · percent on one line per course */
+.picList { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.learnPic { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: var(--space-8); }
+.picName { overflow-wrap: anywhere; }
+
+/* Your learning: the four learning sections inside one card, split by thin dividers (1 Dec 2026) */
+.learnCard { padding: var(--space-16) 0; }
+.learnGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.learnSection { display: flex; flex-direction: column; gap: var(--space-10, 10px); min-width: 0; padding: 0 var(--space-20); }
+.learnSection + .learnSection { border-left: 1px solid var(--border-subtle); }
+@media (max-width: 1279px) {
+  .learnGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-20); }
+  .learnSection:nth-child(3) { border-left: 0; }
+}
+@media (max-width: 767px) {
+  .learnGrid { grid-template-columns: minmax(0, 1fr); }
+  .learnSection + .learnSection { border-left: 0; border-top: 1px solid var(--border-subtle); padding-top: var(--space-16); }
+}
+.everyday { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); align-items: stretch; }
+@media (max-width: 1279px) { .everyday { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .everyday { grid-template-columns: minmax(0, 1fr); } }
+.learnGrid.learnGrid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 767px) { .learnGrid.learnGrid2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1279px) { .learnGrid2 .learnSection:nth-child(3) { border-left: 1px solid var(--border-subtle); } }
+
+/* Four cards in one row (1 Dec 2026): Today · Recommended next steps · My week · Learning Picture */
+.fourUp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); align-items: stretch; }
+.fourUp > * { min-width: 0; }
+.fourUp .learnSection { padding: 0; border: 0; }
+@media (max-width: 767px) { .fourUp { grid-template-columns: minmax(0, 1fr); } }

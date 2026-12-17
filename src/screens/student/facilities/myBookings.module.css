@@ -1,0 +1,13 @@
+/* My bookings: date tile · what and when · status · quiet Cancel */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding: var(--space-12) 0; }
+.row + .row { border-top: 1px solid var(--border-subtle); }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; height: 60px; border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--text-secondary); line-height: 1.1; }
+.tile > span:nth-child(2) { color: var(--text-primary); }
+.tileToday { background: var(--bg-info); color: var(--text-brand); }
+.tileToday > span:nth-child(2) { color: var(--text-brand); }
+.text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.titleRow { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.cancel { align-self: center; border: 0; background: none; padding: 4px 0; color: var(--text-danger); cursor: pointer; }
+.cancel:hover { text-decoration: underline; }
+.note { display: flex; align-items: center; gap: var(--space-4); margin: var(--space-8) 0 0; padding-top: var(--space-12); border-top: 1px solid var(--border-subtle); }

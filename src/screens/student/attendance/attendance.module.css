@@ -1,0 +1,45 @@
+/* S03 Attendance (176:2160) · S03.1 planner (176:2555) · S03.2 duty leave task (190:10657) */
+.page { display: flex; flex-direction: column; gap: var(--space-12); }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-12); align-items: start; }
+.plannerCols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-12); align-items: start; }
+@media (max-width: 1199px) { .columns, .plannerCols { grid-template-columns: minmax(0, 1fr); } }
+.left, .right { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+
+.note { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
+.note > svg { color: var(--text-ai); flex-shrink: 0; }
+.note p { flex: 1; margin: 0; }
+.linkBtn { padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap; color: var(--text-link); text-align: left; }
+.linkBtn:hover { text-decoration: underline; }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th { padding: var(--space-8) var(--space-12); background: var(--bg-subtle); text-align: left; }
+.table td { padding: var(--space-12); border-top: 1px solid var(--border-subtle); vertical-align: middle; }
+.table tr:first-child td { border-top: 0; }
+.courseCell { display: flex; flex-direction: column; gap: var(--space-2); }
+.bar { display: flex; align-items: center; gap: var(--space-8); }
+.foot { margin: var(--space-12) 0 0; }
+
+.whatIf { display: flex; flex-direction: column; gap: var(--space-12); }
+.scenario { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-12); border-radius: var(--radius-md); background: var(--bg-subtle); }
+.scenario p { margin: 0; }
+
+.session { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; border-bottom: 1px solid var(--border-subtle); }
+.session:last-of-type { border-bottom: 0; }
+.grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.wrong { display: flex; align-items: center; gap: var(--space-8); margin-top: var(--space-8); color: var(--text-link); }
+
+.classList { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.classRow { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-12) var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-md); cursor: pointer; }
+.classRow.miss { border-color: var(--status-warning); background: var(--bg-warning); }
+.classRow p { margin: 0; }
+
+.summary { display: flex; flex-direction: column; gap: var(--space-12); }
+.big { display: flex; align-items: baseline; gap: var(--space-8); }
+.row { display: flex; justify-content: space-between; gap: var(--space-8); }
+.kaiBox { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
+.kaiBox > svg { color: var(--text-ai); flex-shrink: 0; }
+.kaiBox p { flex: 1; margin: 0; }
+.full { width: 100%; justify-content: center; }
+.history { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.history li { display: flex; justify-content: space-between; padding: var(--space-8) 0; border-bottom: 1px solid var(--border-subtle); }
+.pending { display: flex; align-items: center; gap: var(--space-8); }

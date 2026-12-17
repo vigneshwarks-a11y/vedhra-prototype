@@ -1,0 +1,21 @@
+/* S19.4 Payment history (205:19381) */
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-12); align-items: start; }
+@media (max-width: 1199px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+.left, .right { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.grow { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.table { width: 100%; border-collapse: collapse; }
+.table th { padding: var(--space-8) var(--space-12); background: var(--bg-subtle); text-align: left; font-weight: 500; }
+.table td { padding: var(--space-12); border-top: 1px solid var(--border-subtle); vertical-align: middle; }
+.table td:first-child, .table td:nth-child(2) { display: table-cell; }
+.table td > span { display: block; }
+.link { display: inline-flex; align-items: center; gap: var(--space-4); padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap; }
+.kaiNote { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
+.kaiNote > svg { color: var(--text-ai); flex-shrink: 0; }
+.kaiNote p { flex: 1; margin: 0; }
+.yearRow { display: flex; justify-content: space-between; gap: var(--space-8); }
+.docRow { display: flex; align-items: flex-start; gap: var(--space-8); }
+.docRow > svg { margin-top: 2px; color: var(--icon-brand); flex-shrink: 0; }
+.iconBtn { display: inline-flex; padding: var(--space-4); border: 0; border-radius: var(--radius-sm); background: none; color: var(--icon-secondary); cursor: pointer; }
+.iconBtn:hover { background: var(--bg-subtle); }
+.start { align-self: flex-start; }

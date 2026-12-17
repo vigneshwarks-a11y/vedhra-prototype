@@ -1,0 +1,63 @@
+/* F03.3 Attendance · History (75:2690) */
+
+.students {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) 0;
+}
+.studentRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--border-ai);
+}
+.studentRow > :first-child {
+  flex: 1;
+}
+
+.sessionCol {
+  width: auto;
+}
+.numCol {
+  width: 112px;
+}
+.sourceCol {
+  width: 152px;
+}
+.actionCol {
+  width: 126px;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  border-radius: var(--radius-xs);
+}
+.sortButton:hover {
+  color: var(--text-primary);
+}
+.sortActive {
+  color: var(--text-primary);
+}
+.wedRow > * {
+  background: var(--bg-info);
+}
+.twoLine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

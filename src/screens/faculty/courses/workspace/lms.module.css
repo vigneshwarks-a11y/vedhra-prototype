@@ -1,0 +1,500 @@
+/* Shared pieces of the KAI LMS course tabs (Course home, Lesson Planning, Resources, Quiz, Assignment,
+ * Participants, Grades): KPI cards, attention rows, activity list, coverage table, filter chips, list cards. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+  min-width: 0;
+}
+
+/* ── KPI cards ── */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--layout-gap);
+}
+@media (max-width: 1099px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.kpi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-16);
+  background: var(--bg-info);
+  border: 1px solid var(--border-info);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+.kpiValue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.kpiIcon {
+  position: absolute;
+  top: var(--space-16);
+  right: var(--space-16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-info);
+  color: var(--icon-brand);
+}
+
+/* ── Two columns ── */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: var(--layout-gap);
+  align-items: start;
+}
+@media (max-width: 1199px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+  min-width: 0;
+}
+
+/* ── Card with a header row and flush rows ── */
+.listCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  min-width: 0;
+}
+.listHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-16);
+}
+.listHeadText {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.listHeadActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.link {
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+/* ── Rows ── */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.bar {
+  align-self: stretch;
+  width: 3px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+.bar_warning {
+  background: var(--status-warning);
+}
+.bar_danger {
+  background: var(--status-danger);
+}
+.bar_ai,
+.bar_info {
+  background: var(--status-info);
+}
+.bar_success {
+  background: var(--status-success);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  align-self: flex-start;
+}
+.dot_warning {
+  background: var(--status-warning);
+}
+.dot_info {
+  background: var(--status-info);
+}
+.dot_success {
+  background: var(--status-success);
+}
+.empty {
+  padding: var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ── Filter chips (unit chips on Lesson Planning, status chips on Assignment) ── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: 0 var(--space-16) var(--space-16);
+}
+.chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 240px;
+  padding: var(--space-6) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+}
+.chip:hover {
+  background: var(--bg-subtle);
+}
+.chipOn,
+.chipOn:hover {
+  background: var(--bg-brand);
+  border-color: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.chipOn .chipMeta {
+  color: var(--text-inverse);
+}
+.chipTitle {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chipMeta {
+  color: var(--text-secondary);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 32px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.pill:hover {
+  background: var(--bg-subtle);
+}
+.pillOn,
+.pillOn:hover {
+  background: var(--bg-brand);
+  border-color: var(--bg-brand);
+  color: var(--text-inverse);
+}
+
+/* ── Toolbar under a list header (filters left, count right) ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-12);
+  padding: 0 var(--space-16) var(--space-12);
+}
+.toolbarLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.spacer {
+  flex: 1;
+}
+
+/* ── Tables inside list cards ── */
+.tableWrap {
+  overflow-x: auto;
+}
+.titleCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.titleLink {
+  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+}
+.titleLink:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.actionsCell {
+  width: 1%;
+  white-space: nowrap;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+.nowrap {
+  white-space: nowrap;
+}
+.fileIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--icon-secondary);
+}
+.fileIconAi {
+  background: var(--bg-ai-subtle);
+  color: var(--text-ai);
+}
+.fileCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.progressCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 140px;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+/* ── Syllabus coverage table (Course home) ── */
+.coverage th,
+.coverage td {
+  padding: var(--space-8) var(--space-8);
+}
+.coverage th:first-child,
+.coverage td:first-child {
+  padding-left: var(--space-16);
+}
+.coverage th:last-child,
+.coverage td:last-child {
+  padding-right: var(--space-16);
+}
+.coverageUnit {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Spotlight + Quick actions (Lesson Planning) ── */
+.topRow {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: var(--layout-gap);
+}
+@media (max-width: 1099px) {
+  .topRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.spotlight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border-radius: var(--radius-lg);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.spotlight p {
+  color: var(--text-inverse);
+}
+.spotlightBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  border: 1px solid rgb(255 255 255 / 0.24);
+}
+.quick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.quickGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-8);
+}
+.quickItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 44px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  text-align: left;
+}
+.quickItem:hover {
+  background: var(--bg-muted);
+}
+.quickIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--icon-brand);
+}
+
+/* ── Material chips on a session row ── */
+.materials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+/* ── Key/value list (session detail, dialogs) ── */
+.kv {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: var(--space-8) var(--space-16);
+}
+.kv dt {
+  color: var(--text-tertiary);
+}
+.kv dd {
+  color: var(--text-primary);
+  min-width: 0;
+}
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* ── Gradebook ── */
+.weightRow {
+  display: grid;
+  grid-template-columns: 180px auto minmax(0, 1fr) 56px auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.components {
+  margin: 0 var(--space-16) var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.componentsHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-subtle);
+}
+.totalCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-4);
+  min-width: 96px;
+}
+
+/* ── Faculty Grades, compact (new classes; the student tabs keep the ones above) ── */
+.inlineCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-8);
+  min-width: 0;
+}
+div.totalInline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+}
+div.weightRowTight {
+  padding: var(--space-6) var(--space-16);
+}

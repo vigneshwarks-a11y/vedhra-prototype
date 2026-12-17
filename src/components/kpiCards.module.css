@@ -1,0 +1,27 @@
+/* KPI card row: six plain rounded cards, icon tile + label, figure, one detail line, optional ring */
+.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+@media (max-width: 1279px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 719px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { min-width: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.card:has(a):hover { border-color: var(--border-ai); }
+.link { display: flex; align-items: center; gap: var(--space-8); height: 100%; padding: var(--space-12) var(--space-16); color: inherit; text-decoration: none; border-radius: inherit; }
+.link:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.text { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.label { display: flex; align-items: center; gap: var(--space-8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--bg-info); color: var(--icon-brand); }
+.value { color: var(--text-primary); }
+.meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ring { flex-shrink: 0; }
+.ringTrack { fill: none; stroke: var(--bg-muted); stroke-width: 5; }
+.ringValue { fill: none; stroke: var(--brand-600); stroke-width: 5; stroke-linecap: round; }
+/* Warm tint: the whole card, its icon tile and its ring */
+.tone_warning { background: var(--bg-warning); border-color: color-mix(in srgb, var(--status-warning) 30%, transparent); }
+.tone_warning .icon { background: color-mix(in srgb, var(--status-warning) 18%, transparent); color: var(--text-warning); }
+.tone_warning .ringValue { stroke: var(--status-warning); }
+.tone_danger { background: var(--bg-danger); border-color: color-mix(in srgb, var(--status-danger) 28%, transparent); }
+.tone_danger .icon { background: color-mix(in srgb, var(--status-danger) 14%, transparent); color: var(--text-danger); }
+.tone_success .icon { background: var(--bg-success); color: var(--text-success); }
+/* Ring sits beside the figure and detail line, under the label, so the label keeps the full card width */
+.link { position: relative; }
+.ring { position: absolute; right: var(--space-12); bottom: var(--space-12); width: 40px; height: 40px; }
+.hasRing .value, .hasRing .meta { margin-right: 44px; }

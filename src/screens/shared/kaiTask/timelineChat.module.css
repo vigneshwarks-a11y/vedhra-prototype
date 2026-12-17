@@ -1,0 +1,520 @@
+/* Faculty task chat as an agent run (Mobbin: Manus, Lindy, Relevance AI): one column, a vertical work log. */
+.column {
+  width: 100%;
+  max-width: 720px;
+  margin: var(--space-24) auto 0;
+  padding-bottom: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+  box-shadow: 0 0 0 4px var(--bg-ai-subtle);
+}
+.titleText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.titleText h1,
+.titleText p {
+  margin: 0;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 var(--space-10, 10px);
+  border-radius: var(--radius-full);
+  background: var(--brand-50);
+  color: var(--brand-600);
+  font: var(--type-label-sm);
+}
+.status[data-tone='ai'] {
+  background: var(--bg-ai-subtle);
+  color: var(--text-ai);
+}
+.status[data-tone='success'] {
+  background: var(--bg-success, #e8f6ee);
+  color: var(--text-success, #13734a);
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+  animation: tlPulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes tlPulse {
+  from {
+    opacity: 0.3;
+  }
+}
+
+/* The run: a vertical line with one mark per step */
+.run {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.run::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 12px;
+  bottom: 12px;
+  width: 1px;
+  background: var(--border-default);
+}
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--space-12);
+  padding: var(--space-8) 0;
+  animation: tlIn 0.25s ease both;
+}
+@keyframes tlIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.mark {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: -2px;
+  border-radius: var(--radius-full);
+  background: var(--bg-app);
+  border: 1.5px solid var(--border-strong, var(--neutral-300));
+  color: var(--text-inverse);
+}
+.step[data-state='done'] .mark {
+  background: var(--brand-600);
+  border-color: var(--brand-600);
+}
+.step[data-state='now'] .mark {
+  border-color: var(--brand-600);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 4px var(--brand-50);
+}
+.step[data-state='now'] .mark::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--brand-600);
+}
+.step[data-state='later'] .mark {
+  border-style: dashed;
+}
+.step[data-state='busy'] .mark {
+  border-color: var(--brand-200);
+  background: var(--bg-surface);
+}
+.spin {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--brand-200);
+  border-top-color: var(--brand-600);
+  border-radius: var(--radius-full);
+  animation: tlSpin 0.8s linear infinite;
+}
+@keyframes tlSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-height: 20px;
+}
+.head > span:first-child {
+  min-width: 0;
+}
+.step[data-state='now'] .head > span:first-child {
+  font-weight: 600;
+}
+.headAction {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.findings {
+  margin: 0;
+  padding: var(--space-10, 10px) var(--space-12) var(--space-10, 10px) var(--space-32);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The step that needs you */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10, 10px);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 16px rgb(16 24 40 / 0.05);
+}
+.card p {
+  margin: 0;
+}
+.left {
+  justify-content: flex-start !important;
+  margin-top: 0 !important;
+}
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-top: var(--space-4);
+}
+
+/* Drafts as file rows */
+.file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10, 10px);
+  width: 100%;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  text-align: left;
+  cursor: pointer;
+}
+.fileRow:hover {
+  border-color: var(--brand-200);
+  background: var(--brand-50);
+}
+.fileRow > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+.fileOpen {
+  flex-shrink: 0;
+  color: var(--text-link);
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.next p {
+  margin: 0;
+}
+.nextList {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+.nextRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-10, 10px) var(--space-12);
+  color: var(--icon-secondary);
+  text-decoration: none;
+}
+.nextRow + .nextRow {
+  border-top: 1px solid var(--border-subtle);
+}
+.nextRow:hover {
+  background: var(--bg-subtle);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .dot,
+  .spin {
+    animation: none;
+  }
+}
+
+/* Step icons (7 Dec 2026): rounded tiles that say what each step is; colour says its state */
+.run::before {
+  left: 13px;
+  top: 16px;
+  bottom: 16px;
+}
+.step {
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+.step .mark {
+  width: 28px;
+  height: 28px;
+  margin-top: -4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--icon-secondary);
+  box-shadow: none;
+}
+.step .mark::after {
+  content: none !important;
+}
+.step[data-state='done'] .mark {
+  border-color: var(--brand-100);
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+.step[data-state='now'] .mark {
+  border-color: var(--brand-600);
+  background: var(--brand-600);
+  color: var(--text-inverse);
+  box-shadow: 0 0 0 4px var(--brand-50);
+}
+.step[data-state='later'] .mark {
+  border-style: dashed;
+  background: var(--bg-app);
+  color: var(--text-tertiary);
+}
+.step[data-state='busy'] .mark {
+  border-color: var(--brand-200);
+  background: var(--bg-surface);
+}
+.tick {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--bg-app);
+  background: var(--text-success, #13734a);
+  color: var(--text-inverse);
+}
+.avatar {
+  border-radius: var(--radius-md);
+}
+.avatar {
+  border-radius: var(--radius-full);
+}
+.tick {
+  width: 16px;
+  height: 16px;
+  right: -6px;
+  bottom: -6px;
+}
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.legend > svg {
+  color: var(--text-ai);
+}
+
+/* KAI summary (7 Dec 2026): key numbers + top findings, first step of every run */
+.anchor {
+  display: block;
+  height: 0;
+  list-style: none;
+  scroll-margin-top: calc(var(--layout-topbar-height) + 16px);
+}
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10, 10px);
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  margin: 0;
+}
+.tiles > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 var(--space-12);
+}
+.tiles > div:first-child {
+  padding-left: 0;
+}
+.tiles > div + div {
+  border-left: 1px solid var(--border-subtle);
+}
+.tiles dd {
+  margin: 0;
+}
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+  padding: var(--space-10, 10px) 0 0;
+  border-top: 1px solid var(--border-subtle);
+  list-style: none;
+}
+.points li {
+  position: relative;
+  padding-left: var(--space-16);
+}
+.points li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong, var(--neutral-300));
+}
+.points li[data-urgent]::before {
+  background: var(--text-warning, #b54708);
+}
+.top {
+  display: inline-block;
+  margin-right: var(--space-6);
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-warning, #fef3c7);
+  color: var(--text-warning, #b54708);
+}
+.more {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+button.nextRow {
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.title > :global(button) {
+  flex-shrink: 0;
+}
+
+/* Page shell: Ask KAI full view (AskKai.module.css .panelFull) as an in-page layout, not a fixed window */
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--layout-topbar-height) - 32px);
+  margin: calc(-1 * var(--space-24)) calc(-1 * var(--layout-content-padding)) 0;
+}
+.shell :global(.x) {
+  display: none;
+}
+.shell.shell > div:nth-of-type(2) {
+  flex: 1;
+  overflow: visible;
+}
+.composerWrap {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding-top: var(--space-8);
+  background: linear-gradient(to top, var(--bg-app) 70%, rgb(250 250 250 / 0));
+}
+.shell .run {
+  max-width: 760px;
+  margin-left: calc(36px + var(--space-12));
+}
+
+/* After the first question in the opening: quick ways to start a job */
+.followUps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-left: calc(36px + var(--space-12));
+}
+.followUp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 32px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.followUp:hover {
+  background: var(--bg-subtle);
+}
+.shell [hidden] { display: none !important; }

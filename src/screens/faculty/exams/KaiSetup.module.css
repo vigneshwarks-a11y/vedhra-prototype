@@ -1,0 +1,87 @@
+/* F06.5b Set up KAI checking (Figma 126:17842) */
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--space-12);
+  align-items: start;
+}
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+@media (max-width: 1199px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Card with list rows: rows carry their own 12px padding and a top divider */
+section.listCard {
+  gap: 0;
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.listCard > .rows:first-of-type {
+  margin-top: var(--space-12);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.rowText > p {
+  overflow-wrap: anywhere;
+}
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-shrink: 0;
+}
+.rowMissing .rowText > p:first-child {
+  color: var(--text-danger);
+}
+.fileError {
+  color: var(--text-danger);
+}
+
+/* Ready to start */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.fact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.fact > dt {
+  flex: 1;
+}
+.fact > dd {
+  font-variant-numeric: tabular-nums;
+}
+.full {
+  width: 100%;
+}
+.actionsStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}

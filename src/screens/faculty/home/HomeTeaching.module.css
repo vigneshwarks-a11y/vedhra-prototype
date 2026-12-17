@@ -1,0 +1,207 @@
+/* Home · Next teaching session, Teaching Schedule (week), Recent activity (KAI LMS reference Home) */
+.card {
+  gap: var(--space-8);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.head > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.titleIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.actions {
+  display: flex;
+  gap: var(--space-8);
+  margin-top: var(--space-4);
+}
+.more {
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+  align-self: center;
+}
+.more:hover {
+  text-decoration: underline;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) 0;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+.day:hover {
+  background: var(--bg-subtle);
+}
+.dayOn,
+.dayOn:hover {
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.dots {
+  display: flex;
+  gap: var(--space-2);
+  height: 4px;
+}
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--status-info);
+}
+.dayOn .dot {
+  background: var(--icon-inverse);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+.list > li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+.eventWrap {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--space-4);
+}
+.event {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8);
+  margin: 0 calc(-1 * var(--space-8));
+  border-radius: var(--radius-md);
+  color: var(--icon-secondary);
+}
+.event:hover {
+  background: var(--bg-subtle);
+}
+.time {
+  display: flex;
+  flex-direction: column;
+  width: 56px;
+  flex-shrink: 0;
+  color: var(--text-primary);
+}
+.eventText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--bg-warning);
+  color: var(--text-warning);
+}
+.flag:hover {
+  text-decoration: underline;
+}
+.flagIndent {
+  margin-left: 68px;
+}
+
+.activity {
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-8) 0;
+}
+.bullet {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+}
+.bullet_warning {
+  background: var(--status-warning);
+}
+.bullet_info {
+  background: var(--status-info);
+}
+.bullet_success {
+  background: var(--status-success);
+}
+
+/* Academic term picker + KPI cards (KAI LMS reference Home) */
+.termBlock { display: flex; flex-direction: column; gap: var(--space-12); }
+.termCard { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-16); flex-wrap: wrap; }
+.termText { display: flex; flex-direction: column; gap: var(--space-4); }
+.termText h2, .termText p { margin: 0; }
+.termPick { position: relative; display: flex; align-items: center; gap: var(--space-12); min-width: 280px; padding: var(--space-8) var(--space-12) var(--space-8) var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); cursor: pointer; }
+.termPick:hover { border-color: var(--border-strong, var(--border-default)); background: var(--bg-subtle); }
+.termPick:focus-within { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.termSelect { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.termShown { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+@media (max-width: 1099px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 799px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { position: relative; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-16); border: 1px solid var(--border-info); border-radius: var(--radius-lg); background: var(--bg-info); }
+.kpi > .numeric-lg, .kpi > span:nth-child(2) { margin-bottom: var(--space-4); }
+.kpiIcon { position: absolute; top: var(--space-12); right: var(--space-12); display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--bg-brand); color: var(--text-inverse); }
+
+/* Less scroll (1 Dec 2026): slim term row, compact KPI cards */
+.termCard { padding: var(--space-10, 10px) var(--space-16); }
+.termText { flex-direction: row; align-items: baseline; gap: var(--space-12); flex-wrap: wrap; }
+.termPick { padding-block: var(--space-4); min-width: 240px; }
+.termShown { flex-direction: row; align-items: baseline; gap: var(--space-8); }
+.kpi { padding: var(--space-12) var(--space-16); }
+.kpi > .numeric-lg { font: var(--type-heading-lg); }
+.kpiIcon { top: var(--space-10, 10px); right: var(--space-10, 10px); width: 28px; height: 28px; }
+
+/* Next teaching session as one row: what on the left, actions on the right */
+.nextRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); flex-wrap: wrap; }
+.nextText { flex: 1; min-width: 240px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.nextText p { margin: 0; }
+
+/* Term picker as a compact dropdown above the figures (replaces the full-width “Academic term” card) */
+.termRow { display: flex; justify-content: flex-end; }
+.termRow .termPick { min-width: 0; height: 36px; padding: 0 var(--space-10, 10px) 0 var(--space-12); gap: var(--space-8); color: var(--text-secondary); }
+.termRow .termShown { flex-direction: row; align-items: baseline; gap: var(--space-4); white-space: nowrap; }
+
+/* SaaS redesign (step 1): the term figures as one bordered strip with hairline dividers (HoneyBook-style), term picker in its head */
+.termBlock { gap: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); overflow: hidden; }
+.termRow { justify-content: space-between; align-items: center; padding: var(--space-8) var(--space-12) var(--space-8) var(--space-16); border-bottom: 1px solid var(--border-subtle); }
+.termRow .termPick { height: 30px; border-color: transparent; }
+.termRow .termPick:hover { border-color: var(--border-default); }
+.kpis { gap: 0; }
+.kpi { gap: var(--space-4); padding: var(--space-16); border: 0; border-radius: 0; background: none; }
+.kpi + .kpi { border-left: 1px solid var(--border-subtle); }
+.kpi > .numeric-lg { margin-bottom: 0; }
+.kpi > .kpiValue { font: var(--type-numeric-lg); letter-spacing: var(--tracking-numeric-lg); }
+@media (max-width: 1099px) { .kpi:nth-child(3n + 1) { border-left: 0; } .kpi:nth-child(n + 4) { border-top: 1px solid var(--border-subtle); } }
+
+/* Fit (10 Dec 2026): shorter term figures so Home fits the window: tighter cells, one-line notes (full text on hover) */
+.kpi { padding: var(--space-12) var(--space-16); gap: var(--space-2); }
+.kpiMeta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Ken42-style KPI cards: the term row sits above six separate cards (no shared card around them) */
+.termBlock { gap: var(--space-8); border: 0; border-radius: 0; background: none; overflow: visible; }
+.termRow { padding: 0; border: 0; }
+
+/* Term dropdown: same look as the white secondary buttons (border, soft shadow, hover) */
+.termRow .termPick, .termPick { height: 36px; padding: 0 var(--space-12); background: var(--neutral-0); border: 1px solid var(--neutral-200); border-radius: var(--radius-md); box-shadow: 0 1px 2px rgb(16 24 40 / 0.06); color: var(--neutral-900); }
+.termRow .termPick:hover, .termPick:hover { background: var(--neutral-25); border-color: var(--neutral-300); }
+.termRow .termPick:focus-within, .termPick:focus-within { outline: none; border-color: var(--brand-400); box-shadow: 0 0 0 3px var(--brand-100); }

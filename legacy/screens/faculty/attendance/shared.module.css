@@ -1,0 +1,112 @@
+/* Course menu */
+.menuWrap {
+  position: relative;
+}
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  height: 36px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.menuButton:hover,
+.menuButton[aria-expanded='true'] {
+  background: var(--bg-subtle);
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-4));
+  z-index: 20;
+  min-width: 240px;
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-overlay);
+  list-style: none;
+  margin: 0;
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-8);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.menuItem:hover {
+  background: var(--bg-subtle);
+}
+.menuItem[aria-checked='true'] {
+  background: var(--bg-info);
+}
+.menuItemText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Draft panel */
+.panelTitle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text-ai);
+}
+.panelFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  width: 100%;
+}
+.panelFooter > p {
+  margin-right: auto;
+}
+
+/* KAI note with a button action (shared KaiNote only takes a link) */
+.kaiNote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: var(--bg-ai-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-ai);
+}
+.kaiNoteText {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+}
+.textButton {
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.textButton:hover {
+  text-decoration: underline;
+}
+.menuButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

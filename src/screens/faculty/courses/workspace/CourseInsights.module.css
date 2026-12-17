@@ -1,0 +1,449 @@
+/* F02.12 Course · AI Insights (Figma 113:16930) */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--layout-gap);
+  align-items: start;
+}
+@media (max-width: 1199px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+  min-width: 0;
+}
+
+.listCard {
+  gap: 0;
+}
+.headRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.headText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.linkButton {
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.linkButton:hover {
+  text-decoration: underline;
+}
+.link {
+  color: var(--text-link);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+}
+.row + .row {
+  border-top: 1px solid var(--border-subtle);
+}
+.row:last-child {
+  padding-bottom: 0;
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.nameLink {
+  color: var(--text-primary);
+  border-radius: var(--radius-xs);
+}
+.nameLink:hover {
+  text-decoration: underline;
+}
+
+/* Item analysis */
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.item:last-child {
+  padding-bottom: 0;
+}
+.itemHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.itemHead > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Right column cards */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.actionRow > :first-child {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.useRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+.useRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Dialogs */
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.ruleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.ruleRow > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.draftItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.draftArea {
+  min-height: 96px;
+  width: 100%;
+}
+
+/* AI insights: at a glance, needs attention, assessment insights, detailed tabs */
+.lock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+@media (max-width: 999px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: inherit;
+  text-decoration: none;
+}
+.tileLink:hover {
+  background: var(--bg-subtle);
+}
+.tileLink:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.tileIcon {
+  position: absolute;
+  top: var(--space-16);
+  right: var(--space-16);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-ai-subtle);
+  color: var(--icon-brand);
+}
+.attnItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.attnItem .row {
+  border-top: 0;
+  padding: 0;
+}
+.attnDetail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.assessGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+@media (max-width: 899px) {
+  .assessGrid {
+    grid-template-columns: 1fr;
+  }
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.missRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.missRow:first-of-type {
+  border-top: 0;
+}
+.groupRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.center {
+  display: flex;
+  justify-content: center;
+}
+.groupTile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  text-align: left;
+}
+.groupTile:hover {
+  background: var(--bg-subtle);
+}
+.groupTile:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.groupTile_risk .numeric-md,
+.groupTile_risk > span:first-child {
+  color: var(--text-danger);
+}
+.groupTile_slow > span:first-child {
+  color: var(--text-warning);
+}
+.groupTile_fast > span:first-child {
+  color: var(--text-success);
+}
+.groupTileOn {
+  border: 1.5px solid var(--bg-brand);
+  background: var(--bg-info);
+}
+.barRow {
+  display: grid;
+  grid-template-columns: 160px minmax(80px, 1fr) 48px auto;
+  align-items: center;
+  gap: var(--space-12);
+}
+.hist {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-12);
+  height: 120px;
+  padding-top: var(--space-4);
+}
+.histCol {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.histTrack {
+  flex: 1;
+  width: 100%;
+  max-width: 44px;
+  display: flex;
+  align-items: flex-end;
+}
+.histBar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--status-info);
+}
+.digest {
+  list-style: disc;
+  margin: 0;
+  padding-left: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.panelTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.panelBody .barRow {
+  grid-template-columns: 110px minmax(60px, 1fr) 40px;
+}
+.rulesScroll {
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.attnItem .row > * {
+  flex-shrink: 0;
+}
+.attnItem .row > .rowText {
+  flex: 1 1 auto;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* Engagement and progress tiles (detailed insights) */
+.engTile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.block {
+  display: block;
+}
+.foundRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+}
+.foundTitle {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+/* Fast and slow learners (learner pace) */
+.paceBar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+.paceBar > span { flex-basis: 0; min-width: 6px; }
+.pace_fast { background: var(--status-success); }
+.pace_track { background: var(--status-info); }
+.pace_slow { background: var(--status-warning); }
+.pace_risk { background: var(--status-danger); }
+.groupTile_track > span:first-child { color: var(--text-primary); }
+.paceReads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+@media (max-width: 799px) {
+  .paceReads { grid-template-columns: minmax(0, 1fr); }
+}
+.paceRead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+  background: var(--bg-ai-subtle);
+}
+.paceRead p { margin: 0; }
+
+/* At a glance tiles, compact: value at the left, label and meta beside it */
+.tiles > .tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 var(--space-12);
+  padding: var(--space-12) var(--space-48) var(--space-12) var(--space-16);
+}
+.tiles > .tile > :nth-child(2) {
+  grid-row: 1 / span 2;
+}
+.tiles > .tile > .tileIcon {
+  top: var(--space-12);
+  right: var(--space-12);
+  width: 28px;
+  height: 28px;
+}
+/* Learner group tiles: count and group name on one line */
+button.groupTile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-2) var(--space-8);
+  padding: var(--space-8) var(--space-12);
+}
+button.groupTile > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}

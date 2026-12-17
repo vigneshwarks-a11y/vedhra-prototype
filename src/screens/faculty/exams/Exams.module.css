@@ -1,0 +1,377 @@
+/* F06 Exams (Figma 65:1658) */
+
+.topRow {
+  display: grid;
+  grid-template-columns: minmax(0, 576fr) minmax(0, 540fr);
+  align-items: stretch;
+  gap: var(--space-12);
+}
+
+/* ── Your Schedule ── */
+section.schedule {
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.scheduleHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.scheduleHead h2 {
+  flex: 1;
+}
+.textLink {
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+}
+.textLink:hover {
+  text-decoration: underline;
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.tiles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: var(--space-4);
+}
+.dateTile {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) 0;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+}
+.dateTile > :first-child {
+  color: var(--text-secondary);
+}
+.dateTile:hover {
+  background: var(--bg-subtle);
+}
+.dateTileActive,
+.dateTileActive:hover {
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.dateTileActive > :first-child {
+  color: var(--text-inverse);
+}
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+}
+.dotOn {
+  background: var(--status-info);
+}
+.dateTileActive .dotOn {
+  background: var(--icon-inverse);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+}
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.itemTime {
+  display: flex;
+  flex-direction: column;
+  width: 48px;
+  flex-shrink: 0;
+}
+.itemText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* F06b empty day: centred, no icon; fills the remaining card height */
+.emptyDay {
+  flex: 1;
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-24) 0;
+  text-align: center;
+}
+
+.kaiNote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+}
+.kaiNoteText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ai {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding-top: var(--space-2);
+  color: var(--text-ai);
+}
+
+/* "View all" list (F06a): the schedule grows, Needs Attention keeps its own height */
+section.scheduleList ~ section.attention {
+  align-self: start;
+}
+
+/* ── Needs Attention (540 wide at 1440, same height as the schedule) ── */
+section.attention {
+  gap: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.attentionHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding-bottom: var(--space-12);
+}
+.attentionHead h2 {
+  flex: 1;
+  min-width: 0;
+}
+.attentionList {
+  display: flex;
+  flex-direction: column;
+  height: 261px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.scrollHint {
+  padding-top: var(--space-8);
+}
+
+/* ── Grade distribution ── */
+section.grades {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.gradesHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.gradesTitle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.gradesBody {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-16);
+}
+.chart {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin: 0;
+}
+.plot {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-8);
+  height: 208px;
+}
+.yLabel {
+  width: 16px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-align: center;
+}
+.yAxis {
+  width: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.bars {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-24);
+  height: 208px;
+  padding: 0 var(--space-16);
+  border-left: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default);
+}
+.bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+/* Hover / focus: a column highlight and a tooltip above the bar */
+.bar {
+  position: relative;
+  height: 100%;
+  justify-content: flex-end;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: default;
+  outline: none;
+}
+.bar:hover,
+.barActive {
+  background: var(--bg-subtle);
+}
+.bar:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--border-focus);
+}
+.barActive .barFill:not(.barEmpty) {
+  filter: brightness(0.9);
+}
+.tip {
+  position: absolute;
+  bottom: calc(100% - 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  max-width: 220px;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+}
+.barFill {
+  width: 40px;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--status-info);
+}
+.barEmpty {
+  height: 1px;
+  background: var(--border-subtle);
+}
+.barFlag {
+  background: var(--status-warning);
+}
+.axis {
+  display: flex;
+  gap: var(--space-24);
+  padding: 0 var(--space-16) 0 calc(var(--space-48) + var(--space-16));
+}
+.axis > span {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.gradesInsight {
+  width: 340px;
+  flex-shrink: 0;
+}
+
+/* ── Request type cards ── */
+.requestTypes {
+  display: flex;
+  gap: var(--space-12);
+}
+.requestCard {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  transition: background-color 120ms ease;
+}
+.requestCard:hover {
+  background: var(--bg-subtle);
+}
+.requestText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.requestArrow {
+  display: inline-flex;
+  color: var(--icon-brand);
+}
+
+@media (max-width: 1199px) {
+  .topRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gradesBody {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gradesInsight {
+    width: auto;
+  }
+}
+
+/* ── Ken42 Exams hub · My exams ── */
+.page { display: flex; flex-direction: column; gap: var(--space-12); }
+.hubRow { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: var(--space-12); align-items: start; }
+@media (max-width: 1199px) { .hubRow { grid-template-columns: minmax(0, 1fr); } }
+.hubSide { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.hubSide > section, .month { display: flex; flex-direction: column; gap: var(--space-12); }
+.sideHead { display: flex; align-items: center; gap: var(--space-8); }
+.sideHead h2 { margin: 0; }
+.allLink { margin-left: auto; }
+.inline { display: inline-flex; align-items: center; gap: var(--space-6); }
+.needList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.needList > li + li { border-top: 1px solid var(--border-subtle); }
+.needRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-10, 10px) var(--space-4); border-radius: var(--radius-md); color: inherit; text-decoration: none; }
+.needRow:hover { background: var(--bg-subtle); }
+.needText { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.needText > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paperRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-10, 10px) 0; }
+.monthNav { display: inline-flex; align-items: center; gap: var(--space-4); margin-left: auto; }
+.monthGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--border-subtle); border-left: 1px solid var(--border-subtle); }
+.monthDow { padding: var(--space-6) var(--space-8); border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); background: var(--bg-subtle); text-align: center; }
+.monthCell { display: flex; flex-direction: column; gap: var(--space-4); min-height: 88px; padding: var(--space-6); border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); min-width: 0; }
+.monthBlank { background: var(--bg-subtle); }
+.monthToday { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--bg-brand); color: var(--text-on-brand, #fff); }
+.monthChip { display: block; padding: 1px var(--space-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chipExam { background: var(--bg-info-subtle, #eef2fb); color: var(--text-info, #173b9b); }
+.chipDuty { background: var(--bg-warning-subtle, #fdf3e2); color: var(--text-warning, #8a5a00); }
+.chipEval { background: var(--bg-success-subtle, #e8f5ee); color: var(--text-success, #1b6b3a); }

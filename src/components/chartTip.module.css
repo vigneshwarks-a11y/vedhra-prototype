@@ -1,0 +1,31 @@
+.tip {
+  position: fixed;
+  z-index: 1000;
+  min-width: 120px;
+  max-width: 260px;
+  padding: 8px 10px;
+  background: var(--bg-surface, #fff);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(14, 32, 56, 0.12);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+.title { margin: 0 0 4px; color: var(--text-secondary); }
+.row { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; line-height: 20px; }
+.swatch { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.name { color: var(--text-secondary); flex: 1; min-width: 0; }
+.value { font-family: var(--font-sans); font-variant-numeric: tabular-nums; color: var(--text-primary); font-weight: 500; white-space: nowrap; }
+.totalRow { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border-subtle); }
+.totalRow .name { color: var(--text-primary); }
+
+/* Marks: dim the others while one is hovered or focused. */
+:global([data-chart-mark]) { outline: none; cursor: default; }
+:global([data-chart-mark]):focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+:global([data-chart-mark][data-tip='dim']) { opacity: 0.55; }
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-chart-mark]) { transition: opacity 120ms ease; }
+}

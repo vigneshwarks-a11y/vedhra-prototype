@@ -1,0 +1,40 @@
+/* Type styles (DESIGN §4). Class name = Figma text style with `/` → `-`. */
+
+.display-lg { font: var(--type-display-lg); letter-spacing: var(--tracking-display-lg); }
+.heading-xl { font: var(--type-heading-xl); letter-spacing: var(--tracking-heading-xl); }
+.heading-lg { font: var(--type-heading-lg); letter-spacing: var(--tracking-heading-lg); }
+.heading-md { font: var(--type-heading-md); letter-spacing: var(--tracking-heading-md); }
+.heading-sm { font: var(--type-heading-sm); letter-spacing: var(--tracking-heading-sm); }
+.body-md { font: var(--type-body-md); }
+.body-sm { font: var(--type-body-sm); }
+.body-xs { font: var(--type-body-xs); }
+.label-md { font: var(--type-label-md); }
+.label-sm { font: var(--type-label-sm); }
+.caption-overline {
+  font: var(--type-caption-overline);
+  letter-spacing: var(--tracking-caption-overline);
+  text-transform: uppercase;
+}
+.numeric-lg {
+  font: var(--type-numeric-lg);
+  letter-spacing: var(--tracking-numeric-lg);
+  font-variant-numeric: tabular-nums;
+}
+.numeric-md {
+  font: var(--type-numeric-md);
+  letter-spacing: var(--tracking-numeric-md);
+  font-variant-numeric: tabular-nums;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Text colour helpers */
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary { color: var(--text-tertiary); }
+.text-ai { color: var(--text-ai); }
+.text-link { color: var(--text-link); }
+.text-brand { color: var(--text-brand); }
+.text-danger { color: var(--text-danger); }
+.text-warning { color: var(--text-warning); }
+.text-success { color: var(--text-success); }
+.text-inverse { color: var(--text-inverse); }

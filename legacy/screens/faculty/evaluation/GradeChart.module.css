@@ -1,0 +1,84 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-12);
+}
+.legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-right: auto;
+}
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-xs);
+  background: var(--status-warning);
+}
+.toggle {
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+}
+.toggle:hover {
+  text-decoration: underline;
+}
+
+.plot {
+  display: flex;
+  align-items: flex-end;
+  height: 172px;
+  border-bottom: 1px solid var(--border-default);
+}
+.col {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  height: 100%;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: default;
+}
+.bar {
+  width: 40px;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--bg-brand);
+  transition: background-color 120ms ease;
+}
+.barFlag {
+  background: var(--status-warning);
+}
+.barEmpty {
+  background: var(--border-default);
+}
+.barHover:not(.barEmpty):not(.barFlag) {
+  background: var(--bg-brand-hover);
+}
+.tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.axis {
+  display: flex;
+}
+.axis > span {
+  flex: 1 1 0;
+  text-align: center;
+}

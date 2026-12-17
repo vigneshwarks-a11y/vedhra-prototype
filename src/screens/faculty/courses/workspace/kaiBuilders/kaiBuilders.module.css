@@ -1,0 +1,21 @@
+/* Editable drafts shown inside the KAI guided builders (faculty course workspace) */
+.result { display: flex; flex-direction: column; gap: var(--space-8); }
+.result p { margin: 0; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.list { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.item { display: flex; gap: var(--space-8); align-items: flex-start; padding: var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+.itemOff { opacity: 0.55; }
+.itemBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+.badges { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+.options { margin: 0; padding-left: var(--space-16); list-style: lower-alpha; }
+.details summary { cursor: pointer; }
+.details[open] summary { margin-bottom: var(--space-4); }
+.textButton { padding: 0; border: 0; background: none; color: var(--text-link); cursor: pointer; }
+.time { flex-shrink: 0; min-width: 72px; }
+.sources { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+.field { display: flex; flex-direction: column; gap: var(--space-4); }
+.deliverables { margin: 0; padding-left: var(--space-16); list-style: disc; }
+.rubric { width: 100%; border-collapse: collapse; }
+.rubric th, .rubric td { padding: var(--space-6) var(--space-8); border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: top; }
+.rubric th { color: var(--text-secondary); }
+.num { text-align: right; white-space: nowrap; }

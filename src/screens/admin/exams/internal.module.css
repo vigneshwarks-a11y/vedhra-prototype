@@ -1,0 +1,5 @@
+.tableWrap { overflow-x: auto; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total { font-weight: 600; }
+.flag { background: var(--bg-warning); color: var(--text-warning); font-weight: 600; }
+.blank { color: var(--text-warning); font-weight: 600; }

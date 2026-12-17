@@ -1,0 +1,10 @@
+/* Attach in every KAI composer: round ghost “+” like the mic, and small file chips before it */
+.add { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; align-self: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--icon-secondary); cursor: pointer; }
+.add:hover:not(:disabled) { background: var(--bg-subtle); color: var(--text-primary); }
+.add:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.add:disabled { opacity: 0.4; cursor: not-allowed; }
+.chips { display: inline-flex; align-items: center; gap: var(--space-4); flex-shrink: 1; min-width: 0; max-width: 45%; align-self: center; }
+.chip { display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; max-width: 180px; height: 28px; padding: 0 var(--space-4) 0 var(--space-8); border-radius: var(--radius-full); background: var(--bg-info); color: var(--text-brand); }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.remove { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: inherit; cursor: pointer; }
+.remove:hover { background: rgb(0 0 0 / 0.06); }

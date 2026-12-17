@@ -1,0 +1,114 @@
+/* Inline month calendar, white theme: soft card, centred month title with bare chevrons,
+ * Su–Sa header in grey, unavailable days struck through, picked day = dark rounded square. */
+.cal {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 316px;
+  padding: 20px 18px 18px;
+  background: #ffffff;
+  border: 1px solid #e7e8ec;
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+  color: #111318;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.title {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #111318;
+}
+.nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: #111318;
+}
+.nav:hover:not(:disabled) {
+  background: #f2f3f5;
+}
+.nav:disabled {
+  color: #c4c7ce;
+  cursor: not-allowed;
+}
+.nav:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+}
+.dow {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  color: #8a8f98;
+}
+
+.day {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: #111318;
+  transition: background 100ms ease;
+}
+.day:hover:not(:disabled):not(.picked) {
+  background: #f2f3f5;
+}
+.day:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+/* Days from the months either side */
+.outside {
+  color: #8a8f98;
+}
+/* Can't be picked: struck through and faded */
+.off {
+  color: #c4c7ce;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  cursor: not-allowed;
+}
+.today {
+  font-weight: 600;
+}
+.today::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.picked,
+.picked:hover {
+  background: #111318;
+  color: #ffffff;
+  font-weight: 500;
+}

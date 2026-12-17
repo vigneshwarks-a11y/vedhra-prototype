@@ -1,0 +1,40 @@
+.wrap { display: flex; flex-direction: column; gap: var(--space-12); }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-16); flex-wrap: wrap; }
+.titleBlock { display: flex; flex-direction: column; gap: var(--space-4); }
+.titleBlock h2, .titleBlock p { margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+@media (max-width: 1199px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 719px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.card { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.card p { margin: 0; }
+.top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-12); align-items: start; }
+.who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.match { padding: 2px var(--space-8); border-radius: 999px; white-space: nowrap; }
+.matchHigh { background: var(--bg-success); color: var(--text-success); }
+.matchMid { background: var(--bg-info); color: var(--text-brand); }
+.matchLow { background: var(--bg-muted); color: var(--text-secondary); }
+.badges { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.why { line-height: 1.5; }
+.actions { display: flex; align-items: center; gap: var(--space-8); margin-top: auto; padding-top: var(--space-4); flex-wrap: wrap; }
+.view { display: inline-flex; align-items: center; gap: var(--space-4); padding: 6px var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-md); color: var(--text-primary); text-decoration: none; background: var(--bg-surface); }
+.view:hover { background: var(--bg-subtle); }
+.hide { margin-left: auto; border: 0; background: none; color: var(--text-tertiary); cursor: pointer; padding: 4px; }
+.hide:hover { color: var(--text-primary); text-decoration: underline; }
+.more { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-4); border: 0; background: none; color: var(--text-link); cursor: pointer; padding: 0; }
+
+/* Top picks inside the blue placement banner */
+.heroRoles { display: flex; flex-direction: column; gap: var(--space-8); }
+.heroRolesHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); color: var(--text-inverse); }
+.heroRolesHead p { margin: 0; }
+.heroGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+@media (max-width: 1199px) { .heroGrid { grid-template-columns: minmax(0, 1fr); } }
+.heroCard { display: flex; align-items: center; gap: var(--space-10, 10px); padding: var(--space-10, 10px) var(--space-12); border-radius: var(--radius-md); background: rgb(255 255 255 / 0.12); border: 1px solid rgb(255 255 255 / 0.2); color: var(--text-inverse); text-decoration: none; min-width: 0; }
+.heroCard:hover { background: rgb(255 255 255 / 0.2); }
+.heroCard:focus-visible, .heroSeeAll:focus-visible { outline: 2px solid var(--text-inverse); outline-offset: 2px; }
+.heroLogo { width: 28px; height: 28px; flex-shrink: 0; border-radius: var(--radius-sm); display: inline-flex; align-items: center; justify-content: center; background: var(--bg-surface); color: var(--text-brand); }
+.heroName { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.heroName > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.heroName > span:last-child { opacity: 0.8; }
+.heroMatch { flex-shrink: 0; padding: 1px var(--space-8); border-radius: 999px; background: rgb(255 255 255 / 0.2); }
+.heroSeeAll { display: inline-flex; align-items: center; gap: var(--space-4); border: 0; background: none; padding: 0; color: var(--text-inverse); cursor: pointer; opacity: 0.9; }
+.heroSeeAll:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }

@@ -1,0 +1,57 @@
+/* Shared Campus Life styles (S12–S18) */
+.page { display: flex; flex-direction: column; gap: var(--space-12); }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-12); align-items: start; }
+@media (max-width: 1199px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+.left, .right { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: var(--space-12); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.grow { flex: 1; min-width: 0; }
+
+/* Opportunity Card (170:361) */
+.opp { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.initials { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: var(--radius-md); background: var(--bg-info); color: var(--text-brand); }
+.oppText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.oppTitle { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); }
+.reason { display: inline-flex; align-items: center; gap: var(--space-4); }
+
+/* Request / list row */
+.row { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; border-bottom: 1px solid var(--border-subtle); }
+.rowText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.tile { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--icon-primary); }
+
+/* Label/value rows in side cards */
+.kv { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; }
+.kv > div { display: flex; justify-content: space-between; gap: var(--space-12); }
+.kv dt, .kv dd { margin: 0; }
+.kv dd { text-align: right; }
+
+/* AI strip (bg/ai-subtle) with optional link on the right */
+.aiStrip { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-lg); background: var(--bg-ai-subtle); }
+.aiStrip > svg { color: var(--text-ai); flex-shrink: 0; }
+.aiStrip p { flex: 1; margin: 0; }
+.linkBtn { padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap; }
+.linkBtn:hover { text-decoration: underline; }
+
+/* Sample data note */
+.sample { display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: var(--bg-warning); color: var(--text-warning); }
+.sample > svg { flex-shrink: 0; margin-top: 2px; }
+.sample p { margin: 0; }
+
+.notice { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-16) 0; border-top: 1px solid var(--border-subtle); }
+.notice p { margin: 0; }
+.field { display: flex; flex-direction: column; gap: var(--space-8); }
+.fieldGrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); }
+.fieldLabel { display: inline-flex; align-items: center; gap: var(--space-8); }
+.from { display: inline-flex; align-items: center; gap: var(--space-4); }
+.formFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.checks { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.checks li { display: flex; align-items: center; gap: var(--space-8); }
+.ok { color: var(--status-success); }
+.warn { color: var(--status-warning); }
+.mt12 { margin-top: var(--space-12); }
+.chatRows { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; }
+.chatRows > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--space-8); }
+.chatRows dd { margin: 0; }
+
+.oppActions { display: flex; align-items: center; gap: var(--space-8); flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }

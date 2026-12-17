@@ -1,0 +1,12 @@
+/* Mic in every KAI composer: round ghost button, red pulse while listening, a small note above when it can't run */
+.wrap { position: relative; display: inline-flex; flex-shrink: 0; align-self: center; }
+.mic { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--icon-secondary); cursor: pointer; }
+.mic:hover:not(:disabled) { background: var(--bg-subtle); color: var(--text-primary); }
+.mic:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.mic:disabled { opacity: 0.4; cursor: not-allowed; }
+.mic[data-on] { background: var(--bg-danger, #fdecec); color: var(--text-danger, #b42318); animation: micPulse 1.2s ease-in-out infinite; }
+@keyframes micPulse { 50% { box-shadow: 0 0 0 5px rgb(180 35 24 / 0.12); } }
+.live, .note { position: absolute; right: 0; bottom: calc(100% + 10px); display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-md); background: var(--bg-inverse, #111827); color: var(--text-inverse); white-space: nowrap; box-shadow: var(--elevation-overlay); pointer-events: none; }
+.note { white-space: normal; width: max-content; max-width: 280px; }
+.dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: #f04438; }
+@media (prefers-reduced-motion: reduce) { .mic[data-on] { animation: none; } }

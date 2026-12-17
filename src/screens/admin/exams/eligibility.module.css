@@ -1,0 +1,9 @@
+/* HOD · Exams · Exam eligibility (list and record). Most layout comes from people.module.css and term.module.css. */
+.papers { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.paper { display: flex; flex-direction: column; gap: var(--space-6, 6px); padding: var(--space-12) var(--space-16); }
+.paper + .paper { border-top: 1px solid var(--border-subtle); }
+.paperHead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); flex-wrap: wrap; }
+.paperTitle { font: var(--type-label-md); color: var(--text-primary); }
+.next { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; font: var(--type-body-sm); color: var(--text-secondary); }
+.counts { margin: var(--space-12) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-4); font: var(--type-body-md); color: var(--text-primary); }
+.sectionHead { margin: 0; font: var(--type-heading-sm, var(--type-heading-md)); color: var(--text-primary); }

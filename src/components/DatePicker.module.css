@@ -1,0 +1,274 @@
+/* Shared date picker popover. First built for F06c Exams (Figma 101:14316 / "Date Picker" 101:14687), now also the Home date filter.
+ * Popover: 320 wide, radius 12, elevation/overlay, 6px below the trigger, right-aligned to it (or left with align="start"). */
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 32px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--icon-primary);
+}
+.trigger:hover {
+  background: var(--bg-subtle);
+}
+.trigger[aria-expanded='true'] {
+  border-color: var(--border-focus);
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + var(--space-6));
+  right: 0;
+  z-index: 30;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-16) var(--space-12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-overlay);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.head > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--icon-primary);
+}
+.nav:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+.nav:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.presets {
+  display: flex;
+  gap: var(--space-6);
+}
+.preset {
+  height: 24px;
+  padding: 0 calc(var(--space-8) + var(--space-2));
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+.preset:hover {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.grid th {
+  height: 28px;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  font: var(--type-caption-overline);
+  letter-spacing: var(--tracking-caption-overline);
+  text-align: center;
+}
+.grid td {
+  height: 42px;
+  padding: 0;
+  text-align: center;
+}
+.day {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text-primary);
+}
+.num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+}
+.day:hover:not(:disabled) .num {
+  background: var(--bg-subtle);
+}
+.day:focus-visible {
+  outline: none;
+}
+.day:focus-visible .num {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+.day:disabled {
+  color: var(--text-tertiary);
+  cursor: default;
+}
+.today .num {
+  border-color: var(--border-focus);
+  font-weight: 500;
+}
+.selected .num,
+.day.selected:hover .num {
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+  font-weight: 500;
+}
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full);
+}
+.dotOn {
+  background: var(--status-info);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.legendDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--status-info);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border-subtle);
+}
+.foot > :first-child {
+  margin-right: auto;
+}
+.clear {
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+}
+.clear:hover {
+  text-decoration: underline;
+}
+
+/* ── Shared additions (Home date filter) ── */
+.alignStart {
+  right: auto;
+  left: 0;
+}
+.triggerText {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.preset:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.presetActive {
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.presetActive:hover {
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.outside .num {
+  color: var(--text-tertiary);
+}
+.note {
+  margin-right: auto;
+  color: var(--text-tertiary);
+}
+
+/* Month/year chooser: click the title to switch views */
+.title {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  justify-content: flex-start;
+  margin-left: calc(-1 * var(--space-6));
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+.title:hover {
+  background: var(--bg-subtle);
+}
+.titleChevron {
+  display: inline-flex;
+  color: var(--icon-secondary);
+  transition: transform 120ms ease;
+}
+.titleChevronUp {
+  transform: rotate(180deg);
+}
+.months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-8);
+  padding: var(--space-8) 0;
+}
+.monthCell {
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+}
+.monthCell:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+.monthCell:disabled {
+  color: var(--text-tertiary);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.monthActive,
+.monthActive:hover:not(:disabled) {
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.monthHasValue {
+  box-shadow: inset 0 0 0 1.5px var(--bg-brand);
+}
+/* Days from the previous / next month */
+.otherMonth .num {
+  color: var(--text-tertiary);
+}
+.otherMonth.selected .num {
+  color: var(--text-inverse);
+}

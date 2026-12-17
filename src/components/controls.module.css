@@ -1,0 +1,658 @@
+/* ── Page header ── */
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-16);
+}
+.pageHeaderText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.pageHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-shrink: 0;
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--border-default);
+}
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 var(--space-12);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.tab:hover {
+  color: var(--text-primary);
+}
+.tabActive {
+  color: var(--text-primary);
+  border-bottom-color: var(--bg-brand);
+}
+
+/* ── Input ── */
+.input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 36px;
+  padding: 0 var(--space-12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.input:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 0.5px var(--border-focus);
+}
+.inputIcon {
+  display: inline-flex;
+  color: var(--icon-secondary);
+}
+.inputField {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+.inputField::placeholder {
+  color: var(--text-tertiary);
+}
+.inputField:focus-visible {
+  outline: none;
+}
+.textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  resize: vertical;
+}
+.textarea:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 0.5px var(--border-focus);
+}
+
+/* ── Switch 32×18 ── */
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 32px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+  transition: background-color 120ms ease;
+}
+.switchThumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  transition: transform 120ms ease;
+}
+.switchOn {
+  background: var(--bg-brand);
+}
+.switchOn .switchThumb {
+  transform: translateX(14px);
+}
+.switchDisabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Radio 16 ── */
+.radioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.radioRow {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+.radioOption {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  cursor: pointer;
+}
+.radio {
+  appearance: none;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+.radio:checked {
+  border: 5px solid var(--bg-brand);
+}
+.radioText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── Prompt chips ── */
+.promptChips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.promptChipsIcon {
+  display: inline-flex;
+  color: var(--text-ai);
+}
+/* Prompt chip (62:196): white, border/ai, label/sm text/primary, 4/12 padding */
+.promptChip {
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.promptChip:hover {
+  background: var(--bg-ai-subtle);
+}
+.promptChip:active {
+  background: var(--bg-ai);
+}
+
+/* ── Chip ── */
+.chip {
+  height: 28px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.chip:hover {
+  background: var(--bg-subtle);
+}
+.chipSelected,
+.chipSelected:hover {
+  border-color: var(--bg-brand);
+  background: var(--bg-info);
+  color: var(--text-brand);
+}
+
+.chipSolid,
+.chipSolid:hover {
+  border-color: var(--bg-brand);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+
+/* ── Stepper ── */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--text-secondary);
+}
+/* Stepper (Figma 91:9776): 22 dot; done = green with white check, current = brand, to do = muted */
+.stepDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+.stepLine {
+  width: 32px;
+  height: 1px;
+  margin-left: var(--space-2);
+  background: var(--border-strong);
+}
+.step_current {
+  color: var(--text-primary);
+}
+.step_current .stepDot {
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.step_done .stepDot {
+  background: var(--status-success);
+  color: var(--text-inverse);
+}
+
+/* ── Side panel ── */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  background: var(--scrim);
+}
+.panel {
+  height: 100%;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  box-shadow: var(--elevation-overlay);
+}
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.panelTitle {
+  flex: 1;
+  min-width: 0;
+}
+.panelBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.panelFooter {
+  padding: var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ── Empty state ── */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-32) var(--space-16);
+  text-align: center;
+}
+/* DESIGN §10: icon 24 (bare), heading/md title, one line of body/sm, optional Secondary action */
+.emptyIcon {
+  display: inline-flex;
+  color: var(--icon-secondary);
+  margin-bottom: var(--space-4);
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  /* Bottom centre of the content area (right of the sidebar), DESIGN §10 overlay patterns. */
+  left: calc(50% + var(--layout-sidebar-width) / 2);
+  bottom: var(--space-24);
+  z-index: 60;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 36px;
+  padding: var(--space-8) var(--space-16) var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  box-shadow: var(--elevation-overlay);
+}
+.toastIcon {
+  display: inline-flex;
+  color: var(--status-success);
+}
+.toastAction {
+  margin-left: var(--space-8);
+  color: var(--border-ai);
+}
+.toastAction:hover {
+  text-decoration: underline;
+}
+
+/* ── Dot status ── */
+.dotStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+.dot_danger { background: var(--status-danger); }
+.dot_warning { background: var(--status-warning); }
+.dot_success { background: var(--status-success); }
+.dot_info { background: var(--status-info); }
+.dot_neutral { background: var(--border-strong); }
+
+/* ── Dialog (modal) ── Figma 92:9536: 520 wide, radius 16, padding 24, gap 12, ~160 from the top, bg/subtle footer */
+.dialogScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(160px, 15vh) var(--space-24) var(--space-24);
+  background: var(--scrim);
+  overflow-y: auto;
+  /* A dialog always takes clicks, even when opened from inside a click-through layer (the floating Ask KAI chat) */
+  pointer-events: auto;
+}
+.dialog {
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  /* visible so popovers inside (date picker, menus) aren't clipped; the footer rounds its own corners */
+  overflow: visible;
+  background: var(--bg-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-overlay);
+}
+.dialogHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-24) var(--space-24) 0;
+}
+.dialogHeader:last-child {
+  padding-bottom: var(--space-24);
+}
+.dialogTitleBlock {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-24) var(--space-24);
+}
+.dialogFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-24);
+  background: var(--bg-subtle);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+/* ── Segmented control ── Figma F03/F05: bg/muted track, 4 padding, 28-high segments, active is a white pill */
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--bg-muted);
+  border-radius: var(--radius-md);
+}
+.segment {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.segment:hover {
+  color: var(--text-primary);
+}
+.segmentActive {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+
+/* ── Select field ── */
+.select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 36px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.selectSm {
+  height: 32px;
+}
+.select:hover {
+  background: var(--bg-subtle);
+}
+.select:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 0.5px var(--border-focus);
+}
+.selectActive {
+  border-color: var(--border-strong);
+}
+.selectField {
+  appearance: none;
+  height: 100%;
+  padding: 0 calc(var(--space-12) + 16px + var(--space-8)) 0 var(--space-12);
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.selectField:focus-visible {
+  outline: none;
+}
+.selectChevron {
+  position: absolute;
+  right: var(--space-12);
+  display: inline-flex;
+  color: var(--icon-primary);
+  pointer-events: none;
+}
+
+/* ── Back link ── */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  align-self: flex-start;
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+}
+.backLink:hover span {
+  text-decoration: underline;
+}
+
+/* ── KAI working (step progress) ── */
+.kaiWorking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.kaiWorkingTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.kaiSteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.kaiSteps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.kaiStepDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+}
+.kaiStepNow {
+  border: 1.5px solid var(--border-ai);
+}
+.kaiStepDone {
+  background: var(--bg-brand);
+  border-color: var(--bg-brand);
+  color: var(--icon-inverse);
+}
+
+/* ── KAI prompt bar (99:12087) ── */
+.promptBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.promptInput {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  height: 44px;
+  padding: 0 var(--space-6) 0 var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.promptInput:focus-within {
+  outline: 2px solid var(--border-focus);
+}
+.promptInputIcon {
+  display: inline-flex;
+  color: var(--text-ai);
+}
+.promptField {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+.promptField::placeholder {
+  color: var(--text-tertiary);
+}
+.promptField:focus-visible {
+  outline: none;
+}
+.promptAsk {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 32px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.promptAsk:hover:not(:disabled) {
+  background: var(--bg-brand-hover);
+}
+.promptAsk:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.promptPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.promptPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-12) var(--space-6) var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--bg-ai-subtle);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.promptPill > :first-child {
+  color: var(--text-ai);
+}
+.promptPill:hover {
+  background: var(--bg-ai);
+}
+.dialogHeader + .dialogFooter {
+  margin-top: var(--space-24);
+}
+
+/* ══════════ Finnulate wireframe style (Vedhra colours) ══════════ */
+/* Page header: section icon in brand blue left of the title, title and subtitle stacked */
+.pageHeaderIcon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; align-self: center; width: 40px; height: 40px; border: 1px solid var(--border-ai); border-radius: var(--radius-md); background: var(--bg-ai-subtle); color: var(--icon-brand); }
+.pageHeader { align-items: center; }
+/* Underline tabs: brand text and a 2px brand bar on the active tab, roomier tabs, counts in a small chip */
+.tab { gap: var(--space-6); height: 44px; padding: 0 var(--space-16); color: var(--text-secondary); }
+.tabActive { color: var(--text-brand); border-bottom-color: var(--bg-brand); }
+.tabCount { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 6px; border-radius: var(--radius-full); background: var(--bg-muted); color: var(--text-secondary); font: var(--type-label-sm); }
+.tabActive .tabCount { background: var(--bg-info); color: var(--text-brand); }
+/* Segmented control: white active segment lifted with a hairline */
+.segmented { background: var(--bg-subtle); border: 1px solid var(--border-default); padding: 3px; }
+.segment { height: 30px; }
+.segmentActive { box-shadow: 0 0 0 1px var(--border-default), 0 1px 2px rgb(20 20 18 / 0.06); }
+
+/* Title + info icon (long subtitles live in the tooltip) */
+.titleRow { display: flex; align-items: center; gap: var(--space-6); min-width: 0; }
+
+/* ══════════ Cloudflare page style (Dec 2026) ══════════ */
+/* Tabs: a grey pill track; the current tab is a white raised pill. Sits on its own line, left-aligned. */
+.tabs { display: inline-flex; align-self: flex-start; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--neutral-50); border: 1px solid var(--neutral-200); border-radius: var(--radius-md); max-width: 100%; }
+.tab { height: 32px; margin: 0; padding: 0 var(--space-12); border: 1px solid transparent; border-radius: var(--radius-sm); font: 400 14px/20px var(--font-sans); color: var(--neutral-600); }
+.tab:hover { color: var(--neutral-900); background: rgb(255 255 255 / 0.6); }
+.tabActive,
+.tabActive:hover { background: var(--bg-surface); border-color: var(--neutral-200); color: var(--neutral-900); font-weight: 500; box-shadow: 0 1px 2px rgb(16 24 40 / 0.06); }
+.tabCount { height: 18px; background: var(--neutral-100); color: var(--neutral-600); }
+.tabActive .tabCount { background: var(--brand-50); color: var(--brand-600); }
+/* Page header: no icon tile, quiet title */
+.pageHeaderIcon { display: none; }
+/* Cloudflare inputs: squarer, grey edge, blue focus ring */
+.input { border-color: var(--neutral-300); border-radius: var(--radius-sm); }
+.input:hover { border-color: var(--neutral-400); }
+.input:focus-within { border-color: var(--brand-400); box-shadow: 0 0 0 3px var(--brand-100); }
+/* Page title: larger, Cloudflare scale */
+.pageHeader h1 { font: 600 24px/32px var(--font-sans); letter-spacing: -0.01em; }
+/* Cloudflare empty state: roomy, centred, bold title, one grey line, blue action */
+.empty { padding: var(--space-48) var(--space-24); gap: var(--space-8); }

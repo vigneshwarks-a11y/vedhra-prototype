@@ -1,0 +1,21 @@
+/* Next term (the flow) is the wide column; the current term sits alongside for reference */
+.layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: var(--space-16); align-items: start; }
+@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-12); padding-bottom: var(--space-12); border-bottom: 1px solid var(--border-subtle); }
+.title { margin: 0; font: var(--type-heading-lg); color: var(--text-primary); }
+.stepper { padding: var(--space-16) 0 var(--space-4); }
+.hRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); }
+.h { margin: var(--space-16) 0 var(--space-8); font: var(--type-heading-md); color: var(--text-primary); }
+.body { margin: 0; font: var(--type-body-md); color: var(--text-secondary); }
+.note { margin: var(--space-12) 0 0; padding: var(--space-8) var(--space-12); border-left: 3px solid var(--border-default); font: var(--type-body-md); color: var(--text-primary); background: var(--bg-subtle); }
+.dates { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12) var(--space-24); }
+.dates dt { font: var(--type-body-xs); color: var(--text-tertiary); }
+.dates dd { margin: 2px 0 0; font: var(--type-body-md); color: var(--text-primary); }
+.tasks { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.task { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); }
+.task + .task { border-top: 1px solid var(--border-subtle); }
+.task > :nth-child(2) { flex: 1; min-width: 0; }
+.taskIcon { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; }
+.taskOk { background: var(--bg-success); color: var(--text-success); }
+.taskTodo { border: 1.5px dashed var(--border-strong, var(--border-default)); }
+.foot { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; margin: var(--space-20) 0 0; padding-top: var(--space-16); border-top: 1px solid var(--border-subtle); }

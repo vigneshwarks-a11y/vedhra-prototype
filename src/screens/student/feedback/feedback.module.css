@@ -1,0 +1,15 @@
+/* S20 Feedback & Surveys (181:7629 · 195:16125) */
+.head { display: flex; flex-direction: column; gap: var(--space-8); padding-bottom: var(--space-12); border-bottom: 1px solid var(--border-subtle); }
+.head p, .head h2 { margin: 0; }
+.q { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0 0 var(--space-12); border: 0; border-bottom: 1px solid var(--border-subtle); }
+.q legend { padding: 0; margin-bottom: var(--space-8); }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); }
+.choice { height: 34px; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; }
+.choice:hover { background: var(--bg-subtle); }
+.choiceOn, .choiceOn:hover { border: 1.5px solid var(--bg-brand); background: var(--bg-info); color: var(--text-brand); }
+.rowBtn { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.rowBtn:hover .label-md { text-decoration: underline; }
+.results { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.results li { display: flex; justify-content: space-between; }
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap; }
+.cardHead h2 { margin: 0; }

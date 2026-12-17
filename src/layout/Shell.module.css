@@ -1,0 +1,708 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-app);
+}
+
+/* ── Sidebar / Faculty (component 8:68): 248 wide, padding 16, gap 24 ── */
+.sidebar {
+  /* Fixed: never scrolls with the page. .main is offset by the same width. */
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 20;
+  height: 100vh;
+  flex-shrink: 0;
+  width: var(--layout-sidebar-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-16);
+  background: var(--bg-subtle);
+  border-right: 1px solid var(--border-subtle);
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: width 160ms ease;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-8);
+  padding-right: 0;
+}
+.brandMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+  font: var(--type-label-sm);
+}
+.brandName {
+  flex: 1;
+  min-width: 0;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.navGroupLabel {
+  padding: var(--space-4) var(--space-8);
+  color: var(--text-tertiary);
+}
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Nav Item (7:71) 216×34 */
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 34px;
+  padding: 0 var(--space-8);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--icon-primary);
+}
+.navItem:hover {
+  background: var(--bg-muted);
+}
+.navItemActive,
+.navItemActive:hover {
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+}
+.navLabel {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.navItemActive .navLabel {
+  color: var(--text-primary);
+}
+.navCount {
+  color: var(--text-tertiary);
+}
+
+/* Profile (8:183), pinned to the bottom */
+.profileWrap {
+  position: relative;
+  margin-top: auto;
+}
+.profile {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  text-align: left;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.profile:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-app);
+}
+.profile[aria-expanded='true'] {
+  border-color: var(--border-focus);
+}
+.profileText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.profileIcon {
+  display: inline-flex;
+  color: var(--icon-secondary);
+}
+
+/* Profile menu (95:12470): 280 wide, radius 12, padding 12, 6 above the trigger */
+.menu {
+  /* positioned by Sidebar.tsx (fixed, above the profile button); above the KAI workspace (55) that sits beside the sidebar */
+  z-index: 60;
+  max-height: calc(100vh - var(--space-32));
+  overflow-y: auto;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-overlay);
+}
+.menuUser {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-4);
+}
+.menuUserText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.seg {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+}
+.segItem {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+.segItem:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+.segItem:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.segItemActive {
+  background: var(--bg-surface);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+.menuDivider {
+  width: 100%;
+  margin: var(--space-4) 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  text-align: left;
+}
+.menuItem:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+.menuItem:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Collapsed: icons only (default below 1024px, View = Mobile, or toggled) */
+.sidebar[data-collapsed] {
+  width: var(--layout-sidebar-collapsed-width);
+  padding: var(--space-16) var(--space-8);
+}
+.sidebar[data-collapsed] .hideWhenCollapsed {
+  display: none;
+}
+.sidebar[data-collapsed] .brand {
+  flex-direction: column;
+  padding: var(--space-4) 0;
+}
+.sidebar[data-collapsed] .navItem {
+  justify-content: center;
+  padding: 0;
+}
+.sidebar[data-collapsed] .navGroup + .navGroup {
+  border-top: 1px solid var(--border-default);
+  padding-top: var(--space-12);
+}
+.sidebar[data-collapsed] .nav {
+  gap: var(--space-12);
+}
+.sidebar[data-collapsed] .profile {
+  justify-content: center;
+  padding: var(--space-4) 0;
+}
+
+/* ── Main column ── */
+.main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--layout-sidebar-width);
+  transition: margin-left 160ms ease;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Bar (8:192): 56 high, padding 0 24 */
+.topBar {
+  position: sticky;
+  top: 0;
+  /* Above the full KAI chats (50–55), which start below the top bar, so the bell and search menus open on top */
+  z-index: 58;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  height: var(--layout-topbar-height);
+  padding: 0 var(--space-24);
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.breadcrumb {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* KAI Command Bar (7:95) 440×36. A trigger: it opens the command palette (F01c, 101:17117). */
+.commandBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 440px;
+  max-width: 50vw;
+  height: 36px;
+  padding: 0 var(--space-6) 0 var(--space-12);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-tertiary);
+  text-align: left;
+  cursor: text;
+}
+.commandBar:hover {
+  border-color: var(--border-default);
+}
+.commandBar:focus-visible {
+  background: var(--bg-surface);
+}
+.commandBarIcon {
+  display: inline-flex;
+  color: var(--text-ai);
+}
+.commandBarPlaceholder {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Content: padding 32, gap 12 */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+  padding: var(--layout-content-padding);
+}
+
+.shell[data-collapsed] .main {
+  margin-left: var(--layout-sidebar-collapsed-width);
+}
+
+/* Command bar shrinks so the AI buttons fit on the right of the top bar */
+.commandBar {
+  width: clamp(200px, 26vw, 440px);
+}
+
+/* Student sidebar: collapsible group headers (Sidebar / Student 168:254) */
+.navGroupToggle { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: none; cursor: pointer; text-align: left; border-radius: var(--radius-sm); }
+.navGroupToggle:hover { color: var(--text-secondary); }
+
+/* ── Brand sidebar: brand-blue background. Tokens are re-pointed inside the sidebar so every child
+   (labels, icons, counts, group headers, profile) reads light-on-blue without per-element colours. ── */
+.sidebar {
+  --sb-bg: var(--brand-600);
+  background: var(--sb-bg);
+  border-right-color: var(--brand-700);
+  --text-primary: var(--neutral-0);
+  --text-secondary: var(--brand-100);
+  --text-tertiary: var(--brand-200);
+  --icon-primary: var(--neutral-0);
+  --icon-secondary: var(--brand-200);
+  --bg-muted: rgb(255 255 255 / 0.1);
+  --border-default: rgb(255 255 255 / 0.24);
+  --border-strong: rgb(255 255 255 / 0.4);
+  --border-subtle: rgb(255 255 255 / 0.16);
+}
+.brandMark { background: var(--neutral-0); color: var(--brand-600); }
+.navItemActive,
+.navItemActive:hover { background: var(--neutral-0); border-color: transparent; color: var(--brand-600); }
+.navItemActive .navLabel { color: var(--brand-600); }
+.navItemActive .navCount { color: var(--brand-600); }
+.profile { background: rgb(255 255 255 / 0.08); }
+.profile:hover { background: rgb(255 255 255 / 0.14); }
+.sidebar :focus-visible { outline-color: var(--neutral-0); }
+
+/* Top-bar portal switch (Faculty | Student) */
+.portalSwitch { display: inline-flex; flex-shrink: 0; gap: 2px; padding: 2px; border: 1px solid var(--border-default); border-radius: var(--radius-full); background: var(--bg-surface); }
+.portalOpt { height: 28px; padding: 0 var(--space-12); border: 0; border-radius: var(--radius-full); background: none; color: var(--text-secondary); cursor: pointer; }
+.portalOpt:hover { color: var(--text-primary); }
+.portalOn, .portalOn:hover { background: var(--bg-brand); color: var(--text-inverse); cursor: default; }
+
+/* Shorter screens: tighten the sidebar so the full nav fits without scrolling (laptops ~780px tall) */
+@media (max-height: 860px) {
+  .sidebar { gap: var(--space-12); padding: var(--space-12) var(--space-16); }
+  .nav { gap: var(--space-8); }
+  .navGroupLabel { padding: var(--space-2) var(--space-8); }
+  .navItem { height: 30px; }
+  .profile { padding: var(--space-4) var(--space-8); }
+}
+@media (max-height: 700px) {
+  .navItem { height: 27px; }
+  .nav { gap: var(--space-4); }
+}
+/* Long navs (HOD, 16 items in 7 groups): denser still on short screens */
+@media (max-height: 860px) {
+  .sidebar[data-dense] { gap: var(--space-8); padding: var(--space-8) var(--space-12); }
+  .sidebar[data-dense] .nav { gap: var(--space-4); }
+  .sidebar[data-dense] .navGroup,
+  .sidebar[data-dense] .navList { gap: 1px; }
+  .sidebar[data-dense] .navGroupLabel { padding: 2px var(--space-8) 0; }
+  .sidebar[data-dense] .navItem { height: 27px; }
+}
+@media (max-height: 720px) {
+  .sidebar[data-dense] .navItem { height: 24px; }
+  .sidebar[data-dense] .navGroupLabel { padding: 0 var(--space-8); }
+  .sidebar[data-dense] .profile { padding: 2px var(--space-8); }
+}
+
+/* Breadcrumb segments (all portals): earlier parts muted, chevrons between */
+.breadcrumb { display: flex; align-items: center; gap: var(--space-4); }
+.crumb { display: inline-flex; align-items: center; gap: var(--space-4); min-width: 0; color: var(--icon-secondary); }
+.crumb > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ══════════ SaaS skin (Faculty, step 1 of the redesign · docs/design-exploration-saas.md, Direction A shell) ══════════
+   Same brand-blue sidebar; narrower, tighter, grouped sections with waiting counts; white top bar; one-line page headers. */
+.shell[data-skin='saas'] {
+  --layout-sidebar-width: 232px;
+  --layout-topbar-height: 52px;
+  --layout-gap: var(--space-16);
+}
+.shell[data-skin='saas'] .content { padding: var(--space-24) var(--space-32) var(--space-40); }
+.shell[data-skin='saas'] .sidebar { gap: var(--space-16); padding: var(--space-12); }
+.shell[data-skin='saas'] .brand { padding: var(--space-4) var(--space-4) var(--space-8); border-bottom: 1px solid var(--border-subtle); }
+.shell[data-skin='saas'] .brandMark { width: 32px; height: 32px; border-radius: var(--radius-md); font: var(--type-heading-sm); }
+.brandStack { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.brandSub { color: var(--text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell[data-skin='saas'] .nav { gap: var(--space-16); }
+.shell[data-skin='saas'] .navGroup,
+.shell[data-skin='saas'] .navList { gap: 1px; }
+.shell[data-skin='saas'] .navGroupLabel { padding: var(--space-4) var(--space-8); font: 600 13px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; }
+.shell[data-skin='saas'] .navItem { height: 32px; gap: 10px; padding: 0 var(--space-8); border: 0; }
+.shell[data-skin='saas'] .navItem svg { width: 18px; height: 18px; }
+.shell[data-skin='saas'] .navCount { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 6px; border-radius: var(--radius-full); background: rgb(255 255 255 / 0.16); color: var(--neutral-0); font: 600 13px/16px var(--font-sans); }
+.shell[data-skin='saas'] .navItemActive .navCount { background: var(--brand-50); color: var(--brand-600); }
+.shell[data-skin='saas'] .profileWrap { padding-top: var(--space-8); border-top: 1px solid var(--border-subtle); }
+.shell[data-skin='saas'] .profile { padding: var(--space-6) var(--space-4); background: transparent; border-color: transparent; border-radius: var(--radius-md); }
+.shell[data-skin='saas'] .profile:hover,
+.shell[data-skin='saas'] .profile[aria-expanded='true'] { background: rgb(255 255 255 / 0.1); border-color: transparent; }
+.shell[data-skin='saas'][data-collapsed] .brand { border-bottom: 0; }
+
+.shell[data-skin='saas'] .topBar { padding: 0 var(--space-32); background: var(--bg-surface); border-bottom-color: var(--border-default); }
+.shell[data-skin='saas'] .commandBar { height: 32px; background: var(--bg-app); border-color: var(--border-default); }
+.shell[data-skin='saas'] .portalOpt { height: 26px; }
+
+/* One-line page headers: 20/600 title, quiet overline, actions centred on the title */
+.shell[data-skin='saas'] header[class*='pageHeader'] { align-items: center; }
+.shell[data-skin='saas'] main h1:global(.heading-xl) { font: var(--type-heading-lg); letter-spacing: var(--tracking-heading-lg); }
+.shell[data-skin='saas'] main header :global(.caption-overline) { font: var(--type-body-xs); letter-spacing: 0; text-transform: none; color: var(--text-tertiary); }
+
+/* ══════════ Canvas frame (Finnulate wireframe style, Vedhra colours) ══════════
+   The page sits on a white gutter; the top bar and content live inside one rounded canvas with a hairline border.
+   The layout variables grow by the gutter, so every fixed or sticky element that offsets by them (full KAI chats,
+   sticky rails, the KAI chat dock) lands inside the canvas without its own rule. */
+.shell[data-canvas] {
+  --canvas-gap: 12px;
+  --canvas-radius: 16px;
+  --sb-w: 232px;
+  --sb-w-collapsed: 64px;
+  --layout-sidebar-width: calc(var(--sb-w) + var(--canvas-gap));
+  --layout-sidebar-collapsed-width: calc(var(--sb-w-collapsed) + var(--canvas-gap));
+  --layout-topbar-height: calc(52px + var(--canvas-gap));
+  background: var(--bg-surface);
+}
+.shell[data-canvas] .sidebar { width: var(--sb-w); }
+.shell[data-canvas] .sidebar[data-collapsed] { width: var(--sb-w-collapsed); }
+.shell[data-canvas] .main { padding: var(--canvas-gap) var(--canvas-gap) var(--canvas-gap) 0; }
+.shell[data-canvas] .topBar {
+  top: var(--canvas-gap);
+  height: calc(var(--layout-topbar-height) - var(--canvas-gap));
+  padding: 0 var(--space-24);
+  background: var(--bg-surface);
+  /* Draws the canvas edge itself: it sits above the frame (58 > 45) and would otherwise hide the frame's top border */
+  border: 1px solid var(--border-default);
+  border-radius: var(--canvas-radius) var(--canvas-radius) 0 0;
+}
+.shell[data-canvas] .content { flex: 1; padding: var(--space-24) var(--space-24) var(--space-32); }
+/* The canvas edge: a fixed, click-through frame. Its spread shadow paints the gutter over anything that scrolls under it.
+   z 45: above page content and sticky rails (≤ 40), below the top bar (58) and every scrim or dialog (50+), so those dim the gutter too. */
+.canvasFrame {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--sb-w);
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+  transition: left 160ms ease;
+}
+.shell[data-collapsed] .canvasFrame { left: var(--sb-w-collapsed); }
+.canvasFrame::before {
+  content: '';
+  position: absolute;
+  inset: var(--canvas-gap);
+  border: 1px solid var(--border-default);
+  border-radius: var(--canvas-radius);
+  box-shadow: 0 0 0 40px var(--bg-surface);
+}
+
+/* ══════════ Ken42-style sidebar (Vedhra navy) ══════════
+   Profile card on top, collapsible section rows with their pages nested under a guide line, Logout at the bottom. */
+.shell[data-canvas] .sidebar { background: linear-gradient(180deg, var(--brand-600) 0%, var(--brand-700) 55%, var(--brand-900) 100%); gap: var(--space-12); }
+.shell[data-canvas] .brand { border-bottom: 0; padding-bottom: 0; }
+/* Profile card */
+.shell[data-canvas] .profileWrap { padding: 0; border: 0; }
+.profileCard { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-8); width: 100%; padding: var(--space-16) var(--space-12); border: 1px solid rgb(255 255 255 / 0.18); border-radius: var(--radius-lg); background: rgb(255 255 255 / 0.08); color: var(--neutral-0); text-align: center; cursor: pointer; }
+.profileCard:hover, .profileCard[aria-expanded='true'] { background: rgb(255 255 255 / 0.14); }
+.profileAvatar { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: 3px solid rgb(255 255 255 / 0.9); border-radius: var(--radius-full); background: var(--brand-900); color: var(--neutral-0); font: 600 18px/1 var(--font-sans); }
+.profileCardText { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100%; }
+.profileCardText > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profileRole { color: var(--brand-100); }
+.profileId { color: var(--brand-200); }
+.profileGear { position: absolute; top: var(--space-8); right: var(--space-8); display: inline-flex; color: var(--brand-200); }
+.sidebar[data-collapsed] .profileCard { padding: var(--space-6); border-color: transparent; background: none; }
+.sidebar[data-collapsed] .profileAvatar { width: 36px; height: 36px; border-width: 2px; font-size: 14px; }
+/* Section rows and nested pages */
+.navParent { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
+.navParent > svg:last-child { margin-left: auto; color: var(--icon-secondary); }
+.navParentOn { color: var(--neutral-0); }
+.navNested { position: relative; margin-left: 17px; padding-left: var(--space-8); border-left: 1px solid rgb(255 255 255 / 0.2); }
+.sidebar[data-collapsed] .navNested { margin-left: 0; padding-left: 0; border-left: 0; }
+.shell[data-canvas] .nav { flex: 1; }
+/* Logout */
+.logout { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 var(--space-8); border: 0; border-radius: var(--radius-md); background: none; color: var(--brand-100); cursor: pointer; }
+.logout:hover { background: rgb(255 255 255 / 0.1); color: var(--neutral-0); }
+.sidebar[data-collapsed] .logout { justify-content: center; }
+
+/* ══════════ Ken42-style top bar (Vedhra colours) ══════════
+   Left: accent bar + spaced uppercase section title, opening a jump menu with every section and page.
+   Right: search, timetable, Ask KAI pill, notifications, a hairline, portal switch. */
+.shell[data-canvas] .topBarKen { justify-content: space-between; gap: var(--space-16); background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-app) 100%); }
+.moduleWrap { position: relative; min-width: 0; }
+.moduleBtn { display: inline-flex; align-items: center; gap: var(--space-12); height: 40px; padding: 0 var(--space-8) 0 0; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-primary); cursor: pointer; }
+.moduleBtn > svg { color: var(--icon-secondary); transition: transform 120ms ease; }
+.moduleBtn:hover > svg, .moduleBtn[aria-expanded='true'] > svg { color: var(--text-primary); }
+.moduleAccent { width: 4px; height: 24px; border-radius: var(--radius-full); background: var(--brand-600); }
+.moduleTitle { font: 700 15px/1 var(--font-sans); letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
+.moduleMenu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 60; display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg, 0 12px 32px rgb(15 23 42 / 0.14)); }
+.moduleCols { display: flex; gap: var(--space-8); }
+.moduleCol { display: flex; flex-direction: column; gap: var(--space-8); width: 208px; }
+.moduleCol ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.moduleColHead { display: flex; align-items: center; gap: var(--space-8); margin: 0; padding: 0 var(--space-8); font: 600 13px/1.4 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); }
+.moduleColIcon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--bg-ai-subtle, var(--brand-50)); color: var(--brand-600); }
+.moduleLink { display: flex; align-items: center; gap: var(--space-8); height: 36px; padding: 0 var(--space-8); border-radius: var(--radius-md); font: 500 14px/1 var(--font-sans); color: var(--text-secondary); text-decoration: none; white-space: nowrap; }
+.moduleLink > svg { color: var(--icon-secondary); }
+.moduleLink:hover { background: var(--bg-subtle); color: var(--text-primary); }
+.moduleLinkOn { background: var(--brand-50); color: var(--brand-600); font-weight: 600; }
+.moduleLinkOn > svg { color: var(--brand-600); }
+.moduleFoot { display: flex; flex-wrap: wrap; gap: 2px var(--space-8); padding-top: var(--space-12); border-top: 1px solid var(--border-subtle); }
+.topActions { display: flex; align-items: center; gap: var(--space-8); flex-shrink: 0; }
+.topIconBtn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-secondary); cursor: pointer; }
+.topIconBtn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+.askKaiBtn { display: inline-flex; align-items: center; gap: var(--space-8); height: 40px; padding: 0 var(--space-16) 0 var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-full); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; box-shadow: 0 1px 2px rgb(15 23 42 / 0.06); }
+.askKaiBtn:hover, .askKaiBtn[aria-expanded='true'] { border-color: var(--brand-300, var(--brand-200)); background: var(--brand-50); }
+.askKaiMark { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--brand-500, var(--brand-600)) 0%, var(--brand-800, var(--brand-900)) 100%); color: var(--neutral-0); }
+.askKaiPaused { opacity: 0.6; }
+.topDivider { width: 1px; height: 24px; margin: 0 var(--space-4); background: var(--border-default); }
+/* Ken42 section caption above a run of groups (ACADEMICS, EXAMS, OTHER) */
+.navSection { margin: var(--space-12) 0 var(--space-4); padding: 0 var(--space-8); font: 600 13px/16px var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-200); }
+/* Long sidebars (student) scroll between the profile card and Logout */
+.shell[data-canvas] .nav { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.25) transparent; }
+/* Module tiles (Ken42 MODULES popover) */
+.moduleMenuHead { margin: 0; font: 600 13px/16px var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); }
+.moduleTiles { display: grid; grid-template-columns: repeat(3, 132px); gap: var(--space-8); }
+.moduleTile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-8); height: 104px; padding: var(--space-8); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); font: 600 14px/1.3 var(--font-sans); color: var(--text-primary); text-align: center; text-decoration: none; }
+.moduleTile:hover { border-color: var(--border-default); background: var(--bg-subtle); }
+.moduleTileOn { border-color: var(--brand-600); background: var(--brand-50); color: var(--brand-600); }
+.moduleTileIcon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--brand-600) 0%, var(--brand-900) 100%); color: var(--neutral-0); }
+/* Hover on the navy sidebar: a faint tint, so it never reads as the selected page (that is the white pill) */
+.shell[data-canvas] .navItem:not(.navItemActive):hover { background: rgb(255 255 255 / 0.05); }
+
+/* Profile photo: camera badge on the avatar (Ken42), photo fills the circle */
+.shell[data-canvas] .profileWrap { position: relative; }
+.profileAvatar { overflow: hidden; }
+.profileAvatar img { width: 100%; height: 100%; object-fit: cover; }
+.photoBtn { position: absolute; top: calc(var(--space-16) + 36px); left: calc(50% + 12px); display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 2px solid var(--brand-900); border-radius: var(--radius-full); background: var(--neutral-0); color: var(--brand-900); cursor: pointer; }
+.photoBtn:hover { background: var(--brand-50, #eef2fb); }
+.photoBtn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* ══════════ Cloudflare skin (Dec 2026, whole app · Vedhra blue accents) ══════════
+   White sidebar with a hairline edge, compact account row and quick search on top, grey sentence-case captions,
+   grey icons, light-blue current page; sections open with a chevron and their pages sit on a thin guide line.
+   White header with a bottom hairline; no rounded canvas frame. Later rules win over the navy Ken42 skin above. */
+.shell[data-canvas] {
+  --canvas-gap: 0px;
+  --canvas-radius: 0px;
+  --sb-w: 248px;
+  --layout-topbar-height: 60px;
+  background: var(--bg-app);
+}
+.shell[data-canvas] .canvasFrame { display: none; }
+.shell[data-canvas] .main { padding: 0; }
+
+/* Sidebar: Vedhra navy, Cloudflare structure. Tokens re-pointed so everything reads light-on-blue. */
+.shell[data-canvas] .sidebar {
+  --text-primary: var(--neutral-0);
+  --text-secondary: var(--brand-100);
+  --text-tertiary: var(--brand-200);
+  --icon-primary: var(--neutral-0);
+  --icon-secondary: var(--brand-200);
+  --bg-muted: rgb(255 255 255 / 0.08);
+  --border-default: rgb(255 255 255 / 0.18);
+  --border-strong: rgb(255 255 255 / 0.32);
+  --border-subtle: rgb(255 255 255 / 0.12);
+  gap: var(--space-12);
+  padding: var(--space-12);
+  background: linear-gradient(180deg, var(--brand-600) 0%, var(--brand-700) 60%, var(--brand-900) 100%);
+  border-right: 0;
+}
+.shell[data-canvas] .sidebar :focus-visible { outline-color: var(--neutral-0); }
+.shell[data-canvas] .brand { padding: var(--space-4) var(--space-4) 0 var(--space-8); }
+.shell[data-canvas] .brandMark { background: var(--neutral-0); color: var(--brand-600); }
+
+/* Account row */
+.shell[data-canvas] .profileCard { flex-direction: row; align-items: center; gap: 10px; padding: var(--space-8); border: 1px solid rgb(255 255 255 / 0.18); border-radius: var(--radius-md); background: rgb(255 255 255 / 0.06); color: var(--neutral-0); text-align: left; }
+.shell[data-canvas] .profileCard:hover,
+.shell[data-canvas] .profileCard[aria-expanded='true'] { background: rgb(255 255 255 / 0.12); }
+.shell[data-canvas] .profileCard[data-static] { cursor: default; background: rgb(255 255 255 / 0.06); }
+.shell[data-canvas] .profileAvatar { width: 32px; height: 32px; flex-shrink: 0; border: 0; background: var(--neutral-0); color: var(--brand-600); font: 600 13px/1 var(--font-sans); }
+.shell[data-canvas] .profileCardText { flex: 1; gap: 0; }
+.shell[data-canvas] .profileCardText > :first-child { font: 600 14px/20px var(--font-sans); }
+.shell[data-canvas] .profileRole { color: var(--brand-200); }
+.shell[data-canvas] .profileId { display: none; }
+.shell[data-canvas] .profileGear { position: static; color: var(--brand-200); }
+.shell[data-canvas] .photoBtn { top: 26px; left: 28px; width: 18px; height: 18px; border: 1px solid var(--brand-200); background: var(--neutral-0); color: var(--brand-600); }
+.shell[data-canvas] .photoBtn svg { width: 10px; height: 10px; }
+.shell[data-canvas] .sidebar[data-collapsed] .profileCard { justify-content: center; padding: var(--space-4); border-color: transparent; background: none; }
+
+/* Quick search */
+.quickSearch { display: flex; align-items: center; gap: var(--space-8); width: 100%; height: 36px; padding: 0 var(--space-8) 0 10px; border: 1px solid rgb(255 255 255 / 0.18); border-radius: var(--radius-md); background: rgb(255 255 255 / 0.06); color: var(--brand-200); font: 400 14px/20px var(--font-sans); text-align: left; cursor: text; }
+.quickSearch:hover { background: rgb(255 255 255 / 0.1); color: var(--neutral-0); }
+.quickSearch > span { flex: 1; }
+.quickSearch kbd { font: 500 13px/1 var(--font-sans); color: var(--brand-200); }
+.sidebar[data-collapsed] .quickSearch { justify-content: center; padding: 0; }
+
+/* Captions, rows, open/close sections */
+.shell[data-canvas] .navSection { margin: var(--space-16) 0 var(--space-4); padding: 0 10px; font: 400 14px/20px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--brand-200); }
+.shell[data-canvas] .nav { gap: 0; scrollbar-color: rgb(255 255 255 / 0.25) transparent; }
+.shell[data-canvas] .navGroup,
+.shell[data-canvas] .navList { gap: 2px; }
+.shell[data-canvas] .navItem { height: 36px; gap: 10px; padding: 0 10px; border: 0; border-radius: var(--radius-md); color: var(--brand-100); }
+.shell[data-canvas] .navItem svg { width: 18px; height: 18px; }
+.shell[data-canvas] .navLabel,
+.shell[data-canvas] .navParent { font: 400 14px/20px var(--font-sans); color: var(--neutral-0); }
+.shell[data-canvas] .sidebar .navItem:not(.navItemActive):hover { background: rgb(255 255 255 / 0.08); }
+.shell[data-canvas] .sidebar .navItemActive,
+.shell[data-canvas] .sidebar .navItemActive:hover { background: rgb(255 255 255 / 0.16); color: var(--neutral-0); }
+.shell[data-canvas] .sidebar .navItemActive .navLabel { font-weight: 600; color: var(--neutral-0); }
+.shell[data-canvas] .navCount { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-full); background: rgb(255 255 255 / 0.16); color: var(--neutral-0); font: 500 13px/20px var(--font-sans); text-align: center; }
+.shell[data-canvas] .sidebar .navItemActive .navCount { background: var(--neutral-0); color: var(--brand-600); }
+.shell[data-canvas] .navParent > svg:last-child { color: var(--brand-200); }
+.shell[data-canvas] .navParentOn { color: var(--neutral-0); }
+.shell[data-canvas] .navNested { margin-left: 19px; padding-left: var(--space-8); border-left: 1px solid rgb(255 255 255 / 0.2); }
+.shell[data-canvas] .sidebar:not([data-collapsed]) .navNested .navItem > svg { display: none; }
+.shell[data-canvas] .logout { height: 36px; padding: 0 10px; color: var(--brand-100); font: 400 14px/20px var(--font-sans); }
+.shell[data-canvas] .logout:hover { background: rgb(255 255 255 / 0.08); color: var(--neutral-0); }
+
+/* Header: white, bottom hairline, plain module name */
+.shell[data-canvas] .topBar,
+.shell[data-canvas] .topBarKen { top: 0; height: var(--layout-topbar-height); padding: 0 var(--space-24); background: var(--bg-surface); border: 0; border-bottom: 1px solid var(--neutral-200); border-radius: 0; }
+.shell[data-canvas] .moduleAccent { display: none; }
+.shell[data-canvas] .moduleBtn { gap: var(--space-8); padding: 0 var(--space-8); }
+.shell[data-canvas] .moduleBtn:hover { background: var(--neutral-50); }
+.shell[data-canvas] .moduleTitle { font: 600 16px/1 var(--font-sans); letter-spacing: 0; text-transform: none; }
+.shell[data-canvas] .topIconBtn { width: 36px; height: 36px; color: var(--neutral-600); }
+.shell[data-canvas] .topIconBtn:hover { background: var(--neutral-50); color: var(--neutral-900); }
+.shell[data-canvas] .content { padding: var(--space-24) var(--space-32) var(--space-40); }
+/* Camera badge shows on hover/focus of the account row, so it never covers the initials */
+.shell[data-canvas] .photoBtn { opacity: 0; transition: opacity 120ms ease; }
+.shell[data-canvas] .profileWrap:hover .photoBtn,
+.shell[data-canvas] .photoBtn:focus-visible { opacity: 1; }
+/* Header trail after the module name (Cloudflare breadcrumb) */
+.topLeft { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.topCrumbs { display: flex; align-items: center; gap: var(--space-4); min-width: 0; overflow: hidden; font: 400 15px/20px var(--font-sans); }
+.topCrumbs .crumb { color: var(--neutral-400); }
+.topCrumbs .crumb > span { color: var(--neutral-500); }
+.topCrumbs .crumbNow { color: var(--neutral-900); font-weight: 500; }
+
+/* Module switcher tiles: same look as the primary button (navy gradient, top highlight, soft shadow) */
+.moduleTileIcon { background: linear-gradient(180deg, var(--brand-500) 0%, var(--brand-600) 100%); border: 1px solid var(--brand-700); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(16 24 40 / 0.16); }
+
+/* Demo settings (prototype only): gear next to the Faculty/Student switch */
+.demoWrap { position: relative; display: inline-flex; }
+.demoMenu { position: absolute; top: calc(100% + 8px); right: 0; left: auto; bottom: auto; width: 320px; z-index: 60; }
+
+/* Vertical rule between the module switcher and the page trail */
+.crumbDivider { width: 1px; height: 20px; margin: 0 var(--space-8) 0 var(--space-4); background: var(--neutral-200); flex: none; }
+
+/* Long pages: paint the sidebar colour down the full page height, so scrolling or full-page captures never show white under the navy sidebar */
+.shell { position: relative; }
+.shell:not([data-canvas])::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: var(--layout-sidebar-width); background: var(--brand-900); z-index: 0; pointer-events: none; }
+.shell[data-collapsed]:not([data-canvas])::before { width: var(--layout-sidebar-collapsed-width); }
+/* Room under the last block so the floating Ask KAI pill never covers page buttons */
+.content { padding-bottom: calc(var(--layout-content-padding, 24px) + 72px); }
+/* Same two fixes for the canvas skin (faculty and student portals) */
+.shell[data-canvas]::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: var(--sb-w); background: var(--brand-900); z-index: 0; pointer-events: none; }
+.shell[data-canvas][data-collapsed]::before { width: var(--sb-w-collapsed); }
+.shell[data-canvas] .content { padding-bottom: calc(var(--space-32) + 72px); }
+
+/* Admin "View as" switch, under the brand */
+.topSlot {
+  padding: 0 var(--space-12, 12px) var(--space-8, 8px);
+}
+/* Accordion sidebar (student, 17 Dec 2026): Sign out + Settings pinned at the foot; only the nav list scrolls on very short screens */
+.sideFoot { display: flex; align-items: center; gap: var(--space-4); flex-shrink: 0; padding-top: var(--space-8); border-top: 1px solid rgb(255 255 255 / 0.14); }
+.sideFoot .logout { flex: 1; min-width: 0; }
+.sideFootIcon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: var(--radius-md); color: var(--brand-100); }
+.sideFootIcon:hover { background: rgb(255 255 255 / 0.08); color: var(--neutral-0); }
+.sideFootIcon:focus-visible { outline: 2px solid var(--neutral-0); outline-offset: 2px; }
+.sidebar[data-collapsed] .sideFoot { flex-direction: column; }
+.sidebar[data-accordion] .nav { flex: 1; min-height: 0; overflow-y: auto; }
+/* The top bar never scrolls away: pinned to the top of the window beside the sidebar */
+.shell .topBar { position: sticky; top: 0; z-index: 40; }
+/* Brand (17 Dec 2026): the supplied Vedhra logo (Brand-guidelines-and-logo, Inverted on the dark sidebar) */
+.brandLogo { display: block; width: 104px; height: auto; }
+.showWhenCollapsed { display: none; }
+.sidebar[data-collapsed] .showWhenCollapsed { display: inline-flex; }
+.brandStack:has(.brandLogo) { gap: 2px; }
+
+/* Vedhra brand: Deep Field sidebar (guide: primary canvas) on every portal */
+:global([data-brand='vedhra']) .shell[data-canvas] .sidebar { background: #0e2038; }
+:global([data-brand='vedhra']) .shell { background: var(--bg-app); }

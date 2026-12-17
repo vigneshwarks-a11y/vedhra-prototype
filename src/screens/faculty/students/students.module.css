@@ -1,0 +1,517 @@
+/* My Students (F05 · F05.1–F05.4). Tokens only. */
+
+/* ── Layout helpers ── */
+.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.spacer {
+  flex: 1;
+}
+
+.clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.plainList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Toolbar + segmented tabs ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.selectLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* ── Course grid (F05) ── */
+.courseGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-12);
+  align-items: start;
+}
+@media (max-width: 1200px) {
+  .courseGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.courseCard {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 120ms ease;
+}
+.courseCard:hover {
+  border-color: var(--border-strong);
+}
+.courseCard:hover .courseBody {
+  background: var(--bg-subtle);
+}
+.courseCard:active {
+  border-color: var(--border-focus);
+}
+.cover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-16);
+}
+.coverInfo {
+  background: var(--bg-info);
+}
+.coverSuccess {
+  background: var(--bg-success);
+}
+.coverWarning {
+  background: var(--bg-warning);
+}
+.coverDanger {
+  background: var(--bg-danger);
+}
+.iconTile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--icon-primary);
+}
+.courseBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+}
+.cardNote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  background: var(--bg-ai-subtle);
+  border-radius: var(--radius-md);
+}
+.aiIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding-top: var(--space-2);
+  color: var(--text-ai);
+}
+
+/* ── Cards ── */
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.cardGap {
+  gap: var(--space-8);
+}
+.emptyCard {
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+/* ── Activity list ── */
+/* F05.4a activity feed: card padding 8 16, notice on top, rows separated by border/subtle */
+.activityCard {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-8) var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.activityNotice {
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-info);
+  color: var(--text-brand);
+}
+.activityList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.activityRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+/* ── Course heading ── */
+
+.courseHeading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+/* ── Roster (F05.1) ── */
+.roster {
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.selectionBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding-bottom: var(--space-12);
+}
+.textButton {
+  padding: 0;
+  color: var(--text-tertiary);
+  border-radius: var(--radius-xs);
+}
+.textButton:hover:not(:disabled) {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+.textButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.linkButton,
+.linkButton:hover:not(:disabled) {
+  color: var(--text-link);
+}
+.rosterTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.row {
+  cursor: pointer;
+}
+.row > * {
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+  vertical-align: middle;
+  text-align: left;
+  font-weight: inherit;
+}
+.row:hover > * {
+  background: var(--bg-subtle);
+}
+.row > :first-child {
+  border-radius: 0;
+}
+.cellCheck {
+  width: 32px;
+  padding-left: 0;
+}
+.cellName {
+  display: table-cell;
+}
+.cellName > span {
+  display: flex;
+}
+.cellName > span + span {
+  margin-top: var(--space-2);
+}
+.cellAttendance {
+  width: 1%;
+  white-space: nowrap;
+}
+.attendance {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding-left: var(--space-12);
+}
+.pct {
+  min-width: 40px;
+  text-align: right;
+}
+.cellAction {
+  width: 1%;
+  padding-left: var(--space-12) !important;
+  text-align: right !important;
+}
+
+/* ── Composer (F05.2) ── */
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-lg);
+}
+.recipients {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+.recipientChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 28px;
+  padding: 0 var(--space-2) 0 var(--space-12);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+}
+.chipRemove {
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: var(--radius-full) !important;
+}
+.messageBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.messageBody:focus-within {
+  border-color: var(--border-focus);
+}
+.messageBodyAi {
+  border-color: var(--border-ai);
+}
+.draftLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--text-ai);
+}
+.bodyField {
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  resize: vertical;
+  font: var(--type-body-sm);
+}
+.bodyField:focus-visible {
+  outline: none;
+}
+.bodyField::placeholder {
+  color: var(--text-tertiary);
+}
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.notice {
+  padding: var(--space-8) var(--space-12);
+  background: var(--bg-warning);
+  color: var(--text-warning);
+  border-radius: var(--radius-md);
+}
+
+/* ── Student detail (F05.3) ── */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.profile .grow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+.leftCol {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.rightCol {
+  width: 400px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.rightCol > div:empty {
+  display: none;
+}
+@media (max-width: 1200px) {
+  .columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rightCol {
+    width: auto;
+  }
+}
+.courseRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.pctWide {
+  width: 48px;
+  text-align: right;
+}
+.savedRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.savedRow:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.savedRow:last-child {
+  padding-bottom: 0;
+}
+.kaiCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--bg-ai-subtle);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.kaiCard .plainList {
+  gap: var(--space-8);
+}
+.kaiLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  color: var(--text-ai);
+}
+.draftCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+
+
+/* ── My Students as people (one list across courses, mentees, scholars) ── */
+.groupRow { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.groupChip { display: inline-flex; align-items: center; gap: var(--space-6); height: 36px; padding: 0 var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-full); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; }
+.groupChip:hover { background: var(--bg-subtle); }
+.groupChip:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.groupChipOn { border-color: var(--bg-brand); background: var(--bg-brand); color: var(--text-inverse); }
+.groupChipOn:hover { background: var(--bg-brand-hover); }
+.groupCount { min-width: 20px; padding: 0 var(--space-6); border-radius: var(--radius-full); background: var(--bg-muted); color: var(--text-primary); text-align: center; }
+.groupChipOn .groupCount { background: var(--bg-surface); color: var(--text-brand); }
+.groupChipWarn:not(.groupChipOn) .groupCount { background: var(--bg-warning); color: var(--text-warning); }
+.peopleCard { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.peopleTools { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; }
+.peopleWrap { overflow-x: auto; }
+.peopleTable { width: 100%; border-collapse: collapse; min-width: 880px; }
+.peopleTable th { padding: var(--space-8) var(--space-12); background: var(--bg-subtle); text-align: left; white-space: nowrap; }
+.peopleTable td { padding: var(--space-12); border-top: 1px solid var(--border-subtle); vertical-align: middle; }
+.peopleTable tbody tr:hover { background: var(--bg-subtle); }
+.personCell { display: flex; align-items: center; gap: var(--space-12); color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
+.personCell > span { display: flex; flex-direction: column; gap: var(--space-2); }
+.personCell:hover .personName { text-decoration: underline; }
+.personCell:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.courseChip { padding: var(--space-2) var(--space-8); border-radius: var(--radius-sm); background: var(--bg-subtle); color: var(--text-primary); }
+.attCell { display: flex; flex-direction: column; gap: var(--space-2); }
+.rowActions { display: flex; gap: var(--space-8); justify-content: flex-end; }
+
+
+/* At-risk follow-through: sent → opened → replied → acted, with KAI's next step */
+.follow { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); margin-bottom: var(--space-16); background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); }
+.followHead { display: flex; align-items: baseline; gap: var(--space-12); flex-wrap: wrap; }
+.followList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.followRow { display: grid; grid-template-columns: minmax(220px, 1fr) 150px minmax(0, 2fr); align-items: center; gap: var(--space-16); padding: var(--space-8) 0; }
+.followRow > :nth-child(2) { justify-self: start; }
+.followRow + .followRow { border-top: 1px solid var(--border-subtle); }
+.followWho, .followNext { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.stages { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.stage { padding: 2px var(--space-8); background: var(--bg-subtle); color: var(--text-tertiary); white-space: nowrap; }
+.stage:first-child { border-radius: 999px 0 0 999px; }
+.stage:last-child { border-radius: 0 999px 999px 0; }
+.stageOn { background: var(--bg-info); color: var(--text-brand); }
+.stageLate { background: var(--bg-warning); color: var(--text-warning); }
+@media (max-width: 1000px) { .followRow { grid-template-columns: 1fr; } }
+
+/* ── My Students (Ken42 structure): course cards, attendance bar, KAI attention ── */
+.msCourses { display: flex; gap: var(--space-8); overflow-x: auto; padding-bottom: var(--space-4); scrollbar-width: thin; }
+.msCourse { display: flex; flex-direction: column; flex: 0 0 196px; padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); overflow: hidden; text-align: left; cursor: pointer; }
+.msCourse:hover { border-color: var(--border-strong, var(--border-default)); background: var(--bg-subtle); }
+.msCourseOn, .msCourseOn:hover { border-color: var(--brand-600, #173b9b); box-shadow: 0 0 0 1px var(--brand-600, #173b9b); }
+.msCourseBand { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-8) var(--space-12); background: var(--brand-600, #173b9b); color: #fff; }
+.msCourseCount { min-width: 22px; padding: 0 var(--space-6); border-radius: 999px; background: rgb(255 255 255 / 0.18); text-align: center; }
+.msCourseName { padding: var(--space-8) var(--space-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msAtt { display: flex; align-items: center; gap: var(--space-8); min-width: 150px; }
+.msBar { flex: 1; height: 6px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+.msFill { display: block; height: 100%; border-radius: 999px; background: var(--status-success, #1f8a4c); }
+.msFillWarn { background: var(--status-warning, #b7791f); }
+.msFillDanger { background: var(--status-danger, #c0392b); }
+.msKai { display: inline-flex; align-items: center; gap: var(--space-4); white-space: nowrap; }
+.msRecord { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.msFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-12) var(--space-16) 0; }
+.msBack { align-self: flex-start; }

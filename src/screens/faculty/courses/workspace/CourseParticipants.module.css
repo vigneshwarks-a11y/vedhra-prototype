@@ -1,0 +1,106 @@
+/* Participants (KAI LMS faculty portal): segmented filter top right, bordered table */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.frame {
+  margin: var(--space-16) var(--space-16) 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.table td + td,
+.table th + th {
+  border-left: 1px solid var(--border-subtle);
+}
+.avatar {
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.nameCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.track {
+  display: block;
+  width: 88px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--status-success);
+}
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.checkCol {
+  width: 40px;
+}
+.avatarStaff {
+  background: var(--bg-success);
+  color: var(--text-success);
+}
+.roleLine {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.fillWarn {
+  background: var(--status-warning);
+}
+.fillBad {
+  background: var(--status-danger);
+}
+.enrolActions {
+  display: flex;
+  gap: var(--space-6);
+}
+.enrolActions .danger,
+.enrolActions .danger:hover {
+  color: var(--text-danger);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.control {
+  height: 40px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+/* Tighter rows: less cell padding and a smaller gap between the name and its role line */
+.tableTight td,
+.tableTight tbody th {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-6);
+}
+.nameTight {
+  gap: var(--space-2);
+}

@@ -1,0 +1,26 @@
+/* Faculty Home · KAI teaching recommendations (What → Why → Suggested action) */
+.card { display: flex; flex-direction: column; gap: var(--space-12); }
+.card p { margin: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-8); }
+.title { display: inline-flex; align-items: center; gap: var(--space-8); margin: 0; }
+.title svg { color: var(--icon-brand); }
+.list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.rec { display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-12) 0; border-top: 1px solid var(--border-subtle); }
+.rec:first-child { border-top: 0; padding-top: 0; }
+.icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--bg-ai); color: var(--text-ai); }
+.body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.suggested { display: flex; align-items: flex-start; gap: var(--space-6); color: var(--text-ai); }
+.suggested svg { flex-shrink: 0; margin-top: 4px; }
+.action { flex-shrink: 0; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.more { padding: 0; border: 0; background: none; cursor: pointer; }
+.more:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: var(--radius-xs); }
+@media (max-width: 640px) {
+  .rec { flex-wrap: wrap; }
+  .action { margin-left: 44px; }
+}
+/* Students to contact (reference LMS “Contact … · Message”) */
+.contactHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-8); padding-top: var(--space-12); border-top: 1px solid var(--border-subtle); }
+.contact { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-8) 0; border-top: 1px solid var(--border-subtle); }
+.contact:first-child { border-top: 0; }
+.person { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--text-secondary); }

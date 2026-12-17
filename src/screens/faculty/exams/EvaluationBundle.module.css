@@ -1,0 +1,65 @@
+/* F06.5 Evaluation bundle (Figma 78:4066) */
+
+section.head {
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.headText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+section.booklets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.toolbar > p {
+  margin-left: auto;
+}
+.tableWrap {
+  border-radius: var(--radius-md);
+}
+.idLink {
+  font: var(--type-label-md);
+  color: var(--text-primary);
+}
+.idLink:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+/* Marking consistency card */
+.consHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-12); }
+.consHead h2, .consHead p { margin: 0; }
+.consList { list-style: none; margin: var(--space-12) 0; padding: 0; display: flex; flex-direction: column; }
+.consRow { display: grid; grid-template-columns: minmax(140px, 1.4fr) 1fr 1fr 1fr auto; align-items: center; gap: var(--space-12); padding: var(--space-10, 10px) 0; }
+.consRow + .consRow { border-top: 1px solid var(--border-subtle); }
+
+/* ── Ken42 Exams › Evaluation list ── */
+.listPage { display: flex; flex-direction: column; gap: var(--space-12); }
+.listCard { display: flex; flex-direction: column; gap: var(--space-12); }
+.listHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.listHead h2 { margin: 0; }
+.bundleGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+@media (max-width: 999px) { .bundleGrid { grid-template-columns: minmax(0, 1fr); } }
+.bundleCard { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); color: inherit; text-decoration: none; }
+.bundleCard:hover { background: var(--bg-subtle); }
+.bundleTop { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-8); }
+.bundleText { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.bundleBadges { display: inline-flex; gap: var(--space-4); flex-shrink: 0; }
+.bundleBar { display: flex; align-items: center; gap: var(--space-8); }
+.bundleBar > div { flex: 1; }

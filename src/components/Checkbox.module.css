@@ -1,0 +1,59 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.input {
+  appearance: none;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+.input:hover:not(:disabled) {
+  border-color: var(--neutral-400);
+}
+.input:checked,
+.input:indeterminate {
+  border-color: var(--bg-brand);
+  background: var(--bg-brand);
+}
+.input:checked:hover:not(:disabled),
+.input:indeterminate:hover:not(:disabled) {
+  border-color: var(--bg-brand-hover);
+  background: var(--bg-brand-hover);
+}
+
+/* Disabled (Figma): muted fill, not faded. Value is set elsewhere. */
+.input:disabled {
+  background: var(--bg-muted);
+  border-color: var(--border-strong);
+  cursor: not-allowed;
+}
+
+.check,
+.dash {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--icon-inverse);
+}
+.input:checked:not(:indeterminate) ~ .check {
+  display: flex;
+}
+.input:indeterminate ~ .dash {
+  display: block;
+  inset: 9px 5px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--icon-inverse);
+}

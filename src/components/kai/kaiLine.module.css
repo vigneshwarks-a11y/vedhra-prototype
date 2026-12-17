@@ -1,0 +1,11 @@
+/* KAI line: one per student screen, under the page title (spec §4.1) */
+.line { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--space-16); border: 1px solid var(--brand-200); border-radius: var(--radius-lg); background: var(--bg-ai-subtle, var(--brand-50)); }
+.notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); margin: 0; }
+.spark { color: var(--text-ai, var(--brand-600)); flex-shrink: 0; }
+.action { border: 0; border-radius: var(--radius-md); padding: var(--space-4) var(--space-12); background: var(--brand-600); color: #fff; cursor: pointer; }
+.action:hover { background: var(--brand-700); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.chip { border: 1px solid var(--brand-200); border-radius: 999px; padding: var(--space-4) var(--space-12); background: var(--bg-surface); color: var(--brand-700); cursor: pointer; }
+.chip:hover { background: var(--brand-50); }
+.action:focus-visible,
+.chip:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }

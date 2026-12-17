@@ -1,0 +1,425 @@
+/* Ask KAI (reference KAI LMS “Ask KAI”, Vedhra tokens). Floating chat by default; the full view is a large
+   right-anchored window (full screen on phones). Your messages sit right in brand bubbles; KAI's sit left on bg/subtle
+   with a “Source: …” line and follow-up chips. */
+
+.scrim {
+  /* Floating chat: no scrim, the page stays usable behind it */
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.panel {
+  /* Anchored above the Ask KAI pill: 24 from the bottom-right, pill ~42 high, 12 gap */
+  position: absolute;
+  right: var(--space-24);
+  bottom: calc(var(--space-24) + 42px + var(--space-12));
+  width: min(460px, calc(100vw - 2 * var(--space-16)));
+  height: min(640px, calc(100vh - 110px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-overlay);
+  animation: floatIn 180ms ease-out;
+  transform-origin: bottom right;
+}
+@keyframes floatIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+@keyframes shimmer {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* Full chat view: a full page over the content area (sidebar and top bar stay), not a side pop-up */
+.panel.panelFull {
+  position: fixed;
+  top: var(--layout-topbar-height);
+  left: var(--layout-sidebar-width);
+  right: var(--canvas-gap, 0);
+  bottom: var(--canvas-gap, 0);
+  width: auto;
+  height: auto;
+  border: 0;
+  border-left: 1px solid var(--border-subtle);
+  border-radius: 0 0 var(--canvas-radius, 0) var(--canvas-radius, 0);
+  box-shadow: none;
+  animation: none;
+}
+[data-app-shell][data-collapsed] .panel.panelFull {
+  left: var(--layout-sidebar-collapsed-width);
+}
+.panelFull .header { padding-inline: var(--space-24) var(--space-16); }
+.panelFull .context { padding-inline: var(--space-24); flex-wrap: nowrap; }
+.panelFull .context p { flex-basis: auto; }
+.panelFull .conversation { padding: var(--space-24); }
+.panelFull .column { max-width: 820px; gap: var(--space-20); }
+.panelFull .composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16) var(--space-12);
+  background: var(--bg-surface);
+}
+.composerRow {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-ai);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-overlay);
+}
+.composerIcon { flex-shrink: 0; color: var(--text-ai); display: inline-flex; }
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+.input::placeholder { color: var(--text-tertiary); }
+.input:focus-visible { outline: none; }
+.input:disabled { cursor: not-allowed; }
+.composerRow:focus-within { border-color: var(--border-focus); }
+.send.send {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full, 999px);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+  cursor: pointer;
+}
+.send.send:hover:not(:disabled) { background: var(--bg-brand-hover); }
+.send.send:disabled, .send.send[aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }
+
+/* Slash actions menu above the input */
+.slashMenu {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--elevation-overlay);
+}
+.slashItem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+.slashItem:hover,
+.slashItem:first-child {
+  background: var(--bg-ai-subtle);
+}
+.slashEmpty {
+  padding: var(--space-8);
+}
+
+/* Reply column (the answer, plan, preview or clarify under a question) */
+.reply { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+
+/* Hand-off to a KAI agent flow: chip + card in the “Before I do this” preview */
+.handoff.handoff { border-radius: var(--radius-full); }
+.handoffCard { display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-12); border: 1px solid var(--border-ai); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
+.handoffIcon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--bg-ai); color: var(--text-ai); }
+.handoffText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* KAI asks one quick thing before answering a vague question */
+.clarify { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-12); border: 1px solid var(--border-ai); border-radius: var(--radius-lg); background: var(--bg-ai-subtle); }
+.clarify p { margin: 0; }
+.clarifyOptions { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-4); }
+.clarifyOption { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--space-6) var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); text-align: left; cursor: pointer; }
+.clarifyOption:hover:not(:disabled) { border-color: var(--border-ai); }
+.clarifyOption:disabled { cursor: default; opacity: 0.55; }
+.clarifyPick { border: 1.5px solid var(--bg-brand); }
+.clarifyPicked, .clarifyPicked:disabled { opacity: 1; border: 1.5px solid var(--bg-brand); background: var(--bg-info); color: var(--text-brand); }
+.clarifyTag { display: inline-flex; align-items: center; gap: 4px; color: var(--text-brand); }
+
+/* ── Context strip: page + course chips, scope line ── */
+.context { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); padding: var(--space-8) var(--space-16); border-bottom: 1px solid var(--border-subtle); background: var(--bg-subtle); }
+.context p { margin: 0; flex-basis: 100%; }
+.ctxChip { display: inline-flex; align-items: center; flex-shrink: 0; height: 22px; padding: 0 var(--space-8); border-radius: var(--radius-full); background: var(--bg-info); color: var(--text-brand); }
+.ctxChipPlain { background: var(--bg-muted); color: var(--text-secondary); }
+
+
+/* ── Plans, previews and drafts (agent.ts) ── */
+.planList { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.planStep { display: flex; align-items: flex-start; gap: var(--space-8); padding: var(--space-8) var(--space-12); border: 1px solid var(--border-ai); border-radius: var(--radius-md); background: var(--bg-surface); }
+.planNum { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--bg-ai); color: var(--text-brand); }
+.planText { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.planInput { flex: 1; min-width: 0; resize: vertical; padding: var(--space-6) var(--space-8); border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-primary); }
+.planInput:focus-visible, .draftArea:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.planDone { display: flex; align-items: flex-start; gap: var(--space-8); }
+.planTick { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 18px; height: 18px; margin-top: 1px; border-radius: var(--radius-full); background: var(--bg-success); color: var(--text-success); }
+.doneHead { display: flex; align-items: center; gap: var(--space-6); margin: 0; color: var(--text-success); }
+.checked { display: flex; align-items: flex-start; gap: var(--space-6); margin: 0; }
+.checked svg { flex-shrink: 0; margin-top: 2px; color: var(--icon-brand); }
+.draftArea { width: 100%; resize: vertical; padding: var(--space-8); border: 1px solid var(--border-ai); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-primary); }
+
+/* ── Chat history: title, then “Page · Course · N messages · date” ── */
+.history { display: flex; flex-direction: column; }
+.historyList { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.historyItem { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--space-8) var(--space-12); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); text-align: left; cursor: pointer; }
+.historyItem:hover { border-color: var(--border-ai); background: var(--bg-ai-subtle); }
+.historyItem[aria-current='true'] { border-color: var(--border-ai); }
+.historyItem:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.empty { margin: 0; padding: var(--space-24) 0; text-align: center; }
+
+/* ── Paused (KAI unavailable / exam) ── */
+.paused { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); border-radius: var(--radius-lg); background: var(--bg-warning); color: var(--text-warning); }
+.pausedExam { background: var(--bg-ai-subtle); color: var(--text-brand); }
+.paused p { margin: 0; }
+
+/* “What KAI noticed here”: page insights in the greeting. Plain rounded cards with a tinted icon tile for the
+   tone (no coloured side borders, 16 Dec 2026). */
+.noticed { display: flex; flex-direction: column; gap: var(--space-8); margin: var(--space-8) 0 0; padding: 0; list-style: none; }
+.noticedItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  text-align: left;
+  cursor: pointer;
+}
+.noticedItem:hover { border-color: var(--border-ai); }
+.noticedItem:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.noticedIcon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: var(--radius-md); }
+.noticed_danger .noticedIcon { background: var(--bg-danger); color: var(--text-danger); }
+.noticed_warning .noticedIcon { background: var(--bg-warning); color: var(--text-warning); }
+.noticed_info .noticedIcon { background: var(--bg-info); color: var(--text-brand); }
+.noticedText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.noticedAsk { display: inline-flex; align-items: center; gap: var(--space-4); flex-shrink: 0; white-space: nowrap; }
+
+/* ══ Full Ask KAI view = the same look as every “… with KAI” workspace (AgentWorkspace / Plan Course):
+   page-style header, full-width column with page padding on the app background, KAI turns in white bordered
+   cards with the round sparkle avatar, your turns in grey bubbles, the pill composer with a round send button. ══ */
+.panelFull { background: var(--bg-app); }
+.panelFull .header {
+  padding: var(--space-24) var(--layout-content-padding) var(--space-12);
+  border-bottom: 0;
+  gap: var(--space-12);
+}
+.panelFull .mark { display: none; }
+.panelFull .title { font: var(--type-heading-xl); letter-spacing: var(--tracking-heading-xl, normal); }
+.panelFull .context { padding: 0 var(--layout-content-padding) var(--space-12); border-bottom: 0; background: transparent; }
+.panelFull .conversation { padding: var(--space-8) var(--layout-content-padding) var(--space-24); }
+.panelFull .column { max-width: none; gap: var(--space-16); }
+
+/* KAI turn: avatar + white card (Plan Course .avatar + .bubble) */
+.panelFull .kai {
+  position: relative;
+  align-self: stretch;
+  max-width: none;
+  margin-left: calc(36px + var(--space-12));
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs) var(--radius-xl) var(--radius-xl) var(--radius-xl);
+}
+.panelFull .kai::before,
+.panelFull .kai::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: calc(-36px - var(--space-12));
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+}
+.panelFull .kai::before { background: var(--bg-brand); box-shadow: 0 0 0 4px var(--bg-ai-subtle); }
+.panelFull .kai::after {
+  background: var(--icon-inverse);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 4.5l1.6 4.4 4.4 1.6-4.4 1.6L12 16.5l-1.6-4.4L6 10.5l4.4-1.6z'/%3E%3Cpath d='M18 15l.6 1.6 1.6.6-1.6.6L18 19.4l-.6-1.6-1.6-.6 1.6-.6z'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 4.5l1.6 4.4 4.4 1.6-4.4 1.6L12 16.5l-1.6-4.4L6 10.5l4.4-1.6z'/%3E%3Cpath d='M18 15l.6 1.6 1.6.6-1.6.6L18 19.4l-.6-1.6-1.6-.6 1.6-.6z'/%3E%3C/svg%3E") center / 18px 18px no-repeat;
+}
+.panelFull .kaiReply { width: auto; }
+
+/* Your turn (Plan Course .youBubble) */
+.panelFull .me {
+  max-width: min(544px, 80%);
+  padding: var(--space-8) var(--space-16);
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs) var(--radius-xl);
+}
+
+/* Composer: the pill with a round send button (Plan Course .composer / .send) */
+.panelFull .composer { padding: 0 var(--layout-content-padding) var(--space-16); border-top: 0; background: transparent; }
+.panelFull .composerRow {
+  max-width: none;
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-ai);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-overlay);
+}
+.panelFull .composerRow:focus-within { border-color: var(--border-focus); }
+.panelFull .input { height: 36px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.panelFull .input:focus-visible { box-shadow: none; }
+.panelFull .send.send {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+}
+.panelFull .send.send:hover:not(:disabled) { background: var(--bg-brand-hover); }
+.panelFull .send.send:disabled,
+.panelFull .send.send[aria-disabled='true'] { opacity: 0.4; }
+@media (max-width: 600px) {
+  .panelFull .header, .panelFull .context, .panelFull .conversation, .panelFull .composer { padding-inline: var(--space-16); }
+}
+.headBtnIcon { display: inline-flex; align-items: center; gap: var(--space-4); }
+
+/* ══ Reference chat structure for Ask KAI (Mobbin, 3 Dec 2026): Chat history and New chat stay in the header
+   (top right, beside expand and close, like every KAI chat), a readable conversation column (max 760), KAI replies as plain text next to the
+   ✦ avatar, one-line AI notice under the composer. ══ */
+.chatBody { flex: 1; min-height: 0; display: flex; }
+.chatMain { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+/* Readable conversation column + plain-text KAI replies + AI notice (full view) */
+.panelFull .column { max-width: 760px; margin-inline: auto; }
+.panelFull .composerRow { max-width: 760px; margin-inline: auto; }
+.panelFull .kai { padding: 6px 0 0; background: transparent; border: 0; border-radius: 0; }
+.composer::after {
+  content: 'KAI can make mistakes. Check what matters before you confirm.';
+  display: block;
+  margin-top: var(--space-6);
+  text-align: center;
+  font: var(--type-body-xs);
+  color: var(--text-tertiary);
+}
+/* KAI questions in Ask KAI read in bold at the normal size (clarify card, and a question with choices) */
+.clarify > p:first-child,
+.question { font-weight: 600; }
+
+/* ══ Pieces the panel uses that had no styles (16 Dec 2026): header buttons, question chips, KAI tools, answers ══ */
+.headerButtons { margin-left: auto; display: flex; align-items: center; gap: var(--space-6); }
+.headBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 32px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.headBtn:hover:not(:disabled) { background: var(--bg-subtle); }
+.headBtn[aria-pressed='true'] { border-color: var(--border-info); background: var(--bg-info); color: var(--text-brand); }
+.headBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+.headBtn:focus-visible, .chip:focus-visible, .toolChip:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.headIcon.headIcon { width: 32px; height: 32px; border-radius: var(--radius-md); }
+
+/* Suggested questions: rounded chips with a message icon */
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-8); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: 32px;
+  padding: var(--space-6) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.chip svg { flex-shrink: 0; color: var(--text-ai); }
+.chip:hover:not(:disabled) { border-color: var(--border-ai); background: var(--bg-ai-subtle); }
+.chip:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* KAI tools here: a grid of tool cards, icon tile + name + chevron */
+.tools { display: flex; flex-direction: column; gap: var(--space-8); }
+.tools > p { margin: 0; }
+.panelFull .tools { margin-left: calc(36px + var(--space-12)); }
+.toolGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-8); }
+.toolChip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 52px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.toolChip:hover { border-color: var(--border-ai); }
+.toolIcon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--bg-ai-subtle); color: var(--text-ai); }
+.toolRaise .toolIcon { background: var(--bg-muted); color: var(--text-secondary); }
+.toolLabel { flex: 1; min-width: 0; }
+.toolGo { flex-shrink: 0; color: var(--text-tertiary); }
+
+/* A question and KAI's answer */
+.turn { display: flex; flex-direction: column; gap: var(--space-12); }
+.answer { display: flex; flex-direction: column; gap: var(--space-8); }
+.answer > p { margin: 0; }
+.preWrap { white-space: pre-wrap; }
+.compact { align-self: flex-start; }
+
+/* Base layout for both views (the floating chat had none): title row with the buttons on the right, scrolling
+   conversation, KAI turns on the left, your turns as brand bubbles on the right */
+.header { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); padding: var(--space-12) var(--space-16); border-bottom: 1px solid var(--border-subtle); }
+.mark { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--bg-ai-subtle); color: var(--text-ai); }
+.title { margin: 0; }
+.conversation { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-16); }
+.column { display: flex; flex-direction: column; gap: var(--space-16); }
+.kai { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.kai > p { margin: 0; }
+.me { align-self: flex-end; max-width: 85%; margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg); background: var(--bg-brand); color: var(--text-inverse); }
+.source { margin: 0; }
+.tools { margin-top: var(--space-8); }
+
+/* Expand and close match the header buttons: same height, border and radius */
+.headIcon.headIcon { border: 1px solid var(--border-default); background: var(--bg-surface); color: var(--text-primary); }
+.headIcon.headIcon:hover { background: var(--bg-subtle); }
+
+/* Quick questions (Ken42 “Ask Academics” style): stacked pill buttons, bold question text (KAI questions are bold) */
+.quickList { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); margin: var(--space-4) 0 var(--space-8); padding: 0; list-style: none; }
+.quickQ { display: inline-flex; align-items: center; min-height: 40px; padding: var(--space-8) var(--space-20); border: 1px solid var(--border-default); border-radius: var(--radius-full); background: var(--bg-surface); color: var(--text-primary); font: 600 14px/20px var(--font-sans); text-align: left; cursor: pointer; }
+.quickQ:hover { border-color: var(--border-ai); background: var(--bg-ai-subtle); color: var(--text-brand); }
+.quickQ:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* More questions disclosure */
+.moreBtn { display: inline-flex; align-items: center; gap: var(--space-4); align-self: flex-start; padding: var(--space-4) 0; border: 0; background: none; color: var(--text-link); cursor: pointer; }
+.moreBtn:hover { text-decoration: underline; }
+.moreBtn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.kai.opening { gap: var(--space-16); }
+.opening .quickList { margin-bottom: 0; }

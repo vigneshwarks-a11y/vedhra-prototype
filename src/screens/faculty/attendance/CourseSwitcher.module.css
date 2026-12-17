@@ -1,0 +1,77 @@
+/* Course switcher (Figma F03a 95:11760): select-style trigger + menu.
+ * Menu: radius 12, 4px padding, elevation/overlay, 6px below the trigger (DESIGN §10). */
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 36px;
+  padding: 0 var(--space-12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.trigger:hover {
+  background: var(--bg-subtle);
+}
+.trigger[aria-expanded='true'] {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.chevron {
+  display: inline-flex;
+  color: var(--icon-primary);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-6));
+  /* Opens from the right edge: the switcher sits at the right of the toolbar, so a left-anchored menu ran off the page and scrolled it sideways. */
+  right: 0;
+  z-index: 30;
+  width: min(360px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-overlay);
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--text-primary);
+}
+.option:hover {
+  background: var(--bg-subtle);
+}
+.optionSelected,
+.optionSelected:hover {
+  background: var(--bg-info);
+  color: var(--text-brand);
+}
+.optionActive {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+.optionDisabled,
+.optionDisabled:hover {
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+.meta {
+  color: var(--text-tertiary);
+}

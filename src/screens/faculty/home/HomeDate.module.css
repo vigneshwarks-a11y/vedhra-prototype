@@ -1,0 +1,117 @@
+/* Home date filter (new, no Figma frame): header date control, scope labels, "About this data" popover, non-today banner. */
+
+.dateControl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.stepButton {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--icon-primary);
+}
+.stepButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.triggerToday {
+  color: var(--text-secondary);
+}
+
+/* Scope label: body-xs text/tertiary in each card header */
+.scope {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Row above the summary strip */
+.stripMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.aboutWrap {
+  position: relative;
+  display: inline-flex;
+}
+.aboutButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  border-radius: var(--radius-xs);
+  color: var(--text-link);
+}
+.aboutButton:hover {
+  text-decoration: underline;
+}
+.about {
+  position: absolute;
+  top: calc(100% + var(--space-6));
+  right: 0;
+  z-index: 30;
+  width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-overlay);
+}
+.aboutHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.aboutHead > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.aboutClose {
+  width: 24px;
+  height: 24px;
+}
+.aboutList {
+  display: flex;
+  flex-direction: column;
+}
+.aboutList > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-8) 0;
+}
+.aboutList > div + div {
+  border-top: 1px solid var(--border-subtle);
+}
+.aboutList dd {
+  margin: 0;
+}
+
+/* Non-today banner */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--icon-secondary);
+}
+.banner > p {
+  flex: 1;
+  min-width: 0;
+}
+.bannerLink {
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  color: var(--text-link);
+}
+.bannerLink:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,246 @@
+import type { IconName } from '@/components/Icon';
+import type { Phase } from '@/layout/PortalContext';
+import { SUPPORT, fmtN, awaitingMe, briefFor, recById, viewFor, decisionFor, getBriefState } from '@/screens/admin/brief/briefStore';
+import type { AdminRole } from '@/screens/admin/adminRole';
+import { applyBriefPrefs, loadBriefPrefs } from '@/data/student/briefPrefs';
+import { applyBriefPrefs as applyFacultyBriefPrefs, loadFacultyBriefPrefs } from '@/data/faculty/briefPrefs';
+
+export type CardTone = 'danger' | 'warning' | 'info' | 'success' | 'ai';
+export type HomeCard = { id: string; icon: IconName; tone: CardTone; title: string; line: string; cta: string; to: string; urgency: number; category?: string; course?: string };
+
+export type HomeModel = {
+  portal: 'faculty' | 'student' | 'admin';
+  firstName: string;
+  /** One short line from data under the greeting */
+  line: string;
+  cards: HomeCard[];
+  /** Task the weekly brief opens as a report */
+  reportTask: string;
+  includeOptions: { id: string; label: string }[];
+  suggestions: [string, string];
+};
+
+const rank = (cards: HomeCard[]) => [...cards].sort((a, b) => b.urgency - a.urgency).slice(0, 6);
+
+/** Teaching-phase candidates for Dr. Mallika's Home; "Tune my brief" decides which six show. */
+export const facultyCandidateCards = (): HomeCard[] => [
+  {
+    id: 'grade',
+    icon: 'check',
+    tone: 'danger',
+    title: 'Grade 5 Assignment 1 scripts',
+    line: 'PSY-301 · overdue since 20 Nov',
+    cta: 'Grade now',
+    to: '/courses/psy-301/assignment',
+    urgency: 100,
+    category: 'Grading & evaluation',
+    course: 'PSY-301',
+  },
+  {
+    id: 'mark',
+    icon: 'attendance',
+    tone: 'danger',
+    title: 'Mark yesterday’s PSY-512 session',
+    line: 'Attendance not marked',
+    cta: 'Mark session',
+    to: '/attendance/mark',
+    urgency: 92,
+    category: 'Attendance to mark',
+    course: 'PSY-512',
+  },
+  {
+    id: 'below75',
+    icon: 'users',
+    tone: 'warning',
+    title: 'Check in with 6 students below 75%',
+    line: 'PSY-301 · notes drafted',
+    cta: 'Check in',
+    to: '/kai/follow-ups',
+    urgency: 80,
+    category: 'At-risk students',
+    course: 'PSY-301',
+  },
+  {
+    id: 'relief',
+    icon: 'exam',
+    tone: 'warning',
+    title: 'Ask for a relief invigilator',
+    line: 'Exam Hall 2 clash · Thu 10 Dec',
+    cta: 'Ask relief',
+    to: '/kai/exam-work',
+    urgency: 74,
+    category: 'Exam duties & invigilation',
+  },
+  { id: 'leave', icon: 'mail', tone: 'info', title: 'Answer 2 leave requests', line: 'Both cover today’s class', cta: 'Review leave', to: '/attendance/leave', urgency: 60, category: 'Leave & approvals' },
+  { id: 'plan', icon: 'calendar', tone: 'ai', title: 'Plan this week’s teaching', line: '3 classes · 2 PSY-301 sessions', cta: 'Plan week', to: '/kai/plan-week', urgency: 40, category: 'Teaching plan & prep' },
+  {
+    id: 'scholar',
+    icon: 'users',
+    tone: 'info',
+    title: 'Check in with your scholar',
+    line: 'Thesis chapter 2 draft · due Fri',
+    cta: 'Open',
+    to: '/students',
+    urgency: 30,
+    category: 'Research & scholars',
+    course: 'PSY-503',
+  },
+  { id: 'fdp', icon: 'event', tone: 'info', title: 'FDP on assessment design', line: 'Registration closes Mon', cta: 'See details', to: '/kai/follow-ups', urgency: 25, category: 'Events, FDPs & grants' },
+  {
+    id: 'grant',
+    icon: 'briefcase',
+    tone: 'info',
+    title: 'Grant call matches your research',
+    line: 'Environmental psychology · closes 20 Dec',
+    cta: 'See call',
+    to: '/kai/follow-ups',
+    urgency: 22,
+    category: 'Events, FDPs & grants',
+  },
+];
+
+/* ── Faculty · Dr. Mallika (SAMPLE DATA: teachingTasks, homeBrief, examTimetable, attendance) ── */
+export function facultyHome(phase: Phase): HomeModel {
+  const setup: HomeCard[] = [
+    { id: 'courses', icon: 'book', tone: 'warning', title: 'Set up your courses', line: 'PSY-301 and PSY-512 need outlines', cta: 'Set up', to: '/kai/courses', urgency: 90 },
+    { id: 'plan', icon: 'calendar', tone: 'ai', title: 'Plan week 1 teaching', line: 'First class Mon 08:30', cta: 'Plan week', to: '/kai/plan-week', urgency: 70 },
+    { id: 'tt', icon: 'clock', tone: 'info', title: 'Check your timetable', line: '2 courses · 5 sessions a week', cta: 'Open', to: '/timetable', urgency: 50 },
+    { id: 'students', icon: 'users', tone: 'info', title: 'See your students', line: 'PSY-301 · PSY-512 rosters', cta: 'Open', to: '/students', urgency: 40 },
+  ];
+  const closure: HomeCard[] = [
+    { id: 'grade', icon: 'check', tone: 'danger', title: 'Finish Assignment 1 grading', line: 'PSY-301 · 5 scripts left', cta: 'Grade now', to: '/courses/psy-301/assignment', urgency: 95 },
+    { id: 'marks', icon: 'chart', tone: 'warning', title: 'Close internal marks', line: 'Borderline cases to review', cta: 'Review marks', to: '/exams/evaluation', urgency: 85 },
+    { id: 'relief', icon: 'exam', tone: 'warning', title: 'Ask for a relief invigilator', line: 'Exam Hall 2 clash · Thu 10 Dec', cta: 'Ask relief', to: '/kai/exam-work', urgency: 70 },
+    { id: 'below75', icon: 'users', tone: 'info', title: 'Check in with 6 students below 75%', line: 'PSY-301 · notes drafted', cta: 'Check in', to: '/kai/follow-ups', urgency: 55 },
+  ];
+  const line = phase === 'setup' ? '2 courses to set up · first class Mon' : phase === 'closure' ? '5 scripts to grade · marks close soon' : '2 classes today · 5 scripts to grade';
+  return {
+    portal: 'faculty',
+    firstName: 'Dr. Mallika',
+    line,
+    cards: phase === 'setup' ? rank(setup) : phase === 'closure' ? rank(closure) : applyFacultyBriefPrefs(facultyCandidateCards(), loadFacultyBriefPrefs()),
+    reportTask: phase === 'teaching' ? 'plan-day' : 'courses',
+    includeOptions: [
+      { id: 'classes', label: 'Classes and timetable' },
+      { id: 'grading', label: 'Grading to do' },
+      { id: 'risk', label: 'Students at risk' },
+      { id: 'deadlines', label: 'Exam duties and deadlines' },
+    ],
+    suggestions: ['Which students need attention this week?', 'What should I do first today?'],
+  };
+}
+
+/* ── Student · Arjun (SAMPLE DATA: student home, attendance, fees, askkai) ── */
+export const studentCandidateCards = (): HomeCard[] => [
+  { id: 'assign', icon: 'file', tone: 'danger', title: 'Submit Assignment 2', line: 'Data Structures · due Sun', cta: 'Submit', to: '/student/courses', urgency: 100, category: 'Assignments & deadlines' },
+  { id: 'os', icon: 'attendance', tone: 'danger', title: 'Get Operating Systems above 75%', line: 'At 71.4% · attend the next 4', cta: 'See plan', to: '/student/attendance', urgency: 92, category: 'Attendance' },
+  { id: 'fees', icon: 'wallet', tone: 'warning', title: 'Pay fees', line: '₹34,200 due 15 Dec', cta: 'Pay fees', to: '/student/kai/fees', urgency: 84, category: 'Fees & dues' },
+  { id: 'mid', icon: 'exam', tone: 'warning', title: 'Prepare for mid-sems', line: 'Start Wed 9 Dec · 5 subjects', cta: 'Prepare', to: '/student/kai/courses', urgency: 76, category: 'Exams & results' },
+  {
+    id: 'cn',
+    icon: 'quiz',
+    tone: 'info',
+    title: 'Revise Computer Networks',
+    line: '12 flashcards ready',
+    cta: 'Start cards',
+    to: '/student/courses/cs-604?kai=cards',
+    urgency: 55,
+    category: 'Exams & results',
+    course: 'CS-604',
+  },
+  { id: 'week', icon: 'calendar', tone: 'ai', title: 'Plan my week', line: '9 free hours Wed to Fri', cta: 'Plan week', to: '/student/kai/day', urgency: 45, category: 'Goals & study plan' },
+  {
+    id: 'placement',
+    icon: 'briefcase',
+    tone: 'info',
+    title: 'Apply to Infosys SE drive',
+    line: 'Matches your profile · closes Fri',
+    cta: 'Apply',
+    to: '/student/placements',
+    urgency: 50,
+    category: 'Placements & career',
+  },
+  { id: 'event', icon: 'event', tone: 'info', title: 'Hackathon sign-ups close Thu', line: 'Tech club · 2 seats left', cta: 'Sign up', to: '/student/events', urgency: 35, category: 'Events & clubs' },
+  { id: 'mess', icon: 'restaurant', tone: 'info', title: 'Lunch menu changed', line: 'Paneer today at Mess 2', cta: 'See menu', to: '/student/mess', urgency: 20, category: 'Campus life (mess, hostel)' },
+];
+
+export function studentHome(): HomeModel {
+  const cards = studentCandidateCards();
+  return {
+    portal: 'student',
+    firstName: 'Arjun',
+    line: '3 classes today · Assignment 2 due Sun',
+    cards: applyBriefPrefs(cards, loadBriefPrefs()),
+    reportTask: 'day',
+    includeOptions: [
+      { id: 'classes', label: 'Classes and timetable' },
+      { id: 'deadlines', label: 'Assignments and deadlines' },
+      { id: 'attendance', label: 'Attendance warnings' },
+      { id: 'fees', label: 'Fees and dues' },
+    ],
+    suggestions: ['What should I do first today?', 'Plan my week around the mid-sems'],
+  };
+}
+
+export const greetingFor = (d = new Date()) => {
+  const h = d.getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+};
+
+/* ── Admin · Chairman / Registrar / Head (SAMPLE DATA: admin brief, support, intel) ── */
+const REC_CARD: Record<string, { icon: IconName; tone: CardTone; title: string; cta: string }> = {
+  'r-attn': { icon: 'attendance', tone: 'warning', title: 'Help students clear attendance', cta: 'Open' },
+  'r-mech': { icon: 'attendance', tone: 'warning', title: 'Review Mechanical attendance', cta: 'Open' },
+  'r-faculty': { icon: 'users', tone: 'warning', title: 'Chase unmarked sessions', cta: 'Open' },
+  'r-papers': { icon: 'file', tone: 'danger', title: 'Approve pending question papers', cta: 'Review' },
+  'r-seating': { icon: 'exam', tone: 'danger', title: 'Fix exam seating', cta: 'Check' },
+  'r-supp': { icon: 'exam', tone: 'warning', title: 'Protect the 20 Dec results date', cta: 'Open' },
+  'r-unrec': { icon: 'wallet', tone: 'warning', title: 'Reconcile gateway payments', cta: 'Reconcile' },
+  'r-overdue90': { icon: 'wallet', tone: 'danger', title: 'Follow up on 90-day overdue fees', cta: 'Open' },
+  'r-fee-escal': { icon: 'support', tone: 'warning', title: 'Clear escalated fee questions', cta: 'Review' },
+  'r-nirf': { icon: 'trophy', tone: 'info', title: 'Complete NIRF data', cta: 'Open' },
+  'r-timetable': { icon: 'calendar', tone: 'warning', title: 'Close timetable clashes', cta: 'Open' },
+};
+
+export function adminHome(role: AdminRole): HomeModel {
+  const st = getBriefState();
+  const sup = SUPPORT(role.id);
+  const approvals = awaitingMe(st, role.id);
+  const cards: HomeCard[] = [
+    { id: 'support', icon: 'support', tone: 'danger', title: `Review ${fmtN(sup.escalated)} escalated questions`, line: `${fmtN(sup.pastSla)} open past SLA`, cta: 'Open queue', to: '/admin/requests', urgency: 100 },
+  ];
+  approvals.forEach((d, i) => {
+    const rec = recById(d.recId);
+    const view = rec && viewFor(rec, d.owner);
+    if (rec && view)
+      cards.push({
+        id: `ap-${rec.id}`,
+        icon: 'shield',
+        tone: 'info',
+        title: `Approve: ${rec.id === 'r-timetable' ? 'the Even 2027 timetable' : view.title}`,
+        line: `Sent up by ${d.owner === 'dept' ? 'School of Computing' : 'the Registrar'}`,
+        cta: 'Review',
+        to: `/admin/decisions/${rec.id}`,
+        urgency: 95 - i,
+      });
+  });
+  briefFor(st, role.id).forEach((r, i) => {
+    if (approvals.some((d) => d.recId === r.rec.id)) return;
+    const m = REC_CARD[r.rec.id] ?? { icon: 'idea' as IconName, tone: 'info' as CardTone, title: 'Review recommendation', cta: 'Open' };
+    const pending = decisionFor(st, role.id, r.rec.id);
+    cards.push({ id: r.rec.id, icon: m.icon, tone: m.tone, title: m.title, line: r.view.title, cta: m.cta, to: pending?.status === 'pending' ? `/admin/decisions/${r.rec.id}` : r.view.link.to, urgency: 90 - i });
+  });
+  return {
+    portal: 'admin',
+    firstName: role.name
+      .replace(/^Dr\.\s*/, 'Dr. ')
+      .split(' ')
+      .slice(0, 2)
+      .join(' '),
+    line: `${fmtN(sup.pastSla)} requests past SLA${approvals.length ? ` · ${approvals.length} approval${approvals.length === 1 ? '' : 's'} waiting` : ''}`,
+    cards: rank(cards),
+    reportTask: 'brief',
+    includeOptions: [],
+    suggestions: ['Which requests are past SLA?', 'What is overdue in fees?'],
+  };
+}

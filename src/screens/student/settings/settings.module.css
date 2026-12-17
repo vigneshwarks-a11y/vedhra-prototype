@@ -1,0 +1,22 @@
+/* S23 KAI settings (182:8459) */
+.page { display: flex; flex-direction: column; gap: var(--space-12); }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-12); align-items: start; }
+@media (max-width: 1199px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.row { display: flex; align-items: center; gap: var(--space-16); }
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.list > li { padding: var(--space-16) 0; border-top: 1px solid var(--border-subtle); }
+.list > li:last-child { padding-bottom: 0; }
+.never { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.never li { display: flex; align-items: center; gap: var(--space-8); }
+.never svg { color: var(--status-danger); flex-shrink: 0; }
+.cardHead { display: flex; align-items: center; justify-content: space-between; }
+.cardHead h2 { margin: 0; }
+.cardHead button { padding: 0; border: 0; background: none; cursor: pointer; }
+.memory { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.memory li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.dataBtns { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.page p { margin: 0; }
+.useLog { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; max-height: 280px; overflow-y: auto; }
+.useLog li { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-8) 0; border-top: 1px solid var(--border-subtle); }

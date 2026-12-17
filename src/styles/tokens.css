@@ -1,0 +1,163 @@
+/*
+ * Vedhra design tokens.
+ * Source of truth: DESIGN (1).md §3–4 and the Figma variables (file ePu5CO29CFC7e9ehtZstKQ).
+ * Figma variable `group/name` becomes `--group-name`.
+ * Components use SEMANTIC tokens only. Primitives exist so semantics can be remapped (e.g. dark mode later).
+ */
+
+:root {
+  /* ───────────── 3.1 Primitives ───────────── */
+  /* Neutral */
+  --neutral-0: #ffffff;
+  --neutral-25: #fafaf9;
+  --neutral-50: #f4f4f2;
+  --neutral-100: #ecece9;
+  --neutral-200: #e1e1dd;
+  --neutral-300: #cdcdc8;
+  --neutral-400: #a2a29b;
+  --neutral-500: #75756d;
+  --neutral-600: #56564f;
+  --neutral-700: #3c3c36;
+  --neutral-800: #262622;
+  --neutral-900: #141412;
+
+  /* Brand (Ken42 blue) */
+  --brand-50: #f1f5fd;
+  --brand-100: #dbe4f7;
+  --brand-200: #b7c8ee;
+  --brand-400: #3f64c7;
+  --brand-500: #2549b0;
+  --brand-600: #173b9b;
+  --brand-700: #102d7a;
+  --brand-900: #18264c;
+
+  /* Status */
+  --red-50: #fdf1ef;
+  --red-500: #d4402f;
+  --red-700: #9e2416;
+  --amber-50: #fef6e6;
+  --amber-500: #d98a07;
+  --amber-700: #875200;
+  --green-50: #edf7f0;
+  --green-500: #2e9a59;
+  --green-700: #1a6638;
+
+  /* ───────────── 3.2 Semantic colours ───────────── */
+  /* Backgrounds */
+  --bg-app: var(--neutral-25);
+  --bg-surface: var(--neutral-0);
+  --bg-subtle: var(--neutral-50);
+  --bg-muted: var(--neutral-100);
+  --bg-inverse: var(--neutral-900);
+  --bg-inverse-hover: var(--neutral-700);
+  --bg-brand: var(--brand-600);
+  --bg-brand-hover: var(--brand-700);
+  --bg-ai: var(--brand-100);
+  --bg-ai-subtle: var(--brand-50);
+  --bg-ai-strong: var(--brand-100);
+  --bg-danger: var(--red-50);
+  --bg-warning: var(--amber-50);
+  --bg-success: var(--green-50);
+  --bg-info: var(--brand-50);
+
+  /* Text */
+  --text-primary: var(--neutral-900);
+  --text-secondary: var(--neutral-600);
+  --text-tertiary: var(--neutral-500);
+  --text-inverse: var(--neutral-0);
+  --text-brand: var(--brand-600);
+  --text-ai: var(--brand-600);
+  --text-link: var(--brand-600);
+  --text-danger: var(--red-700);
+  --text-warning: var(--amber-700);
+  --text-success: var(--green-700);
+
+  /* Borders */
+  --border-default: var(--neutral-200);
+  --border-subtle: var(--neutral-100);
+  --border-strong: var(--neutral-300);
+  --border-focus: var(--brand-400);
+  --border-ai: var(--brand-200);
+  --border-info: var(--brand-100); /* light blue KPI cards */
+  --border-brand: var(--brand-200);
+
+  /* Icons */
+  --icon-primary: var(--neutral-800);
+  --icon-secondary: var(--neutral-500);
+  --icon-inverse: var(--neutral-0);
+  --icon-brand: var(--brand-600);
+
+  /* Status (dots, bars, chart accents, icons. Never body text.) */
+  --status-danger: var(--red-500);
+  --status-warning: var(--amber-500);
+  --status-success: var(--green-500);
+  --status-info: var(--brand-400);
+  --status-ai: var(--brand-200);
+
+  /* ───────────── 3.3 Spacing (no 10 or 14) ───────────── */
+  --space-0: 0px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* ───────────── 3.4 Radius ───────────── */
+  --radius-xs: 4px; /* checkbox, kbd */
+  --radius-sm: 6px; /* small buttons, KAI prep chips */
+  --radius-md: 8px; /* buttons, inputs, icon buttons, rows in cards */
+  --radius-lg: 12px; /* cards, panels, action bars */
+  --radius-xl: 16px;
+  --radius-full: 999px; /* badges, chips, avatars, switches */
+
+  /* ───────────── 3.5 Elevation (floating layers only, never cards) ───────────── */
+  --elevation-overlay: 0 8px 24px -4px rgb(20 20 18 / 0.08), 0 2px 6px 0 rgb(20 20 18 / 0.06);
+  --scrim: rgb(23 26 31 / 0.32);
+  /* Hero cards (morning brief, placements): sky gradient, deep navy on the text side → white haze, fine grain */
+  --gradient-hero:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(40% 140% at 100% 100%, rgb(255 255 255 / 0.9) 0%, rgb(255 255 255 / 0) 70%), linear-gradient(100deg, #0b1f3f 0%, #133466 28%, #1f4f93 48%, #2f73b8 64%, #3f97d3 78%, #9cc6ec 90%, #eef4fb 100%);
+  --gradient-hero-compact: linear-gradient(100deg, #0b1f3f, #1f4f93 60%, #3f97d3);
+
+  /* ───────────── 4. Typography ───────────── */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* font shorthand: weight size/line-height family. Pair with the matching --tracking-* */
+  --type-display-lg: 600 32px/40px var(--font-sans);
+  --tracking-display-lg: -0.025em;
+  --type-heading-xl: 600 24px/32px var(--font-sans);
+  --tracking-heading-xl: -0.02em;
+  --type-heading-lg: 600 20px/28px var(--font-sans);
+  --tracking-heading-lg: -0.015em;
+  --type-heading-md: 600 16px/24px var(--font-sans);
+  --tracking-heading-md: -0.01em;
+  --type-heading-sm: 600 14px/20px var(--font-sans);
+  --tracking-heading-sm: -0.005em;
+  --type-body-md: 400 14px/22px var(--font-sans);
+  --type-body-sm: 400 14px/20px var(--font-sans);
+  --type-body-xs: 400 12px/18px var(--font-sans);
+  --type-label-md: 500 14px/20px var(--font-sans);
+  --type-label-sm: 500 12px/16px var(--font-sans);
+  --type-caption-overline: 500 11px/16px var(--font-sans);
+  --tracking-caption-overline: 0.04em;
+  --type-numeric-lg: 500 28px/32px var(--font-sans);
+  --tracking-numeric-lg: -0.02em;
+  --type-numeric-md: 500 20px/24px var(--font-sans);
+  --tracking-numeric-md: -0.01em;
+
+  /* ───────────── 6. Layout ───────────── */
+  --layout-sidebar-width: 248px;
+  --layout-sidebar-collapsed-width: 64px;
+  --layout-topbar-height: 56px;
+  --layout-content-padding: var(--space-32);
+  --layout-gap: var(--space-12);
+  --layout-card-padding: var(--space-16);
+  --layout-attention-action-width: 132px;
+}

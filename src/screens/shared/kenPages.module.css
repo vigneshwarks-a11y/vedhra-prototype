@@ -1,0 +1,201 @@
+/* Pages added from Ken42's sidebar: Course Enrolment, Electives, Documents, Hostel notices, Resources, Career Events,
+   Career Mentorship, Class swaps. Plain rounded cards, tables for lists, icons and numbers over sentences. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-16);
+  align-items: start;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  font: var(--type-heading-sm);
+  color: var(--text-primary);
+}
+.tableScroll {
+  overflow-x: auto;
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cellIcon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle, var(--brand-50));
+  color: var(--brand-600);
+}
+.rowActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  white-space: nowrap;
+}
+.right {
+  text-align: right !important;
+}
+.rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--brand-600);
+  color: var(--neutral-0);
+  font: 600 13px/1 var(--font-sans);
+}
+.muted {
+  color: var(--text-tertiary);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 32px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  font: var(--type-label-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.chipOn {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+.chipCount {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+.chipOn .chipCount {
+  color: var(--brand-600);
+}
+.expand td {
+  padding-top: 0 !important;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+}
+/* Mentor card */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--brand-600);
+  color: var(--neutral-0);
+  font: 600 16px/1 var(--font-sans);
+}
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+}
+.kv dt {
+  color: var(--text-tertiary);
+  font: var(--type-body-sm);
+}
+.kv dd {
+  margin: 0;
+  text-align: right;
+  color: var(--text-primary);
+  font: var(--type-body-sm);
+}
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+/* Booking (inline, no pop-up) */
+.book {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  border: 1px solid var(--brand-200);
+  border-radius: var(--radius-lg);
+  background: var(--brand-50);
+}
+.bookRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.bookLabel {
+  margin: 0;
+  font: var(--type-label-md);
+  color: var(--text-primary);
+}
+@media (max-width: 1100px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}

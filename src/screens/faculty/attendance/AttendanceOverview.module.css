@@ -1,0 +1,174 @@
+/* ── Two equal columns ── */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--layout-gap);
+  align-items: start;
+}
+@media (max-width: 1199px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--layout-card-padding);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+
+.iconTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.iconTitle :global(.hi-icon) {
+  color: var(--icon-brand);
+}
+
+/* ── 7-day chart ── */
+.bars {
+  display: flex;
+  gap: var(--space-12);
+  align-items: flex-end;
+}
+.barItem {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.barLink,
+.barStatic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4) 0;
+  border-radius: var(--radius-md);
+}
+.barLink:hover {
+  background: var(--bg-subtle);
+}
+.barLink:hover .bar {
+  background: var(--bg-brand-hover);
+}
+.track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 36px;
+  height: 120px;
+  background: var(--bg-muted);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.trackDue {
+  border: 1px dashed var(--status-warning);
+}
+.bar {
+  width: 100%;
+  background: var(--bg-brand);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Class summary ── */
+.summaryTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.summaryTable th,
+.summaryTable td {
+  padding: var(--space-8) 0;
+  text-align: left;
+  vertical-align: middle;
+}
+.summaryTable thead th {
+  font: var(--type-caption-overline);
+  letter-spacing: var(--tracking-caption-overline);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.summaryTable th + th,
+.summaryTable td {
+  padding-left: var(--space-12);
+}
+.avgCol {
+  width: 192px;
+}
+.riskCol {
+  width: 68px;
+  text-align: right !important;
+}
+.rowButton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  text-align: left;
+  border-radius: var(--radius-xs);
+}
+.rowButton:hover > span:first-child {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+.avgCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* ── Lists in Today / Pending ── */
+.list {
+  display: flex;
+  flex-direction: column;
+}
+.listRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.listRow > :first-child {
+  flex: 1;
+}
+.listRow:first-child {
+  padding-top: 0;
+}
+.listRow:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* ── Drafts panel ── */
+.panelFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.panelFooter > span {
+  flex: 1;
+}
+.draft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.draftOn {
+  border-color: var(--border-ai);
+  background: var(--bg-ai-subtle);
+}
+.draftHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  cursor: pointer;
+}

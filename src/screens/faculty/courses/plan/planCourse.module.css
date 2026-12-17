@@ -1,0 +1,1501 @@
+/* Lesson planning with KAI (/courses/:courseId/plan-course): guided chat + 8-step rail, build card, review, form.
+   Layout and behaviour follow the KAI LMS reference; colours, type, spacing and radii are Vedhra tokens (no gradients). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.metaLink {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.metaLink:hover {
+  color: var(--text-link);
+  text-decoration: underline;
+}
+
+/* ── Two columns: chat | sticky rail. Single column below 900px, rail on top ── */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(272px, 336px);
+  gap: var(--space-24);
+  align-items: start;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+/* ── Feed ── */
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: 760px;
+}
+.msg {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  scroll-margin-bottom: 120px;
+  animation: lpRise 0.3s ease both;
+}
+@keyframes lpRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+  box-shadow: 0 0 0 4px var(--bg-ai-subtle);
+}
+.bubble {
+  min-width: 0;
+  max-width: 736px;
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs) var(--radius-xl) var(--radius-xl) var(--radius-xl);
+}
+.kai .bubble:not(.thinking) {
+  flex: 1;
+}
+.bubbleWide {
+  flex: 1;
+}
+.text {
+  white-space: pre-wrap;
+}
+.you {
+  justify-content: flex-end;
+}
+.youBubble {
+  max-width: 544px;
+  padding: var(--space-8) var(--space-16);
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xs) var(--radius-xl);
+  white-space: pre-wrap;
+}
+.thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.dots {
+  display: inline-flex;
+  gap: var(--space-4);
+}
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--status-info);
+  animation: lpDot 1s ease-in-out infinite;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.dots i:nth-child(4) {
+  animation-delay: 0.45s;
+}
+@keyframes lpDot {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/* Controls live inside KAI's bubble, under the text */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+  animation: lpRise 0.3s ease both;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+.hint {
+  color: var(--text-warning);
+}
+.linkBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-link);
+  cursor: pointer;
+}
+.linkBtn:hover {
+  text-decoration: underline;
+}
+
+/* ── Answer chips ── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.chip {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-8) var(--space-12);
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    opacity 120ms ease;
+}
+.chip:hover:not(:disabled) {
+  border-color: var(--border-focus);
+  background: var(--bg-info);
+}
+.chip:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.chipSuggested {
+  border: 1.5px solid var(--border-focus);
+  padding: calc(var(--space-8) - 0.5px) calc(var(--space-12) - 0.5px);
+}
+.chipTag {
+  color: var(--text-ai);
+}
+.chipLabel {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.chipReason {
+  color: var(--text-secondary);
+}
+.chipToggle {
+  padding-right: calc(var(--space-12) + 24px);
+}
+.chipToggle:not(.chipOn):not(:disabled) {
+  opacity: 0.75;
+}
+.chipToggle:not(.chipOn):hover:not(:disabled) {
+  opacity: 1;
+}
+.chipOn {
+  background: var(--bg-ai-subtle);
+  border-color: var(--border-focus);
+}
+.chipOn .chipLabel {
+  color: var(--text-brand);
+}
+.chipBox {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  color: var(--icon-inverse);
+}
+.chipOn .chipBox {
+  border-color: var(--bg-brand);
+  background: var(--bg-brand);
+}
+.chipCompact {
+  flex-direction: row;
+  align-items: center;
+}
+.chipCompact .chipBox {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  background: var(--bg-subtle);
+}
+
+/* ── Check: unit cards ── */
+.unitCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.unitCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.unitCard .linkBtn {
+  align-self: flex-start;
+}
+.unitCardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-12);
+  flex-wrap: wrap;
+}
+.topics {
+  margin: 0;
+  padding-left: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  flex: 1;
+}
+.fieldRow {
+  display: flex;
+  gap: var(--space-12);
+  flex-wrap: wrap;
+}
+.numRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+/* Summary + Got it */
+.summary {
+  margin: 0;
+  padding-left: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--text-primary);
+}
+.gotit {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.gotit li::before {
+  content: '✦';
+  margin-right: var(--space-8);
+  color: var(--text-ai);
+}
+
+/* ── Syllabus upload ── */
+.dropWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-24) var(--space-16);
+  text-align: center;
+  border: 1.5px dashed var(--border-ai);
+  border-radius: var(--radius-lg);
+  background: var(--bg-ai-subtle);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.drop:hover,
+.dropOver {
+  border-color: var(--border-focus);
+  background: var(--bg-ai);
+}
+.drop:focus-within {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.dropIcon {
+  color: var(--icon-brand);
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-primary);
+}
+.reading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.sylFound {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.sylNotes {
+  padding: var(--space-8) var(--space-12);
+  background: var(--bg-warning);
+  border-radius: var(--radius-md);
+}
+.sylNotes ul {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-20);
+}
+.coRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.coRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* ── Composer: sticky pill at the bottom of the chat column ── */
+.composer {
+  position: sticky;
+  bottom: var(--space-16);
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-8);
+  max-width: 760px;
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-ai);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-overlay);
+}
+.composer:focus-within {
+  border-color: var(--border-focus);
+}
+.composerIcon {
+  align-self: center;
+  color: var(--text-ai);
+}
+.composerBox {
+  flex: 1;
+  min-width: 0;
+  max-height: 160px;
+  padding: var(--space-6) 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text-primary);
+}
+.composerBox::placeholder {
+  color: var(--text-tertiary);
+}
+/* The whole composer shows focus (border turns blue); no second ring on the text box inside it */
+.composerBox:focus-visible {
+  outline: none;
+}
+.send {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+  cursor: pointer;
+}
+.send:hover:not(:disabled) {
+  background: var(--bg-brand-hover);
+}
+.send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Rail: 8-step tracker + Create plan ── */
+.rail {
+  position: sticky;
+  top: calc(var(--layout-topbar-height) + var(--space-16));
+  min-width: 0;
+}
+.railCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.track {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+.trackStep {
+  position: relative;
+  padding-bottom: var(--space-12);
+}
+.trackStep:last-child {
+  padding-bottom: 0;
+}
+/* connector to the next step */
+.trackStep:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 30px;
+  bottom: 2px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--border-default);
+}
+.isDone:not(:last-child)::after {
+  background: var(--status-success);
+}
+.trackBtn {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-12);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.trackBtn:disabled {
+  cursor: default;
+}
+.trackBtn:not(:disabled):hover .trackLabel {
+  color: var(--text-link);
+}
+.trackBtn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.trackN {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font: var(--type-label-sm);
+}
+.isCurrent .trackN {
+  border-color: var(--bg-brand);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+  animation: lpRing 2s ease-in-out infinite;
+}
+@keyframes lpRing {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--bg-ai);
+  }
+  50% {
+    box-shadow: 0 0 0 5px var(--bg-ai);
+  }
+}
+.isDone .trackN {
+  border-color: var(--status-success);
+  background: var(--status-success);
+  color: var(--text-inverse);
+  animation: lpPop 0.3s ease both;
+}
+@keyframes lpPop {
+  50% {
+    transform: scale(1.15);
+  }
+}
+.trackText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-top: var(--space-4);
+}
+.trackLabel {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.isCurrent .trackLabel {
+  color: var(--text-brand);
+}
+.isLater:not(.isDone):not(.isCurrent) .trackLabel {
+  color: var(--text-tertiary);
+}
+.trackOpt {
+  margin-left: var(--space-6);
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+.trackValue {
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.inferred {
+  color: var(--text-ai);
+}
+.railActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+.full {
+  width: 100%;
+}
+.create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  height: 36px;
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-muted);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+.railActions .create {
+  width: 100%;
+}
+.createReady {
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+  cursor: pointer;
+  animation: lpGlow 2.4s ease-in-out infinite;
+}
+.createReady:hover {
+  background: var(--neutral-800);
+}
+@keyframes lpGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--bg-ai);
+  }
+  50% {
+    box-shadow: 0 0 0 6px var(--bg-ai);
+  }
+}
+.saveState {
+  text-align: center;
+}
+
+/* ── Unfinished plans popover ── */
+.drafts {
+  position: relative;
+}
+.draftsBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 32px;
+  padding: 0 var(--space-12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.draftsBtn:hover {
+  border-color: var(--border-focus);
+}
+.draftsPop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-6));
+  z-index: 30;
+  width: min(432px, calc(100vw - 32px));
+  padding: var(--space-12) 0 var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-overlay);
+}
+.draftsPop > p {
+  padding: 0 var(--space-16) var(--space-12);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.draftsPop ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.draftRow {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-16);
+}
+.draftRow + .draftRow {
+  border-top: 1px solid var(--border-subtle);
+}
+.draftText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.draftDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+.dotCollect {
+  background: var(--status-warning);
+}
+.dotReady {
+  background: var(--status-info);
+}
+
+/* ── Leave modal ── */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16);
+  background: var(--scrim);
+}
+.leave {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  width: min(416px, 100%);
+  padding: var(--space-24);
+  text-align: center;
+  background: var(--bg-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-overlay);
+}
+.leaveIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--bg-ai-subtle);
+  color: var(--text-ai);
+  font-size: 20px;
+}
+.leaveActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  margin-top: var(--space-12);
+}
+.leaveActions .linkBtn {
+  padding: var(--space-8);
+  color: var(--text-secondary);
+}
+.leavePrimary,
+.leaveSecondary {
+  height: 40px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.leavePrimary {
+  border: 0;
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.leavePrimary:hover {
+  background: var(--bg-brand-hover);
+}
+.leaveSecondary {
+  border: 1px solid var(--border-brand);
+  background: var(--bg-surface);
+  color: var(--text-brand);
+}
+.leaveSecondary:hover {
+  background: var(--bg-info);
+}
+
+/* ── Unit colours (6, in syllabus order) ── */
+.c0 {
+  --unit: var(--status-info);
+}
+.c1 {
+  --unit: var(--status-success);
+}
+.c2 {
+  --unit: var(--status-warning);
+}
+.c3 {
+  --unit: var(--bg-brand);
+}
+.c4 {
+  --unit: var(--icon-secondary);
+}
+.c5 {
+  --unit: var(--text-warning);
+}
+
+/* ── 6 · Build card ── */
+.bc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: var(--space-4);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.bcHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.bcTitles {
+  flex: 1;
+  min-width: 0;
+}
+.ticker {
+  min-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ticker::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--text-ai);
+  animation: lpBlink 1s steps(1) infinite;
+}
+@keyframes lpBlink {
+  50% {
+    opacity: 0;
+  }
+}
+.bcPct {
+  color: var(--text-ai);
+}
+.orb {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--bg-ai-subtle);
+  border: 1.5px solid var(--border-ai);
+  animation: lpSpin 3s linear infinite;
+}
+.orb i {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  color: var(--text-ai);
+  animation: lpSpin 3s linear infinite reverse;
+}
+.orb span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--status-info);
+}
+.orb span:nth-child(1) {
+  top: -3px;
+  left: 17px;
+}
+.orb span:nth-child(2) {
+  bottom: 3px;
+  left: 1px;
+  opacity: 0.6;
+}
+.orb span:nth-child(3) {
+  bottom: 3px;
+  right: 1px;
+  opacity: 0.35;
+}
+.orbDone {
+  animation: none;
+}
+@keyframes lpSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bcBar {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  overflow: hidden;
+}
+.bcBar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bg-brand);
+  transition: width 250ms linear;
+}
+.bcSteps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.bcStep {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-secondary);
+}
+.bcStepDone {
+  color: var(--text-primary);
+}
+.bcMark {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--border-ai);
+  border-top-color: var(--status-info);
+  font-size: 13px;
+  animation: lpSpin 0.8s linear infinite;
+}
+.bcStepDone .bcMark {
+  border: 0;
+  background: var(--status-success);
+  color: var(--text-inverse);
+  animation: lpPop 0.3s ease both;
+}
+.bcParts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-8);
+}
+.bcPart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--unit);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  animation: lpRise 0.3s ease both;
+}
+.bcPartHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.bcShimmer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.bcShimmer span {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--bg-muted) 0%, var(--bg-subtle) 50%, var(--bg-muted) 100%);
+  background-size: 200% 100%;
+  animation: lpShimmer 1.2s ease-in-out infinite;
+}
+.bcShimmer span:nth-child(2) {
+  width: 80%;
+}
+.bcShimmer span:nth-child(3) {
+  width: 90%;
+}
+.bcShimmer span:nth-child(4) {
+  width: 60%;
+}
+@keyframes lpShimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.bcPreview {
+  margin: 0;
+  padding-left: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.bcPreview li {
+  animation: lpRise 0.25s ease both;
+}
+
+/* ── 7 · Review ── */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: 1000px;
+  scroll-margin-top: calc(var(--layout-topbar-height) + var(--space-16));
+}
+.kaiBar {
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--bg-ai-subtle);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-lg);
+}
+.kaiBarIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+.kaiBarBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-8);
+  margin: 0;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.tile dd {
+  margin: 0;
+}
+.stripWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.strip {
+  display: flex;
+  gap: var(--space-2);
+  height: 16px;
+}
+.stripSeg {
+  flex: 1;
+  min-width: 4px;
+  border-radius: var(--radius-xs);
+  background: var(--unit, var(--border-default));
+}
+.stripFree {
+  background: repeating-linear-gradient(135deg, var(--bg-muted) 0 3px, var(--border-default) 3px 5px);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.legendDot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-xs);
+  background: var(--unit);
+}
+.legendDot.stripFree {
+  background: repeating-linear-gradient(135deg, var(--bg-muted) 0 3px, var(--border-default) 3px 5px);
+}
+.tileSmall {
+  font: var(--type-heading-md);
+  letter-spacing: var(--tracking-heading-md);
+}
+.notesBox {
+  padding: var(--space-12) var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.notesBox ul {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-20);
+}
+.unitPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-left: 4px solid var(--unit);
+  border-radius: var(--radius-lg);
+  scroll-margin-top: calc(var(--layout-topbar-height) + var(--space-16));
+}
+.unitPanelHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+.rewrite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  background: var(--bg-ai-subtle);
+  border-radius: var(--radius-md);
+}
+.rewriteChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.redoChip {
+  height: 28px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-brand);
+  cursor: pointer;
+}
+.redoChip::before {
+  content: '✦ ';
+}
+.redoChip:hover:not(:disabled) {
+  border-color: var(--border-focus);
+}
+.redoChip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.redoBusy {
+  opacity: 1 !important;
+  background: var(--bg-ai);
+}
+.redoOwn {
+  display: flex;
+  gap: var(--space-8);
+  align-items: center;
+}
+.redoOwn > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.rewriting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 72px;
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, var(--bg-subtle) 0%, var(--bg-ai-subtle) 50%, var(--bg-subtle) 100%);
+  background-size: 200% 100%;
+  animation: lpShimmer 1.6s ease-in-out infinite;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-8);
+}
+.sCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-12);
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.sCard:hover {
+  border-color: var(--border-focus);
+  background: var(--bg-info);
+}
+.sCard:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.sCardBusy {
+  opacity: 0.6;
+}
+.sDate {
+  color: var(--text-secondary);
+}
+.tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.tag {
+  padding: 0 var(--space-8);
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+.tagCo {
+  background: var(--bg-ai);
+  color: var(--text-ai);
+}
+.dlgUnit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+.dlgView,
+.dlgForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.pill {
+  height: 28px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.pill:hover {
+  border-color: var(--border-focus);
+}
+.pillOn {
+  border-color: var(--bg-brand);
+  background: var(--bg-brand);
+  color: var(--text-inverse);
+}
+
+/* ── Form view ── */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  max-width: 1040px;
+}
+.formSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.sylCard,
+.datesCard {
+  padding: var(--space-16);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.sylCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--icon-secondary);
+}
+.sylText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.datesCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.datesList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+.datesList dd {
+  margin: 0;
+}
+.datesList ul {
+  margin: 0;
+  padding-left: var(--space-20);
+}
+.tableWrap {
+  overflow-x: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: var(--space-8) var(--space-12);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table tbody th {
+  padding-top: var(--space-16);
+  white-space: nowrap;
+}
+.table td:first-child {
+  padding-top: var(--space-16);
+}
+.table td:last-child {
+  min-width: 240px;
+}
+.table textarea {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rail {
+    position: static;
+    order: -1;
+  }
+  .meta {
+    margin-left: 0;
+  }
+}
+@media (max-width: 560px) {
+  .bubble {
+    padding: var(--space-12);
+  }
+  .avatar {
+    width: 28px;
+    height: 28px;
+  }
+  .msg {
+    gap: var(--space-8);
+  }
+  .redoOwn {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg,
+  .controls,
+  .isCurrent .trackN,
+  .isDone .trackN,
+  .createReady,
+  .dots i,
+  .orb,
+  .orb i,
+  .bcMark,
+  .bcShimmer span,
+  .bcPart,
+  .bcPreview li,
+  .rewriting,
+  .ticker::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Leave room under the rail for the floating Ask KAI pill */
+.rail { padding-bottom: 72px; }
+
+/* ── Use the full width (Lesson planning + Study planning): chat column fills the space next to the rail ── */
+.feed, .composer { max-width: none; }
+.bubble { max-width: none; width: 100%; }
+.youBubble { max-width: min(640px, 80%); }
+/* Answer cards: equal-width grid instead of ragged wrapping chips */
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); align-items: stretch; }
+.chips > .chip { width: 100%; max-width: none; }
+
+/* Typing box always at the bottom: the chat column fills the viewport, the composer sits at its foot
+   (and stays sticky to the viewport bottom once the conversation is longer than the screen). */
+.main { min-height: calc(100dvh - 224px); }
+.main > .composer { margin-top: auto; }
+
+/* ══ Reference chat structure (Mobbin: ChatGPT, Customer.io, Remote, Fireflies, Zapier · 3 Dec 2026) ══
+   One readable conversation column (max 760, centred in the space next to the rail); KAI replies as plain text
+   beside the ✦ avatar (cards only for real content: options, drafts, results); a one-line AI notice under the
+   composer. Applies to every “… with KAI” chat (Plan Course, Study plan, KaiBuilder, KaiTaskChat, …). */
+.feed, .composer { width: 100%; max-width: 760px; margin-inline: auto; }
+.kai .bubble:not(.thinking) { padding: 6px 0 0; background: transparent; border: 0; border-radius: 0; }
+.composer::after {
+  content: 'KAI can make mistakes. Check what matters before you confirm.';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  text-align: center;
+  font: var(--type-body-xs);
+  color: var(--text-tertiary);
+  pointer-events: none;
+}
+/* KAI questions (the line right before the answer options) read in bold at the normal size, in every “… with KAI” chat */
+.bubble > p:not(:global(.body-xs)):has(~ .controls),
+.bubble > p:not(:global(.body-xs)):has(~ .chips) { font-weight: 600; }
+
+/* ══ Agent-run timeline (7 Dec 2026) · same look as the “… with KAI” task chats (TimelineChat) ══
+   One centred 760 column. Header: round sparkles avatar + title. The step rail becomes a compact stepper strip above
+   the run (number dots, label only on the current step, Create / Save on the right). The conversation is a vertical
+   work log: each KAI turn is an icon tile on the line (soft once past, solid on the latest), your answers are small
+   rows hung off the line. Applies to Lesson planning, Study planning, Teaching plan, QB, KaiBuilder chats, goals … */
+.page:has(.composer) { padding-inline: max(0px, calc((100% - 760px) / 2)); }
+.page:has(.composer) > .head { align-items: center; justify-content: flex-start; flex-wrap: nowrap; }
+.page:has(.composer) .headText :global(.heading-xl) { font: var(--type-heading-md); }
+.runAvatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--bg-brand); color: var(--text-inverse); box-shadow: 0 0 0 4px var(--bg-ai-subtle); }
+
+.layout { display: flex; flex-direction: column; gap: var(--space-16); grid-template-columns: none; }
+.main { min-height: calc(100dvh - 300px); }
+.feed, .composer { max-width: none; }
+
+/* Stepper strip */
+.rail { position: static; order: -1; padding-bottom: 0; }
+.railCard { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-16); padding: var(--space-10, 10px) var(--space-12); border-radius: var(--radius-lg); }
+.track { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-6) 0; flex: 1 1 auto; min-width: 0; }
+.trackStep { display: inline-flex; align-items: center; padding: 0; }
+.trackStep:not(:last-child)::after { position: static; display: inline-block; width: 12px; height: 1px; margin: 0 4px; background: var(--border-default); }
+.isDone:not(:last-child)::after { background: var(--brand-200); }
+.trackBtn { display: inline-flex; align-items: center; gap: var(--space-6); width: auto; padding: 0; border-radius: var(--radius-full); }
+.trackN { width: 22px; height: 22px; border-width: 1px; font: var(--type-label-sm); font-size: 13px; }
+.isCurrent .trackN { animation: none; box-shadow: 0 0 0 3px var(--brand-50); }
+.isDone .trackN { border-color: var(--brand-100); background: var(--brand-50); color: var(--brand-600); animation: none; }
+.trackText { padding: 0 var(--space-4) 0 0; }
+.trackStep:not(.isCurrent) .trackText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.isCurrent .trackText .trackValue { display: none; }
+.railActions { flex-direction: row; flex-wrap: wrap; gap: var(--space-8); padding-top: 0; border-top: 0; margin-left: auto; }
+.railActions > *, .railActions .create, .railActions .full { width: auto; }
+.railActions .create, .railActions :global(button) { height: 32px; padding-inline: var(--space-12); }
+
+/* The run */
+.feed { position: relative; }
+.feed::before { content: ''; position: absolute; left: 13px; top: 14px; bottom: 14px; width: 1px; background: var(--border-default); pointer-events: none; }
+.msg { position: relative; }
+.kai > .avatar { width: 28px; height: 28px; border-radius: var(--radius-md); border: 1px solid var(--brand-100); background: var(--brand-50); color: var(--brand-600); box-shadow: 0 0 0 4px var(--bg-app); position: relative; z-index: 1; }
+.kai:not(:has(~ .kai)) > .avatar { border-color: var(--brand-600); background: var(--brand-600); color: var(--text-inverse); box-shadow: 0 0 0 4px var(--brand-50); }
+.kai .bubble:not(.thinking) { padding-top: 3px; }
+.you { justify-content: flex-start; padding-left: 40px; }
+.you::before { content: ''; position: absolute; left: 9px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: var(--radius-full); background: var(--brand-600); box-shadow: 0 0 0 3px var(--bg-app); z-index: 1; }
+.youBubble { padding: var(--space-6) var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); font: var(--type-body-sm); }
+.chipTag { display: inline-flex; align-items: center; gap: 4px; }
+.composerIcon { display: inline-flex; }
+.railCard > :global(details) { flex: 1 1 100%; }
+/* A chat page already has its own composer: no floating Ask KAI pill on top of it */
+:global(body):has(.composer) :global([data-kai-launcher]) { display: none; }
