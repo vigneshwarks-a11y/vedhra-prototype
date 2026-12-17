@@ -1,23 +1,10 @@
-/* Course home (KAI LMS faculty portal): KPI cards with a coloured top border, Needs your attention,
+/* Course home (KAI LMS faculty portal): KPI cards, Needs your attention,
  * Syllabus coverage with unit cards, Recent activity, KAI teaching recommendations */
 
 /* ── KPI cards ── */
 .kpi {
   gap: var(--space-4);
   padding: var(--space-16) var(--space-20);
-  border-top-width: 3px;
-}
-.kpiSuccess {
-  border-top-color: var(--status-success);
-}
-.kpiWarning {
-  border-top-color: var(--status-warning);
-}
-.kpiInverse {
-  border-top-color: var(--bg-inverse);
-}
-.kpiInfo {
-  border-top-color: var(--status-info);
 }
 .kpiValue {
   display: flex;

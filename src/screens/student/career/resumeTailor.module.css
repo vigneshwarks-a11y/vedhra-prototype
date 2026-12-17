@@ -40,7 +40,7 @@
 .suggUsed { border-color: var(--status-success); }
 .suggSkip { opacity: 0.6; }
 .before { color: var(--text-tertiary); text-decoration: line-through; }
-.after { padding: var(--space-6) var(--space-8); border-left: 3px solid var(--bg-brand); background: var(--bg-info); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.after { padding: var(--space-6) var(--space-8); background: var(--bg-info); border-radius: var(--radius-sm); }
 .suggActions { display: flex; align-items: center; gap: var(--space-8); margin-top: var(--space-4); }
 
 .checks li { display: flex; align-items: flex-start; gap: var(--space-8); }

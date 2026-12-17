@@ -330,9 +330,7 @@
 /* request detail: KAI summary, why it's with you, action plan */
 .brief2 { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); border: 1px solid var(--border-ai); border-radius: var(--radius-lg); background: var(--bg-ai-subtle); }
 .b2Head { display: flex; align-items: center; gap: var(--space-6); color: var(--text-ai); }
-.b2Why { margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); font: var(--type-body-sm); background: var(--bg-surface, #fff); border-left: 3px solid var(--brand-500); }
-.b2Why_danger { border-left-color: var(--red-500); }
-.b2Why_warning { border-left-color: var(--amber-500); }
+.b2Why { margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); font: var(--type-body-sm); background: var(--bg-surface, #fff); border: 1px solid var(--border-subtle); }
 .b2Plan { display: flex; flex-direction: column; gap: var(--space-6); }
 .b2Steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-6); }
 .b2Steps li { display: flex; align-items: center; gap: var(--space-10, 10px); padding: var(--space-6) var(--space-8); border-radius: var(--radius-md); background: var(--bg-surface, #fff); min-height: 40px; }
