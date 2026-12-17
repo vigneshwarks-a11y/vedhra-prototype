@@ -159,7 +159,7 @@ export function TuneBrief() {
           </div>
           <div className={s.param}>
             <span className="label-md">Channel</span>
-            <SegmentedControl label="Channel" value={p.channel} onChange={(v) => patch({ channel: v })} items={(['In app', 'Email', 'WhatsApp'] as const).map((x) => ({ id: x, label: x }))} />
+            <SegmentedControl label="Channel" value={p.channel} onChange={(v) => patch({ channel: v })} items={(['In app', 'Email'] as const).map((x) => ({ id: x, label: x }))} />
           </div>
           <div className={s.param}>
             <span className="label-md">Time</span>
@@ -203,19 +203,23 @@ export function TuneBrief() {
             />
           </div>
         </div>
-        <div className={s.kvGrid}>
-          <span className="body-sm text-secondary">
-            Approval limit
-            <InfoTip label="About approval limits">Set by the university and shown for reference. Anything above your limit, or to more than {RECIPIENT_LIMIT} people, goes to the next approver.</InfoTip>
-          </span>
-          <span className="body-md">
-            {ADMIN_ROLES.map((r) => (
-              <span key={r.id} style={{ display: 'inline-flex', gap: 'var(--space-8)', marginRight: 'var(--space-16)' }}>
-                <span className={r.id === role.id ? 'label-md' : 'body-md text-secondary'}>{r.level}</span>
-                <span className="tabular">{Number.isFinite(r.approveLimitLakh) ? `₹${r.approveLimitLakh} lakh` : 'No limit'}</span>
+        <div>
+          <div className={s.catRow}>
+            <span className={s.catName}>
+              <span className="label-md">Approval limit by role</span>
+              <InfoTip label="About approval limits">Set by the university and shown for reference. Anything above the limit, or to more than {RECIPIENT_LIMIT} people, goes to the next approver.</InfoTip>
+              <Icon name="lock" size={14} />
+            </span>
+          </div>
+          {ADMIN_ROLES.map((r) => (
+            <div key={r.id} className={s.catRow}>
+              <span className={r.id === role.id ? 'label-md' : 'body-md text-secondary'}>
+                {r.level}
+                {r.id === role.id && ' (you)'}
               </span>
-            ))}
-          </span>
+              <span className="body-md tabular">{Number.isFinite(r.approveLimitLakh) ? `₹${r.approveLimitLakh} lakh` : 'No limit'}</span>
+            </div>
+          ))}
         </div>
       </Panel>
 

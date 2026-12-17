@@ -71,9 +71,9 @@ const dayOf = (at: number) => {
 };
 const timeOf = (at: number) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-/** Admin · Decisions · Audit log (/admin/audit). Every decision and change in the admin portal, newest first. Read-only. */
+/** Admin · Support · Audit log (/admin/audit). Every decision and change in the admin portal, newest first. Read-only. */
 export function AuditLog() {
-  usePageBreadcrumb('Decisions / Audit log');
+  usePageBreadcrumb('Support / Audit log');
   const audit = useAudit();
   const { list } = useDesk();
   const acts = useActionAudit();

@@ -92,15 +92,18 @@ const FACULTY = defineAction({
   template:
     'Dear {name}, students in your classes are away on approved OD for {programme} ({sessions}). Please mark them as OD, not absent, and share any notes they miss. The list is under Student activities in the faculty portal.',
 });
-const CREDIT = defineAction({
-  id: 'od-credit',
-  type: 'update',
-  title: 'Credit attendance for approved OD',
-  audience: 'students',
-  progHead: 'Event',
-  col: 'OD days',
-  updateField: { label: 'Attendance for the OD days', options: ['Credited as present'] },
-});
+const CREDIT = {
+  ...defineAction({
+    id: 'od-credit',
+    type: 'update',
+    title: 'Credit attendance for approved OD',
+    audience: 'students',
+    progHead: 'Event',
+    col: 'OD days',
+    updateField: { label: 'Attendance for the OD days', options: ['Credited as present'] },
+  }),
+  sentLabel: 'Attendance credited',
+};
 const ESCALATE = {
   ...defineAction({
     id: 'od-escalate',
