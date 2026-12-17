@@ -26,6 +26,7 @@
 .footer { display: flex; align-items: center; gap: var(--space-8); justify-content: flex-end; flex-wrap: wrap; }
 .footer .grow { margin-right: auto; }
 .rowActs { display: flex; align-items: center; gap: var(--space-12); justify-content: flex-end; }
+.verbSlot { display: inline-flex; justify-content: flex-end; min-width: 150px; }
 .track { margin-top: 2px; font-variant-numeric: tabular-nums; }
 .hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
 .hist li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-12); }

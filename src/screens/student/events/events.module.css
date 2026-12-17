@@ -19,10 +19,10 @@
 .pickBtn:hover { background: rgb(255 255 255 / 0.22); }
 .pickBtnOn { background: var(--bg-surface); color: var(--text-brand); border-color: transparent; }
 .pickBtn:focus-visible { outline: 2px solid var(--text-inverse); outline-offset: 2px; }
-/* Reason labels in contrasting colours, so each kind of pick reads at a glance on the dark banner */
-.tag_club { background: #fde68a; color: #713f12; }
-.tag_popular { background: #fecdd3; color: #881337; }
-.tag_friends { background: #a7f3d0; color: #064e3b; }
+/* Reason labels in brand tints, so each kind of pick reads at a glance on the dark banner */
+.tag_club { background: var(--cat-warm-bg); color: var(--cat-ink); }
+.tag_popular { background: var(--cat-cyan-bg); color: var(--cat-ink); }
+.tag_friends { background: var(--cat-teal-bg); color: var(--cat-ink); }
 .pickTitle { color: var(--text-inverse); margin: 2px 0 0; }
 
 /* "View all events" at the foot of This week */

@@ -32,7 +32,16 @@ const NOTIFY_PARENTS = defineAction({
   col: 'Roll no.',
   template: 'Dear parent of {name}, a note from the department. Please check the parent update for details.',
 });
-const ASSIGN = defineAction({ id: 'stu-assign', type: 'assign', title: 'Assign mentor', audience: 'students', col: 'Roll no.', ownerOptions: MENTORS, template: 'Hi {name}, {mentor} is now your mentor. Please book a short catch-up by {due date}.', fields: ['name', 'mentor', 'due date'] });
+const ASSIGN = defineAction({
+  id: 'stu-assign',
+  type: 'assign',
+  title: 'Assign mentor',
+  audience: 'students',
+  col: 'Roll no.',
+  ownerOptions: MENTORS,
+  template: 'Hi {name}, {mentor} is now your mentor. Please book a short catch-up by {due date}.',
+  fields: ['name', 'mentor', 'due date'],
+});
 const FLAG = defineAction({
   id: 'stu-flag',
   type: 'update',

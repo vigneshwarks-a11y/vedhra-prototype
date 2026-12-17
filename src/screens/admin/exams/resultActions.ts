@@ -59,8 +59,8 @@ const BACKLOG = defineAction({
   audience: 'students',
   progHead: 'Roll no.',
   col: 'Papers to retake',
-  fields: ['name', 'papers'],
-  template: 'Hi {name}, you have {papers} paper(s) to retake. The next supplementary exam is in June 2027; register from the student portal before the window closes.',
+  fields: ['name'],
+  template: 'Hi {name}, you have papers to retake. The next supplementary exam is in June 2027; register from the student portal before the window closes.',
 });
 
 /* Which programmes are published and which results are held, for this session */

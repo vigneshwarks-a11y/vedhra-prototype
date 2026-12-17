@@ -194,7 +194,14 @@ export function EventsOd() {
                     <td>{missed ? `${missed} · ${teachersAffected(e).join(', ')}` : <span className={p.muted}>None</span>}</td>
                     <td>{eventStatus(e).badge}</td>
                     <td className={p.actionCell}>
-                      <RowActions rowId={e.key} label={e.title} ctl={ctl} up={ei >= paged.rows.length - 2 && paged.rows.length > 2} onView={() => openEvent(e)} actions={odActions(pairsOf([e]), credited)} />
+                      {(() => {
+                        const acts = odActions(pairsOf([e]), credited);
+                        return (
+                          <span style={{ display: 'inline-block', marginRight: acts.length ? 0 : 36 }}>
+                            <RowActions rowId={e.key} label={e.title} ctl={ctl} up={ei >= paged.rows.length - 2 && paged.rows.length > 2} onView={() => openEvent(e)} actions={acts} />
+                          </span>
+                        );
+                      })()}
                     </td>
                   </tr>
                   <RowActionPanel rowId={e.key} colSpan={7} ctl={ctl} />

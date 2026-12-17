@@ -7,7 +7,7 @@
 .hRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); }
 .h { margin: var(--space-16) 0 var(--space-8); font: var(--type-heading-md); color: var(--text-primary); }
 .body { margin: 0; font: var(--type-body-md); color: var(--text-secondary); }
-.note { margin: var(--space-12) 0 0; padding: var(--space-8) var(--space-12); border-left: 3px solid var(--border-default); font: var(--type-body-md); color: var(--text-primary); background: var(--bg-subtle); }
+.note { margin: var(--space-12) 0 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); font: var(--type-body-md); color: var(--text-primary); background: var(--bg-subtle); }
 .dates { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12) var(--space-24); }
 .dates dt { font: var(--type-body-xs); color: var(--text-tertiary); }
 .dates dd { margin: 2px 0 0; font: var(--type-body-md); color: var(--text-primary); }

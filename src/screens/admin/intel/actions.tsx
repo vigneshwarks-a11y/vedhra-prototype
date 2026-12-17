@@ -116,7 +116,7 @@ export function makeAction(key: ActionKey, c: Ctx): ActionItem | null {
         key,
         item: 'Unreconciled payments: pause reminders',
         verb: 'Pause and notify',
-        sentLabel: 'Reminders paused, finance officer notified',
+        sentLabel: 'Reminders paused, notice sent',
         count: n,
         affected: `${nf(n)} transactions · ${cr(3.27 * k)}`,
         owner: 'Finance officer',
@@ -271,7 +271,7 @@ export function makeAction(key: ActionKey, c: Ctx): ActionItem | null {
         fmt: 'att',
         col: 'Attendance',
         outcome: 'Documents in',
-        segment: `${nf(S(213))} projected ineligible and ${nf(S(1455))} in the condonation band · ${sch}`,
+        segment: `${nf(S(213))} projected ineligible and ${nf(n - S(213))} in the condonation band · ${sch}`,
         fields: ['name', 'attendance', 'due date'],
         template:
           'Dear {name}, your attendance is {attendance}, which puts your exam eligibility at risk. To apply for condonation, upload your supporting documents (medical certificate or approved leave) by {due date}.',
@@ -295,7 +295,7 @@ export function makeAction(key: ActionKey, c: Ctx): ActionItem | null {
         txt: ['Not submitted', 'In moderation', '9 days late'],
         col: 'Paper status',
         outcome: 'Submitted',
-        segment: `${nf(n)} papers awaiting approval: setters and moderators · ${sch}`,
+        segment: `${nf(n)} papers awaiting approval · ${sch}`,
         fields: ['name', 'paper', 'due date'],
         template: 'Dear {name}, the question paper for {paper} is not yet approved and is overdue. Please submit or moderate it by {due date} so printing can start.',
       });
@@ -395,6 +395,7 @@ export function makeAction(key: ActionKey, c: Ctx): ActionItem | null {
         verb: 'Send survey',
         sentLabel: 'Survey sent',
         count: 640,
+        noun: 'alumni and employers',
         affected: '640 alumni and employers',
         owner: 'Ms. Divya Rao',
         due: '28 Feb',
@@ -622,9 +623,11 @@ export function ActionQueueCard({ queue, subject, extraInfo, onSent }: { queue: 
                             <button type="button" className={`label-sm ${a.link}`} onClick={() => setOpen(isOpen && open?.preview ? null : { key: it.key, preview: true })}>
                               <Icon name="eye" size={14} /> Preview
                             </button>
-                            <Button size="sm" onClick={() => setOpen(isOpen && !open?.preview ? null : { key: it.key, preview: false })}>
-                              {it.verb}
-                            </Button>
+                            <span className={a.verbSlot}>
+                              <Button size="sm" onClick={() => setOpen(isOpen && !open?.preview ? null : { key: it.key, preview: false })}>
+                                {it.verb}
+                              </Button>
+                            </span>
                           </>
                         ) : (
                           <Button size="sm" onClick={() => setOpen(isOpen ? null : { key: it.key, preview: false })}>

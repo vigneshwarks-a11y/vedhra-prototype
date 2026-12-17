@@ -52,6 +52,13 @@
   --toggle-good-bg: color-mix(in srgb, var(--vb-teal) 12%, #fff);
   --toggle-good-ink: var(--vb-deep-field);
 
+  /* Category pills and pick tags (user, 17 Dec): brand tints only, Deep Field label (AA on all four) */
+  --cat-blue-bg: var(--vb-cloud);
+  --cat-teal-bg: color-mix(in srgb, var(--vb-teal) 22%, #fff);
+  --cat-warm-bg: var(--vb-warm-white);
+  --cat-cyan-bg: color-mix(in srgb, #40bcff 22%, #fff); /* Active Cyan, KAI palette */
+  --cat-ink: var(--vb-deep-field);
+
   /* Surfaces */
   --bg-app: #ffffff; /* user: keep the page white, no Warm White canvas */
   --bg-surface: #ffffff;
