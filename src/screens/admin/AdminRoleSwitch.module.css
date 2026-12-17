@@ -5,16 +5,16 @@
 .text { display: flex; align-items: baseline; gap: var(--space-6, 6px); min-width: 0; }
 .k { font: 400 14px/18px var(--font-sans, inherit); color: var(--text-secondary); white-space: nowrap; }
 .v { font: 600 14px/20px var(--font-sans, inherit); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; width: 280px; padding: var(--space-6); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-default, #fff); box-shadow: 0 12px 30px rgb(20 20 18 / 0.16); color: var(--text-primary); }
-.opt { display: flex; align-items: center; gap: var(--space-10, 10px); width: 100%; padding: var(--space-8); border: 0; border-radius: var(--radius-md); background: none; text-align: left; cursor: pointer; color: inherit; }
+.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; width: 340px; padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-default, #fff); box-shadow: 0 12px 30px rgb(20 20 18 / 0.16); color: var(--text-primary); }
+.opt { display: flex; align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-12); border: 0; border-radius: var(--radius-md); background: none; text-align: left; cursor: pointer; color: inherit; }
 .opt:hover { background: var(--neutral-50); }
 .opt[aria-checked='true'] { background: var(--brand-50); }
-.optText { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.ava { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--brand-600); color: #fff; font: 600 13px/1 var(--font-sans, inherit); }
+.optText { display: flex; flex-direction: column; gap: var(--space-2, 2px); flex: 1; min-width: 0; }
+.ava { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--brand-600); color: #fff; font: 600 13px/1 var(--font-sans, inherit); }
 .note { margin: var(--space-4) var(--space-8) var(--space-6); }
 /* The sidebar paints its text light; the menu is white, so set every colour here explicitly. */
 .menu .name { font: 600 14px/20px var(--font-sans, inherit); color: var(--text-primary); }
-.menu .sub { font: 400 13px/16px var(--font-sans, inherit); color: var(--text-secondary); }
+.menu .sub { font: 400 14px/20px var(--font-sans, inherit); color: var(--text-secondary); }
 .menu .opt { color: var(--text-primary); }
 .menu .opt:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -2px; }
 .menu .tick { flex: none; color: var(--brand-600); }

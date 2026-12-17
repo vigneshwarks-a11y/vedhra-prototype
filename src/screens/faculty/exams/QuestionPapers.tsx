@@ -113,19 +113,17 @@ export function QuestionPapers() {
         </div>
         <table className={cx(t.table, s.table)}>
           <colgroup>
-            <col style={{ width: 112 }} />
-            <col style={{ width: 200 }} />
-            <col style={{ width: 228 }} />
-            <col style={{ width: 112 }} />
-            <col style={{ width: 122 }} />
-            <col style={{ width: 236 }} />
             <col />
+            <col style={{ width: 200 }} />
+            <col style={{ width: 132 }} />
+            <col style={{ width: 132 }} />
+            <col style={{ width: 150 }} />
+            <col style={{ width: 168 }} />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Exam type</th>
-              <th scope="col">Class</th>
               <th scope="col">Course</th>
+              <th scope="col">Exam</th>
               <th scope="col">Due date</th>
               <th scope="col">Submitted on</th>
               <th scope="col">Status</th>
@@ -141,15 +139,16 @@ export function QuestionPapers() {
               const upload = `/exams/papers/upload?paper=${p.id}`;
               return (
                 <tr key={p.id}>
-                  <th scope="row" className={s.examType}>
-                    {p.examType}
+                  <th scope="row" className={s.stack} title={`${p.courseCode} · ${p.courseName}`}>
+                    <span className="label-md text-primary">{p.courseCode}</span>
+                    <span className="body-sm text-secondary">{p.courseName}</span>
                   </th>
-                  <td title={p.className}>{p.className}</td>
-                  <td title={`${p.courseCode} · ${p.courseName}`}>
-                    {p.courseCode} · {p.courseName}
+                  <td className={s.stack}>
+                    <span className="body-sm text-primary">{p.examType}</span>
+                    <span className="body-sm text-secondary">{p.className}</span>
                   </td>
-                  <td>{p.due}</td>
-                  <td>{st.submittedOn ?? '-'}</td>
+                  <td className="tabular">{p.due}</td>
+                  <td className="tabular">{st.submittedOn ?? <span className="text-tertiary">Not yet</span>}</td>
                   <td>{drafts[p.id] && st.status !== 'submitted' ? <Badge tone="ai">Draft ready</Badge> : <Badge tone={status.tone}>{status.label}</Badge>}</td>
                   <td className={s.actions}>
                     {drafts[p.id] && st.status !== 'submitted' && (

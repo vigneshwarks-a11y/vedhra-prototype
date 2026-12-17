@@ -36,7 +36,7 @@ const studentAcademics: NavGroup[] = [
     label: 'Plan & Goals',
     icon: 'target',
     items: [
-      { label: 'Grade goals', to: '/student/progress/goals/new', icon: 'target' },
+      { label: 'Grade goals', to: '/student/goals', icon: 'target' },
       { label: 'Study planner', to: '/student/study-plan', icon: 'calendar' },
     ],
   },
@@ -154,9 +154,7 @@ export const studentModuleFor = (path: string) => studentModules.find((m) => m.o
  */
 const studentAll: NavGroup[] = [
   { items: [{ label: 'Home', to: '/student', icon: 'home' }] },
-  // Same grouping and terms as the Ken42 / GUS student portal: Academics, Plan & Goals, Exams, then the rest
   {
-    section: 'Academics',
     label: 'Academics',
     icon: 'book',
     items: [
@@ -166,20 +164,19 @@ const studentAll: NavGroup[] = [
       { label: 'Course Enrolment', to: '/student/enrolment', icon: 'task' },
       { label: 'My Progress', to: '/student/progress', icon: 'trend-up' },
       { label: 'Thesis Management', to: '/student/research', icon: 'thesis' },
+      { label: 'Documents', to: '/student/documents', icon: 'file' },
     ],
   },
   {
-    section: 'Academics',
     label: 'Plan & Goals',
     icon: 'target',
     items: [
-      { label: 'Grade goals', to: '/student/progress/goals/new', icon: 'target' },
+      { label: 'Grade goals', to: '/student/goals', icon: 'target' },
       { label: 'Study planner', to: '/student/study-plan', icon: 'calendar' },
       { label: 'Electives', to: '/student/electives', icon: 'layers' },
     ],
   },
   {
-    section: 'Exams',
     label: 'Exams',
     icon: 'exam',
     items: [
@@ -191,7 +188,6 @@ const studentAll: NavGroup[] = [
     ],
   },
   {
-    section: 'Student life',
     label: 'Placements',
     icon: 'briefcase',
     items: [
@@ -204,15 +200,42 @@ const studentAll: NavGroup[] = [
       { label: 'Career Mentorship', to: '/student/career-mentorship', icon: 'users' },
     ],
   },
-  { section: 'Student life', label: 'Hostel', icon: 'building', items: studentCampus[0].items },
-  { section: 'Student life', label: 'Campus Life', icon: 'restaurant', items: studentCampus[1].items },
-  { section: 'Student life', label: 'Connect', icon: 'users', items: studentCampus[2].items },
-  { section: 'Other', items: [{ label: 'Fee Payment', to: '/student/fees', icon: 'wallet', count: 1 }] },
+  { label: 'Hostel', icon: 'building', items: studentCampus[0].items },
+  { label: 'Campus Life', icon: 'restaurant', items: studentCampus[1].items },
+  { label: 'Connect', icon: 'users', items: studentCampus[2].items },
+  { items: [{ label: 'Fee Payment', to: '/student/fees', icon: 'wallet', count: 1 }] },
   // Help is one page: every request (hostel, mess, fees, academics) in one list, with Raise a request on it
-  { section: 'Other', items: [{ label: 'Service and Support', to: '/student/support', icon: 'support' }] },
+  { items: [{ label: 'Help & requests', to: '/student/support', icon: 'support' }] },
 ];
 
 /** The student sidebar: everything in one place. */
 export const studentNav = studentAll;
 export const allStudentNavItems = studentModules.flatMap((m) => m.nav.flatMap((g) => g.items));
+
+/** Sub-pages with no sidebar item of their own: their breadcrumb (longest prefix wins). */
+const studentSubCrumbs: Record<string, string> = {
+  '/student/hostel/notices': 'My hostel / Fines and notices',
+  '/student/hostel/requests': 'My hostel / Requests',
+  '/student/clubs/all': 'Events & Clubs / All clubs',
+  '/student/clubs': 'Events & Clubs / Clubs',
+  '/student/events/all': 'Events & Clubs / All events',
+  '/student/startups/new': 'Alumni Network / New request',
+  '/student/alumni': 'Alumni Network',
+  '/student/support/new': 'Help & requests / Raise a request',
+  '/student/notifications': 'Notifications',
+  '/student/profile': 'Profile',
+  '/student/brief/tune': 'Home / Tune your brief',
+  '/student/settings/connectors': 'Connected accounts',
+};
+
+/** Top-bar breadcrumb for a student page: sub-page names first, then the current sidebar's labels. */
+export function studentCrumbFor(pathname: string): string | undefined {
+  const sub = Object.keys(studentSubCrumbs)
+    .filter((k) => pathname === k || pathname.startsWith(`${k}/`))
+    .sort((a, b) => b.length - a.length)[0];
+  if (sub) return studentSubCrumbs[sub];
+  const items = [...studentAll.flatMap((g) => g.items), ...allStudentNavItems].map((n) => ({ ...n, to: n.to.split('?')[0] })).filter((n) => n.to !== '/student' && (pathname === n.to || pathname.startsWith(`${n.to}/`)));
+  // Longest path wins; on a tie the current sidebar's label (listed first) wins
+  return items.reduce<(typeof items)[number] | undefined>((best, n) => (!best || n.to.length > best.to.length ? n : best), undefined)?.label;
+}
 export const isStudentPath = (p: string) => p === '/student' || p.startsWith('/student/');

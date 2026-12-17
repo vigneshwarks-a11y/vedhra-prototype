@@ -245,8 +245,19 @@ export function AgentWorkspace({
   }, [open, overlay]);
 
   // New message → bring the end of the conversation into view, above the pinned composer
+  // Follow new messages only once the person has done something here; on load the page stays at its top
+  const acted = useRef(false);
+  useEffect(() => {
+    const on = () => (acted.current = true);
+    window.addEventListener('pointerdown', on, true);
+    window.addEventListener('keydown', on, true);
+    return () => {
+      window.removeEventListener('pointerdown', on, true);
+      window.removeEventListener('keydown', on, true);
+    };
+  }, []);
   useLayoutEffect(() => {
-    if (scrollKey === undefined) return;
+    if (scrollKey === undefined || !acted.current) return;
     const behavior: ScrollBehavior = reducedMotion() ? 'auto' : 'smooth';
     const t = window.setTimeout(() => {
       const last = feedRef.current?.lastElementChild as HTMLElement | null;

@@ -3,7 +3,8 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
 import { Card, CardHeader } from '@/components/composites';
-import { Chip, Dialog, EmptyState, InfoTip, Input, KaiPromptBar, PageHeader, TextArea, Toast } from '@/components/controls';
+import { Chip, EmptyState, InfoTip, Input, KaiPromptBar, PageHeader, TextArea, Toast } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { eventFilters, laterEvents, weekEvents } from '@/data/student/campus.sample';
@@ -47,11 +48,13 @@ export function StudentEvents() {
       <PageHeader
         title="Events & Clubs"
         subtitle="Make plans worth remembering."
-        actions={<>
-<Button icon="plus" onClick={() => setHost(true)}>
-            Host an event
-          </Button>
-</>}
+        actions={
+          <>
+            <Button icon="plus" onClick={() => setHost(true)}>
+              Host an event
+            </Button>
+          </>
+        }
       />
       <EventsClubsSwitch value="events" />
       <KaiPromptBar
@@ -80,12 +83,7 @@ export function StudentEvents() {
                 <span className="body-xs">{p.when}</span>
                 <span className={s.pickFoot}>
                   <span className="body-xs">{p.going} going</span>
-                  <button
-                    type="button"
-                    className={`label-sm ${s.pickBtn} ${st ? s.pickBtnOn : ''}`}
-                    aria-pressed={!!st}
-                    onClick={() => (p.id === 'ai' && !st ? setTask(true) : toggle(p.id, p.title, p.when))}
-                  >
+                  <button type="button" className={`label-sm ${s.pickBtn} ${st ? s.pickBtnOn : ''}`} aria-pressed={!!st} onClick={() => (p.id === 'ai' && !st ? setTask(true) : toggle(p.id, p.title, p.when))}>
                     {st === 'Going' ? '✓ Going' : st ? '✓ Interested' : 'I’m interested'}
                   </button>
                 </span>
@@ -110,13 +108,7 @@ export function StudentEvents() {
               {list.map((e) => {
                 const st = status(e.id);
                 return (
-                  <OppCard
-                    key={e.id}
-                    o={e}
-                    action={st === 'Going' ? 'Going' : st ? 'Interested' : e.action}
-                    pressed={!!st}
-                    onAction={() => (e.id === 'ai' && !st ? setTask(true) : toggle(e.id, e.title, e.details))}
-                  />
+                  <OppCard key={e.id} o={e} action={st === 'Going' ? 'Going' : st ? 'Interested' : e.action} pressed={!!st} onAction={() => (e.id === 'ai' && !st ? setTask(true) : toggle(e.id, e.title, e.details))} />
                 );
               })}
               <Link to="/student/events/all" className={`label-md ${s.viewAll}`}>
@@ -184,7 +176,7 @@ export function StudentEvents() {
         }}
         footnote="Nothing is sent or changed until you confirm."
       />
-      <Dialog
+      <InlinePanel
         open={host}
         onClose={() => setHost(false)}
         title="Host an event"
@@ -216,7 +208,7 @@ export function StudentEvents() {
             <TextArea aria-label="What’s it about?" rows={3} value={idea.desc} onChange={(e) => setIdea({ ...idea, desc: e.target.value })} />
           </label>
         </div>
-      </Dialog>
+      </InlinePanel>
       {toast && <Toast tone="success" message={toast.msg} onClose={closeToast} action={toast.undo ? { label: 'Undo', onClick: () => (toast.undo?.(), setToast(null)) } : undefined} />}
     </div>
   );

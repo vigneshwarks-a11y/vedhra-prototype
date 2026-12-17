@@ -4,7 +4,8 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Avatar, Badge } from '@/components/primitives';
 import { Card } from '@/components/composites';
-import { KaiPromptBar, PageHeader, SidePanel, TextArea, Toast } from '@/components/controls';
+import { KaiPromptBar, PageHeader, TextArea, Toast } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { findLecturer, lecturers, type Lecturer } from '@/data/student/faculty.sample';
@@ -65,11 +66,13 @@ export function StudentFaculty() {
       <PageHeader
         title="My Faculty"
         subtitle="This term"
-        actions={<>
-<Button icon="mail" onClick={() => setExtOpen(true)} disabled={extSent}>
-            {extSent ? 'Extension requested' : 'Ask for an extension'}
-          </Button>
-</>}
+        actions={
+          <>
+            <Button icon="mail" onClick={() => setExtOpen(true)} disabled={extSent}>
+              {extSent ? 'Extension requested' : 'Ask for an extension'}
+            </Button>
+          </>
+        }
       />
       <KaiPromptBar topic="your lecturers" onAsk={onAsk} prompts={['When is Prof. Desai free this week?', 'Who should I ask about B-trees?', { label: PREP_DRAFT, kind: 'draft' }]} />
       <AcademicsTabs current="faculty" />
@@ -96,8 +99,14 @@ export function StudentFaculty() {
                 ))}
               </div>
               <ul className={s.facts}>
-                <li className="body-sm text-primary"><Icon name="clock" size={16} />{l.hours}</li>
-                <li className="body-sm text-primary"><Icon name="location" size={16} />{l.cabin}</li>
+                <li className="body-sm text-primary">
+                  <Icon name="clock" size={16} />
+                  {l.hours}
+                </li>
+                <li className="body-sm text-primary">
+                  <Icon name="location" size={16} />
+                  {l.cabin}
+                </li>
               </ul>
               {booked[l.id] && (
                 <div className={s.booked}>
@@ -115,7 +124,9 @@ export function StudentFaculty() {
                 <Button size="sm" icon="calendar" width={148} onClick={() => openBook(l.id)}>
                   {booked[l.id] ? 'Change slot' : 'Book a slot'}
                 </Button>
-                <Button size="sm" variant="ai" onClick={() => openPrep(l.id)}>Prepare questions</Button>
+                <Button size="sm" variant="ai" onClick={() => openPrep(l.id)}>
+                  Prepare questions
+                </Button>
               </div>
             </div>
           </Card>
@@ -134,12 +145,13 @@ export function StudentFaculty() {
             closeBook();
             setToast({
               message: `Booked ${slot} with ${booking.short}`,
-              undo: () => setBooked((b) => {
-                const n = { ...b };
-                if (prev) n[id] = prev;
-                else delete n[id];
-                return n;
-              }),
+              undo: () =>
+                setBooked((b) => {
+                  const n = { ...b };
+                  if (prev) n[id] = prev;
+                  else delete n[id];
+                  return n;
+                }),
             });
           }}
         />
@@ -231,7 +243,7 @@ function BookPanel({ l, onClose, onBook }: { l: Lecturer; onClose: () => void; o
   const [qs, setQs] = useState(l.questions.map((q, i) => `${i + 1}. ${q}`).join('\n'));
   useEffect(() => setSlot(l.slots[0].label), [l]);
   return (
-    <SidePanel
+    <InlinePanel
       open
       onClose={onClose}
       width={480}
@@ -247,7 +259,9 @@ function BookPanel({ l, onClose, onBook }: { l: Lecturer; onClose: () => void; o
       footer={
         <div className={s.foot}>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" icon="check" onClick={() => onBook(slot)}>Book slot</Button>
+          <Button variant="primary" icon="check" onClick={() => onBook(slot)}>
+            Book slot
+          </Button>
         </div>
       }
     >
@@ -274,6 +288,6 @@ function BookPanel({ l, onClose, onBook }: { l: Lecturer; onClose: () => void; o
         </div>
         <p className="body-xs text-tertiary">{l.short} sees only the questions you keep. Your chat with KAI stays private.</p>
       </div>
-    </SidePanel>
+    </InlinePanel>
   );
 }

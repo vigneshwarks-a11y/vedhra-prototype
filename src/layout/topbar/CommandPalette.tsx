@@ -5,6 +5,8 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Kbd } from '@/components/primitives';
 import { allCommands, suggestedCommandIds, type CommandItem, type CommandKind } from '@/data/commands.sample';
 import { useKai } from '../KaiContext';
+import { isStudentPath } from '../studentNav';
+import { studentCommands, studentRecentSeed, studentSuggestedIds } from './studentCommands';
 import { launcherDefaultFor } from '../launcherPrompts';
 import s from './topbar.module.css';
 
@@ -19,7 +21,9 @@ const LIMIT: Record<CommandKind, number> = { page: 4, student: 5, course: 4, act
 const SECTION_LABEL: Record<CommandKind, string> = { page: 'Pages', student: 'Students', course: 'Courses', action: 'Actions' };
 const ORDER: CommandKind[] = ['page', 'student', 'course', 'action'];
 
-const byId = new Map(allCommands.map((c) => [c.id, c]));
+/** The palette's sources for this portal: students search their own pages, courses and actions, never faculty data. */
+const facultySet = { all: allCommands, byId: new Map(allCommands.map((c) => [c.id, c])), suggested: suggestedCommandIds, recentSeed: [] as string[] };
+const studentSet = { all: studentCommands, byId: new Map(studentCommands.map((c) => [c.id, c])), suggested: studentSuggestedIds, recentSeed: studentRecentSeed };
 const itemOption = (item: CommandItem): Option => ({ key: item.id, type: 'item', item, icon: item.icon, title: item.title, meta: item.meta });
 
 /** Every meaningful word must prefix-match a word of the item (or appear in it, for 3+ letters). */
@@ -34,12 +38,12 @@ function score(item: CommandItem, tokens: string[], q: string) {
   return 1;
 }
 
-function search(query: string): CommandItem[] {
+function search(query: string, all: CommandItem[]): CommandItem[] {
   const q = query.trim().toLowerCase();
   const tokens = q.split(/\s+/).filter((t) => t && !STOPWORDS.has(t));
   if (!tokens.length) return [];
   return (
-    allCommands
+    all
       .map((item, i) => ({ item, i, sc: score(item, tokens, q) }))
       .filter((r) => r.sc > 0)
       // Actions keep their listed order (most relevant first, as in Figma F01c); the rest rank by match
@@ -63,14 +67,17 @@ export function CommandPalette({ onClose, recents, onOpened }: { onClose: () => 
   const bodyRef = useRef<HTMLDivElement>(null);
   const trimmed = query.trim();
 
+  const set = isStudentPath(pathname) ? studentSet : facultySet;
   const sections = useMemo<Section[]>(() => {
+    const { all, byId } = set;
     if (!trimmed) {
+      const known = recents.filter((id) => byId.has(id));
       const prompts = (launcher ?? launcherDefaultFor(pathname)).suggestions;
       return [
         {
           id: 'recent',
           label: 'Recent',
-          options: recents
+          options: (known.length ? known : set.recentSeed)
             .map((id) => byId.get(id))
             .filter((c): c is CommandItem => !!c)
             .map(itemOption),
@@ -78,7 +85,7 @@ export function CommandPalette({ onClose, recents, onOpened }: { onClose: () => 
         {
           id: 'suggested',
           label: 'Suggested actions',
-          options: suggestedCommandIds
+          options: set.suggested
             .map((id) => byId.get(id)!)
             .filter(Boolean)
             .map(itemOption),
@@ -90,7 +97,7 @@ export function CommandPalette({ onClose, recents, onOpened }: { onClose: () => 
         },
       ].filter((sec) => sec.options.length);
     }
-    const results = search(trimmed);
+    const results = search(trimmed, all);
     // "message aarav" still names Aarav: look for a student or course named by any word
     const words = trimmed
       .toLowerCase()
@@ -103,8 +110,8 @@ export function CommandPalette({ onClose, recents, onOpened }: { onClose: () => 
           .split(/\s+/)
           .some((w) => w.startsWith(t)),
       );
-    const student = results.find((r) => r.kind === 'student') ?? allCommands.find((c) => c.kind === 'student' && named(c));
-    const course = results.find((r) => r.kind === 'course') ?? allCommands.find((c) => c.kind === 'course' && named(c));
+    const student = results.find((r) => r.kind === 'student') ?? all.find((c) => c.kind === 'student' && named(c));
+    const course = results.find((r) => r.kind === 'course') ?? all.find((c) => c.kind === 'course' && named(c));
     const askMeta = student ? `Attendance, submissions and notes about ${student.title}` : course ? `Sessions, material and students in ${course.title}` : 'Answers from your courses, attendance and timetable';
     const out: Section[] = [{ id: 'ask', label: 'Ask KAI', options: [{ key: 'ask-free', type: 'ask', text: trimmed, icon: 'sparkles', title: `Ask KAI: “${trimmed}”`, meta: askMeta }] }];
     for (const kind of ORDER) {
@@ -115,7 +122,7 @@ export function CommandPalette({ onClose, recents, onOpened }: { onClose: () => 
       if (opts.length) out.push({ id: kind, label: SECTION_LABEL[kind], options: opts });
     }
     return out;
-  }, [trimmed, recents, launcher, pathname]);
+  }, [trimmed, recents, launcher, pathname, set]);
 
   const flat = useMemo(() => sections.flatMap((sec) => sec.options), [sections]);
   const noMatches = !!trimmed && flat.length === 1;
@@ -196,7 +203,7 @@ export function CommandPalette({ onClose, recents, onOpened }: { onClose: () => 
             aria-autocomplete="list"
             aria-activedescendant={flat.length ? optionId(active) : undefined}
             aria-label="Search pages, students, courses and actions, or ask KAI"
-            placeholder="Search or ask KAI. Try “message Aarav” or “mark attendance”"
+            placeholder={set === studentSet ? 'Search or ask KAI. Try “pay fees” or “gate pass”' : 'Search or ask KAI. Try “message Aarav” or “mark attendance”'}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}

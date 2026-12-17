@@ -114,7 +114,12 @@ export function KaiTaskOpening({
           </span>
           <div className={o.kaiBody}>
             <p className="body-md text-primary">
-              I looked at {t.sources}. {summary && <>Right now: <b>{summary}</b>.</>}
+              I looked at {t.sources}.{' '}
+              {summary && (
+                <>
+                  Right now: <b>{summary}</b>.
+                </>
+              )}
             </p>
             <p className="body-md text-primary">
               <b>{ins.title}</b>
@@ -160,7 +165,7 @@ export function KaiTaskOpening({
 
   return (
     <div className={h.page}>
-      {(
+      {
         <header className={h.greet}>
           <h1 className="heading-lg text-primary">
             {greetingFor()}, {firstName}.
@@ -168,7 +173,7 @@ export function KaiTaskOpening({
           <p className="body-md text-secondary">{greetingTask(t)}</p>
           {summary && <p className="body-sm text-tertiary">{summary}</p>}
         </header>
-      )}
+      }
 
       <div className={h.ask}>
         <Composer placeholder="Ask anything" label="Ask KAI" onSend={onSend} disabled={disabled} />

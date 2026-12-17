@@ -13,8 +13,8 @@ import { useGoals } from './useGoals';
 import { uid } from '@/screens/student/learn/store';
 import s from './goals.module.css';
 
-export const NEW_GOAL = '/student/progress/goals/new';
-export const goalPath = (id: string) => `/student/progress/goals/${id}`;
+export const NEW_GOAL = '/student/goals/new';
+export const goalPath = (id: string) => `/student/goals/${id}`;
 
 /** Adds one focus action to My Study Plan (its goal’s plan), in KAI’s suggested slot. */
 export function addFocusToPlan(p: FocusPick, tasks: PlanTask[]) {
@@ -206,7 +206,7 @@ function GoalsTable({ rows }: { rows: Row[] }) {
   );
 }
 
-/** My progress › Goals: the hub. Empty state, or This week · goal cards · Where I stand. */
+/** Plan & Goals › Grade goals: the hub. Empty state, or This week · goal cards · Where I stand. */
 export function GoalsHub({ onToast }: { onToast: (m: string, undo?: () => void) => void }) {
   const { myGoals, activePlans, tasks, ctx } = useGoals();
   const navigate = useNavigate();
@@ -358,7 +358,7 @@ export function OverviewGoals() {
           Your goals
         </h2>
         {(myGoals.length > 0 || activePlans.length > 0) && (
-          <Button size="sm" to="/student/progress?tab=goals">
+          <Button size="sm" to="/student/goals">
             View all goals
           </Button>
         )}
@@ -430,7 +430,7 @@ export function HomeGoals() {
           <Icon name="target" size={14} /> My goals
         </h2>
         {top.length > 0 && (
-          <Link className="label-sm text-link" to="/student/progress?tab=goals">
+          <Link className="label-sm text-link" to="/student/goals">
             View all
           </Link>
         )}

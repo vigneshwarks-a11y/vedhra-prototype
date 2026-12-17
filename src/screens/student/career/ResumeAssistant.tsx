@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Card, CardHeader, KaiNote } from '@/components/composites';
-import { Dialog, KaiPromptBar, PageHeader, TextArea, Toast } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
+import { KaiPromptBar, PageHeader, TextArea, Toast } from '@/components/controls';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { impactSuggestion, otherSuggestions, resumeSections, resumes } from '@/data/student/career.sample';
@@ -38,7 +39,13 @@ export function ResumeAssistant({ resumeId }: { resumeId: string }) {
     setBullet(text);
     setImpact('used');
     setDirty(true);
-    setToast({ msg: 'Suggestion added to your draft', undo: () => { setBullet(prev); setImpact('open'); } });
+    setToast({
+      msg: 'Suggestion added to your draft',
+      undo: () => {
+        setBullet(prev);
+        setImpact('open');
+      },
+    });
   };
   const applyOther = (id: 'lead' | 'verbs') => {
     setApplied((a) => ({ ...a, [id]: true }));
@@ -52,7 +59,7 @@ export function ResumeAssistant({ resumeId }: { resumeId: string }) {
     if (id === 'razorpay' && applied.verbs) return 'Shipped and improved features on the merchant dashboard (May to Jul 2026).';
     return b;
   };
-  const open = (impact === "open" || impact === "editing" ? 1 : 0) + otherSuggestions.filter((o) => !applied[o.id]).length;
+  const open = (impact === 'open' || impact === 'editing' ? 1 : 0) + otherSuggestions.filter((o) => !applied[o.id]).length;
 
   const paper = (
     <>
@@ -98,11 +105,7 @@ export function ResumeAssistant({ resumeId }: { resumeId: string }) {
           </>
         }
       />
-      <KaiPromptBar
-        topic="your résumé"
-        onAsk={ask}
-        prompts={['What will a recruiter notice first?', 'Is anything missing for backend roles?', { label: 'Tailor it for backend roles', kind: 'draft' }]}
-      />
+      <KaiPromptBar topic="your résumé" onAsk={ask} prompts={['What will a recruiter notice first?', 'Is anything missing for backend roles?', { label: 'Tailor it for backend roles', kind: 'draft' }]} />
       <div className={`${s.columns} ${s.columnsResume}`}>
         <Card className={`${s.paper} ${s.paperWithTools}`} aria-label="Résumé draft">
           <div className={s.paperTools}>
@@ -151,7 +154,13 @@ export function ResumeAssistant({ resumeId }: { resumeId: string }) {
                       <Button size="sm" icon="edit" onClick={() => setImpact('editing')}>
                         Edit
                       </Button>
-                      <Button size="sm" onClick={() => { setImpact('skipped'); setToast({ msg: 'Suggestion skipped', undo: () => setImpact('open') }); }}>
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setImpact('skipped');
+                          setToast({ msg: 'Suggestion skipped', undo: () => setImpact('open') });
+                        }}
+                      >
                         Skip
                       </Button>
                     </>
@@ -193,13 +202,30 @@ export function ResumeAssistant({ resumeId }: { resumeId: string }) {
           </Card>
         </div>
       </div>
-      <Dialog open={preview} onClose={() => setPreview(false)} title={`Preview · ${resume.title}`} width={640} footer={<Button onClick={() => setPreview(false)}>Close</Button>}>
+      <InlinePanel open={preview} onClose={() => setPreview(false)} title={`Preview · ${resume.title}`} width={640} footer={<Button onClick={() => setPreview(false)}>Close</Button>}>
         <div className={s.resSection} style={{ gap: 'var(--space-12)' }}>
           {paper}
         </div>
-      </Dialog>
+      </InlinePanel>
       <ResumeTailor open={!!tailorFor} resumeId={resume.id} jobId={tailorFor && tailorFor !== 'any' ? tailorFor : undefined} onClose={() => setTailorFor(null)} onSaved={(msg) => setToast({ msg })} />
-      {toast && <Toast tone="success" message={toast.msg} action={toast.undo ? { label: 'Undo', onClick: () => { toast.undo?.(); setToast(null); } } : undefined} onClose={closeToast} />}
+      {toast && (
+        <Toast
+          tone="success"
+          message={toast.msg}
+          action={
+            toast.undo
+              ? {
+                  label: 'Undo',
+                  onClick: () => {
+                    toast.undo?.();
+                    setToast(null);
+                  },
+                }
+              : undefined
+          }
+          onClose={closeToast}
+        />
+      )}
     </div>
   );
 }

@@ -3,21 +3,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
 import { TextArea } from '@/components/controls';
-import {
-  AgentLoader,
-  AgentNote,
-  AgentResult,
-  AgentSuccess,
-  AgentThread,
-  AgentWorkspace,
-  AnswerChips,
-  KaiBullets,
-  KaiMsg,
-  KaiThinking,
-  MeMsg,
-  useKaiPace,
-  type AgentOption,
-} from '@/components/kai/AgentWorkspace';
+import { AgentLoader, AgentNote, AgentResult, AgentSuccess, AgentThread, AgentWorkspace, AnswerChips, KaiBullets, KaiMsg, KaiThinking, MeMsg, useKaiPace, type AgentOption } from '@/components/kai/AgentWorkspace';
 import { useKai } from '@/layout/KaiContext';
 import { tailor, tailorJobs as baseJobs, tailorResumes, type TailorJob, type TailorResult } from '@/data/student/resumeTailor.sample';
 import s from './resumeTailor.module.css';
@@ -40,6 +26,7 @@ export function ResumeTailor({
   jobId,
   extraJob,
   resumeId = 'swe',
+  variant = 'overlay',
   onSaved,
 }: {
   open: boolean;
@@ -49,6 +36,8 @@ export function ResumeTailor({
   /** A role from another page (e.g. a placement drive), listed first and pre-selected when jobId is its id */
   extraJob?: TailorJob;
   resumeId?: string;
+  /** 'page' renders in the page flow instead of a full-screen overlay */
+  variant?: 'overlay' | 'page';
   onSaved: (msg: string) => void;
 }) {
   const { ask } = useKai();
@@ -81,9 +70,9 @@ export function ResumeTailor({
   }, [open]);
 
   const pickedJob = job && job !== PASTE ? tailorJobs.find((j) => j.id === job) : undefined;
-  const desc = job === PASTE ? pasted : pickedJob?.description ?? '';
-  const companyName = job === PASTE ? company.trim() || 'this company' : pickedJob?.company ?? '';
-  const roleName = job === PASTE ? 'the role' : pickedJob?.role ?? '';
+  const desc = job === PASTE ? pasted : (pickedJob?.description ?? '');
+  const companyName = job === PASTE ? company.trim() || 'this company' : (pickedJob?.company ?? '');
+  const roleName = job === PASTE ? 'the role' : (pickedJob?.role ?? '');
   const resumeTitle = tailorResumes.find((r) => r.id === resume)?.title ?? 'Software Engineer';
   const result: TailorResult | null = useMemo(() => (job && resume && desc ? tailor(desc, companyName, roleName, resume) : null), [job, resume, desc, companyName, roleName]);
   const accepted = result && chosen ? result.suggestions.filter((x) => chosen.includes(x.id)) : [];
@@ -175,6 +164,7 @@ export function ResumeTailor({
   return (
     <AgentWorkspace
       open={open}
+      variant={variant}
       title="Tailor your résumé to a job"
       context="Career Prep · uses the job description and your verified record"
       onExit={onClose}
