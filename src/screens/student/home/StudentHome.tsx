@@ -8,6 +8,8 @@ import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { heroTiles, homeKpis } from '@/data/student/home.sample';
 import { BriefHero, HeroAside, HeroTile } from '@/components/kai/BriefHero';
 import { StudentHomeDash } from './StudentHomeDash';
+import { StudentFirstRun } from './StudentFirstRun';
+import { usePortal } from '@/layout/PortalContext';
 import { HomeSwitch, KaiHome } from '@/screens/shared/kaiHome/KaiHome';
 import { studentHome } from '@/screens/shared/kaiHome/kaiHomeData';
 import s from './StudentHome.module.css';
@@ -118,5 +120,8 @@ function StudentOverview() {
 
 /** S01 Student Home: KAI home by default, with the existing dashboard as Overview. */
 export function StudentHome() {
+  const { account } = usePortal();
+  // First login: courses exist but nothing else yet, so Home is the setup steps (Rubina, 17 Dec: stages)
+  if (account === 'new') return <StudentFirstRun />;
   return <HomeSwitch kai={<KaiHome model={studentHome()} />} overview={<StudentOverview />} />;
 }

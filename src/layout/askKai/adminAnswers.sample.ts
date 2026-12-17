@@ -72,7 +72,7 @@ export function adminReplyFor(question: string): KaiReply {
           : id === 'super'
             ? 'Teaching-learning data for NIRF is missing for 3 programmes in the group.'
             : 'Teaching-learning data for NIRF is missing for 2 programmes.',
-      sources: ['Rankings and accreditation'],
+      sources: ['Ranking and accreditation'],
       actions: [{ kind: 'link', label: 'Open NIRF', to: '/admin/rankings?tab=nirf' }],
       followUps: ['What is overdue in fees?', 'Where are the timetable clashes?'],
     };

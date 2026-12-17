@@ -133,7 +133,6 @@ const PlacementProof = page(() => import('@/screens/student/placements/ProofWiza
 const MockInterview = page(() => import('@/screens/student/placements/MockInterview'), 'MockInterview');
 const InterviewRoom = page(() => import('@/screens/student/placements/InterviewRoom'), 'InterviewRoom');
 const HostelGatePass = page(() => import('@/screens/student/hostel/HostelGatePass'), 'HostelGatePass');
-const HostelRequests = page(() => import('@/screens/student/hostel/HostelRequests'), 'HostelRequests');
 const PaperMaker = page(() => import('@/screens/faculty/exams/PaperMaker'), 'PaperMaker');
 const PlacementsOverview = page(() => import('@/screens/faculty/placements/PlacementsOverview'), 'PlacementsOverview');
 const MyMentees = page(() => import('@/screens/faculty/placements/MyMentees'), 'MyMentees');
@@ -152,7 +151,7 @@ const FacilityBooking = page(() => import('@/screens/student/facilities/Facility
 const FeePayment = page(() => import('@/screens/student/fees/FeePayment'), 'FeePayment');
 const FeedbackSurveys = page(() => import('@/screens/student/feedback/FeedbackSurveys'), 'FeedbackSurveys');
 const StudentRaisePage = page(() => import('@/screens/shared/raise/RaisePages'), 'StudentRaisePage');
-const FacultyRaisePage = page(() => import('@/screens/shared/raise/RaisePages'), 'FacultyRaisePage');
+const FacultyRaiseChatPage = page(() => import('@/screens/shared/raise/RaisePages'), 'FacultyRaiseChatPage');
 const StudentSupport = page(() => import('@/screens/student/support/StudentSupport'), 'StudentSupport');
 const RequestCenter = page(() => import('@/screens/admin/serviceDesk/RequestCenter'), 'RequestCenter');
 const ReplyQuality = page(() => import('@/screens/admin/serviceDesk/ReplyQuality'), 'ReplyQuality');
@@ -162,6 +161,7 @@ const TuneBrief = page(() => import('@/screens/admin/brief/TuneBrief'), 'TuneBri
 const AcademicIntel = page(() => import('@/screens/admin/intel/IntelCentre'), 'AcademicIntel');
 const ExamIntel = page(() => import('@/screens/admin/intel/IntelCentre'), 'ExamIntel');
 const FeeIntel = page(() => import('@/screens/admin/intel/IntelCentre'), 'FeeIntel');
+const BudgetIntel = page(() => import('@/screens/admin/intel/BudgetIntel'), 'BudgetIntel');
 const Rankings = page(() => import('@/screens/admin/rankings/Rankings'), 'Rankings');
 const Approvals = page(() => import('@/screens/admin/approvals/Approvals'), 'Approvals');
 const AuditLog = page(() => import('@/screens/admin/audit/AuditLog'), 'AuditLog');
@@ -190,9 +190,6 @@ const ExamCycles = page(() => import('@/screens/admin/examScheduler/ExamCycles')
 const DraftBuilder = page(() => import('@/screens/admin/examScheduler/DraftBuilder'), 'DraftBuilder');
 const ExamRecord = page(() => import('@/screens/admin/examScheduler/ExamRecord'), 'ExamRecord');
 const PublishDraft = page(() => import('@/screens/admin/examScheduler/PublishDraft'), 'PublishDraft');
-const SchedulingRules = page(() => import('@/screens/admin/examScheduler/ComingNext'), 'SchedulingRules');
-const SlotTemplates = page(() => import('@/screens/admin/examScheduler/ComingNext'), 'SlotTemplates');
-const SchedulingReports = page(() => import('@/screens/admin/examScheduler/ComingNext'), 'SchedulingReports');
 const StudentAskKai = page(() => import('@/screens/student/ask/StudentAskKai'), 'StudentAskKai');
 const FacultyProfile = page(() => import('@/screens/shared/profile/MyProfile'), 'FacultyProfile');
 const StudentProfile = page(() => import('@/screens/shared/profile/MyProfile'), 'StudentProfile');
@@ -290,8 +287,9 @@ const router = createHashRouter([
       { path: 'events/:eventId', element: <EventDetail /> },
       // F12 Service & Support: request history, request detail, Raise a request panel
       { path: 'notifications', element: <NotificationsFaculty /> },
+      // Help & requests: your requests first; Raise a request opens its own KAI chat screen (with Talk to office support)
       { path: 'support', element: <Support /> },
-      { path: 'support/new', element: <FacultyRaisePage /> },
+      { path: 'support/new', element: <FacultyRaiseChatPage /> },
       { path: 'support/:requestId', element: <Support /> },
       { path: 'question-paper-maker', element: <PaperMaker /> },
       // Placements module (mentor view)
@@ -364,7 +362,8 @@ const router = createHashRouter([
       { path: 'student/documents', element: <Documents /> },
       { path: 'student/hostel/notices', element: <HostelNotices /> },
       { path: 'student/hostel/gate', element: <HostelGatePass /> },
-      { path: 'student/hostel/requests', element: <HostelRequests /> },
+      // Hostel requests are raised and tracked in Help with every other request
+      { path: 'student/hostel/requests', element: <Navigate to="/student/support" replace /> },
       { path: 'student/resources', element: <Resources /> },
       { path: 'student/career-events', element: <CareerEvents /> },
       { path: 'student/career-mentorship', element: <CareerMentorship /> },
@@ -379,6 +378,7 @@ const router = createHashRouter([
       { path: 'admin/intel/academic', element: HOD_PORTAL_VISIBLE ? <AcademicIntel /> : <Navigate to="/" replace /> },
       { path: 'admin/intel/exams', element: HOD_PORTAL_VISIBLE ? <ExamIntel /> : <Navigate to="/" replace /> },
       { path: 'admin/intel/fees', element: HOD_PORTAL_VISIBLE ? <FeeIntel /> : <Navigate to="/" replace /> },
+      { path: 'admin/intel/budget', element: HOD_PORTAL_VISIBLE ? <BudgetIntel /> : <Navigate to="/" replace /> },
       { path: 'admin/rankings', element: HOD_PORTAL_VISIBLE ? <Rankings /> : <Navigate to="/" replace /> },
       { path: 'admin/approvals', element: HOD_PORTAL_VISIBLE ? <Approvals /> : <Navigate to="/" replace /> },
       { path: 'admin/approvals/:approvalId', element: HOD_PORTAL_VISIBLE ? <Approvals /> : <Navigate to="/" replace /> },
@@ -408,9 +408,9 @@ const router = createHashRouter([
       { path: 'admin/exams/cycles/:cycleId/draft', element: HOD_PORTAL_VISIBLE ? <DraftBuilder /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/cycles/:cycleId/exams/:examId', element: HOD_PORTAL_VISIBLE ? <ExamRecord /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/cycles/:cycleId/publish', element: HOD_PORTAL_VISIBLE ? <PublishDraft /> : <Navigate to="/" replace /> },
-      { path: 'admin/exams/rules', element: HOD_PORTAL_VISIBLE ? <SchedulingRules /> : <Navigate to="/" replace /> },
-      { path: 'admin/exams/templates', element: HOD_PORTAL_VISIBLE ? <SlotTemplates /> : <Navigate to="/" replace /> },
-      { path: 'admin/exams/reports', element: HOD_PORTAL_VISIBLE ? <SchedulingReports /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/rules', element: <Navigate to="/admin/exams/cycles" replace /> },
+      { path: 'admin/exams/templates', element: <Navigate to="/admin/exams/cycles" replace /> },
+      { path: 'admin/exams/reports', element: <Navigate to="/admin/exams/cycles" replace /> },
       { path: 'admin/requests', element: HOD_PORTAL_VISIBLE ? <RequestCenter /> : <Navigate to="/" replace /> },
       { path: 'admin/requests/:requestId', element: HOD_PORTAL_VISIBLE ? <RequestCenter /> : <Navigate to="/" replace /> },
       { path: 'admin/quality', element: HOD_PORTAL_VISIBLE ? <ReplyQuality /> : <Navigate to="/" replace /> },

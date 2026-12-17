@@ -24,6 +24,8 @@ export type GetHelpConfig = {
   today: string;
   store: Store;
   nowTime: () => string;
+  /** Field values the portal already knows about the person (e.g. hostel room): forms start filled, not empty. */
+  known?: Record<string, string>;
 };
 
 const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
@@ -39,8 +41,8 @@ const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
  * Free text: KAI names the best-matching service and opens it with the form already filled in.
  */
 export function GetHelpPage({ cfg }: { cfg: GetHelpConfig }) {
-  usePageBreadcrumb('Support / Get help');
   const faculty = cfg.base === '/support';
+  usePageBreadcrumb(faculty ? 'Support / Get help' : 'Help / Raise a request');
   // Page prompts for Ask KAI (four, though the launcher type declares a pair)
   const launcher = useMemo(() => ({ context: 'About Get help', suggestions: faculty ? FACULTY_PROMPTS : STUDENT_PROMPTS }) as unknown as LauncherConfig, [faculty]);
   useKaiLauncher(launcher);
@@ -79,7 +81,8 @@ export function GetHelpPage({ cfg }: { cfg: GetHelpConfig }) {
   );
 
   const openService = (x: Service, text?: string) => {
-    setValues(text ? prefill(text, x) : {});
+    const knownHere = Object.fromEntries(x.fields.filter((f) => cfg.known?.[f.key]).map((f) => [f.key, cfg.known![f.key]]));
+    setValues({ ...knownHere, ...(text ? prefill(text, x) : {}) });
     setFromKai(!!text);
     setErrors({});
     setFiles([]);
@@ -178,7 +181,7 @@ export function GetHelpPage({ cfg }: { cfg: GetHelpConfig }) {
 
   return (
     <div className={s.page}>
-      <PageHeader title="Get help" icon={false} kaiLine={false} actions={<Button to={cfg.base} icon="task">{`My requests${open.length ? ` · ${open.length}` : ''}`}</Button>} />
+      <PageHeader title={faculty ? 'Get help' : 'Raise a request'} icon={false} kaiLine={false} actions={<Button to={cfg.base} icon="task">{`${faculty ? 'My requests' : 'All requests'}${open.length ? ` · ${open.length}` : ''}`}</Button>} />
 
       <div className={s.statusWrap}>
         <button type="button" className={s.statusPill} aria-expanded={statusOpen} onClick={() => setStatusOpen((o) => !o)}>
@@ -223,11 +226,18 @@ export function GetHelpPage({ cfg }: { cfg: GetHelpConfig }) {
                   </p>
                 </div>
               </div>
-              {fromKai && (
+              {fromKai ? (
                 <p className={s.kaiFilled}>
                   <Icon name="sparkles" size={14} />
                   Filled by KAI. Check before sending.
                 </p>
+              ) : (
+                svc.fields.some((f) => cfg.known?.[f.key]) && (
+                  <p className={s.kaiFilled}>
+                    <Icon name="sparkles" size={14} />
+                    Filled in from your record. Change anything that’s different.
+                  </p>
+                )
               )}
               {svc.id === issue.serviceId && (
                 <div className={s.known}>

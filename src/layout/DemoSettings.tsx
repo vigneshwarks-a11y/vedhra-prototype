@@ -88,6 +88,16 @@ export function DemoSettings() {
               ]}
             />
           )}
+          {!isAdminPath(pathname) && (
+            <SettingRow
+              name="account"
+              label={isStudentPath(pathname) ? 'Student account' : 'Faculty account'}
+              options={[
+                { value: 'existing', label: 'Existing' },
+                { value: 'new', label: 'New (first login)' },
+              ]}
+            />
+          )}
         </div>
       )}
     </span>

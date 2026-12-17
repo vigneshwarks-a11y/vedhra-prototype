@@ -7,8 +7,11 @@ import { SegmentedControl } from '@/components/controls';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { AdminForYou } from '@/screens/admin/brief/briefActions';
 import { useAdminRole } from '@/screens/admin/adminRole';
+import { prefsOf, useBrief } from '@/screens/admin/brief/briefStore';
+import { GOAL_SUGGESTIONS } from '@/data/admin/goals.sample';
 import { greetingFor, type HomeModel } from './kaiHomeData';
 import { WeeklyBrief } from './WeeklyBrief';
+import { openKaiTask } from '@/screens/shared/kaiTask/kaiTaskPopupBus';
 import { ConnectSources } from './ConnectSources';
 import s from './kaiHome.module.css';
 
@@ -108,20 +111,56 @@ export function BriefCard({
   );
 }
 
-function DailyBriefCard({ onOpen }: { onOpen?: () => void }) {
+/** Admin home: the business goals the brief follows, with progress, instead of a bare “brief is ready” line. */
+function GoalsCard({ onOpen }: { onOpen?: () => void }) {
+  const role = useAdminRole();
+  const st = useBrief();
+  const picked = prefsOf(st, role.id).goals ?? [];
+  const all = GOAL_SUGGESTIONS[role.id as keyof typeof GOAL_SUGGESTIONS] ?? [];
+  const goals = (picked.length ? all.filter((g) => picked.includes(g.id)) : all).slice(0, 4);
   return (
-    <BriefCard
-      title="Today’s brief is ready · 08:00"
-      line="Support, intelligence, decisions"
-      infoLabel="About the daily brief"
-      info="KAI writes it from the help desk, the intelligence pages and the recommendations. Nothing is sent to anyone."
-      onOpen={onOpen}
-    />
+    <section className={s.goals} aria-label="Your goals">
+      <div className={s.goalsHead}>
+        <span className={s.tile} data-tone="ai" aria-hidden="true">
+          <Icon name="target" size={20} />
+        </span>
+        <div className={s.briefTitle}>
+          <h2 className="heading-sm text-primary">{picked.length ? 'Your goals this year' : 'Goals KAI suggests for you'}</h2>
+          <p className="body-sm text-secondary">Your 08:00 brief ranks what moves these first.</p>
+        </div>
+        <Button variant="secondary" size="sm" icon="settings" to="/admin/settings/brief">
+          Tune your brief
+        </Button>
+        <Button variant="secondary" size="sm" icon={null} onClick={onOpen}>
+          Open full brief
+        </Button>
+      </div>
+      <ul className={s.goalRow}>
+        {goals.map((g) => (
+          <li key={g.id} className={s.goalItem}>
+            <span className="caption-overline text-tertiary">{g.area}</span>
+            <span className="label-md text-primary">{g.label}</span>
+            <span className={s.goalBar} aria-hidden="true">
+              <span style={{ width: `${g.pct}%` }} />
+            </span>
+            <span className="body-xs text-secondary">
+              <b className="text-primary tabular">{g.now}</b> · target {g.target}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 /** One “For you” card: tinted icon tile, title, one data line, full-width secondary button (a link, or a click handler). */
 export function HomeCard({ tone, icon, title, line, cta, to, onClick }: { tone: string; icon: IconName; title: string; line: string; cta: string; to?: string; onClick?: () => void }) {
+  // Faculty "… with KAI" cards (/kai/…) open the task as a pop-up over Home, not a separate KAI page
+  if (to?.startsWith('/kai/') && !onClick) {
+    const id = to.slice('/kai/'.length).split('?')[0];
+    onClick = () => openKaiTask(id);
+    to = undefined;
+  }
   return (
     <article className={s.card}>
       <span className={s.tile} data-tone={tone} aria-hidden="true">
@@ -190,7 +229,8 @@ export function KaiHome({ model, onOpenBrief }: { model: HomeModel; onOpenBrief?
         <Composer placeholder="Ask anything" label="Ask KAI" onSend={(q) => ask(q)} />
       </div>
 
-      {model.portal === 'admin' ? <DailyBriefCard onOpen={onOpenBrief} /> : <WeeklyBrief model={model} />}
+      {/* Student: the brief's day and delivery are set once in Tune my brief, so no weekly setup card here */}
+      {model.portal === 'admin' ? <GoalsCard onOpen={onOpenBrief} /> : model.portal === 'student' ? null : <WeeklyBrief model={model} />}
 
       {model.portal === 'faculty' && <ConnectSources portal={model.portal} />}
 

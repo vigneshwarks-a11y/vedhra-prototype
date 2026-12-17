@@ -11,6 +11,7 @@ import { eventPicks, PICK_LABEL } from '@/data/student/eventPicks.sample';
 import { campus as c, OppCard } from '../campus/parts';
 import { Link } from 'react-router-dom';
 import { setRsvps, useRsvps } from './rsvpStore';
+import { EventsClubsSwitch } from './EventsClubsSwitch';
 import s from './events.module.css';
 
 type Filter = (typeof eventFilters)[number];
@@ -44,13 +45,15 @@ export function StudentEvents() {
   return (
     <div className={c.page}>
       <PageHeader
-        title="Make plans worth remembering."
+        title="Events & Clubs"
+        subtitle="Make plans worth remembering."
         actions={<>
 <Button icon="plus" onClick={() => setHost(true)}>
             Host an event
           </Button>
 </>}
       />
+      <EventsClubsSwitch value="events" />
       <KaiPromptBar
         topic="events"
         onAsk={(q) => (/build with ai|sign me up/i.test(q) ? setTask(true) : ask(q))}

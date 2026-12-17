@@ -103,6 +103,8 @@ export type AgentWorkspaceProps = {
   open?: boolean;
   /** overlay = full screen over the content area (portal, focus trap, Esc). page = fills its parent inside a route. */
   variant?: 'overlay' | 'page';
+  /** Overlay only: a centred pop-up over the page (scrim, no side rail) instead of covering the whole content area. */
+  popup?: boolean;
   title: string;
   /** One line under the title: “who · context · from <sources>” */
   context?: ReactNode;
@@ -158,6 +160,7 @@ const isRailData = (r: unknown): r is AgentRailData => !!r && typeof r === 'obje
 export function AgentWorkspace({
   open = true,
   variant = 'overlay',
+  popup = false,
   title,
   context,
   badge,
@@ -258,12 +261,12 @@ export function AgentWorkspace({
 
   const railNode = rail === undefined || rail === null || rail === false ? null : isRailData(rail) ? <AgentRail {...rail} /> : (rail as ReactNode);
   const stepIdx = Math.max(0, Math.min(current, steps?.length ?? 0));
-  const hasRail = !!(steps?.length || railActions || railNode);
+  const hasRail = !popup && !!(steps?.length || railActions || railNode);
 
   const view = (
     <div
       ref={ref}
-      className={cx(s.ws, overlay ? s.overlay : s.page)}
+      className={cx(s.ws, overlay ? s.overlay : s.page, overlay && popup && s.popup)}
       role={overlay ? 'dialog' : 'region'}
       aria-modal={overlay ? 'true' : undefined}
       aria-labelledby={label ? undefined : titleId}
@@ -353,6 +356,13 @@ export function AgentWorkspace({
     </div>
   );
 
+  if (overlay && popup)
+    return createPortal(
+      <div className={s.popupScrim} onMouseDown={(e) => e.target === e.currentTarget && onExit?.()}>
+        {view}
+      </div>,
+      document.body,
+    );
   return overlay ? createPortal(view, document.body) : view;
 }
 

@@ -32,7 +32,7 @@ const num = (n: number) => n.toLocaleString('en-IN');
 export function DraftBuilder() {
   const { cycleId = '' } = useParams();
   const cycle = cycleById(cycleId);
-  usePageBreadcrumb(`Exam cycles / ${cycle?.name ?? 'Draft'}`);
+  usePageBreadcrumb(`Exam timetable / ${cycle?.name ?? 'Draft'}`);
   const st = useExamSchedule();
   const [qs, setQs] = useSearchParams();
   const loc = useLocation();
@@ -77,7 +77,7 @@ export function DraftBuilder() {
   if (cycle.id !== FULL_CYCLE || !p || p.state === 'none') {
     return (
       <div className={s.page}>
-        <BackLink to="/admin/exams/cycles">Exam cycles</BackLink>
+        <BackLink to="/admin/exams/cycles">Exam timetable</BackLink>
         {head}
         <div className={s.card}>
           {cycle.id !== FULL_CYCLE ? (
@@ -111,7 +111,7 @@ export function DraftBuilder() {
 
   return (
     <div className={s.page}>
-      <BackLink to="/admin/exams/cycles">Exam cycles</BackLink>
+      <BackLink to="/admin/exams/cycles">Exam timetable</BackLink>
       {head}
       <StatStrip
         label="Draft summary"

@@ -230,9 +230,6 @@ export function AdminForYou({ cards, role }: { cards: CardIn[]; role: AdminRole 
             Do all routine ones ({routine.length})
           </Button>
         )}
-        <Button variant="secondary" size="sm" icon="settings" to="/admin/settings/brief" className={h.tuneBtn}>
-          Tune my brief
-        </Button>
       </div>
       {openRoutine && <RoutinePanel items={routine} role={role} ba={ba} onClose={() => ba.setOpen(null)} />}
       <div className={h.grid}>

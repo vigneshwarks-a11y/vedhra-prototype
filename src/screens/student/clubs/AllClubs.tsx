@@ -47,7 +47,7 @@ export function AllClubs() {
 
   return (
     <div className={c.page}>
-      <BackLink to="/student/clubs">Club Activity</BackLink>
+      <BackLink to="/student/clubs">Clubs</BackLink>
       <PageHeader title="All clubs" subtitle={`${ALL.length} clubs on campus`} />
 
       <div className={s.tools}>

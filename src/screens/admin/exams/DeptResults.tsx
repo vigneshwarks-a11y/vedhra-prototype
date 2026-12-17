@@ -32,6 +32,7 @@ import { PASS_RULE, SUPP_EXAM } from '@/data/admin/results.sample';
 import p from '../people/people.module.css';
 import t from '../term/term.module.css';
 import r from './results.module.css';
+import { SectionTabs } from '@/screens/admin/intel/IntelKit';
 
 type Tab = 'look' | 'all' | 'papers';
 const time = (at?: number) =>
@@ -107,6 +108,7 @@ export function DeptResults() {
 
   return (
     <div className={p.page}>
+      <SectionTabs section="exams" />
       <PageHeader
         title="Results"
         subtitle={`The ${SUPP_EXAM.name} for Psychology: check, add grace marks, sign for the exam cell, then send credits to ABC.`}

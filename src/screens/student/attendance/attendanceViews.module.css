@@ -36,3 +36,25 @@
 .impact { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); border-top: 1px solid var(--border-subtle); }
 .view { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); }
 .kv { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-8); align-items: baseline; }
+
+/* Calendar tab: Month / Week */
+.calWrap { display: flex; flex-direction: column; gap: var(--space-12); align-items: stretch; }
+.calWrap > :first-child { align-self: flex-start; }
+.monthLayout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-12); align-items: start; }
+@media (max-width: 1199px) { .monthLayout { grid-template-columns: minmax(0, 1fr); } }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: var(--space-12) var(--space-16) var(--space-16); }
+.dow { text-align: center; padding: var(--space-4) 0; }
+.day, .dayEmpty { min-height: 76px; border-radius: var(--radius-md); }
+.day { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-8); border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; font: inherit; text-align: left; }
+.day:hover { border-color: var(--border-strong, var(--border-default)); background: var(--bg-subtle); }
+.dayEmpty { background: var(--neutral-25, var(--bg-subtle)); }
+.dayAbsent { background: var(--bg-danger); }
+.dayToday > span:first-child { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 999px; background: var(--brand-500); color: #fff; }
+.daySel { outline: 2px solid var(--brand-500); outline-offset: -1px; }
+.marks { display: flex; flex-wrap: wrap; gap: 3px; }
+.mark { width: 8px; height: 8px; border-radius: 2px; background: var(--neutral-300, #cbd5e1); }
+.mark[data-status='Present'] { background: var(--green-500, #16a34a); }
+.mark[data-status='Absent'] { background: var(--red-500, #dc2626); }
+.mark[data-status='Late'] { background: var(--amber-500, #d97706); }
+.mark[data-status='Duty leave'] { background: var(--brand-500); }
+.dayList { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--space-16) var(--space-16); }

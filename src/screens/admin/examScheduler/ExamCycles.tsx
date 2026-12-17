@@ -12,6 +12,7 @@ import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { LevelTile, PartBadge } from './shared';
 import tb from '@/components/table.module.css';
 import s from './examScheduler.module.css';
+import { SectionTabs } from '@/screens/admin/intel/IntelKit';
 
 type View = 'all' | 'drafts' | 'published';
 const PARTS: Level[] = ['PG', 'UG'];
@@ -21,7 +22,7 @@ const PARTS: Level[] = ['PG', 'UG'];
  * that is not scheduled, a draft, or published. Scheduling starts in the KAI chat; drafts open on their own page.
  */
 export function ExamCycles() {
-  usePageBreadcrumb('Exam cycles');
+  usePageBreadcrumb('Exam timetable');
   const st = useExamSchedule();
   const nav = useNavigate();
   const loc = useLocation();
@@ -56,12 +57,14 @@ export function ExamCycles() {
 
   return (
     <div className={s.page}>
+      <SectionTabs section="exams" />
       <PageHeader
-        title="Exam cycles"
+        title="Exam timetable"
+        subtitle="Pick an exam cycle and let KAI draft the timetable. You review the draft, then publish it to students and invigilators."
         kaiLine={false}
         actions={
           <Button variant="ai" to="/admin/kai/exam-schedule">
-            Create timetable with KAI
+            Create exam timetable with KAI
           </Button>
         }
       />

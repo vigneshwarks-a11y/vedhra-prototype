@@ -110,8 +110,6 @@ const studentCampus: NavGroup[] = [
     items: [
       { label: 'My hostel', to: '/student/hostel', icon: 'building' },
       { label: 'Gate pass', to: '/student/hostel/gate', icon: 'location' },
-      { label: 'Requests', to: '/student/hostel/requests', icon: 'task' },
-      { label: 'Fines and notices', to: '/student/hostel/notices', icon: 'bell' },
     ],
   },
   {
@@ -119,8 +117,7 @@ const studentCampus: NavGroup[] = [
     items: [
       { label: 'Mess', to: '/student/mess', icon: 'restaurant' },
       { label: 'Campus Services', to: '/student/services', icon: 'layers' },
-      { label: 'Events', to: '/student/events', icon: 'event' },
-      { label: 'Club Activity', to: '/student/clubs', icon: 'users' },
+      { label: 'Events & Clubs', to: '/student/events', icon: 'event' },
       { label: 'Sports', to: '/student/sports', icon: 'sports' },
       { label: 'Facility Booking', to: '/student/facilities', icon: 'location' },
     ],
@@ -157,29 +154,33 @@ export const studentModuleFor = (path: string) => studentModules.find((m) => m.o
  */
 const studentAll: NavGroup[] = [
   { items: [{ label: 'Home', to: '/student', icon: 'home' }] },
+  // Same grouping and terms as the Ken42 / GUS student portal: Academics, Plan & Goals, Exams, then the rest
   {
+    section: 'Academics',
     label: 'Academics',
     icon: 'book',
     items: [
-      { label: 'Courses', to: '/student/courses', icon: 'book' },
+      { label: 'Learn', to: '/student/courses', icon: 'book' },
       { label: 'Attendance', to: '/student/attendance', icon: 'attendance', count: 1 },
       { label: 'Time Table', to: '/student/timetable', icon: 'calendar' },
-      { label: 'Thesis Management', to: '/student/research', icon: 'thesis' },
       { label: 'Course Enrolment', to: '/student/enrolment', icon: 'task' },
+      { label: 'My Progress', to: '/student/progress', icon: 'trend-up' },
+      { label: 'Thesis Management', to: '/student/research', icon: 'thesis' },
+    ],
+  },
+  {
+    section: 'Academics',
+    label: 'Plan & Goals',
+    icon: 'target',
+    items: [
+      { label: 'Grade goals', to: '/student/progress/goals/new', icon: 'target' },
+      { label: 'Study planner', to: '/student/study-plan', icon: 'calendar' },
       { label: 'Electives', to: '/student/electives', icon: 'layers' },
     ],
   },
   {
-    label: 'Progress & Goals',
-    icon: 'trend-up',
-    items: [
-      { label: 'My Progress', to: '/student/progress', icon: 'trend-up' },
-      { label: 'Grade goals', to: '/student/progress/goals/new', icon: 'target' },
-      { label: 'Study planner', to: '/student/study-plan', icon: 'calendar' },
-    ],
-  },
-  {
-    label: 'Exams & Results',
+    section: 'Exams',
+    label: 'Exams',
     icon: 'exam',
     items: [
       { label: 'My exams', to: '/student/exams', icon: 'exam' },
@@ -190,7 +191,8 @@ const studentAll: NavGroup[] = [
     ],
   },
   {
-    label: 'Career',
+    section: 'Student life',
+    label: 'Placements',
     icon: 'briefcase',
     items: [
       { label: 'Career Prep', to: '/student/career', icon: 'target' },
@@ -202,19 +204,12 @@ const studentAll: NavGroup[] = [
       { label: 'Career Mentorship', to: '/student/career-mentorship', icon: 'users' },
     ],
   },
-  { label: 'Hostel', icon: 'building', items: studentCampus[0].items },
-  { label: 'Campus', icon: 'restaurant', items: studentCampus[1].items },
-  { label: 'Connect', icon: 'users', items: studentCampus[2].items },
-  { label: 'Fees', icon: 'wallet', items: studentFees[0].items },
-  {
-    label: 'Help',
-    icon: 'support',
-    items: [
-      { label: 'Get help', to: '/student/support/new', icon: 'support' },
-      { label: 'My requests', to: '/student/support', icon: 'task' },
-      { label: 'Documents', to: '/student/documents', icon: 'file' },
-    ],
-  },
+  { section: 'Student life', label: 'Hostel', icon: 'building', items: studentCampus[0].items },
+  { section: 'Student life', label: 'Campus Life', icon: 'restaurant', items: studentCampus[1].items },
+  { section: 'Student life', label: 'Connect', icon: 'users', items: studentCampus[2].items },
+  { section: 'Other', items: [{ label: 'Fee Payment', to: '/student/fees', icon: 'wallet', count: 1 }] },
+  // Help is one page: every request (hostel, mess, fees, academics) in one list, with Raise a request on it
+  { section: 'Other', items: [{ label: 'Service and Support', to: '/student/support', icon: 'support' }] },
 ];
 
 /** The student sidebar: everything in one place. */

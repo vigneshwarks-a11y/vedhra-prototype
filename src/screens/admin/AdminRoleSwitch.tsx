@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon';
 import { ADMIN_ROLES, setAdminRole, useAdminRole } from './adminRole';
 import s from './AdminRoleSwitch.module.css';
 
-/** "View as" (prototype): switch between super admin, admin and department head. Brief, data scope and rights follow. */
+/** "View as" (prototype): the three admin levels plus functional heads (VC, Finance, Exams). Brief, data scope, rights and landing page follow. */
 export function AdminRoleSwitch() {
   const role = useAdminRole();
   const [open, setOpen] = useState(false);
@@ -47,16 +47,16 @@ export function AdminRoleSwitch() {
         <div ref={menuRef} className={s.menu} role="menu" aria-label="View as" onKeyDown={onMenuKey}>
           {ADMIN_ROLES.map((r) => (
             <button
-              key={r.id}
+              key={r.key}
               type="button"
               role="menuitemradio"
-              tabIndex={r.id === role.id ? 0 : -1}
-              aria-checked={r.id === role.id}
+              tabIndex={r.key === role.key ? 0 : -1}
+              aria-checked={r.key === role.key}
               className={s.opt}
               onClick={() => {
-                setAdminRole(r.id);
+                setAdminRole(r.key);
                 setOpen(false);
-                navigate('/admin');
+                navigate(r.home ?? '/admin');
               }}
             >
               <span className={s.ava} aria-hidden="true">{r.initials}</span>
@@ -65,7 +65,7 @@ export function AdminRoleSwitch() {
                 <span className={s.sub}>{r.name}</span>
                 <span className={s.sub}>{r.scopeShort}</span>
               </span>
-              {r.id === role.id && <span className={s.tick}><Icon name="check" size={16} /></span>}
+              {r.key === role.key && <span className={s.tick}><Icon name="check" size={16} /></span>}
             </button>
           ))}
         </div>

@@ -4,7 +4,7 @@ import { EmptyState, InfoTip, Tabs, Toast } from '@/components/controls';
 import { ApprovalsHeader } from './ApprovalsChrome';
 import { Badge } from '@/components/primitives';
 import t from '@/components/table.module.css';
-import { useKai } from '@/layout/KaiContext';
+import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import s from '@/screens/shared/kenPages.module.css';
 
 import { SWAP_SEED as SEED, type Swap, type SwapState } from '@/data/approvals.sample';
@@ -18,7 +18,7 @@ type F = 'waiting' | 'sent' | 'done';
 
 /** Class swaps (Ken42 faculty Approvals): swaps colleagues asked for, swaps you asked for, and past decisions. */
 export function ClassSwaps() {
-  const { ask } = useKai();
+  const [kaiOpen, setKaiOpen] = useState(false);
   const [swaps, setSwaps] = useState<Swap[]>(SEED);
   const [f, setF] = useState<F>('waiting');
   const [toast, setToast] = useState<{ message: string; undo: Swap[] } | null>(null);
@@ -38,7 +38,7 @@ export function ClassSwaps() {
       <ApprovalsHeader
         view="swaps"
         actions={
-          <Button variant="ai" onClick={() => ask('Find a colleague who can swap my PSY-301 class on Fri 4 Dec')}>
+          <Button variant="ai" onClick={() => setKaiOpen(true)}>
             Find a swap with KAI
           </Button>
         }
@@ -105,6 +105,35 @@ export function ClassSwaps() {
           </table>
         </div>
       )}
+      {/* Find a swap with KAI: a pop-up over this page. KAI checks free colleagues, drafts the request, you confirm. */}
+      <KaiTaskPanel
+        open={kaiOpen}
+        onClose={() => setKaiOpen(false)}
+        context="Class swaps · uses the department timetable and colleagues' free slots"
+        command="Find a colleague who can swap my PSY-301 class on Fri 4 Dec"
+        steps={[
+          { text: 'Your class: PSY-301 · Fri 4 Dec, 11:00 · Room 204' },
+          { text: '4 colleagues who teach this cohort are free at 11:00 on Friday' },
+          { text: 'Dr. Arvind Rao owes you a swap (you took his PSY-210 on 24 Nov)' },
+          { text: 'Prof. Neha Kulkarni is travelling that week', warn: true },
+        ]}
+        resultTitle="Swap request to Dr. Arvind Rao"
+        rows={[
+          { label: 'You give', value: 'PSY-301 · Fri 4 Dec, 11:00' },
+          { label: 'You take', value: 'PSY-210 · Thu 3 Dec, 11:00' },
+          { label: 'Message', value: 'Could we swap my Friday 11:00 PSY-301 with your Thursday 11:00 PSY-210? I have external exam duty on Friday.' },
+        ]}
+        confirmLabel="Send swap request"
+        confirmIcon="send"
+        onConfirm={() => {
+          const before = swaps;
+          setSwaps((list) => [{ id: `sw${list.length + 1}`, who: 'Dr. Arvind Rao', theirs: 'PSY-210 · Thu 3 Dec, 11:00', yours: 'PSY-301 · Fri 4 Dec, 11:00', reason: 'Your request: external exam duty', state: 'sent' }, ...list]);
+          setKaiOpen(false);
+          setF('sent');
+          setToast({ message: 'Swap request sent to Dr. Arvind Rao', undo: before });
+        }}
+        footnote="KAI sends the request only after you confirm. Your HOD sees the swap once it's accepted."
+      />
       {toast && <Toast tone="success" message={toast.message} onClose={closeToast} action={{ label: 'Undo', onClick: () => (setSwaps(toast.undo), setToast(null)) }} />}
     </div>
   );

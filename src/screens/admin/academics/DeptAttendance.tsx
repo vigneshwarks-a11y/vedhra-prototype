@@ -22,6 +22,7 @@ import { useApprovals, yesLabel, type Approval } from '@/screens/admin/approvals
 import { UNMARKED, attendanceRows, band, creditable, pctText, type AttRow } from './attendanceRows';
 import p from '../people/people.module.css';
 import a from './academics.module.css';
+import { SectionTabs } from '@/screens/admin/intel/IntelKit';
 
 type Tab = 'short' | 'all';
 
@@ -82,6 +83,7 @@ export function DeptAttendance() {
 
   return (
     <div className={p.page}>
+      <SectionTabs section="academic" />
       <PageHeader
         title="Attendance"
         subtitle="Psychology students below 75% this term, and the OD, leave and condonation behind each. Corrections show in the teacher’s figures."

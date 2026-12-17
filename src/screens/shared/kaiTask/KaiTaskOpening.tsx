@@ -95,16 +95,38 @@ export function KaiTaskOpening({
 
   return (
     <div className={h.page}>
-      <header className={h.greet}>
-        <h1 className="heading-lg text-primary">
-          {greetingFor()}, {firstName}.
-        </h1>
-        <p className="body-md text-secondary">{greetingTask(t)}</p>
-        {summary && <p className="body-sm text-tertiary">{summary}</p>}
-      </header>
+      {t.portal === 'admin' ? (
+        /* Admin: the chat is about one job, so it opens with that job, not the home greeting */
+        <header className={o.taskHead}>
+          <span className={o.taskIcon}>
+            <Icon name="sparkles" size={20} />
+          </span>
+          <div className={o.taskText}>
+            <p className="caption-overline text-tertiary">{t.from.label} · with KAI</p>
+            <h1 className="heading-lg text-primary">{t.title}</h1>
+            {summary && (
+              <div className={o.taskTiles}>
+                {t.tiles.slice(0, 3).map((x) => (
+                  <span key={x.label} className={o.taskTile}>
+                    <b className="numeric-sm tabular">{x.value}</b> {lower(x.label)}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </header>
+      ) : (
+        <header className={h.greet}>
+          <h1 className="heading-lg text-primary">
+            {greetingFor()}, {firstName}.
+          </h1>
+          <p className="body-md text-secondary">{greetingTask(t)}</p>
+          {summary && <p className="body-sm text-tertiary">{summary}</p>}
+        </header>
+      )}
 
       <div className={h.ask}>
-        <Composer placeholder="Ask anything" label="Ask KAI" onSend={onSend} disabled={disabled} />
+        <Composer placeholder={t.portal === 'admin' ? `Ask KAI about ${t.from.label.toLowerCase()}, or tell it what to do` : 'Ask anything'} label="Ask KAI" onSend={onSend} disabled={disabled} />
       </div>
 
       <BriefCard
@@ -119,7 +141,7 @@ export function KaiTaskOpening({
 
       <section className={h.section} aria-label="For you here">
         <div className={h.sectionHead}>
-          <h2 className="heading-sm text-primary">For you here</h2>
+          <h2 className="heading-sm text-primary">{t.portal === 'admin' ? 'What KAI can do here' : 'For you here'}</h2>
           <InfoTip label="How these are ordered">Jobs KAI can do come first, with the ones it suggests at the top, then the questions it can answer. Taken from this page’s own records.</InfoTip>
         </div>
         <div className={h.grid}>

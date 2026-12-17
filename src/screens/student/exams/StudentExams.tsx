@@ -2,6 +2,7 @@ import { InfoTip } from '@/components/InfoTip';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/Button';
+import { QrCode } from '@/components/QrCode';
 import { Icon } from '@/components/Icon';
 import { Badge, Progress } from '@/components/primitives';
 import { Card, CardHeader, KaiInsight, KaiNote, StatStrip } from '@/components/composites';
@@ -425,6 +426,10 @@ function HallTicketTab({ onDownload }: { onDownload: () => void }) {
             </div>
           ))}
         </dl>
+        <figure className={s.ticketQr}>
+          <QrCode value={HALL_TICKET} size={112} label={`Hall ticket QR code ${HALL_TICKET}`} />
+          <figcaption className="body-xs text-tertiary">Show at the exam hall</figcaption>
+        </figure>
       </div>
       <table className={s.table}>
         <thead>

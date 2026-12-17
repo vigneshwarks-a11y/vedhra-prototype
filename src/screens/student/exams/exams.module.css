@@ -62,3 +62,4 @@ button.cell { cursor: pointer; font: inherit; }
 .ticketFacts { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12) var(--space-16); margin: 0; }
 .ticketFacts div { display: flex; flex-direction: column; gap: var(--space-2); }
 .ticketFacts dt, .ticketFacts dd { margin: 0; }
+.ticketQr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); flex: none; }

@@ -35,3 +35,9 @@
   flex: 1;
   min-width: 0;
 }
+/* admin task chat header: the job, not a greeting */
+.taskHead { display: flex; gap: var(--space-16); align-items: flex-start; padding: var(--space-20, 20px) var(--space-24); border: 1px solid var(--brand-200); border-radius: var(--radius-xl, 16px); background: linear-gradient(120deg, var(--bg-ai) 0%, var(--bg-surface, #fff) 75%); }
+.taskIcon { width: 44px; height: 44px; border-radius: var(--radius-lg); background: var(--brand-500); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.taskText { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.taskTiles { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-4); }
+.taskTile { display: inline-flex; align-items: baseline; gap: var(--space-4); padding: var(--space-4) var(--space-10, 10px); border-radius: var(--radius-full); background: var(--bg-surface, #fff); border: 1px solid var(--border-subtle); font: var(--type-body-sm); color: var(--text-secondary); }

@@ -918,3 +918,27 @@
 .wsPage, .overlay .wsPage { padding-inline: max(var(--layout-content-padding, 24px), calc((100% - 760px) / 2)); }
 .wsFeed { max-width: none; }
 .wsPage .back { margin-bottom: var(--space-4); }
+
+/* Pop-up variant (faculty “… with KAI” in-page tasks such as swaps): centred box over the page, page stays visible behind */
+.popupScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-24);
+  background: var(--scrim);
+}
+.overlay.popup {
+  position: relative;
+  inset: auto !important;
+  width: min(820px, 100%);
+  max-height: min(86dvh, 860px);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-xl, 0 24px 64px rgb(0 0 0 / 0.24));
+}
+.overlay.popup .wsPage { padding: var(--space-20) var(--space-24) 0; min-height: 0; }
+.overlay.popup .wsMain { min-height: 0; }
+.overlay.popup .wsFeed { max-width: none; }

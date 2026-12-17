@@ -256,3 +256,11 @@
 .mailList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .mailRow { display: flex; flex-direction: column; gap: 2px; padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); color: var(--text-primary); text-decoration: none; }
 .mailRow:hover { background: var(--bg-subtle); }
+/* admin home: business goals with progress */
+.goals { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-16) var(--space-20, 20px); border: 1px solid var(--brand-200); border-radius: var(--radius-xl, 16px); background: linear-gradient(135deg, var(--bg-ai) 0%, var(--bg-surface, #fff) 65%); }
+.goalsHead { display: flex; align-items: center; gap: var(--space-12); }
+.goalsHead > :nth-child(2) { flex: 1; min-width: 0; }
+.goalRow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-12); }
+.goalItem { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-12); border-radius: var(--radius-lg); background: var(--bg-surface, #fff); border: 1px solid var(--border-subtle); }
+.goalBar { display: block; height: 6px; border-radius: 999px; background: var(--bg-muted); overflow: hidden; }
+.goalBar > span { display: block; height: 100%; border-radius: inherit; background: var(--brand-500); }

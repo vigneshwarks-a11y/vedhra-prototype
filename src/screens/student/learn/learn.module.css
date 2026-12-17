@@ -199,10 +199,12 @@
 .threadRow svg { color: var(--status-warning); vertical-align: -1px; }
 .unreadDot { width: 8px; height: 8px; margin-top: 6px; flex-shrink: 0; border-radius: var(--radius-full); background: var(--status-info); }
 .conv { gap: var(--space-12); }
-.posts { display: flex; flex-direction: column; gap: var(--space-8); max-height: 520px; overflow-y: auto; }
-.post { display: flex; gap: var(--space-8); align-items: flex-start; padding: var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
-.postFac { background: var(--bg-info); border-color: var(--brand-100); }
-.postMe { border-color: var(--border-ai); }
+.posts { display: flex; flex-direction: column; gap: 0; max-height: 520px; overflow-y: auto; }
+.post { display: flex; gap: var(--space-12); align-items: flex-start; padding: var(--space-12) var(--space-4) var(--space-12) var(--space-12); border-left: 3px solid transparent; }
+.post + .post { border-top: 1px solid var(--border-subtle); }
+/* Faculty answers stand out with a brand rule, not a full fill */
+.postFac { border-left-color: var(--brand-500); background: linear-gradient(90deg, var(--bg-info) 0%, transparent 40%); }
+.postMe { border-left-color: var(--border-ai); }
 .sumCard { gap: var(--space-12); border-color: var(--border-ai); }
 .sumCard > p:first-child { display: inline-flex; align-items: center; gap: var(--space-6); }
 .sumItem { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-8) var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
@@ -362,3 +364,8 @@ p.deadline { align-self: flex-start; }
 
 /* Text-light: the reason sits behind an info icon beside the step title */
 .recTitleRow { display: inline-flex; align-items: center; gap: var(--space-4); }
+
+/* Forum list: filters on one row, status tags above the title */
+.forumPills { flex-wrap: nowrap !important; gap: var(--space-4) !important; overflow-x: auto; }
+.forumPills > button { height: 32px; padding: 0 var(--space-8) 0 var(--space-12); white-space: nowrap; }
+.forumTags { display: flex; gap: var(--space-4); margin-bottom: 2px; }

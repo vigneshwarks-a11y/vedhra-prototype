@@ -25,14 +25,15 @@ export function Card({ children, className, as: Tag = 'section', ...rest }: Card
 }
 
 /* ── Card Header (8:206) ── title left, text link right */
-type CardHeaderProps = { title: ReactNode; id?: string; link?: { label: string; to: string } };
+type CardHeaderProps = { title: ReactNode; id?: string; link?: { label: string; to: string }; action?: ReactNode };
 
-export function CardHeader({ title, id, link }: CardHeaderProps) {
+export function CardHeader({ title, id, link, action }: CardHeaderProps) {
   return (
     <div className={s.cardHeader}>
       <h2 id={id} className={cx('heading-sm', s.cardTitle)}>
         {title}
       </h2>
+      {action}
       {link && (
         <Link to={link.to} className={cx('label-sm', s.textLink)}>
           {link.label}
@@ -47,7 +48,42 @@ export function CardHeader({ title, id, link }: CardHeaderProps) {
  * compact: caption/overline label + numeric/md value (the F03/F05/F07 summary strips).
  * `tone` colours the value with the matching text-* token (status in words or numbers, colour as support). */
 export type StatTone = 'danger' | 'warning' | 'success';
-export type StatData = { label: string; value: ReactNode; meta?: ReactNode; tone?: StatTone };
+/** `bar`: optional 0–100 shown as a bar under the value (Syllabus covered, Learning progress). */
+export type StatData = { label: string; value: ReactNode; meta?: ReactNode; tone?: StatTone; bar?: number; /** Recent values, oldest first: draws a small blue trend line. */ trend?: number[] };
+
+/**
+ * SAMPLE weekly history for a KPI that has no stored history yet: 8 points that end at today's value.
+ * `rise`: cumulative figures (classes held) climb to it; otherwise the line wanders near it. Same input, same line.
+ */
+export function sampleTrend(end: number, rise = false, points = 8): number[] {
+  if (!Number.isFinite(end)) return [];
+  let seed = Math.round(Math.abs(end) * 97) + points;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  return Array.from({ length: points }, (_, i) => {
+    if (i === points - 1) return end;
+    if (rise) return Math.max(0, Math.round((end * (i + 1)) / points - rnd() * end * 0.05));
+    return Math.max(0, end * (0.85 + rnd() * 0.25));
+  });
+}
+
+/** Small trend line for a KPI (blue, area under the line). Decorative: the value and meta say it in words. */
+export function Sparkline({ values, className }: { values: number[]; className?: string }) {
+  if (values.length < 2) return null;
+  const w = 96;
+  const h = 32;
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min || 1;
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * w, h - 3 - ((v - min) / span) * (h - 6)] as const);
+  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  const [lx, ly] = pts[pts.length - 1];
+  return (
+    <svg className={cx(s.spark, className)} width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <path d={`${line} L${w} ${h} L0 ${h} Z`} className={s.sparkArea} />
+      <path d={line} className={s.sparkLine} />
+      <circle cx={lx} cy={ly} r={2.5} className={s.sparkDot} />
+    </svg>
+  );
+}
 
 export function StatStrip({
   stats,
@@ -67,11 +103,17 @@ export function StatStrip({
   return (
     <dl className={cx(s.statStrip, metaInline && s.statStripInline, className)} aria-label={label}>
       {stats.map((st) => (
-        <div key={st.label} className={s.statCell}>
+        <div key={st.label} className={s.statCell} data-tone={st.tone}>
           <dt className="body-sm text-secondary">{st.label}</dt>
           <dd className={s.statValueWrap}>
             <span className={cx(compact ? 'numeric-md' : 'numeric-lg', st.tone ? `text-${st.tone}` : 'text-primary')}>{st.value}</span>
+            {st.bar !== undefined && (
+              <span className={s.statBar} aria-hidden="true">
+                <span className={s.statBarFill} style={{ width: `${Math.max(0, Math.min(100, st.bar))}%` }} />
+              </span>
+            )}
             {st.meta && <span className="body-xs text-secondary">{st.meta}</span>}
+            {st.trend && <Sparkline values={st.trend} />}
           </dd>
         </div>
       ))}
@@ -306,5 +348,21 @@ export function Alert({ tone = 'danger', title, children, className }: { tone?: 
         {children && <div className="body-sm text-primary">{children}</div>}
       </div>
     </div>
+  );
+}
+
+/** “KAI noticed” banner: one finding from the page’s own records and the one action that fixes it. Used on admin list pages. */
+export function KaiNudge({ title, line, action }: { title: ReactNode; line?: ReactNode; action?: ReactNode }) {
+  return (
+    <section className={s.nudge} aria-label="KAI noticed">
+      <span className={s.nudgeIcon} aria-hidden="true">
+        <Icon name="sparkles" size={16} />
+      </span>
+      <div className={s.nudgeText}>
+        <p className="label-md text-primary">{title}</p>
+        {line && <p className="body-sm text-secondary">{line}</p>}
+      </div>
+      {action}
+    </section>
   );
 }

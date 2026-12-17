@@ -20,7 +20,7 @@ const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).jo
 const READ_STEPS = ['Reading your released marks', 'Comparing topics with your quiz answers', 'Checking attendance and activity', 'Writing what to do next'];
 const PACE = {
   ahead: { label: 'Ready for a challenge', tone: 'success' as const },
-  track: { label: 'On track', tone: 'info' as const },
+  track: { label: 'On track overall', tone: 'info' as const },
   catchup: { label: 'Needs a catch-up', tone: 'warning' as const },
 };
 const TARGETS = ['O', 'A+', 'A', 'B+'] as const;
