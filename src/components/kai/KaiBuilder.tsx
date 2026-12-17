@@ -98,6 +98,7 @@ export function KaiBuilder({
   secondary,
   confirmIcon = 'check',
   persist = true,
+  popup,
   exitLabel,
   draftLead,
   createLabel = 'Create draft',
@@ -145,6 +146,8 @@ export function KaiBuilder({
   confirmIcon?: IconName;
   /** Keep part-way answers for next time (default true) */
   persist?: boolean;
+  /** Show as a centred pop-up over the page instead of the full-screen workspace. */
+  popup?: boolean;
   /** Header exit button label (default “Save & exit”, or “Close” when nothing is kept) */
   exitLabel?: string;
   /** KAI’s line above the draft */
@@ -331,6 +334,7 @@ export function KaiBuilder({
   return (
     <AgentWorkspace
       open={open}
+      popup={popup}
       title={title}
       context={context}
       onExit={exit}

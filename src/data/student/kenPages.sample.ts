@@ -19,10 +19,10 @@ export const enrolledCourses: EnrolledCourse[] = [
 
 export type SemesterRow = { sem: number; dates: string; credits: number | null; status: string; tone: BadgeTone };
 export const semesters: SemesterRow[] = [
-  { sem: 1, dates: 'Jul – Dec 2023', credits: 20, status: 'Completed', tone: 'success' },
-  { sem: 2, dates: 'Jan – May 2024', credits: 22, status: 'Completed', tone: 'success' },
-  { sem: 3, dates: 'Jul – Dec 2024', credits: 21, status: 'Completed', tone: 'success' },
-  { sem: 4, dates: 'Jan – May 2025', credits: 21, status: 'Completed', tone: 'success' },
+  { sem: 1, dates: 'Jan – May 2024', credits: 20, status: 'Completed', tone: 'success' },
+  { sem: 2, dates: 'Jul – Dec 2024', credits: 22, status: 'Completed', tone: 'success' },
+  { sem: 3, dates: 'Jan – May 2025', credits: 21, status: 'Completed', tone: 'success' },
+  { sem: 4, dates: 'Jul – Dec 2025', credits: 21, status: 'Completed', tone: 'success' },
   { sem: 5, dates: 'Jan – May 2026', credits: 21, status: 'Completed', tone: 'success' },
   { sem: 6, dates: 'Jul – Dec 2026', credits: 21, status: 'Submitted', tone: 'info' },
   { sem: 7, dates: 'Jan – May 2027', credits: null, status: 'Opens 5 Jan', tone: 'neutral' },

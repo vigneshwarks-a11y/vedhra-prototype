@@ -1,4 +1,3 @@
-import { KaiTaskButton } from '@/screens/shared/kaiTask/KaiTaskButton';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { KaiPromptBar, PageHeader, type KaiPrompt } from '@/components/controls';
@@ -55,7 +54,7 @@ export function AttendanceHeader({
   const pendingAll = courseOrder.reduce((n, id) => n + pendingSessions(courses[id], st).length, 0);
   return (
     <>
-      {withTitle && <PageHeader title="Attendance" actions={<KaiTaskButton task="attendance" />} />}
+      {withTitle && <PageHeader title="Attendance" />}
       {prompts && onAsk && <KaiPromptBar prompts={prompts} onAsk={onAsk} />}
       <div className={t.tabCard}>
         <nav aria-label="Attendance views" className={t.tabs}>

@@ -4,7 +4,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
 import { Card, StatStrip } from '@/components/composites';
-import { InfoTip, KaiPromptBar, PageHeader, Stepper, Toast } from '@/components/controls';
+import { InfoTip, KaiPromptBar, PageHeader, Stepper, Tabs, Toast } from '@/components/controls';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
@@ -75,7 +75,7 @@ export function FeePayment() {
   return (
     <div className={s.page}>
       <PageHeader
-        title={view === 'history' ? 'Payment history' : 'Pay fees'}
+        title="Fee Payment"
         subtitle={subtitle}
         actions={
           <>
@@ -84,6 +84,15 @@ export function FeePayment() {
             </Button>
           </>
         }
+      />
+      <Tabs<'pay' | 'history'>
+        label="Fee Payment sections"
+        value={view}
+        onChange={(v) => setParams(v === 'history' ? { tab: 'history' } : {})}
+        items={[
+          { id: 'pay', label: 'Pay fees' },
+          { id: 'history', label: 'Payment history' },
+        ]}
       />
       <KaiPromptBar topic="fees" onAsk={onAsk} prompts={['What does the ₹34,200 include?', 'Am I eligible for a scholarship?', { label: TASK_PROMPT, kind: 'draft' }]} />
       {view === 'history' ? (

@@ -5,7 +5,6 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Card, StatStrip } from '@/components/composites';
 import { EmptyState, PageHeader, SelectField, Tabs, Toast } from '@/components/controls';
-import { KaiTaskButton } from '@/screens/shared/kaiTask/KaiTaskButton';
 import { IconButton, Badge } from '@/components/primitives';
 import { useKaiLauncher } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
@@ -41,7 +40,7 @@ export function Support() {
   );
   useKaiLauncher(launcher);
   const c = requestId ? cases.find((x) => x.id === requestId) : undefined;
-  usePageBreadcrumb(c ? `Service & Support / ${c.id}` : 'Service & Support');
+  usePageBreadcrumb(c ? `Help & requests / ${c.id}` : 'Help & requests');
 
   return (
     <div className={s.page}>
@@ -98,15 +97,12 @@ function History({ cases, onRaise }: { cases: SupportCase[]; onRaise: () => void
   return (
     <>
       <PageHeader
-        title="Service & Support"
-        subtitle="Raise a request with KAI"
+        title="Help & requests"
+        subtitle="Everything you have raised. Raise a request to ask KAI, or reach office support from there."
         actions={
-          <>
-            <Button variant="primary" icon="plus" onClick={onRaise}>
-              Raise a request
-            </Button>
-            <KaiTaskButton task="support" />
-          </>
+          <Button variant="primary" icon="plus" onClick={onRaise}>
+            Raise a request
+          </Button>
         }
       />
       <StatStrip

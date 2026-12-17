@@ -40,16 +40,28 @@ function useBreadcrumb() {
     if (pathname === '/admin/kai/queue') return 'Support & Request / Work through the queue with KAI';
     if (pathname === '/admin/kai/approvals') return 'Approvals / Clear today’s approvals with KAI';
     if (pathname === '/admin/kai/assign') return 'Teaching assignments / Assign teachers with KAI';
-    if (pathname === '/admin/kai/timetable') return 'Timetable / Build the Even 2027 timetable with KAI';
-    if (pathname === '/admin/kai/shortage') return 'Attendance / Act on the shortage list with KAI';
+    if (pathname === '/admin/kai/timetable') return 'Academic / Build the Even 2027 timetable with KAI';
+    if (pathname === '/admin/kai/shortage') return 'Academic / Act on the shortage list with KAI';
     if (pathname === '/admin/kai/event-od') return 'Events and OD / Approve event OD with KAI';
-    if (pathname === '/admin/kai/internal-marks') return 'Internal marks / Check internal marks with KAI';
-    if (pathname === '/admin/kai/eligibility') return 'Exam eligibility / Prepare the eligibility list with KAI';
-    if (pathname === '/admin/kai/results') return 'Results / Check the results with KAI';
-    if (pathname === '/admin/kai/exam-schedule') return 'Exam cycles / Create timetable with KAI';
+    if (pathname === '/admin/kai/internal-marks') return 'Examination / Check internal marks with KAI';
+    if (pathname === '/admin/kai/eligibility') return 'Examination / Prepare the eligibility list with KAI';
+    if (pathname === '/admin/kai/results') return 'Examination / Check the results with KAI';
+    if (pathname === '/admin/kai/exam-schedule') return 'Examination / Create the exam timetable with KAI';
     if (pathname === '/admin/people/students/import') return 'Students / Import students';
     if (pathname === '/admin/settings/brief') return 'My daily brief / Tune my brief';
-    const a = allAdminNavItems.filter((n) => pathname === n.to || pathname.startsWith(n.to + '/')).sort((x, y) => y.to.length - x.to.length)[0];
+    const SECTION_PAGE: [string, string][] = [
+      ['/admin/academics/attendance', 'Academic / Attendance'],
+      ['/admin/academics/timetable', 'Academic / Timetable'],
+      ['/admin/term', 'Academic / Term calendar'],
+      ['/admin/exams/cycles', 'Examination / Exam timetable'],
+      ['/admin/exams/internal', 'Examination / Internal marks'],
+      ['/admin/exams/eligibility', 'Examination / Eligibility'],
+      ['/admin/exams/results', 'Examination / Results'],
+    ];
+    if (pathname.startsWith('/admin/decisions')) return 'My daily brief / Decisions';
+    const sp = SECTION_PAGE.find(([p]) => pathname === p || pathname.startsWith(p + '/'));
+    if (sp) return sp[1];
+    const a = allAdminNavItems.filter((n) => pathname === n.to || (n.to !== '/admin' && pathname.startsWith(n.to + '/'))).sort((x, y) => y.to.length - x.to.length)[0];
     return a?.label ?? 'Page not found';
   }
   if (pathname.startsWith('/foundations')) return 'Foundations';
@@ -110,7 +122,7 @@ function ShellFrame() {
       <div className={s.canvasFrame} aria-hidden="true" />
       <div className={s.main}>
         <TopBar breadcrumb={breadcrumb} />
-        <main className={s.content} id="main">
+        <main className={s.content} id="main" data-portal={admin ? 'admin' : student ? 'student' : 'faculty'}>
           {student ? (
             <StudentStateLayer>
               <Outlet />

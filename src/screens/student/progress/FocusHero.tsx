@@ -62,12 +62,11 @@ export function FocusHero({ rows, onCourse, onAll }: { rows: Row[]; onCourse: (i
           </button>
         </div>
 
-        <ol className={h.grid}>
-          {focus.map((f, i) => (
+        <ul className={h.grid}>
+          {focus.map((f) => (
             <li key={f.id}>
               <button type="button" className={h.card} onClick={f.onOpen}>
                 <span className={h.cardTop}>
-                  <span className={`label-sm ${h.rank}`}>{i + 1}</span>
                   <span className={`caption-overline ${h.metric}`}>{METRIC[f.kind]}</span>
                 </span>
                 <span className={h.valueRow}>
@@ -90,7 +89,7 @@ export function FocusHero({ rows, onCourse, onAll }: { rows: Row[]; onCourse: (i
               </button>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );

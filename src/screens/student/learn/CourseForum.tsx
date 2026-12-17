@@ -178,9 +178,7 @@ export function CourseForum({ course, ask, threadId, onConsumed }: { course: Stu
               <h2 id="forum-title" className="heading-md text-primary">
                 Discussion forum
               </h2>
-              <p className="body-sm text-secondary">
-                Ask {course.facultyShort} and your classmates · threads with new replies are marked{pillCount.unread ? ` · ${pillCount.unread} unread` : ''}
-              </p>
+              <p className="body-sm text-secondary">Ask {course.facultyShort} and your classmates</p>
             </div>
             <div className={f.forumActions}>
               <Input icon="search" placeholder="Search discussions" aria-label="Search discussions" value={q} onChange={(e) => setQ(e.target.value)} width={wide ? '100%' : 220} />
@@ -189,7 +187,7 @@ export function CourseForum({ course, ask, threadId, onConsumed }: { course: Stu
               </Button>
             </div>
           </div>
-          <div className={f.pills} role="group" aria-label="Filter threads">
+          <div className={cx(f.pills, s.forumPills)} role="group" aria-label="Filter threads">
             {(['all', 'unanswered', 'unread'] as const).map((k) => (
               <button key={k} type="button" className={cx('label-md', f.pill, filter === k && f.pillOn)} aria-pressed={filter === k} onClick={() => setFilter(k)}>
                 {k === 'all' ? 'All' : k === 'unanswered' ? 'Unanswered' : 'Unread'} <span className={cx('label-sm tabular', f.pillCount)}>{pillCount[k]}</span>
@@ -207,14 +205,18 @@ export function CourseForum({ course, ask, threadId, onConsumed }: { course: Stu
                   <li key={x.id} className={cx(f.forumRow, wide && x.id === sel && s.forumRowOn)} aria-current={wide && x.id === sel ? 'true' : undefined}>
                     <Avatar initials={x.posts[0].initials} size="md" />
                     <div className={f.forumText}>
+                      {(x.pinned || x.graded || x.locked) && (
+                        <span className={s.forumTags}>
+                          {x.pinned && <Badge tone="info">Pinned</Badge>}
+                          {x.graded && <Badge tone="success">Graded</Badge>}
+                          {x.locked && <Badge tone="neutral">Locked</Badge>}
+                        </span>
+                      )}
                       <button type="button" className={cx('label-md', f.forumLink)} onClick={() => openThread(x.id)}>
-                        {x.pinned && <span className="text-tertiary">Pinned · </span>}
                         {x.title}
                       </button>
                       <p className="body-xs text-tertiary">
                         {x.posts[0].who} · {x.tag} · {replies} {replies === 1 ? 'reply' : 'replies'} · {ps.slice(-1)[0].when}
-                        {x.graded ? ' · graded' : ''}
-                        {x.locked ? ' · locked' : ''}
                       </p>
                     </div>
                     {x.unread && <span className={f.unread} role="img" aria-label="Unread replies" />}

@@ -5,7 +5,7 @@ import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { InfoTip } from "@/components/InfoTip";
 import { Badge } from "@/components/primitives";
-import { Card, StatStrip } from "@/components/composites";
+import { Card, sampleTrend, StatStrip } from "@/components/composites";
 import { KaiTaskPanel } from "@/components/kai/KaiTaskPanel";
 import { Toast } from "@/components/controls";
 import { TeachingTasks } from "../timetable/CalendarPanels";
@@ -144,6 +144,8 @@ function Overview({ course }: { course: Course }) {
           label: k.label,
           value: k.unit ? `${k.value} ${k.unit}` : k.value,
           meta: k.meta,
+          // Last 8 weeks (SAMPLE history ending at today's figure); coverage only ever climbs
+          trend: sampleTrend(parseFloat(String(k.value)), /cover|syllabus/i.test(k.label)),
         }))}
       />
 

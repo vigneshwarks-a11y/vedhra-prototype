@@ -7,7 +7,7 @@ export const CATEGORIES: { id: Category; label: string; hint: string }[] = [
   { id: 'fees', label: 'Fees and collections', hint: 'Collections, overdue fees, reconciliation and refunds.' },
   { id: 'exams', label: 'Examinations', hint: 'Question papers, seating, results and exam timetable.' },
   { id: 'support', label: 'Support and service', hint: 'Questions to KAI and the help desk that reach staff.' },
-  { id: 'rankings', label: 'Rankings and accreditation', hint: 'NIRF and NAAC data readiness.' },
+  { id: 'rankings', label: 'Ranking and accreditation', hint: 'NIRF and NAAC data readiness.' },
   { id: 'faculty', label: 'Faculty and teaching', hint: 'Marking, timetable and teaching delivery.' },
   { id: 'risk', label: 'Risk and compliance', hint: 'Always delivered. Seating, safety and statutory items.' },
 ];

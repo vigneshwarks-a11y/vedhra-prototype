@@ -19,6 +19,7 @@ import { pctText } from '@/screens/admin/academics/attendanceRows';
 import p from '../people/people.module.css';
 import t from '../term/term.module.css';
 import e from './eligibility.module.css';
+import { SectionTabs } from '@/screens/admin/intel/IntelKit';
 
 type Tab = 'look' | 'all';
 
@@ -102,6 +103,7 @@ export function ExamEligibility() {
 
   return (
     <div className={p.page}>
+      <SectionTabs section="exams" />
       <PageHeader
         title="Exam eligibility"
         subtitle={`Who can sit each Psychology paper in the end-semester exams (${EXAMS_WINDOW}). Certify the list to the exam cell by ${ELIG_DUE}; it issues hall tickets from it.`}

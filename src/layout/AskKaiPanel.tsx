@@ -201,9 +201,9 @@ function AskKaiWindow({ onTutor, tutorOpen }: { onTutor: (courseId: string) => v
   /** The first-use AI notice was removed: KAI answers straight away. */
   const needConsent = false;
 
-  // KAI always opens as a full page (no side pop-up); the shrink button still offers the small window
+  // KAI opens as the side chat over the page you are on (never takes you to a full page); Expand still offers the full view
   useEffect(() => {
-    if (panelOpen) setFull(true);
+    if (panelOpen) setFull(false);
   }, [panelOpen]);
   useEffect(() => {
     const on = panelOpen && full;

@@ -443,4 +443,13 @@ export function markViewed(t: Ticket) {
 /** Display a portal-dated line: “Today, 10:05” in the portal’s own calendar */
 export const whenOf = (t: Ticket, day: string, time: string) => (day === TODAYS[t.portal] ? `Today, ${time}` : `${day}, ${time}`);
 export const portalTeamName = (t: Ticket, team: string) => PTEAMS[t.portal][team]?.name ?? team;
+export /** Why a request is on the admin's desk, in one line: what KAI couldn't do, and which team or rule sent it up */
+function whyYou(x: Ticket): { text: string; tone: 'danger' | 'warning' | 'info' } {
+  const k = sla(x).k;
+  if (x.stage === 'approval') return { text: `Needs your approval · ${x.typeLabel}`, tone: 'warning' };
+  if (k === 'overdue') return { text: `${x.team.name} missed its ${x.team.slaHours}-hour reply time, so it came up to you`, tone: 'danger' };
+  if (k === 'risk') return { text: `${x.team.name} is about to miss its ${x.team.slaHours}-hour reply time`, tone: 'warning' };
+  if (!x.meta.owner) return { text: `KAI couldn’t answer it and no one in ${x.team.name} has picked it up`, tone: 'info' };
+  return { text: `KAI couldn’t answer this ${x.typeLabel.toLowerCase()} question on its own`, tone: 'info' };
+}
 export { ME, STAFF, ADMIN_TEAMS };

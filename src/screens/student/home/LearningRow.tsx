@@ -115,7 +115,7 @@ export function useLearningCards() {
 
   const pictureCard = (
     <section className={s.learnSection} aria-labelledby="sh-picture">
-      <CardHeader id="sh-picture" title="Learning Picture" link={{ label: 'My courses', to: '/student/courses' }} />
+      <CardHeader id="sh-picture" title="Learning Picture" link={{ label: 'Learn', to: '/student/courses' }} />
       <p className="body-xs text-secondary">
         {doneAll} of {sessAll} sessions completed · active courses
       </p>

@@ -329,7 +329,7 @@ export function NirfTab({
                   <tr key={p.key}>
                     <td>
                       <span className={s.nameCell}>
-                        <span className="label-md">{p.name}</span>
+                        <span className="label-md" style={{ minWidth: 180, display: 'block' }}>{p.name}</span>
                         <span className="body-xs text-tertiary">{p.short}</span>
                       </span>
                     </td>
@@ -337,22 +337,22 @@ export function NirfTab({
                     <td className={s.num}>{f1(p.last)}</td>
                     <td className={s.num}>{f1(paramToday(p.key))}</td>
                     {(() => {
-                      const tg = paramGoal(p.key);
+                      const set = paramGoal(p.key);
+                      const tg = set ?? Math.min(p.weight, Math.round((p.last + p.weight * 0.1) * 10) / 10);
                       const cur = paramToday(p.key);
-                      const prog = tg === null ? null : tg <= p.last ? 100 : Math.max(0, Math.min(100, ((cur - p.last) / (tg - p.last)) * 100));
+                      const prog = tg <= p.last ? 100 : Math.max(0, Math.min(100, ((cur - p.last) / (tg - p.last)) * 100));
                       const vs = Math.round((cur / PEER_AVG[p.key]) * 100);
                       return (
                         <>
-                          <td className={s.num}>{tg === null ? '—' : f1(tg)}</td>
+                          <td className={s.num} title={set === null ? 'No goal set yet; KAI suggests last year plus 10% of the weight' : undefined}>
+                            {f1(tg)}
+                            {set === null && <span className="body-xs text-tertiary"> KAI</span>}
+                          </td>
                           <td>
-                            {prog === null ? (
-                              <span className="body-sm text-tertiary">—</span>
-                            ) : (
-                              <span className={s.gapCell}>
-                                <Progress value={prog} tone={prog >= 100 ? 'success' : 'neutral'} label={`${p.short} progress to goal`} />
-                                <span className={`body-sm ${s.gapNum}`}>{Math.round(prog)}%</span>
-                              </span>
-                            )}
+                            <span className={s.gapCell}>
+                              <Progress value={prog} tone={prog >= 100 ? 'success' : prog < 40 ? 'warning' : 'neutral'} label={`${p.short} progress to goal`} />
+                              <span className={`body-sm ${s.gapNum}`}>{Math.round(prog)}%</span>
+                            </span>
                           </td>
                           <td className={`${s.num} ${vs >= 100 ? n.good : vs < 80 ? n.bad : ''}`}>{vs}%</td>
                         </>

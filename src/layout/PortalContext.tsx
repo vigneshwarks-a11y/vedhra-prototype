@@ -10,14 +10,16 @@ export type PortalKind = 'student' | 'faculty' | 'admin' | 'alumni';
 export type ViewMode = 'auto' | 'mobile' | 'desktop';
 export type Brand = 'ku' | 'smu' | 'kj';
 
-export type PortalSettings = { portal: PortalKind; view: ViewMode; brand: Brand; phase: Phase };
+/** `account: 'new'`: a faculty member's first login, before anything is set up (Home shows the setup steps). */
+export type Account = 'existing' | 'new';
+export type PortalSettings = { portal: PortalKind; view: ViewMode; brand: Brand; phase: Phase; account: Account };
 
 type PortalContextValue = PortalSettings & {
   set: <K extends keyof PortalSettings>(key: K, value: PortalSettings[K]) => void;
 };
 
 const STORAGE_KEY = 'vedhra.portal.v1';
-const defaults: PortalSettings = { portal: 'faculty', view: 'auto', brand: 'ku', phase: 'teaching' };
+const defaults: PortalSettings = { portal: 'faculty', view: 'auto', brand: 'ku', phase: 'teaching', account: 'existing' };
 const phases: Phase[] = ['setup', 'teaching', 'closure'];
 
 function load(): PortalSettings {
@@ -39,6 +41,9 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const p = new URLSearchParams(search).get('phase') as Phase | null;
     if (p && phases.includes(p)) setSettings((s) => (s.phase === p ? s : { ...s, phase: p }));
+    // ?stage=new shows a new faculty member's first login (shareable link for the demo)
+    const st = new URLSearchParams(search).get('stage');
+    if (st === 'new' || st === 'existing') setSettings((s) => (s.account === st ? s : { ...s, account: st }));
   }, [search]);
 
   useEffect(() => {

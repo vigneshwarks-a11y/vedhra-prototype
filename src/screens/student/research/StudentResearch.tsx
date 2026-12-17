@@ -100,7 +100,7 @@ export function StudentResearch() {
   return (
     <div className={s.page}>
       <PageHeader
-        title="Research"
+        title="Thesis Management"
         actions={<>
 <Button icon="plus" onClick={() => setProposeOpen(true)}>
             Propose a project

@@ -253,7 +253,7 @@ export function LeaveRequests() {
                     )}
                     {!decision && (
                       <>
-                        <Button size="sm" variant={req.recommend?.action === 'approve' ? 'primary' : 'secondary'} icon="check" onClick={() => setCompose({ id: req.id, decision: 'approved', text: '' })}>
+                        <Button size="sm" variant="primary" icon="check" onClick={() => setCompose({ id: req.id, decision: 'approved', text: '' })}>
                           Approve
                         </Button>
                         <Button size="sm" variant="secondary" icon="close" onClick={() => setCompose({ id: req.id, decision: 'declined', text: '' })}>

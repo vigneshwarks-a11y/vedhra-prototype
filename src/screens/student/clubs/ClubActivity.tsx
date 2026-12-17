@@ -1,3 +1,4 @@
+import { EventsClubsSwitch } from '@/screens/student/events/EventsClubsSwitch';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { campus, useCampus, type AppStage } from '../campus/campusStore';
@@ -91,11 +92,12 @@ export function ClubActivity() {
   return (
     <div className={c.page}>
       <PageHeader
-        title="Club Activity"
+        title="Events & Clubs"
         subtitle="Your clubs this week: events, tasks and announcements in one place."
       />
+      <EventsClubsSwitch value="clubs" />
       <Tabs<Tab>
-        label="Club Activity sections"
+        label="Club sections"
         value={tab}
         onChange={setTab}
         items={[

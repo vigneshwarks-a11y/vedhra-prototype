@@ -13,7 +13,7 @@ import { GUIDE, canMiss, needInRow, osUpcoming, overall, recentSessions, type Pl
 import { AcademicsTabs } from '../shared/AcademicsTabs';
 import { KaiChat } from '@/screens/student/kai/KaiChat';
 import { getLeaves } from '@/data/student/attendanceLog.sample';
-import { DateWiseView, LeaveTab, WeekView } from './AttendanceViews';
+import { CalendarView, LeaveTab } from './AttendanceViews';
 import s from './attendance.module.css';
 
 const p1 = (a: number, h: number) => (a / h) * 100;
@@ -32,11 +32,10 @@ function useToast() {
   return { toast, setToast, closeToast };
 }
 
-type TabId = 'overview' | 'week' | 'date' | 'leave';
+type TabId = 'overview' | 'calendar' | 'leave';
 const TABS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Overview' },
-  { id: 'week', label: 'Week' },
-  { id: 'date', label: 'Date-wise' },
+  { id: 'calendar', label: 'Calendar' },
   { id: 'leave', label: 'Leave' },
 ];
 
@@ -53,8 +52,9 @@ function AttendanceOverview() {
   const navigate = useNavigate();
   const location = useLocation();
   const duty = useToast();
-  const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'overview') as TabId;
-  const course = params.get('course') ?? 'all';
+  // Old Week and Date-wise links open the Calendar
+  const rawTab = params.get('tab') === 'week' || params.get('tab') === 'date' ? 'calendar' : params.get('tab');
+  const tab = (TABS.find((t) => t.id === rawTab)?.id ?? 'overview') as TabId;
   const dutySent = pendingDuty();
   const [planChat, setPlanChat] = useState(() => params.get('kai') === 'plan');
   const kaiParam = params.get('kai');
@@ -114,8 +114,7 @@ function AttendanceOverview() {
       )}
       <AcademicsTabs current="attendance" />
       <Tabs label="Attendance views" items={TABS} value={tab} onChange={goTab} />
-      {tab === 'week' && <WeekView />}
-      {tab === 'date' && <DateWiseView course={course} onCourse={(id) => setParams(id === 'all' ? { tab: 'date' } : { tab: 'date', course: id })} />}
+      {tab === 'calendar' && <CalendarView />}
       {tab === 'leave' && <LeaveTab />}
       {tab === 'overview' && (
         <>
@@ -123,9 +122,9 @@ function AttendanceOverview() {
             label="Attendance this term"
             variant="compact"
             stats={[
-              { label: 'Overall', value: `${Math.round(p1(overall.attended, overall.held))}%`, meta: `${overall.attended} of ${overall.held} classes` },
+              { label: 'Overall', value: `${Math.round(p1(overall.attended, overall.held))}%`, bar: p1(overall.attended, overall.held), tone: 'success', meta: `${overall.attended} of ${overall.held} classes` },
               { label: 'Buffer', value: `${canMiss(overall.attended, overall.held)} classes`, meta: 'above 75% overall' },
-              { label: 'Below 75%', value: `${below.length} course`, meta: below.map((c) => c.title).join(', '), tone: 'warning' },
+              { label: 'Below 75%', value: `${below.length} ${below.length === 1 ? 'course' : 'courses'}`, meta: below.map((c) => c.title).join(', '), tone: 'warning' },
               { label: 'Leave', value: '1 day', meta: dutySent ? 'approved · 1 duty leave pending' : 'approved this term' },
             ]}
           />
@@ -188,7 +187,7 @@ function AttendanceOverview() {
                             )}
                           </td>
                           <td>
-                            <button type="button" className={`label-sm ${s.linkBtn}`} onClick={() => setParams({ tab: 'date', course: c.id })}>
+                            <button type="button" className={`label-sm ${s.linkBtn}`} onClick={() => setParams({ tab: 'calendar' })}>
                               History
                             </button>
                           </td>
