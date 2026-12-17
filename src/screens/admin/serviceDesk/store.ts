@@ -1,3 +1,5 @@
+import { adminRoleNow, subscribeAdminRole } from '@/screens/admin/adminRole';
+import { supportTeams } from '@/screens/admin/roleAccess';
 import { useSyncExternalStore } from 'react';
 import * as FD from '@/data/supportRequests.sample';
 import * as SD from '@/data/student/supportRequests.sample';
@@ -206,11 +208,13 @@ function toTicket(c: AnyCase, portal: Portal, src: Source): Ticket {
 /** Department the signed-in HOD runs (SAMPLE; see HOD in data/admin/approvals.sample.ts) */
 export const DESK_DEPT = 'Psychology';
 const inDept = (t: Ticket) => t.req.role.includes(DESK_DEPT);
-let cache: { f: unknown; s: unknown; x: unknown; v: number; list: Ticket[]; kaiClosed: number } | null = null;
+let cache: { f: unknown; s: unknown; x: unknown; v: number; rk: string; list: Ticket[]; kaiClosed: number } | null = null;
 function snapshot() {
   const f = fStore.get();
   const s = sStore.get();
-  if (cache && cache.f === f && cache.s === s && cache.x === xCases && cache.v === metaVersion) return cache;
+  const rk = adminRoleNow().key;
+  const teams = supportTeams(rk);
+  if (cache && cache.f === f && cache.s === s && cache.x === xCases && cache.v === metaVersion && cache.rk === rk) return cache;
   const all: Ticket[] = [];
   let kaiClosed = 0;
   // The HOD sees their own department's requests only (requester's role names the department)
@@ -218,6 +222,8 @@ function snapshot() {
     list.forEach((c) => {
       const tk = toTicket(c, portal, src);
       if (!inDept(tk)) return;
+      // Role-based: a functional head sees only their own team's requests
+      if (teams && !teams.includes(tk.teamId)) return;
       if (c.res.state === 'kai') kaiClosed++;
       else all.push(tk);
     });
@@ -226,14 +232,16 @@ function snapshot() {
   add(xCases.filter((c) => sampleOf[c.id].portal === 'faculty'), 'faculty', 'sample');
   add(xCases.filter((c) => sampleOf[c.id].portal === 'student'), 'student', 'sample');
   all.sort((a, b) => b.meta.createdAt - a.meta.createdAt);
-  cache = { f, s, x: xCases, v: metaVersion, list: all, kaiClosed };
+  cache = { f, s, x: xCases, v: metaVersion, rk, list: all, kaiClosed };
   return cache;
 }
 const subscribe = (fn: () => void) => {
+  const r = subscribeAdminRole(fn);
   const a = fStore.subscribe(fn);
   const b = sStore.subscribe(fn);
   subs.add(fn);
   return () => {
+    r();
     a();
     b();
     subs.delete(fn);

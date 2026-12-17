@@ -77,10 +77,8 @@ export const todayDate = 'Tue 24 Nov';
 
 export const todayItems: Record<Phase, TodayItem[]> = {
   teaching: [
-    { id: 'cog', time: '9:00 AM', title: 'Cognitive Psychology', place: '@ Room 201', bar: 'info', tag: { label: 'NOW', tone: 'danger' }, prep: { label: 'Prep brief ready', prompt: 'Show my prep brief for Cognitive Psychology at 9:00 AM' } },
-    { id: 'env', time: '11:00 AM', title: 'Environmental Psychology', place: '@ Lab 3B', bar: 'success', prep: { label: '3 doubts to cover', prompt: 'Which 3 doubts should I cover in Environmental Psychology today?' } },
-    { id: 'mentor', time: '3:00 PM', title: 'Mentorship · Group 4', place: '@ Cabin 12', bar: 'warning' },
-    { id: 'dept', time: '4:00 PM', title: 'Department meeting', place: '@ Conf Room A', bar: 'info' },
+    { id: 'env', time: '11:00 AM', title: 'Environmental Psychology', place: '@ Lab 3B', bar: 'success', tag: { label: 'NEXT', tone: 'info' }, prep: { label: 'Prep brief ready', prompt: 'Show my prep brief for Environmental Psychology at 11:00 AM' } },
+    { id: 'mentor', time: '3:00 PM', title: 'Mentorship · Advisee group', place: '@ Cabin 12', bar: 'warning' },
   ],
   setup: [
     { id: 'outline', time: '10:00 AM', title: 'Course outline review', place: '@ Cabin 12', bar: 'warning', tag: { label: 'PREP', tone: 'warning' } },

@@ -14,7 +14,7 @@ export function InterviewHeader() {
   );
 }
 
-/** "Siddharth Rao · APP-26-10377 · MA Clinical Psychology · Tue 24 Nov 11:15" (F08.1b / F08.1c subtitle) */
+/** "Siddharth Rao · APP-26-10377 · MA Clinical Psychology · Tue 24 Nov 12:30" (F08.1b / F08.1c subtitle) */
 export function sheetSubtitle(a: Applicant, suffix?: string) {
   return [a.name, a.appNo, a.program, `${formatDate(a.date).replace(',', '')} ${a.time}`, suffix].filter(Boolean).join(' · ');
 }

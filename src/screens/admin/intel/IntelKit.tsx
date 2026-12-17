@@ -1,3 +1,4 @@
+import { allowedTabs } from '@/screens/admin/roleAccess';
 import { useCallback, type ReactNode } from 'react';
 import { share, useChartTip } from '@/components/ChartTip';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -375,7 +376,9 @@ const SECTIONS: Record<'academic' | 'exams', { title: string; tabs: SecTab[] }> 
 export function SectionTabs({ section }: { section: 'academic' | 'exams' }) {
   const { pathname, search } = useLocation();
   const here = pathname + search;
-  const sec = SECTIONS[section];
+  const sec0 = SECTIONS[section];
+  const role = useAdminRole();
+  const sec = { ...sec0, tabs: allowedTabs(role.key, section, sec0.tabs) };
   // exact (with ?tab) first, then the longest path prefix
   const active = sec.tabs.find((t) => t.to === here) ?? [...sec.tabs].filter((t) => !t.to.includes('?') && pathname.startsWith(t.to)).sort((a, b) => b.to.length - a.to.length)[0] ?? sec.tabs[0];
   return (

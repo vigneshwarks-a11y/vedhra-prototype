@@ -1,3 +1,4 @@
+import { allowedTabs } from '@/screens/admin/roleAccess';
 import { useState } from 'react';
 import { PageHeader, InfoTip, SegmentedControl } from '@/components/controls';
 import { Card, CardHeader, StatStrip } from '@/components/composites';
@@ -40,7 +41,8 @@ const VOICE = [
 
 export function FeeIntel() {
   const { role, k, S } = useScale();
-  const [tab, setTab] = useTab<Tab>([...TABS], 'command');
+  const tabItems = allowedTabs(role.key, 'fees', TAB_ITEMS);
+  const [tab, setTab] = useTab<Tab>(tabItems.map((t) => t.id), 'command');
   const C = (v: number) => v * k;
   const outstanding = C(FEE.gross - FEE.adj - FEE.collected);
   const ctx = { S, k, role };
@@ -127,7 +129,7 @@ export function FeeIntel() {
     <div className={s.page}>
       <PageHeader title="Fees and Collections" subtitle="Demand, collections, risk and reconciliation" kaiLine={false} />
       <ScopeChips extra={<Badge tone="neutral">Outstanding and overdue are separate</Badge>} />
-      <IntelTabs items={TAB_ITEMS} value={tab} onChange={setTab} label="Fees and Collections sections" />
+      <IntelTabs items={tabItems} value={tab} onChange={setTab} label="Fees and Collections sections" />
 
       {tab === 'command' && (
         <>

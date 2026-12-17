@@ -1,3 +1,4 @@
+import { addUploads, approveUploads, useAccreditation } from './accreditationStore';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/Button';
@@ -81,6 +82,9 @@ export function GapsTab({ role, gaps, setGaps, notify }: { role: AdminRole; gaps
   const [bulkOwner, setBulkOwner] = useState('');
   const [bulkDue, setBulkDue] = useState('2027-01-20');
 
+  const ev = useAccreditation();
+  /** IQAC-level roles approve uploaded proof. */
+  const approver = ['super', 'vc', 'dean'].includes(role.key);
   const base = useMemo(() => gaps.filter((g) => role.id !== 'dept' || g.dept), [gaps, role.id]);
   const owners = useMemo(() => [...new Set(base.map((g) => g.owner))].sort(), [base]);
   const live = base.filter((g) => g.status !== 'done');
@@ -386,6 +390,11 @@ export function GapsTab({ role, gaps, setGaps, notify }: { role: AdminRole; gaps
                       </td>
                       <td title={g.have} className="tabular">
                         {g.have}
+                        {ev.evidence[g.id] && (
+                          <span className="body-xs" style={{ display: 'block', color: ev.evidence[g.id].approved ? 'var(--text-success)' : 'var(--text-warning)' }}>
+                            {ev.evidence[g.id].files.length} file{ev.evidence[g.id].files.length > 1 ? 's' : ''} · {ev.evidence[g.id].approved ? 'approved' : 'waiting for approval'}
+                          </span>
+                        )}
                       </td>
                       <td title={g.gap}>{g.gap}</td>
                       <td title={g.owner}>
@@ -417,6 +426,36 @@ export function GapsTab({ role, gaps, setGaps, notify }: { role: AdminRole; gaps
                           </span>
                         ) : (
                           <span className={s.acts}>
+                            <label className={s.iconBtn} title="Upload proof files" aria-label={`Upload proof for ${g.metric}`}>
+                              <Icon name="upload" size={16} />
+                              <input
+                                type="file"
+                                multiple
+                                hidden
+                                onChange={(e) => {
+                                  if (!e.target.files?.length) return;
+                                  const n = e.target.files.length;
+                                  addUploads(g.id, e.target.files, role.name);
+                                  e.target.value = '';
+                                  notify(`${n} file${n > 1 ? 's' : ''} uploaded for ${g.metric}. IQAC approves them before they go into the report.`);
+                                }}
+                              />
+                            </label>
+                            {ev.evidence[g.id] && !ev.evidence[g.id].approved && approver && (
+                              <button
+                                type="button"
+                                className={s.iconBtn}
+                                title="Approve uploaded proof"
+                                aria-label={`Approve proof for ${g.metric}`}
+                                onClick={() => {
+                                  approveUploads(g.id);
+                                  markDone([g.id]);
+                                  notify(`Proof for ${g.metric} approved. It now counts in the report.`);
+                                }}
+                              >
+                                <Icon name="check" size={16} />
+                              </button>
+                            )}
                             <Link to={link} className={s.iconBtn} aria-label={`View ${g.metric}`} title="View">
                               <Icon name="eye" size={16} />
                             </Link>

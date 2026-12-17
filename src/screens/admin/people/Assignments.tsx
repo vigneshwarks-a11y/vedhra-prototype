@@ -1,3 +1,4 @@
+import { FacultyTabs } from './FacultyTabs';
 import { Pager, usePaged } from '@/components/Pager';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -66,7 +67,7 @@ export function Assignments() {
   return (
     <div className={s.page}>
       <PageHeader
-        title="Teaching Assignments"
+        title="Faculty"
         subtitle="Who teaches each Psychology course next term. Teachers see their courses once the Principal publishes the term."
         kaiLine={false}
         actions={
@@ -75,6 +76,7 @@ export function Assignments() {
           </Button>
         }
       />
+      <FacultyTabs />
       <KpiCards label={`Teaching Assignments, ${term.name}`} items={kpis} className={s.kpis4} />
       <div className={s.split}>
         <section className={s.card} aria-label="Course offerings">

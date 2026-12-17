@@ -8,6 +8,23 @@
   min-height: calc(100dvh - var(--layout-topbar-height) - var(--layout-content-padding) - var(--acc-content-bottom));
 }
 
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-16);
+}
+.header h1 {
+  margin: 0;
+}
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
 .thread {
   flex: 1;
   width: 100%;
@@ -236,7 +253,7 @@
 /* Stat row */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--space-12);
 }
 .stat {

@@ -109,3 +109,6 @@
 .ovLink { color: var(--text-link, var(--brand-600)); margin-top: auto; }
 .textLink { background: none; border: 0; padding: 0; font: inherit; color: var(--text-link, var(--brand-600)); cursor: pointer; }
 @media (max-width: 1100px) { .ovPair { grid-template-columns: minmax(0, 1fr); } }
+
+/* KPI card look (17 Dec review): light blue, even 1px edge, no top accent */
+.jCell { background: var(--brand-50); border-color: var(--brand-100); }

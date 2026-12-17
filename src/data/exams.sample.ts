@@ -66,7 +66,7 @@ export const sampleQuestionPapers: QuestionPaper[] = [
   {
     id: 'endterm-psy301',
     examType: 'End-term',
-    className: 'Sem 3 · Sec Section A',
+    className: 'Sem 3 · Section A',
     courseCode: 'PSY-301',
     courseName: 'Cognitive Psychology',
     due: 'Thu, 26 Nov',
@@ -81,7 +81,7 @@ export const sampleQuestionPapers: QuestionPaper[] = [
   {
     id: 'midterm-psy512',
     examType: 'Mid-term',
-    className: 'Sem 5 · Sec Elective group 2',
+    className: 'Sem 5 · Elective group 2',
     courseCode: 'PSY-512',
     courseName: 'Environmental Psychology',
     due: 'Sun, 29 Nov',
@@ -95,7 +95,7 @@ export const sampleQuestionPapers: QuestionPaper[] = [
   {
     id: 'internal2-psy503',
     examType: 'Internal 2',
-    className: 'Sem 5 · Sec Section A',
+    className: 'Sem 5 · Section A',
     courseCode: 'PSY-503',
     courseName: 'Research Methods',
     due: 'Mon, 30 Nov',
@@ -108,7 +108,7 @@ export const sampleQuestionPapers: QuestionPaper[] = [
   {
     id: 'practical-psy305l',
     examType: 'Practical',
-    className: 'Sem 3 · Sec Batch B (enrolment open)',
+    className: 'Sem 3 · Batch B (enrolment open)',
     courseCode: 'PSY-305L',
     courseName: 'Psychometrics Practicum',
     due: 'Sat, 21 Nov',
@@ -121,7 +121,7 @@ export const sampleQuestionPapers: QuestionPaper[] = [
   {
     id: 'internal1-psy301',
     examType: 'Internal 1',
-    className: 'Sem 3 · Sec Section A',
+    className: 'Sem 3 · Section A',
     courseCode: 'PSY-301',
     courseName: 'Cognitive Psychology',
     due: 'Mon, 2 Nov',

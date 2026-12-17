@@ -9,7 +9,7 @@ export type Approval = { needed: boolean; approver: string | null; reason: 'impa
  */
 export function approvalFor(role: AdminRole, o: { impactLakh?: number; recipients?: number }): Approval {
   if (role.id === 'super') return { needed: false, approver: null, reason: null };
-  const approver = role.id === 'admin' ? 'Chairman' : 'Registrar';
+  const approver = role.id === 'admin' ? 'Chairman' : 'Dean';
   if (o.impactLakh !== undefined && o.impactLakh > role.approveLimitLakh) return { needed: true, approver, reason: 'impact' };
   if ((o.recipients ?? 0) > RECIPIENT_LIMIT) return { needed: true, approver, reason: 'recipients' };
   return { needed: false, approver: null, reason: null };

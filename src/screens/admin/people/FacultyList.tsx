@@ -1,3 +1,4 @@
+import { FacultyTabs } from './FacultyTabs';
 import { Pager, usePaged } from '@/components/Pager';
 import { Fragment, useState } from 'react';
 import { Checkbox } from '@/components/Checkbox';
@@ -96,7 +97,8 @@ export function FacultyList() {
 
   return (
     <div className={s.page}>
-      <PageHeader title="Faculty" subtitle="Teachers in your department, with their teaching load. Assign courses on Teaching Assignments." kaiLine={false} />
+      <PageHeader title="Faculty" subtitle="Teachers in your department, with their teaching load." kaiLine={false} />
+      <FacultyTabs />
       {termId !== 'odd26' && (noTeacher > 0 || none > 0 || over > 0) && (
         <KaiNudge
           title={`${noTeacher} ${noTeacher === 1 ? 'course has' : 'courses have'} no teacher for ${term.name}${none ? `, and ${none} ${none === 1 ? 'teacher has' : 'teachers have'} no course yet` : ''}`}

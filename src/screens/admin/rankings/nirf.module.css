@@ -106,3 +106,6 @@
 
 .kpi4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 @media (max-width: 1279px) { .kpi4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+
+/* KPI card look (17 Dec review): light blue, even 1px edge, no top accent */
+.cell { background: var(--brand-50); border-color: var(--brand-100); }

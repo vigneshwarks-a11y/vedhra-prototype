@@ -24,12 +24,20 @@ const dayDiff = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse
 export function TodayView() {
   const { course, setCourse, query } = useCourseParam();
   const st = useAttendanceState();
-  const rows = todaySessions.map((x) => {
-    const c = courses[x.courseId];
-    const marked = !!x.seedMarked || !!st.saved[x.id];
-    const status: 'marked' | 'not-marked' | 'upcoming' = marked ? 'marked' : x.end <= demoNow ? 'not-marked' : 'upcoming';
-    return { ...x, course: c, status };
-  });
+  // Earlier sessions still unmarked come first, then today's classes.
+  const overdue = courseOrder
+    .flatMap((id) => pendingSessions(courses[id], st).map((p) => ({ ...p, courseId: id, course: courses[id], status: 'not-marked' as const })))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const rows = [
+    ...overdue,
+    ...todaySessions.map((x) => {
+      const c = courses[x.courseId];
+      const marked = !!x.seedMarked || !!st.saved[x.id];
+      const status: 'marked' | 'not-marked' | 'upcoming' = marked ? 'marked' : x.start <= demoNow ? 'not-marked' : 'upcoming';
+      return { ...x, course: c, status };
+    }),
+  ];
+  const today = rows.filter((r) => r.date === TODAY);
   const n = (k: string) => rows.filter((r) => r.status === k).length;
   return (
     <>
@@ -38,8 +46,8 @@ export function TodayView() {
         variant="compact"
         label="Today's sessions"
         stats={[
-          { label: 'Sessions today', value: String(rows.length) },
-          { label: 'Marked', value: String(n('marked')), tone: 'success' },
+          { label: 'Sessions today', value: String(today.length) },
+          { label: 'Marked today', value: String(today.filter((r) => r.status === 'marked').length), tone: 'success' },
           { label: 'Not marked', value: String(n('not-marked')), tone: n('not-marked') ? 'warning' : undefined },
           { label: 'Upcoming', value: String(n('upcoming')) },
         ]}
@@ -48,7 +56,7 @@ export function TodayView() {
         <table className={t.table}>
           <thead>
             <tr>
-              <th scope="col">Time</th>
+              <th scope="col">When</th>
               <th scope="col">Course</th>
               <th scope="col">Type</th>
               <th scope="col">Room</th>
@@ -62,7 +70,7 @@ export function TodayView() {
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="tabular label-md">
-                  {r.start}-{r.end}
+                  {r.date === TODAY ? 'Today' : r.dateLabel} · {r.start}-{r.end}
                 </td>
                 <td>
                   <span className="label-md">{r.course.name}</span> <span className="body-xs text-secondary">{r.course.code}</span>
@@ -70,11 +78,11 @@ export function TodayView() {
                 <td>{r.kind}</td>
                 <td>{r.room}</td>
                 <td>
-                  <Badge tone={r.status === 'marked' ? 'success' : r.status === 'not-marked' ? 'warning' : 'neutral'}>{r.status === 'marked' ? 'Marked' : r.status === 'not-marked' ? 'Not marked' : 'Upcoming'}</Badge>
+                  <Badge tone={r.status === 'marked' ? 'success' : r.status === 'not-marked' ? 'warning' : 'neutral'}>{r.status === 'marked' ? 'Marked' : r.status === 'not-marked' ? (r.date === TODAY ? 'Not marked' : 'Overdue') : 'Upcoming'}</Badge>
                 </td>
                 <td className={s.actionCol}>
-                  <Button size="sm" variant="secondary" icon={r.status === 'marked' ? 'edit' : undefined} to={`/attendance/session/${r.id}${withCourse(r.courseId)}`}>
-                    {r.status === 'marked' ? 'Edit' : 'Mark'}
+                  <Button size="sm" variant={r.status === 'not-marked' ? 'primary' : 'secondary'} icon={r.status === 'marked' ? 'edit' : undefined} to={`/attendance/session/${r.id}${withCourse(r.courseId)}`}>
+                    {r.status === 'marked' ? 'Edit' : r.status === 'upcoming' ? 'Mark early' : 'Mark'}
                   </Button>
                 </td>
               </tr>
@@ -111,7 +119,7 @@ export function PendingView() {
       r.course.roster.forEach((x) => (map[x.id] = 'present'));
       attendanceActions.saveSession(r.id, map);
     });
-    setToast(`${sel.length} ${sel.length === 1 ? 'session' : 'sessions'} marked all present as local drafts`);
+    setToast(`${sel.length} ${sel.length === 1 ? 'session' : 'sessions'} submitted with everyone present`);
     setPicked(new Set());
   };
 
@@ -175,7 +183,7 @@ export function PendingView() {
                         </Badge>
                       </td>
                       <td className={s.actionCol}>
-                        <Button size="sm" variant="secondary" to={`/attendance/session/${r.id}${withCourse(r.course.id)}`}>
+                        <Button size="sm" variant="primary" to={`/attendance/session/${r.id}${withCourse(r.course.id)}`}>
                           Mark
                         </Button>
                       </td>

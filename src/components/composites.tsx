@@ -1,3 +1,4 @@
+import { useLinkGuard } from '@/layout/linkGuard';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from './Button';
@@ -28,13 +29,14 @@ export function Card({ children, className, as: Tag = 'section', ...rest }: Card
 type CardHeaderProps = { title: ReactNode; id?: string; link?: { label: string; to: string }; action?: ReactNode };
 
 export function CardHeader({ title, id, link, action }: CardHeaderProps) {
+  const canOpen = useLinkGuard();
   return (
     <div className={s.cardHeader}>
       <h2 id={id} className={cx('heading-sm', s.cardTitle)}>
         {title}
       </h2>
       {action}
-      {link && (
+      {link && (typeof link.to !== 'string' || canOpen(link.to)) && (
         <Link to={link.to} className={cx('label-sm', s.textLink)}>
           {link.label}
         </Link>

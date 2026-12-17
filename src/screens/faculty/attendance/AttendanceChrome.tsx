@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '@/components/Button';
 import { KaiPromptBar, PageHeader, type KaiPrompt } from '@/components/controls';
-import { courseOrder, courses, type CourseId } from '@/data/attendance.sample';
+import { courseOrder, courses, demoNow, todaySessions, type CourseId } from '@/data/attendance.sample';
 import { pendingSessions, useAttendanceState } from './attendanceStore';
 import { CourseSwitcher } from './CourseSwitcher';
 import s from './attendance.module.css';
@@ -52,9 +53,27 @@ export function AttendanceHeader({
 }) {
   const st = useAttendanceState();
   const pendingAll = courseOrder.reduce((n, id) => n + pendingSessions(courses[id], st).length, 0);
+  // The one session to mark now: today's class that has started and is not marked, else the oldest pending one.
+  const todayDue = todaySessions.find((x) => !x.seedMarked && !st.saved[x.id] && x.start <= demoNow);
+  const oldest = courseOrder.flatMap((id) => pendingSessions(courses[id], st).map((p) => ({ ...p, courseId: id }))).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const next = oldest ?? todayDue;
+  const waiting = pendingAll + (todayDue ? 1 : 0);
+  const nextHref = next ? `/attendance/session/${next.id}${next.courseId === 'psy301' ? '' : `?course=${next.courseId}`}` : null;
   return (
     <>
-      {withTitle && <PageHeader title="Attendance" />}
+      {withTitle && (
+        <PageHeader
+          title="Attendance"
+          subtitle={waiting ? `${waiting} ${waiting === 1 ? 'session' : 'sessions'} to mark` : 'All your sessions are marked'}
+          actions={
+            nextHref && (
+              <Button variant="primary" icon="check" to={nextHref}>
+                Mark attendance
+              </Button>
+            )
+          }
+        />
+      )}
       {prompts && onAsk && <KaiPromptBar prompts={prompts} onAsk={onAsk} />}
       <div className={t.tabCard}>
         <nav aria-label="Attendance views" className={t.tabs}>

@@ -90,7 +90,7 @@ export const facultySuggested: Record<string, Suggested[]> = {
     { q: 'How many courses are pending?', a: '3 courses still need internal marks. PSY-503 is already scored in draft.', src: 'Internal marks' },
   ],
   interview: [
-    { q: 'Who is next today?', a: 'Siddharth Rao, MA Clinical Psychology, at 11:15 in Interview Room 3. Riya Nair’s 10:30 panel notes also still need scoring.', src: 'Panel schedule · today' },
+    { q: 'Who is next today?', a: 'Siddharth Rao, MA Clinical Psychology, at 12:30 in Interview Room 3. Riya Nair’s 10:30 panel notes also still need scoring.', src: 'Panel schedule · today' },
     { q: 'Whose scores are pending?', a: 'Ishita Varma (Mon 23 Nov) and Riya Nair (today, 10:30) have panel notes but no scores.', src: 'Scoresheets' },
     { q: 'Who missed their slot?', a: 'Harsh Vardhan, BA Psychology, on 22 Nov. He can be offered a new slot.', src: 'Interview attendance' },
     { q: 'Does Fatima have her link?', a: 'No. Her interview is tomorrow at 09:45, online, and no link has been sent.', src: 'Panel schedule · Fatima Sheikh' },

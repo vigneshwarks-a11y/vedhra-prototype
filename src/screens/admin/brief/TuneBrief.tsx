@@ -4,7 +4,8 @@ import { Icon } from '@/components/Icon';
 import { BackLink, Chip, InfoTip, PageHeader, SegmentedControl, SelectField, Switch } from '@/components/controls';
 import { Badge } from '@/components/primitives';
 import { CATEGORIES, INDICATORS, type Category } from '@/data/admin/brief.sample';
-import { GOAL_SUGGESTIONS, type GoalSuggestion } from '@/data/admin/goals.sample';
+import { GOAL_SUGGESTIONS, PERSONA_GOALS, type GoalSuggestion } from '@/data/admin/goals.sample';
+import { inFocus } from '@/screens/admin/roleAccess';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { catLabel, passesPrefs, prefsOf, rankedFor, resetPrefs, setPrefs, undoLowered, useBrief, type Prefs } from './briefStore';
 import { cx, Panel } from './parts';
@@ -32,7 +33,7 @@ export function TuneBrief() {
   };
   const toggleInd = (id: string) => patch({ indicators: p.indicators.includes(id) ? p.indicators.filter((x) => x !== id) : p.indicators.length < 4 ? [...p.indicators, id] : p.indicators });
   const label = (c: Category) => CATEGORIES.find((x) => x.id === c)!;
-  const suggestions = GOAL_SUGGESTIONS[role.id as keyof typeof GOAL_SUGGESTIONS] ?? [];
+  const suggestions = PERSONA_GOALS[role.key] ?? (GOAL_SUGGESTIONS[role.id as keyof typeof GOAL_SUGGESTIONS] ?? []).filter((g) => inFocus(role.key, g.cat));
   const goals = p.goals ?? [];
   const toggleGoal = (g: GoalSuggestion) => {
     if (goals.includes(g.id)) return patch({ goals: goals.filter((x) => x !== g.id) });
@@ -125,7 +126,7 @@ export function TuneBrief() {
             icon="layers"
           >
             <ol className={s.prioList} aria-label="Business priorities, highest first">
-              {p.priorities.map((c, i) => (
+              {p.priorities.map((c, i) => !inFocus(role.key, c) ? null : (
                 <li
                   key={c}
                   className={cx(s.prio, s.prioSw)}

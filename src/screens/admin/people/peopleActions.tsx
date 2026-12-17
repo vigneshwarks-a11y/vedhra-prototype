@@ -130,7 +130,7 @@ const FESCALATE = defineAction({
 export const facultyRec = (f: Faculty, i: number): Recipient => ({ id: i, name: f.name, prog: f.dept, val: f.designation, last: '—' });
 const frecs = (xs: Faculty[]) => xs.map(facultyRec);
 export const facultyActions = (xs: Faculty[], roleId: string): ActionItem[] => {
-  const to = roleId === 'dept' ? { name: 'Dr. Kavitha Iyer', role: 'Registrar' } : { name: 'Dr. Suresh Rao', role: 'HOD' };
+  const to = roleId === 'dept' ? { name: 'Prof. Lakshmi Rao', role: 'Dean' } : { name: 'Dr. Suresh Rao', role: 'HOD' };
   const owners = FACULTY.filter((f) => !xs.some((x) => x.id === f.id) && f.dept === (xs[0]?.dept ?? f.dept)).map((f) => f.name);
   return [
     forRecipients(FNOTIFY_MARKS, frecs(xs)),

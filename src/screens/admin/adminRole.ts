@@ -36,7 +36,7 @@ export const ADMIN_ROLES: AdminRole[] = [
   {
     id: 'super',
     key: 'super',
-    level: 'Super admin',
+    level: 'Chairman',
     name: 'Dr. Raghav Menon',
     initials: 'RM',
     title: 'Chairman · Ken42 Group',
@@ -48,36 +48,22 @@ export const ADMIN_ROLES: AdminRole[] = [
     approvesFor: null,
   },
   {
-    id: 'admin',
-    key: 'admin',
-    level: 'Admin',
-    name: 'Dr. Kavitha Iyer',
-    initials: 'KI',
-    title: 'Registrar · Ken42 University',
-    scope: 'Ken42 University · Bengaluru and Pune',
-    scopeShort: 'Ken42 University',
-    institutions: ['Ken42 University'],
-    rights: 'Runs one institution. Approves up to ₹25 lakh; above that goes to the Chairman.',
-    approveLimitLakh: 25,
-    approvesFor: 'Dr. Raghav Menon, Chairman',
-  },
-  {
     id: 'dept',
     key: 'dept',
-    level: 'Department head',
+    level: 'HOD',
     name: 'Dr. Suresh Rao',
     initials: 'SR',
-    title: 'Head · School of Computing',
+    title: 'Head of Department · School of Computing',
     scope: 'School of Computing · Ken42 University',
     scopeShort: 'School of Computing',
     institutions: ['Ken42 University'],
-    rights: 'Runs one school. Approves up to ₹2 lakh; above that goes to the Registrar.',
+    rights: 'Runs one department: its timetable, marks, eligibility, faculty and NAAC evidence. Approves up to ₹2 lakh; above that goes to the Dean.',
     approveLimitLakh: 2,
-    approvesFor: 'Dr. Kavitha Iyer, Registrar',
+    approvesFor: 'Prof. Lakshmi Rao, Dean of Academics',
   },
   /*
    * Functional heads from the Vedhra persona map (Rubina, 17 Dec 2026). They see one institution (the `admin` data
-   * scope) and land on their own area. Admissions Head and CIO/CDO are not added yet.
+   * scope) and land on their own area. Dean, Admissions Head and CIO/CDO added 17 Dec.
    */
   {
     id: 'admin',
@@ -97,7 +83,7 @@ export const ADMIN_ROLES: AdminRole[] = [
   {
     id: 'admin',
     key: 'finance',
-    home: '/admin/intel/fees',
+    home: '/admin',
     level: 'Finance Head',
     name: 'Ms. Priya Nair',
     initials: 'PN',
@@ -112,7 +98,7 @@ export const ADMIN_ROLES: AdminRole[] = [
   {
     id: 'admin',
     key: 'exams',
-    home: '/admin/intel/exams',
+    home: '/admin',
     level: 'Exam Controller',
     name: 'Dr. Meera Kulkarni',
     initials: 'MK',
@@ -124,16 +110,65 @@ export const ADMIN_ROLES: AdminRole[] = [
     approveLimitLakh: 5,
     approvesFor: 'Prof. Anil Deshpande, Vice-Chancellor',
   },
+  {
+    id: 'admin',
+    key: 'dean',
+    home: '/admin',
+    level: 'Dean',
+    name: 'Prof. Lakshmi Rao',
+    initials: 'LR',
+    title: 'Dean of Academics · Ken42 University',
+    scope: 'Ken42 University · all schools',
+    scopeShort: 'Ken42 University',
+    institutions: ['Ken42 University'],
+    rights: 'Leads academics across all schools: timetables, exam timetable, outcomes, faculty, NAAC and NIRF. HODs report here. Approves up to ₹5 lakh; above that goes to the Vice-Chancellor.',
+    approveLimitLakh: 5,
+    approvesFor: 'Prof. Anil Deshpande, Vice-Chancellor',
+  },
+  {
+    id: 'admin',
+    key: 'admissions',
+    home: '/admin',
+    level: 'Admissions Head',
+    name: 'Mr. Ravi Kumar',
+    initials: 'RK',
+    title: 'Head of Admissions · Ken42 University',
+    scope: 'Ken42 University · enquiries, applications and seats',
+    scopeShort: 'Ken42 University',
+    institutions: ['Ken42 University'],
+    rights: 'Runs admissions: outreach, offers, counselling and seat fill. Approves up to ₹5 lakh; above that goes to the Vice-Chancellor.',
+    approveLimitLakh: 5,
+    approvesFor: 'Prof. Anil Deshpande, Vice-Chancellor',
+  },
+  {
+    id: 'admin',
+    key: 'cio',
+    home: '/admin',
+    level: 'CIO / CDO',
+    name: 'Mr. Arjun Bhat',
+    initials: 'AB',
+    title: 'Chief Information and Digital Officer · Ken42 University',
+    scope: 'Ken42 University · systems, data and access',
+    scopeShort: 'Ken42 University',
+    institutions: ['Ken42 University'],
+    rights: 'Runs systems, data quality, integrations and who can see what. Approves up to ₹5 lakh; above that goes to the Vice-Chancellor.',
+    approveLimitLakh: 5,
+    approvesFor: 'Prof. Anil Deshpande, Vice-Chancellor',
+  },
 ];
+
+/** Exactly Rubina's admin personas, in her order: Chairman, VC, Finance Head, Dean & HOD, Exam Controller, Admissions Head, CIO/CDO. */
+const ORDER = ['super', 'vc', 'finance', 'dean', 'dept', 'exams', 'admissions', 'cio'];
+ADMIN_ROLES.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
 
 const KEY = 'vedhra.admin.role.v1';
 /** The persona `key` in view (stored; older saves hold a base id, which is also a key). */
 let current: string = (() => {
   try {
     const v = localStorage.getItem(KEY);
-    return v && ADMIN_ROLES.some((r) => r.key === v) ? v : 'admin';
+    return v && ADMIN_ROLES.some((r) => r.key === v) ? v : 'vc';
   } catch {
-    return 'admin';
+    return 'vc';
   }
 })();
 const listeners = new Set<() => void>();
@@ -149,6 +184,12 @@ export function setAdminRole(id: string) {
   listeners.forEach((l) => l());
 }
 
+export const subscribeAdminRole = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
 const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
@@ -157,7 +198,7 @@ const subscribe = (l: () => void) => {
 /** The role the admin portal is viewed as. Re-renders on change. */
 export function useAdminRole(): AdminRole {
   const key = useSyncExternalStore(subscribe, () => current);
-  return ADMIN_ROLES.find((r) => r.key === key)!;
+  return ADMIN_ROLES.find((r) => r.key === key) ?? ADMIN_ROLES.find((r) => r.key === 'vc')!;
 }
 
-export const adminRoleNow = () => ADMIN_ROLES.find((r) => r.key === current)!;
+export const adminRoleNow = () => ADMIN_ROLES.find((r) => r.key === current) ?? ADMIN_ROLES.find((r) => r.key === 'vc')!;

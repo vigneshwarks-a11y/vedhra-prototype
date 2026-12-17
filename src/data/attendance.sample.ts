@@ -123,8 +123,8 @@ const psy512Roster: Student[] = [
 ];
 
 const SLOT512: typeof SLOT = {
-  mon: { start: '11:00', end: '12:00', kind: 'Lecture', room: 'Room 118' },
-  wed: { start: '11:00', end: '12:00', kind: 'Lecture', room: 'Room 118' },
+  mon: { start: '11:00', end: '12:00', kind: 'Lecture', room: 'Lab 3B' },
+  wed: { start: '11:00', end: '12:00', kind: 'Lecture', room: 'Lab 3B' },
   fri: { start: '11:00', end: '12:00', kind: 'Lab', room: 'Lab 3B' },
 };
 
@@ -237,7 +237,7 @@ export const courses: Record<CourseId, CourseSummary> = {
     pending: [
       { id: 'psy512-1123', date: '2026-11-23', dateLabel: 'Mon, 23 Nov', longDate: 'Monday, 23 November', ...SLOT512.mon },
     ],
-    today: [],
+    today: [{ time: '11:00', title: 'Environmental Psychology · Lecture', meta: 'Lab 3B · 11:00-12:00' }],
     leave: [],
     insight: {
       source: 'from attendance · updated 08:02',
@@ -260,7 +260,7 @@ export const courses: Record<CourseId, CourseSummary> = {
     roster: psy503Roster,
     sessions: toSessions(rows503, SLOT503),
     pending: [],
-    today: [{ time: '14:00', title: 'Research Methods · Lecture', meta: 'Extra session · Room 114 · 14:00-15:00' }],
+    today: [],
     leave: [
       {
         id: 'leave-isha',
@@ -298,13 +298,13 @@ export const lastSevenDays = [
 ];
 
 /** Demo clock for the Today tab (Tue 24 Nov 2026). Sessions that ended before it and are not marked read "Not marked". */
-export const demoNow = '12:30';
+/** Same clock as the timetable (SAMPLE_NOW): Tue 24 Nov, 10:15. */
+export const demoNow = '10:15';
 
 export type TodaySession = RecordedSession & { courseId: CourseId; /** already marked earlier today */ seedMarked?: boolean };
 
 /** Sessions on the faculty timetable for today, across courses. */
 export const todaySessions: TodaySession[] = [
-  { id: 'psy301-1124', courseId: 'psy301', date: '2026-11-24', dateLabel: 'Tue, 24 Nov', longDate: 'Tuesday, 24 November', start: '09:00', end: '10:00', kind: 'Tutorial', room: 'Room 201', exceptions: { aarav: 'absent' }, seedMarked: true },
-  { id: 'psy512-1124', courseId: 'psy512', date: '2026-11-24', dateLabel: 'Tue, 24 Nov', longDate: 'Tuesday, 24 November', start: '11:00', end: '12:00', kind: 'Lecture', room: 'Room 118', exceptions: {} },
-  { id: 'psy503-1124', courseId: 'psy503', date: '2026-11-24', dateLabel: 'Tue, 24 Nov', longDate: 'Tuesday, 24 November', start: '14:00', end: '15:00', kind: 'Lecture', room: 'Room 114', exceptions: {} },
+  // Tuesday on the timetable: one class, Environmental Psychology 11:00-12:00 in Lab 3B.
+  { id: 'psy512-1124', courseId: 'psy512', date: '2026-11-24', dateLabel: 'Tue, 24 Nov', longDate: 'Tuesday, 24 November', start: '11:00', end: '12:00', kind: 'Lecture', room: 'Lab 3B', exceptions: {} },
 ];

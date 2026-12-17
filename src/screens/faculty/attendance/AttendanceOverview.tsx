@@ -210,7 +210,7 @@ function OverviewTab() {
             setDraftsOpen(false);
             const id = course.id;
             setHandled((h) => new Set(h).add(id));
-            setToast({ message: `${n} check-in ${n === 1 ? 'note' : 'notes'} marked as sent (demo, students are not notified)` });
+            setToast({ message: `${n} check-in ${n === 1 ? 'note' : 'notes'} sent` });
           }}
         />
       )}
@@ -351,7 +351,7 @@ function DraftsPanel({ open, courseId, onClose, onSend }: { open: boolean; cours
       confirmIcon="send"
       blocked={count === 0}
       onConfirm={() => onSend(count)}
-      footnote={count === 0 ? 'Select at least one note to send.' : 'Demo: students are not notified.'}
+      footnote={count === 0 ? 'Select at least one note to send.' : 'Each student gets only their own note.'}
     />
   );
 }

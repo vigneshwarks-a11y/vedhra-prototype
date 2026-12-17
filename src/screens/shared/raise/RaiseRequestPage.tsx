@@ -6,7 +6,6 @@ import { Avatar, Badge } from '@/components/primitives';
 import { SlotPicker } from '@/components/kai/SlotPicker';
 import { AgentResult, AgentSuccess, AgentThread, AgentWorkspace, AnswerChips, KaiBullets, KaiMsg, KaiThinking, MeMsg, useKaiPace, type AgentRule } from '@/components/kai/AgentWorkspace';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
-import { RequestSearch } from './RequestSearch';
 import { useHandover, type HandoverTopic } from '@/screens/shared/handover/useHandover';
 import { PeopleBlock } from '@/screens/shared/handover/HandoverParts';
 import { HUMAN_RE, NO_RE, URGENT_RE } from '@/data/supportHandover.sample';
@@ -542,17 +541,10 @@ export function RaiseRequestPage({ cfg }: { cfg: RaiseConfig }) {
         ]}
       />
       <p className="body-md text-primary">
-        <b>What’s it about?</b> Describe it, or pick a case type or a popular request.
+        <b>What’s it about?</b> Type it below, or pick a popular request.
       </p>
       {stage === 'about' && live && log.length === 0 && (
         <>
-          <RequestSearch
-            types={cfg.TYPES}
-            autoFocus
-            placeholder="Describe it or search, e.g. “fan in my room”, “course”, “leave”"
-            onPick={(t, tp) => (tp ? pickTopic(t, cfg.TYPES[t].topics.find((x) => x.label === tp) ?? null, `${cfg.TYPES[t].label} · ${tp}`) : pickType(t))}
-            onSubmit={describe}
-          />
           <p className="caption-overline text-tertiary">Popular</p>
           <AnswerChips
             label="Popular requests"

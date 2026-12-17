@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { LinkGuard } from './linkGuard';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { PORTAL_HOME, PORTAL_LOCK } from '@/config/portals';
 import { AskKaiPanel } from './AskKaiPanel';
@@ -10,7 +11,9 @@ import { allStudentNavItems, isStudentPath, studentNav } from './studentNav';
 import { KaiLauncher } from './KaiLauncher';
 import { KaiTaskPopup } from '@/screens/shared/kaiTask/KaiTaskPopup';
 import { useAdminRole } from '@/screens/admin/adminRole';
-import { adminNav, allAdminNavItems, isAdminPath } from './adminNav';
+import { adminNavFor, adminNavPath, allAdminNavItems, isAdminPath } from './adminNav';
+import { blockedReason, useAccessVersion } from '@/screens/admin/roleAccess';
+import { NoAccess } from '@/screens/admin/NoAccess';
 import { Sidebar } from './Sidebar';
 import { GlobalRaise } from './GlobalRaise';
 import { StudentStateLayer } from './StudentStates';
@@ -40,7 +43,7 @@ function useBreadcrumb() {
     if (pathname === '/admin/kai/quality') return 'Reply quality / Improve KAI’s replies with KAI';
     if (pathname === '/admin/kai/queue') return 'Support & Request / Work through the queue with KAI';
     if (pathname === '/admin/kai/approvals') return 'Approvals / Clear today’s approvals with KAI';
-    if (pathname === '/admin/kai/assign') return 'Teaching Assignments / Assign teachers with KAI';
+    if (pathname === '/admin/kai/assign') return 'Faculty / Assign teachers with KAI';
     if (pathname === '/admin/kai/timetable') return 'Academic / Build the Even 2027 timetable with KAI';
     if (pathname === '/admin/kai/shortage') return 'Academic / Act on the shortage list with KAI';
     if (pathname === '/admin/kai/event-od') return 'Events and OD / Approve event OD with KAI';
@@ -91,6 +94,16 @@ function ShellFrame() {
   const student = isStudentPath(pathname);
   const admin = isAdminPath(pathname);
   const adminRole = useAdminRole();
+  useAccessVersion(); // sidebar follows edits in Systems and Access
+  const blocked = admin ? blockedReason(adminRole.key, pathname, adminNavPath(pathname)) : null;
+  const canOpen = useCallback(
+    (to: string) => {
+      if (!admin || !to.startsWith('/admin')) return true;
+      const path = to.split(/[?#]/)[0];
+      return !blockedReason(adminRole.key, path, adminNavPath(path));
+    },
+    [admin, adminRole.key],
+  );
   const studentMobile = useStudentMobile();
   // Browser tab name follows the portal, so open tabs read Student / Faculty / Admin
   useEffect(() => {
@@ -112,12 +125,13 @@ function ShellFrame() {
     );
 
   return (
+    <LinkGuard.Provider value={canOpen}>
     <div className={s.shell} data-app-shell="" data-view={view} data-collapsed={collapsed || undefined} data-skin="saas" data-canvas="">
       <Sidebar
         collapsed={collapsed}
         onToggle={() => setCollapsed((c) => !c)}
         user={admin ? { name: adminRole.name, initials: adminRole.initials, role: adminRole.title } : student ? sampleStudent : sampleUser}
-        nav={admin ? adminNav : student ? studentNav : facultyNav}
+        nav={admin ? adminNavFor(adminRole.key) : student ? studentNav : facultyNav}
         collapsibleGroups
         accordion
         workspace={admin ? 'Admin workspace' : student ? undefined : 'Faculty workspace'}
@@ -130,6 +144,8 @@ function ShellFrame() {
             <StudentStateLayer>
               <Outlet />
             </StudentStateLayer>
+          ) : blocked ? (
+            <NoAccess key={pathname} reason={blocked} />
           ) : (
             <Outlet />
           )}
@@ -146,6 +162,7 @@ function ShellFrame() {
         </>
       )}
     </div>
+    </LinkGuard.Provider>
   );
 }
 

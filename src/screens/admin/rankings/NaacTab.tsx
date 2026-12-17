@@ -123,11 +123,6 @@ function NaacOverview({ role, goal, setGoal, gaps }: { role: AdminRole; goal: Na
         </Card>
       )}
 
-      <p className={`body-sm ${s.note}`}>
-        <Icon name="file" size={14} /> Revised Accreditation Framework (RAF)
-        <InfoTip label="About the framework">NAAC announced Binary accreditation in February 2025. Confirm with NAAC which cycle you fall under; the weights below follow the RAF.</InfoTip>
-      </p>
-
       <div className={s.journey}>
         <div className={s.jCell}>
           <span className={`label-sm ${s.jLabel}`}>Previous grade</span>
@@ -163,7 +158,7 @@ function NaacOverview({ role, goal, setGoal, gaps }: { role: AdminRole; goal: Na
         <div className={`${s.jCell} ${s.jCellGoal}`}>
           <span className={`label-sm ${s.jLabel}`}>
             <Icon name="target" size={14} /> Goal
-            {isDept && <InfoTip label="Who sets the goal">Set by the Registrar for the university. You can see it, not change it.</InfoTip>}
+            {isDept && <InfoTip label="Who sets the goal">Set by the Vice-Chancellor for the university. You can see it, not change it.</InfoTip>}
           </span>
           {nst.goalSet ? (
             <>
@@ -188,6 +183,11 @@ function NaacOverview({ role, goal, setGoal, gaps }: { role: AdminRole; goal: Na
           )}
         </div>
       </div>
+
+      <p className={`body-sm ${s.note}`}>
+        <Icon name="file" size={14} /> Revised Accreditation Framework (RAF)
+        <InfoTip label="About the framework">NAAC announced Binary accreditation in February 2025. Confirm with NAAC which cycle you fall under; the weights below follow the RAF.</InfoTip>
+      </p>
 
       {how && (
         <Card aria-label="How the estimate is made">
@@ -240,7 +240,7 @@ function NaacOverview({ role, goal, setGoal, gaps }: { role: AdminRole; goal: Na
             </span>
             <h3 className={`heading-sm ${nc.emptyTitle}`}>No goal set for this cycle yet</h3>
             {isDept ? (
-              <span className="body-sm text-secondary">The Registrar has not set one.</span>
+              <span className="body-sm text-secondary">The Vice-Chancellor has not set one.</span>
             ) : (
               <Button variant="primary" to="?tab=naac&step=goal">
                 Set up the goal

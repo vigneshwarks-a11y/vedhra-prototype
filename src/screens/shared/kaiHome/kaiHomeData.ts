@@ -2,6 +2,7 @@ import type { IconName } from '@/components/Icon';
 import type { Phase } from '@/layout/PortalContext';
 import { SUPPORT, fmtN, awaitingMe, briefFor, recById, viewFor, decisionFor, getBriefState } from '@/screens/admin/brief/briefStore';
 import type { AdminRole } from '@/screens/admin/adminRole';
+import { approvesForOthers, briefFocus, inFocus } from '@/screens/admin/roleAccess';
 import { GOALS, applyBriefPrefs, loadBriefPrefs } from '@/data/student/briefPrefs';
 import { applyBriefPrefs as applyFacultyBriefPrefs, loadFacultyBriefPrefs } from '@/data/faculty/briefPrefs';
 
@@ -65,7 +66,7 @@ export const facultyCandidateCards = (): HomeCard[] => [
     icon: 'exam',
     tone: 'warning',
     title: 'Ask for a relief invigilator',
-    line: 'Exam Hall 2 clash · Thu 10 Dec',
+    line: 'Exam Hall 2 · today 10:00, before your 11:00 class',
     cta: 'Ask relief',
     to: '/kai/exam-work',
     urgency: 74,
@@ -110,10 +111,10 @@ export function facultyHome(phase: Phase): HomeModel {
   const closure: HomeCard[] = [
     { id: 'grade', icon: 'check', tone: 'danger', title: 'Finish Assignment 1 grading', line: 'PSY-301 · 5 scripts left', cta: 'Grade now', to: '/courses/psy-301/assignment', urgency: 95 },
     { id: 'marks', icon: 'chart', tone: 'warning', title: 'Close internal marks', line: 'Borderline cases to review', cta: 'Review marks', to: '/exams/evaluation', urgency: 85 },
-    { id: 'relief', icon: 'exam', tone: 'warning', title: 'Ask for a relief invigilator', line: 'Exam Hall 2 clash · Thu 10 Dec', cta: 'Ask relief', to: '/kai/exam-work', urgency: 70 },
+    { id: 'relief', icon: 'exam', tone: 'warning', title: 'Ask for a relief invigilator', line: 'Exam Hall 2 · today 10:00, before your 11:00 class', cta: 'Ask relief', to: '/kai/exam-work', urgency: 70 },
     { id: 'below75', icon: 'users', tone: 'info', title: 'Check in with 6 students below 75%', line: 'PSY-301 · notes drafted', cta: 'Check in', to: '/kai/follow-ups', urgency: 55 },
   ];
-  const line = phase === 'setup' ? '2 courses to set up · first class Mon' : phase === 'closure' ? '5 scripts to grade · marks close soon' : '2 classes today · 5 scripts to grade';
+  const line = phase === 'setup' ? '2 courses to set up · first class Mon' : phase === 'closure' ? '5 scripts to grade · marks close soon' : '1 class today · 5 scripts to grade';
   return {
     portal: 'faculty',
     firstName: 'Dr. Mallika',
@@ -205,13 +206,80 @@ const REC_CARD: Record<string, { icon: IconName; tone: CardTone; title: string; 
   'r-timetable': { icon: 'calendar', tone: 'warning', title: 'Close timetable clashes', cta: 'Open' },
 };
 
+/** Cards only one persona gets (role-based brief, 17 Dec 2026). The shared recommendations are filtered by roleAccess focus. */
+const PERSONA_CARDS: Record<string, HomeCard[]> = {
+  super: [
+    { id: 'ch-collect', icon: 'wallet', tone: 'danger', title: 'Group collections at 81%, goal 95%', line: '₹10.01 Cr overdue · mostly Ken42 University', cta: 'Open fees', to: '/admin/intel/fees', urgency: 99 },
+    { id: 'ch-budget', icon: 'chart', tone: 'warning', title: '2 budget heads will overrun', line: 'KAI found room to cover it; needs your approval', cta: 'Open budget', to: '/admin/intel/budget', urgency: 97 },
+    { id: 'ch-nirf', icon: 'trophy', tone: 'info', title: 'Two institutions near the NIRF top 100', line: 'Within 6 points of the cut-off', cta: 'Open ranking', to: '/admin/rankings', urgency: 94 },
+  ],
+  dean: [
+    { id: 'dean-tt', icon: 'calendar', tone: 'warning', title: 'Even 2027 timetable not built', line: 'Classes start 6 Jan · all schools', cta: 'Build with KAI', to: '/admin/kai/timetable', urgency: 99 },
+    { id: 'dean-ex', icon: 'exam', tone: 'warning', title: 'Exam timetable for Even 2027', line: 'KAI asks a few questions, then drafts it', cta: 'Start with KAI', to: '/admin/kai/exam-schedule', urgency: 97 },
+    { id: 'dean-fb', icon: 'users', tone: 'info', title: '4 faculty with low student feedback', line: 'Across 3 schools · below 3.2 of 5', cta: 'Open', to: '/admin/intel/academic', urgency: 95 },
+    { id: 'dean-naac', icon: 'trophy', tone: 'info', title: 'NAAC: 38 of 96 metrics need proof', line: 'HODs have 6 items overdue', cta: 'Open', to: '/admin/rankings?tab=gaps', urgency: 92 },
+  ],
+  admin: [
+    { id: 'rg-tt', icon: 'calendar', tone: 'warning', title: 'Even 2027 timetable not built', line: 'Classes start 6 Jan', cta: 'Build with KAI', to: '/admin/kai/timetable', urgency: 97 },
+  ],
+  dept: [
+    { id: 'hod-marks', icon: 'check', tone: 'danger', title: '11 courses have not sent internal marks', line: 'School of Computing · due 22 Dec', cta: 'Open marks', to: '/admin/exams/internal', urgency: 99 },
+    { id: 'hod-risk', icon: 'users', tone: 'warning', title: '126 of your students need attention', line: 'Attendance and backlogs, Year 2 worst', cta: 'See students', to: '/admin/intel/academic?tab=risk', urgency: 96 },
+    { id: 'hod-concern', icon: 'shield', tone: 'info', title: '2 complaints about teachers to handle', line: 'Confidential · the teachers cannot see them', cta: 'Handle', to: '/admin/requests', urgency: 93 },
+  ],
+  vc: [
+    { id: 'vc-nirf', icon: 'trophy', tone: 'warning', title: 'NIRF data closes in 9 days', line: 'Research and placement figures still missing', cta: 'Open ranking', to: '/admin/rankings', urgency: 97 },
+    { id: 'vc-adm', icon: 'student', tone: 'info', title: 'Seat fill at 69% for 2027', line: 'MBA and B.Des behind last year', cta: 'Open admissions', to: '/admin/intel/admissions', urgency: 88 },
+  ],
+  finance: [
+    { id: 'fin-forecast', icon: 'trend-up', tone: 'warning', title: '₹39.94 Cr still to collect by 31 March', line: 'Compare plans: reminders, instalments, 90-day follow-up', cta: 'See scenarios', to: '/admin/intel/fees?tab=forecast', urgency: 96 },
+    { id: 'fin-budget', icon: 'chart', tone: 'warning', title: 'Budget: labs at 92% of the year’s spend', line: 'Q4 requests will cross the line', cta: 'Open budget', to: '/admin/intel/budget', urgency: 90 },
+  ],
+  exams: [
+    { id: 'ex-elig', icon: 'users', tone: 'danger', title: '38 students not yet eligible for exams', line: 'Final list locks on 5 Jan', cta: 'Open eligibility', to: '/admin/exams/eligibility', urgency: 99 },
+    { id: 'ex-tt', icon: 'calendar', tone: 'warning', title: 'Build the Even 2027 exam timetable', line: 'KAI asks a few questions, then drafts it', cta: 'Start with KAI', to: '/admin/kai/exam-schedule', urgency: 94 },
+  ],
+  admissions: [
+    { id: 'adm-apps', icon: 'student', tone: 'danger', title: '412 applications waiting for a decision', line: '138 over 7 days, offers lose to rivals', cta: 'Review', to: '/admin/intel/admissions', urgency: 99 },
+    { id: 'adm-seats', icon: 'chart', tone: 'warning', title: 'MBA seats 54% filled', line: '96 seats left, 9 weeks to the deadline', cta: 'Open funnel', to: '/admin/intel/admissions', urgency: 93 },
+    { id: 'adm-leads', icon: 'support', tone: 'info', title: '1,240 new enquiries this week', line: '310 not contacted in 48 hours', cta: 'Assign', to: '/admin/intel/admissions', urgency: 86 },
+  ],
+  cio: [
+    { id: 'cio-sync', icon: 'refresh', tone: 'danger', title: 'Payment gateway sync failed twice', line: 'Since 06:10 · 361 payments unmatched', cta: 'Open systems', to: '/admin/systems', urgency: 99 },
+    { id: 'cio-access', icon: 'shield', tone: 'warning', title: '6 access requests waiting', line: '2 ask for fee data', cta: 'Review', to: '/admin/systems?tab=access', urgency: 92 },
+    { id: 'cio-data', icon: 'file', tone: 'info', title: 'NIRF data: 3 fields fail checks', line: 'Student count differs from AISHE', cta: 'Fix', to: '/admin/systems?tab=data', urgency: 84 },
+  ],
+};
+const PERSONA_LINE: Record<string, string> = {
+  super: '3 institutions · ₹10.01 Cr overdue · NIRF data closes in 9 days',
+  vc: 'NIRF data closes in 9 days · 69% of 2027 seats filled',
+  dept: 'School of Computing · 126 students need attention · 11 courses without marks',
+  dean: 'All schools · classes start 6 Jan · 699 students need attention',
+  finance: '₹8.21 Cr overdue · 361 payments not matched',
+  exams: 'End-semester exams start 12 Jan · 76 papers waiting',
+  admissions: '412 applications waiting · 69% of seats filled',
+  cio: '1 system failing · 6 access requests',
+};
+const PERSONA_ASK: Record<string, [string, string]> = {
+  super: ['How is each institution doing this month?', 'Where will we miss this year’s goals?'],
+  dept: ['Which of my students are at risk?', 'Which courses are late with marks?'],
+  dean: ['Which schools are behind on outcomes?', 'Which HODs have overdue NAAC evidence?'],
+  vc: ['How are we doing against this year’s goals?', 'Where are we weakest for NAAC?'],
+  finance: ['What will we collect by 31 March?', 'Which payments are not matched?'],
+  exams: ['Which question papers are late?', 'Who is not eligible for exams?'],
+  admissions: ['Which programmes are behind on seats?', 'Which enquiries need a call today?'],
+  cio: ['What failed overnight?', 'Who has access to fee data?'],
+};
+
 export function adminHome(role: AdminRole): HomeModel {
   const st = getBriefState();
   const sup = SUPPORT(role.id);
-  const approvals = awaitingMe(st, role.id);
-  const cards: HomeCard[] = [
-    { id: 'support', icon: 'support', tone: 'danger', title: `Review ${fmtN(sup.escalated)} escalated questions`, line: `${fmtN(sup.pastSla)} open past SLA`, cta: 'Open queue', to: '/admin/requests', urgency: 100 },
-  ];
+  const approvals = approvesForOthers(role.key) ? awaitingMe(st, role.id) : [];
+  const f = briefFocus(role.key);
+  const cards: HomeCard[] =
+    role.key !== 'super' && (f === 'all' || f.includes('support'))
+      ? [{ id: 'support', icon: 'support', tone: 'danger', title: `Review ${fmtN(sup.escalated)} escalated questions`, line: `${fmtN(sup.pastSla)} open past SLA`, cta: 'Open queue', to: '/admin/requests', urgency: 100 }]
+      : [];
   approvals.forEach((d, i) => {
     const rec = recById(d.recId);
     const view = rec && viewFor(rec, d.owner);
@@ -220,14 +288,15 @@ export function adminHome(role: AdminRole): HomeModel {
         id: `ap-${rec.id}`,
         icon: 'shield',
         tone: 'info',
-        title: `Approve: ${rec.id === 'r-timetable' ? 'the Even 2027 timetable' : view.title}`,
-        line: `Sent up by ${d.owner === 'dept' ? 'School of Computing' : 'the Registrar'}`,
+        title: `Approve: ${view.title}`,
+        line: `Sent up by ${d.owner === 'dept' ? 'the HOD, School of Computing' : 'the Vice-Chancellor'}`,
         cta: 'Review',
         to: `/admin/decisions/${rec.id}`,
         urgency: 95 - i,
       });
   });
-  briefFor(st, role.id).forEach((r, i) => {
+  (PERSONA_CARDS[role.key] ?? []).forEach((c) => cards.push(c));
+  briefFor(st, role.id).filter((r) => inFocus(role.key, r.rec.category)).forEach((r, i) => {
     if (approvals.some((d) => d.recId === r.rec.id)) return;
     const m = REC_CARD[r.rec.id] ?? { icon: 'idea' as IconName, tone: 'info' as CardTone, title: 'Review recommendation', cta: 'Open' };
     const pending = decisionFor(st, role.id, r.rec.id);
@@ -240,10 +309,10 @@ export function adminHome(role: AdminRole): HomeModel {
       .split(' ')
       .slice(0, 2)
       .join(' '),
-    line: `${fmtN(sup.pastSla)} requests past SLA${approvals.length ? ` · ${approvals.length} approval${approvals.length === 1 ? '' : 's'} waiting` : ''}`,
+    line: PERSONA_LINE[role.key] ?? `${fmtN(sup.pastSla)} late replies${approvals.length ? ` · ${approvals.length} approval${approvals.length === 1 ? '' : 's'} waiting` : ''}`,
     cards: rank(cards),
     reportTask: 'brief',
     includeOptions: [],
-    suggestions: ['Which requests are past SLA?', 'What is overdue in fees?'],
+    suggestions: PERSONA_ASK[role.key] ?? ['Which requests are past SLA?', 'What is overdue in fees?'],
   };
 }

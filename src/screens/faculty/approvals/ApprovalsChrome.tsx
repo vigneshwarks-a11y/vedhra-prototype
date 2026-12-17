@@ -25,7 +25,7 @@ export function ApprovalsHeader({ view, actions }: { view: ApprovalsView; action
         label="Approvals"
         variant="compact"
         stats={[
-          { label: 'Leave to decide', value: leaveOpen, meta: leaveOpen ? 'waiting' : 'none', tone: leaveOpen ? 'warning' : undefined },
+          { label: 'Leave to decide', value: leaveOpen, meta: leaveOpen ? 'across all your courses' : 'none', tone: leaveOpen ? 'warning' : undefined },
           { label: 'Swaps asked of me', value: asked, meta: asked ? 'to answer' : 'none', tone: asked ? 'warning' : undefined },
           { label: 'My open swaps', value: mine, meta: 'with colleagues' },
         ]}

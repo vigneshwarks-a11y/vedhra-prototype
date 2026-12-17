@@ -44,7 +44,7 @@ type NavState = { tab?: InterviewStatus; toast?: string } | null;
 
 /** F08 Interview 65:2541 · F08.2 Pending 79:4961 · F08.3 Completed 79:5304 · F08.4 Absent 79:5605 · F08.5 No results 79:5909 · F08.6 Empty tab 79:6136 */
 export function Interview() {
-  usePageBreadcrumb('Exams & evaluation / Interview');
+  usePageBreadcrumb('Placements / Interview');
   const { ask } = useKai();
   const navigate = useNavigate();
   const location = useLocation();

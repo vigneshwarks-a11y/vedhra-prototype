@@ -199,11 +199,11 @@ export function AttendanceHistory() {
                   <td className="tabular">{r.counts.leave}</td>
                   <td>
                     {r.local ? (
-                      <Badge tone="info">Saved locally</Badge>
+                      <Badge tone="success">Submitted today</Badge>
                     ) : r.edited ? (
-                      <Badge tone="info">Edited (local)</Badge>
+                      <Badge tone="info">Edited</Badge>
                     ) : (
-                      <Badge tone="neutral">Demo record</Badge>
+                      <Badge tone="neutral">Submitted</Badge>
                     )}
                   </td>
                   <td>

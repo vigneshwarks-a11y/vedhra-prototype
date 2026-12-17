@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { BackLink, PageHeader, Toast } from '@/components/controls';
+import { BackLink, Toast } from '@/components/controls';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Badge, IconButton, Progress } from '@/components/primitives';
@@ -185,21 +185,17 @@ export function AccreditationKai() {
   return (
     <div className={s.page}>
       <BackLink to="/admin/rankings">Ranking and accreditation</BackLink>
-      <PageHeader
-        title="Ask KAI about ranking and accreditation"
-        kaiLine={false}
-        icon={false}
-        actions={
-          <>
-            <Badge tone="warning">Sample data · demonstration only</Badge>
-            {entries.length > 1 && (
-              <Button size="sm" icon="refresh" onClick={restart}>
-                New chat
-              </Button>
-            )}
-          </>
-        }
-      />
+      <header className={s.header}>
+        <h1 className="heading-xl text-primary">Ask KAI about ranking and accreditation</h1>
+        <div className={s.headerActions}>
+          <Badge tone="warning">Sample data · demonstration only</Badge>
+          {entries.length > 1 && (
+            <Button size="sm" icon="refresh" onClick={restart}>
+              New chat
+            </Button>
+          )}
+        </div>
+      </header>
 
       <div className={s.thread} ref={threadRef} aria-live="polite">
         {entries.map((e) => {

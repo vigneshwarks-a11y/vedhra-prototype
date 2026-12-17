@@ -1,3 +1,4 @@
+import { useLinkGuard } from '@/layout/linkGuard';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { IconSvgElement } from '@hugeicons/react';
@@ -27,6 +28,7 @@ type AsLink = BaseProps & { to: string; onClick?: () => void; 'aria-label'?: str
 export type ButtonProps = AsButton | AsLink;
 
 export function Button(props: ButtonProps) {
+  const canOpen = useLinkGuard();
   const { variant = 'secondary', size = 'md', icon, width, children, className } = props;
   const iconName: IconName | IconSvgElement | undefined =
     icon === undefined ? (variant === 'ai' ? 'sparkles' : undefined) : icon ?? undefined;
@@ -40,6 +42,8 @@ export function Button(props: ButtonProps) {
   );
 
   if (props.to !== undefined) {
+    // Role-based admin: no button to a page this role cannot open
+    if (typeof props.to === 'string' && !canOpen(props.to)) return null;
     return (
       <Link to={props.to} className={cls} style={style} data-kai-button={variant === 'ai' ? '' : undefined} onClick={props.onClick} aria-label={props['aria-label']}>
         {content}

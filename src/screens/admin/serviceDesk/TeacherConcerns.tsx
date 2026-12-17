@@ -31,12 +31,13 @@ export function TeacherConcernsCard() {
           const k = CONCERN_KIND[c.kind];
           return (
             <li key={c.id} className={s.tcRow}>
-              <Badge tone={k.tone}>{k.label}</Badge>
-              <span className="body-sm text-primary">
-                {c.kind === 'harassment' ? 'Faculty member (held by the committee)' : `${c.teacher} · ${c.course}`}
-                <span className="body-xs text-tertiary"> · {c.raised}</span>
+              <span className={s.tcMainCol}>
+                <span className={s.tcLine}>
+                  <Badge tone={k.tone}>{k.label}</Badge>
+                  <span className="body-sm text-primary">{c.kind === 'harassment' ? 'Held by the committee' : c.teacher}</span>
+                </span>
+                <span className="body-xs text-secondary">Goes to: {k.route}</span>
               </span>
-              <span className="body-xs text-secondary">Goes to: {k.route}</span>
               <Button size="sm" onClick={() => nav(`/admin/requests/concern/${c.id}`)}>
                 Handle
               </Button>

@@ -22,7 +22,7 @@ const facultyAcademics: NavGroup[] = [
     section: 'Academics',
     items: [
       { label: 'Courses', to: '/courses', icon: 'book', count: 12 },
-      { label: 'Attendance', to: '/attendance', icon: 'attendance', count: 1 },
+      { label: 'Attendance', to: '/attendance', icon: 'attendance', count: 2 },
       { label: 'Time Table', to: '/timetable', icon: 'calendar' },
       { label: 'My Students', to: '/students', icon: 'users', count: 6 },
     ],
@@ -127,7 +127,7 @@ const facultyAll: NavGroup[] = [
     icon: 'book',
     items: [
       { label: 'Courses', to: '/courses', icon: 'book', count: 12 },
-      { label: 'Attendance', to: '/attendance', icon: 'attendance', count: 1 },
+      { label: 'Attendance', to: '/attendance', icon: 'attendance', count: 2 },
       { label: 'Time Table', to: '/timetable', icon: 'calendar' },
       { label: 'My Students', to: '/students', icon: 'users', count: 6 },
       { label: 'Thesis Management', to: '/thesis', icon: 'thesis' },

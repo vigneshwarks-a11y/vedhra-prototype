@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/Button';
@@ -23,6 +24,7 @@ const gainOf = (planId: string, ticks: Ticks) => {
 };
 
 export function NirfTab({
+  subTabs,
   role,
   plan,
   ticks,
@@ -31,6 +33,8 @@ export function NirfTab({
   setOpenPlan,
   notify,
 }: {
+  /** The Score and goal / Data and actions switch, shown under the KPI cards. */
+  subTabs?: React.ReactNode;
   role: AdminRole;
   plan: NirfPlan;
   ticks: Ticks;
@@ -104,6 +108,65 @@ export function NirfTab({
 
   return (
     <div className={s.stack}>
+      <div className={n.head}>
+        <div className={n.cell}>
+          <span className={`label-sm ${n.cellLabel}`}>Previous rank</span>
+          <span className={n.cellValue}>
+            <span className="numeric-lg">#{PREV_RANK.rank}</span>
+            <Badge>University</Badge>
+          </span>
+          <span className={`body-sm ${n.cellMeta}`}>
+            Band {PREV_RANK.band} · {PREV_RANK.year}
+          </span>
+        </div>
+        <div className={n.cell}>
+          <span className={`label-sm ${n.cellLabel}`}>Previous score</span>
+          <span className={n.cellValue}>
+            <span className="numeric-lg">{f1(PREV_RANK.score)}</span>
+          </span>
+          <span className={`body-sm ${n.cellMeta}`}>Out of 100</span>
+        </div>
+        <div className={`${n.cell} ${n.cellAi}`}>
+          <span className={`label-sm ${n.cellLabel}`}>
+            <Icon name="sparkles" size={14} /> Predicted rank
+          </span>
+          <span className={n.cellValue}>
+            <span className="numeric-lg">{band.label}</span>
+            {gained > 0 && <Badge tone="success">+{f1(gained)}</Badge>}
+          </span>
+          <span className={`body-sm ${n.cellMeta}`}>
+            Score {f1(today)}
+            <button type="button" className={`label-sm ${n.link}`} aria-expanded={how} onClick={() => setHow((x) => !x)}>
+              How is this predicted?
+            </button>
+          </span>
+        </div>
+        <div className={n.cell}>
+          <span className={`label-sm ${n.cellLabel}`}>
+            <Icon name="target" size={14} /> Goal
+            {isDept && <InfoTip label="Who sets the goal">Set by the Vice-Chancellor for the university. You can see it, not change it.</InfoTip>}
+          </span>
+          {goal ? (
+            <>
+              <span className={n.cellValue}>
+                <span className="numeric-lg">{goal.label}</span>
+                <Badge tone={plan.approved ? 'success' : 'neutral'}>{plan.approved ? 'Approved' : 'Draft'}</Badge>
+              </span>
+              <span className={`body-sm ${n.cellMeta}`}>
+                Needs {f1(goal.score)} · {goal.score > today ? `${f1(goal.score - today)} to go` : 'reached'} · {goal.by}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className={n.cellValue}>
+                <span className="numeric-lg text-tertiary">Not set</span>
+              </span>
+              <span className={`body-sm ${n.cellMeta}`}>{isDept ? 'Set by the Vice-Chancellor' : 'Set one to get a path'}</span>
+            </>
+          )}
+        </div>
+      </div>
+      {subTabs}
       {role.id === 'super' && (
         <Card aria-label="Institutions">
           <CardHeader
@@ -154,64 +217,6 @@ export function NirfTab({
         </Card>
       )}
 
-      <div className={n.head}>
-        <div className={n.cell}>
-          <span className={`label-sm ${n.cellLabel}`}>Previous rank</span>
-          <span className={n.cellValue}>
-            <span className="numeric-lg">#{PREV_RANK.rank}</span>
-            <Badge>University</Badge>
-          </span>
-          <span className={`body-sm ${n.cellMeta}`}>
-            Band {PREV_RANK.band} · {PREV_RANK.year}
-          </span>
-        </div>
-        <div className={n.cell}>
-          <span className={`label-sm ${n.cellLabel}`}>Previous score</span>
-          <span className={n.cellValue}>
-            <span className="numeric-lg">{f1(PREV_RANK.score)}</span>
-          </span>
-          <span className={`body-sm ${n.cellMeta}`}>Out of 100</span>
-        </div>
-        <div className={`${n.cell} ${n.cellAi}`}>
-          <span className={`label-sm ${n.cellLabel}`}>
-            <Icon name="sparkles" size={14} /> Predicted rank
-          </span>
-          <span className={n.cellValue}>
-            <span className="numeric-lg">{band.label}</span>
-            {gained > 0 && <Badge tone="success">+{f1(gained)}</Badge>}
-          </span>
-          <span className={`body-sm ${n.cellMeta}`}>
-            Score {f1(today)}
-            <button type="button" className={`label-sm ${n.link}`} aria-expanded={how} onClick={() => setHow((x) => !x)}>
-              How is this predicted?
-            </button>
-          </span>
-        </div>
-        <div className={n.cell}>
-          <span className={`label-sm ${n.cellLabel}`}>
-            <Icon name="target" size={14} /> Goal
-            {isDept && <InfoTip label="Who sets the goal">Set by the Registrar for the university. You can see it, not change it.</InfoTip>}
-          </span>
-          {goal ? (
-            <>
-              <span className={n.cellValue}>
-                <span className="numeric-lg">{goal.label}</span>
-                <Badge tone={plan.approved ? 'success' : 'neutral'}>{plan.approved ? 'Approved' : 'Draft'}</Badge>
-              </span>
-              <span className={`body-sm ${n.cellMeta}`}>
-                Needs {f1(goal.score)} · {goal.score > today ? `${f1(goal.score - today)} to go` : 'reached'} · {goal.by}
-              </span>
-            </>
-          ) : (
-            <>
-              <span className={n.cellValue}>
-                <span className="numeric-lg text-tertiary">Not set</span>
-              </span>
-              <span className={`body-sm ${n.cellMeta}`}>{isDept ? 'Set by the Registrar' : 'Set one to get a path'}</span>
-            </>
-          )}
-        </div>
-      </div>
 
       {how && (
         <Card aria-labelledby="how-pred">

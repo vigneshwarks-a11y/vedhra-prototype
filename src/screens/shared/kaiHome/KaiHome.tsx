@@ -8,7 +8,8 @@ import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { AdminForYou } from '@/screens/admin/brief/briefActions';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { prefsOf, useBrief } from '@/screens/admin/brief/briefStore';
-import { GOAL_SUGGESTIONS } from '@/data/admin/goals.sample';
+import { GOAL_SUGGESTIONS, PERSONA_GOALS } from '@/data/admin/goals.sample';
+import { inFocus } from '@/screens/admin/roleAccess';
 import { greetingFor, type HomeModel } from './kaiHomeData';
 import { WeeklyBrief } from './WeeklyBrief';
 import { openKaiTask } from '@/screens/shared/kaiTask/kaiTaskPopupBus';
@@ -17,24 +18,23 @@ import s from './kaiHome.module.css';
 
 export type HomeMode = 'kai' | 'overview';
 const MODE_KEY = 'vedhra.home.mode.v1';
-const loadMode = (): HomeMode => {
+/** Home always opens on KAI home first (17 Dec review); Overview is one click away and is not remembered. */
+const loadMode = (): HomeMode => 'kai';
+
+/** Back to KAI home (admin role switch: every role opens on its KAI home first). */
+export function resetHomeMode() {
   try {
-    return window.localStorage.getItem(MODE_KEY) === 'overview' ? 'overview' : 'kai';
+    window.localStorage.setItem(MODE_KEY, 'kai');
   } catch {
-    return 'kai';
+    /* storage unavailable */
   }
-};
+}
 
 /** Home with a “KAI home | Overview” toggle: KAI home by default, the existing dashboard as Overview. */
 export function HomeSwitch({ kai, overview }: { kai: React.ReactNode | ((openOverview: () => void) => React.ReactNode); overview: React.ReactNode }) {
   const [mode, setMode] = useState<HomeMode>(loadMode);
   const change = (m: HomeMode) => {
     setMode(m);
-    try {
-      window.localStorage.setItem(MODE_KEY, m);
-    } catch {
-      /* lasts for this visit only */
-    }
   };
   return (
     <>
@@ -116,7 +116,7 @@ function GoalsCard({ onOpen }: { onOpen?: () => void }) {
   const role = useAdminRole();
   const st = useBrief();
   const picked = prefsOf(st, role.id).goals ?? [];
-  const all = GOAL_SUGGESTIONS[role.id as keyof typeof GOAL_SUGGESTIONS] ?? [];
+  const all = PERSONA_GOALS[role.key] ?? (GOAL_SUGGESTIONS[role.id as keyof typeof GOAL_SUGGESTIONS] ?? []).filter((g) => inFocus(role.key, g.cat));
   const goals = (picked.length ? all.filter((g) => picked.includes(g.id)) : all).slice(0, 4);
   return (
     <section className={s.goals} aria-label="Your goals">

@@ -130,6 +130,8 @@ function SessionEditor({ mode, course, session }: { mode: 'mark' | 'edit'; cours
   const total = course.roster.length;
   const dirty = course.roster.some((r) => statuses[r.id] !== baseline[r.id]);
   const everSaved = savedAt !== null;
+  // Not yet submitted: a pending session, or one of today's classes that has not been marked.
+  const fresh = !everSaved && (mode === 'mark' || !!findSession(session.id)?.pending);
 
   /* ── Voice roll call (simulated) ── */
   const timer = useRef<number | null>(null);
@@ -188,14 +190,17 @@ function SessionEditor({ mode, course, session }: { mode: 'mark' | 'edit'; cours
     activityLog.add({
       tag: 'Attendance',
       tone: 'info',
-      title: `Attendance draft saved for ${session.date} ${session.start} - ${counts.present}/${total} present`,
+      title: `Attendance submitted for ${session.date} ${session.start} - ${counts.present}/${total} present`,
       courseName: course.name,
     });
     const at = clockNow();
     setSavedAt(at);
     setBaseline(statuses);
-    // Figma F03.1a (93:9299): success toast, subtitle gains "local draft exists".
-    setToast({ message: 'Draft saved locally', tone: 'success' });
+    setToast({
+      message: `Attendance ${everSaved ? 'updated' : 'submitted'} · ${counts.present + counts.late}/${total} present`,
+      tone: 'success',
+      action: { label: 'Back to attendance', onClick: () => navigate(`/attendance${query}`) },
+    });
   };
 
   const cancel = () => {
@@ -224,11 +229,11 @@ function SessionEditor({ mode, course, session }: { mode: 'mark' | 'edit'; cours
           </h1>
           <p className="body-xs text-secondary">
             {session.longDate} · {session.start}-{session.end} · {session.room}
-            {mode === 'mark' && everSaved && ' · local draft exists'}
+            {everSaved && ` · submitted ${savedAt}`}
           </p>
         </div>
         <span className={s.count}>
-          {dirty && mode === 'edit' && <Badge tone="warning">Unsaved changes</Badge>}
+          {dirty && !fresh && <Badge tone="warning">Unsaved changes</Badge>}
           <span className="label-md text-primary tabular" aria-live="polite">
             {counts.present + counts.late}/{total} present
           </span>
@@ -383,13 +388,13 @@ function SessionEditor({ mode, course, session }: { mode: 'mark' | 'edit'; cours
 
       <div className={s.foot}>
         <div className={s.actions}>
-          <Button variant="primary" onClick={save}>
-            Save local draft
+          <Button variant="primary" icon="check" onClick={save} disabled={!fresh && !dirty}>
+            {fresh ? 'Submit attendance' : 'Save changes'}
           </Button>
           <Button variant="secondary" onClick={cancel}>
             Cancel
           </Button>
-          <InfoTip>Saving keeps this attendance as a draft. It is not submitted to university records.</InfoTip>
+          <InfoTip>Students see their attendance once you submit. You can still correct it later from History.</InfoTip>
         </div>
       </div>
 

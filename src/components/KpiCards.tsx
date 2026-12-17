@@ -1,3 +1,4 @@
+import { useLinkGuard } from '@/layout/linkGuard';
 import { Link } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 import { Sparkline } from './composites';
@@ -36,6 +37,7 @@ function Ring({ value }: { value: number }) {
 }
 
 export function KpiCards({ items, label, className }: { items: Kpi[]; label: string; className?: string }) {
+  const canOpen = useLinkGuard();
   return (
     <ul className={`${s.grid} ${className ?? ''}`} aria-label={label}>
       {items.map((k) => {
@@ -61,7 +63,7 @@ export function KpiCards({ items, label, className }: { items: Kpi[]; label: str
         );
         return (
           <li key={k.label} className={`${s.card} ${k.tone ? s[`tone_${k.tone}`] : ''} ${k.ring !== undefined ? s.hasRing : ''}`}>
-            {k.to ? (
+            {k.to && canOpen(k.to) ? (
               <Link to={k.to} className={s.link}>
                 {body}
               </Link>

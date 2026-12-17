@@ -106,7 +106,7 @@ export const interviewApplicants: Applicant[] = [
     appNo: 'APP-26-10377',
     program: 'MA Clinical Psychology',
     date: '2026-11-24',
-    time: '11:15',
+    time: '12:30',
     mode: 'In person',
     location: 'Interview Room 3',
     status: 'scheduled',

@@ -1,3 +1,5 @@
+import { approvesForOthers, hasModule, inFocus, type AdminModule } from '@/screens/admin/roleAccess';
+const CHANGE_MODULE: Record<string, AdminModule> = { 'Average attendance': 'academic', 'Question papers approved': 'exams', 'Overdue fees': 'fees', 'Escalated to admin': 'support' };
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/Button';
@@ -112,7 +114,7 @@ function ApprovalRow({ d, role, onNotice }: { d: Decision; role: AdminRole; onNo
 export function AdminBrief() {
   const role = useAdminRole();
   useBrief();
-  return <HomeSwitch kai={(open) => <KaiHome model={adminHome(role)} onOpenBrief={open} />} overview={<AdminBriefOverview />} />;
+  return <HomeSwitch key={role.key} kai={(open) => <KaiHome model={adminHome(role)} onOpenBrief={open} />} overview={<AdminBriefOverview />} />;
 }
 
 function AdminBriefOverview() {
@@ -124,13 +126,13 @@ function AdminBriefOverview() {
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
   const ba = useBriefActions(role);
 
-  const list = briefFor(st, role.id);
+  const list = briefFor(st, role.id).filter((r) => inFocus(role.key, r.rec.category));
   const shown = list.slice(0, 5);
   const effective = openId === undefined ? shown[0]?.rec.id : openId;
   const sup = SUPPORT(role.id);
   const types = QUESTION_TYPES(role.id);
   const max = Math.max(...types.map((t) => t.n));
-  const approvals = awaitingMe(st, role.id);
+  const approvals = approvesForOthers(role.key) ? awaitingMe(st, role.id) : [];
   const notice = (message: string, undo?: () => void) => setToast({ message, undo });
 
   return (
@@ -207,7 +209,7 @@ function AdminBriefOverview() {
           </div>
         )}
         <div className={s.intel}>
-          {INTEL[role.id].map((t) => (
+          {INTEL[role.id].filter((t) => hasModule(role.key, t.id)).map((t) => (
             <Link key={t.id} to={t.to} className={s.intelTile}>
               <div className={s.intelHead}>
                 <span className={cx(s.tile, t.status === 'At risk' ? s.tileDanger : t.status === 'Watch' ? s.tileWarn : s.tileOk)}>
@@ -345,7 +347,7 @@ function AdminBriefOverview() {
               </tr>
             </thead>
             <tbody>
-              {CHANGES[role.id].map((c) => (
+              {CHANGES[role.id].filter((c) => hasModule(role.key, CHANGE_MODULE[c.metric] ?? 'brief')).map((c) => (
                 <tr key={c.metric} style={{ cursor: 'default' }}>
                   <td className="label-md">{c.metric}</td>
                   <td className="tabular">{c.value}</td>

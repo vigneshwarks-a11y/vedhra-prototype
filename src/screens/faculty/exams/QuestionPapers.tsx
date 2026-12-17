@@ -31,7 +31,7 @@ const STATUS: Record<PaperState['status'], { label: string; tone: BadgeTone }> =
 
 /** F06.1 Question papers (Figma 77:4155): table with statuses, pagination, draft paper insight. */
 export function QuestionPapers() {
-  usePageBreadcrumb('Approvals / Question papers');
+  usePageBreadcrumb('Exams / Question papers');
   useKaiLauncher(LAUNCHER);
   const navigate = useNavigate();
   const location = useLocation();

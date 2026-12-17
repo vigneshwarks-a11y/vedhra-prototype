@@ -83,35 +83,24 @@ export const defaultPrefs = (): Prefs => ({
 });
 
 /* ───────── persistence ───────── */
-const DKEY = 'vedhra.admin.decisions.v1';
+const DKEY = 'vedhra.admin.decisions.v2'; // v2: the timetable no longer goes up for approval
 const PKEY = (r: AdminRoleId) => `vedhra.admin.prefs.v1.${r}`;
 const DAY = 86400000;
 const now = Date.now();
 
 function seed(): Pick<State, 'decisions' | 'history'> {
   const d: Decision[] = [
-    { recId: 'r-timetable', owner: 'dept', status: 'pending', sentTo: 'admin', at: now - DAY - 3600000 * 2 },
     { recId: 'r-overdue90', owner: 'admin', status: 'pending', sentTo: 'super', at: now - DAY - 3600000 * 5 },
   ];
   return {
     decisions: Object.fromEntries(d.map((x) => [`${x.owner}:${x.recId}`, x])),
     history: [
       {
-        id: 'h-seed-2',
-        at: d[0].at,
-        recId: 'r-timetable',
-        title: 'Even 2027 timetable: 3 School of Computing clashes left to resolve',
-        who: 'Dr. Suresh Rao',
-        whoRole: 'dept',
-        action: 'Sent for approval',
-        reason: 'Above the ₹2 lakh limit',
-      },
-      {
         id: 'h-seed-1',
-        at: d[1].at,
+        at: d[0].at,
         recId: 'r-overdue90',
         title: 'Focus follow-up on ₹16.98 Cr overdue beyond 90 days',
-        who: 'Dr. Kavitha Iyer',
+        who: 'Prof. Anil Deshpande',
         whoRole: 'admin',
         action: 'Sent for approval',
         reason: 'Above the ₹25 lakh limit',

@@ -119,7 +119,7 @@ function GoalChat({ setGoal, onDone, readOnly }: { setGoal: (g: NaacGoalId) => v
   if (readOnly)
     return (
       <div className={n.pad}>
-        <p className="body-sm text-secondary">The Registrar sets the goal for the university. You can see the plan, not change it.</p>
+        <p className="body-sm text-secondary">The Vice-Chancellor sets the goal for the university. You can see the plan, not change it.</p>
       </div>
     );
 

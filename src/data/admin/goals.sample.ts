@@ -29,3 +29,22 @@ export const GOAL_SUGGESTIONS: Record<'super' | 'admin' | 'dept', GoalSuggestion
     { id: 'placements', area: 'Placements', label: 'Place 90% of the school’s final years', cat: 'student', why: '61% placed; 3 drives left this term', now: '61%', target: '90%', pct: 68 },
   ],
 };
+
+/** Goals for the functional heads (role-based brief, 17 Dec 2026). The others use their level's list, filtered by focus. */
+export const PERSONA_GOALS: Record<string, GoalSuggestion[]> = {
+  finance: [
+    { id: 'collect-95', area: 'Fees', label: 'Collect 95% of fees by 31 March', cat: 'fees', why: 'Collections are at 83% with 15 weeks to go', now: '83%', target: '95%', pct: 87 },
+    { id: 'budget', area: 'Budget', label: 'Keep spending within the 2026-27 budget', cat: 'fees', why: 'Labs and IT will overrun at today’s pace', now: '71% used', target: '≤100%', pct: 71 },
+    { id: 'recon-48h', area: 'Reconciliation', label: 'Match every payment within 48 hours', cat: 'fees', why: '361 payments are not matched today', now: '94%', target: '100%', pct: 94 },
+  ],
+  admissions: [
+    { id: 'seats-95', area: 'Seats', label: 'Fill 95% of 2027 seats by 30 June', cat: 'student', why: 'MBA and B.Des are behind last year', now: '69%', target: '95%', pct: 73 },
+    { id: 'decide-7d', area: 'Applications', label: 'Decide every application within 7 days', cat: 'student', why: '138 applications have waited longer', now: '67%', target: '100%', pct: 67 },
+    { id: 'contact-48h', area: 'Enquiries', label: 'Contact every enquiry within 48 hours', cat: 'student', why: '310 enquiries are waiting', now: '75%', target: '100%', pct: 75 },
+  ],
+  cio: [
+    { id: 'sync-999', area: 'Systems', label: 'Keep every data sync above 99.5%', cat: 'support', why: 'The payment gateway failed twice today', now: '98.7%', target: '99.5%', pct: 99 },
+    { id: 'nirf-clean', area: 'Data quality', label: 'Pass every NIRF data check by January', cat: 'rankings', why: '3 fields fail checks', now: '42 of 45', target: '45 of 45', pct: 93 },
+    { id: 'access-review', area: 'Access', label: 'Review who sees what every quarter', cat: 'support', why: '6 access requests are waiting', now: 'Due 31 Dec', target: 'Every quarter', pct: 50 },
+  ],
+};

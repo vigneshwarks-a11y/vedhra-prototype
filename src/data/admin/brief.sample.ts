@@ -43,6 +43,8 @@ export type Rec = {
   lakhPerUnit: number;
   params: Param[];
   views: Partial<Record<RoleKey, RoleView>>;
+  /** Never sent up for approval (e.g. the timetable: whoever builds it publishes it). */
+  noApproval?: boolean;
 };
 
 const nudge: Param = {
@@ -752,6 +754,7 @@ export const RECS: Rec[] = [
   },
   {
     id: 'r-timetable',
+    noApproval: true,
     category: 'faculty',
     area: 'Academic',
     urgency: 2,

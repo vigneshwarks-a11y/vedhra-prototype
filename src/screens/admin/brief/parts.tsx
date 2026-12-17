@@ -226,7 +226,8 @@ export function RecActions({ rec, role, decision, view, onNotice, compact }: { r
   const status = decision?.status ?? 'open';
   const params = own?.params ?? defaultParams(rec);
   const lakh = impactLakh(rec, impactValue(rec, view, params));
-  const canAccept = lakh <= role.approveLimitLakh;
+  // A timetable is published by whoever builds it; it never goes up for approval
+  const canAccept = rec.noApproval || lakh <= role.approveLimitLakh;
   const toApproval = decision && decision.status === 'pending' && decision.sentTo === role.id;
   const open = status === 'open' || status === 'returned';
   const reopen = () => reopenRec(role.id, rec);

@@ -1,3 +1,4 @@
+import { resetHomeMode } from '@/screens/shared/kaiHome/KaiHome';
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
@@ -55,6 +56,7 @@ export function AdminRoleSwitch() {
               className={s.opt}
               onClick={() => {
                 setAdminRole(r.key);
+                resetHomeMode();
                 setOpen(false);
                 navigate(r.home ?? '/admin');
               }}

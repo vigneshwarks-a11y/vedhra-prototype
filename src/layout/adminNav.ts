@@ -1,4 +1,5 @@
 import type { NavGroup } from './nav';
+import { NAV_MODULE, hasModule } from '@/screens/admin/roleAccess';
 
 /**
  * Admin portal (routes under /admin). Shaped by the 18 Dec 2026 PM meeting: one portal for super admin, admin and
@@ -15,29 +16,30 @@ export const adminNav: NavGroup[] = [
       { label: 'Examination', to: '/admin/intel/exams', icon: 'exam' },
       { label: 'Fees and Collections', to: '/admin/intel/fees', icon: 'wallet' },
       { label: 'Budget', to: '/admin/intel/budget', icon: 'chart' },
+      { label: 'Admissions', to: '/admin/intel/admissions', icon: 'student' },
       { label: 'Ranking and Accreditation', to: '/admin/rankings', icon: 'trophy' },
     ],
   },
   { items: [{ label: 'Support & Request', to: '/admin/requests', icon: 'support' }] },
+  { items: [{ label: 'Systems and Access', to: '/admin/systems', icon: 'shield' }] },
   {
     label: 'People',
     icon: 'users',
     items: [
       { label: 'Students', to: '/admin/people/students', icon: 'student' },
       { label: 'Faculty', to: '/admin/people/faculty', icon: 'users' },
-      { label: 'Teaching Assignments', to: '/admin/people/assignments', icon: 'briefcase' },
     ],
   },
-  {
-    label: 'Campus Life',
-    icon: 'event',
-    items: [
-      { label: 'Events and OD', to: '/admin/campus/events', icon: 'event' },
-      { label: 'OD Rules', to: '/admin/campus/od-rules', icon: 'file' },
-    ],
-  },
+  { items: [{ label: 'Events and OD', to: '/admin/campus/events', icon: 'event' }] },
 ];
 export const allAdminNavItems = adminNav.flatMap((g) => g.items);
+
+/** The sidebar for one persona (`AdminRole.key`): only the modules that role has (roleAccess). */
+export function adminNavFor(roleKey: string): NavGroup[] {
+  return adminNav
+    .map((g) => ({ ...g, items: g.items.filter((i) => { const m = NAV_MODULE[i.to]; return !m || hasModule(roleKey, m); }) }))
+    .filter((g) => g.items.length > 0);
+}
 export const isAdminPath = (p: string) => p === '/admin' || p.startsWith('/admin/');
 
 /** Each “… with KAI” chat (/admin/kai/:task) belongs to the page that opened it: the sidebar lights that page, not My Daily Brief. */
@@ -45,7 +47,7 @@ const KAI_CHAT_HOME: Record<string, string> = {
   queue: '/admin/requests',
   quality: '/admin/requests',
   approvals: '/admin/requests',
-  assign: '/admin/people/assignments',
+  assign: '/admin/people/faculty',
   timetable: '/admin/intel/academic',
   shortage: '/admin/intel/academic',
   'event-od': '/admin/campus/events',
@@ -57,6 +59,7 @@ const KAI_CHAT_HOME: Record<string, string> = {
 };
 /** Pages that live inside another nav item (Approvals, Audit log and Reply quality are part of Support & Request). */
 const OWNED_BY: [string, string][] = [
+  ['/admin/people/assignments', '/admin/people/faculty'],
   ['/admin/approvals', '/admin/requests'],
   ['/admin/audit', '/admin/requests'],
   ['/admin/quality', '/admin/requests'],

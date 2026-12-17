@@ -27,10 +27,37 @@ export { batchOf, yearOf, yearLabel } from './cohort';
  * with what's missing on each record (an APAAR ID, a hold). Rows open the full record page
  * (StudentRecord); Edit opens it with the form. The HOD edits their own department's students only. One “… with KAI” button: import.
  */
+/** What each functional head looks for in the student list (role-based content, 17 Dec 2026). */
+const STUDENT_LENS: Record<string, { subtitle: string; title: string; line: string; cta: string; to: string }> = {
+  finance: {
+    subtitle: 'Students with fee holds first. Clearing a hold here lifts it in the Student portal.',
+    title: '142 students have fee dues that block exam registration',
+    line: 'KAI sorted them by risk: 38 can clear with an instalment plan, 16 need emergency support.',
+    cta: 'Open payment risk',
+    to: '/admin/intel/fees?tab=risk',
+  },
+  exams: {
+    subtitle: 'Students by programme and semester, with what affects exam eligibility.',
+    title: '38 students are not yet eligible for end-semester exams',
+    line: 'Mostly attendance below 75% and missing internal marks. Final list locks on 5 Jan.',
+    cta: 'Open eligibility',
+    to: '/admin/exams/eligibility',
+  },
+  admissions: {
+    subtitle: 'Students joining next term and their documents. Confirmed admits move here from Admissions.',
+    title: '23 new admits have not sent their documents',
+    line: 'Without them, their portal accounts stay locked on joining day. KAI can remind each one.',
+    cta: 'Open admissions',
+    to: '/admin/intel/admissions',
+  },
+};
+
 export function Students() {
   const { students } = useCampus();
-  const [tab, setTab] = useState<StudentStatus>('active');
   const role = useAdminRole();
+  // Role-based: Finance opens on students with holds; the others on active students
+  const [tab, setTab] = useState<StudentStatus>(role.key === 'finance' ? 'hold' : 'active');
+  const lens = STUDENT_LENS[role.key];
   const [deptPick, setDept] = useState<string>('Psychology');
   // A department head sees their own school only
   const dept = role.id === 'dept' ? 'Computer Science' : deptPick;
@@ -88,7 +115,7 @@ export function Students() {
     <div className={s.page}>
       <PageHeader
         title="Students"
-        subtitle="Students in your department, by programme and semester. Changes here show in the Student and Faculty portals."
+        subtitle={lens?.subtitle ?? 'Students in your department, by programme and semester. Changes here show in the Student and Faculty portals.'}
         kaiLine={false}
         actions={
           <Button variant="ai" to="/admin/people/students/import">
@@ -96,7 +123,18 @@ export function Students() {
           </Button>
         }
       />
-      {noApaar > 0 && (
+      {lens && (
+        <KaiNudge
+          title={lens.title}
+          line={lens.line}
+          action={
+            <Button variant="ai" to={lens.to}>
+              {lens.cta}
+            </Button>
+          }
+        />
+      )}
+      {!lens && noApaar > 0 && (
         <KaiNudge
           title={`${noApaar} ${noApaar === 1 ? 'student has' : 'students have'} no APAAR ID on record`}
           line="APAAR IDs are needed for the ABC credit bank and NAAC student data. KAI can ask each student for theirs and fill it in when they reply."

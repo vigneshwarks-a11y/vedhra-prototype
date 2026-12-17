@@ -304,7 +304,7 @@
 .unOwner .grow { overflow: hidden; text-overflow: ellipsis; }
 /* overview: escalations with a reason, and the rest of the desk */
 .headRow { display: inline-flex; align-items: center; gap: var(--space-6); }
-.escRow { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding: var(--space-12) 0; border-bottom: 1px solid var(--border-subtle); }
+.escRow { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding: var(--space-10, 10px) 0; border-bottom: 1px solid var(--border-subtle); }
 .escRow:last-child { border-bottom: 0; }
 .escDot { width: 10px; height: 10px; border-radius: 50%; align-self: start; margin-top: 6px; }
 .esc_danger { background: var(--red-500); }
@@ -353,9 +353,15 @@
 /* Complaints about teachers */
 .tcTitle { display: inline-flex; align-items: center; gap: var(--space-8); }
 .tcList { list-style: none; margin: 0; padding: 0 var(--space-16) var(--space-8); }
-.tcRow { display: grid; grid-template-columns: 150px minmax(0, 1fr) 260px auto; gap: var(--space-12); align-items: center; padding: var(--space-10, 10px) 0; border-top: 1px solid var(--border-subtle); }
+.tcRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding: var(--space-10, 10px) 0; border-top: 1px solid var(--border-subtle); }
 .tcRow:first-child { border-top: 0; }
-.tcRow > span:nth-child(2), .tcRow > span:nth-child(3) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcMainCol { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tcMainCol > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcLine { display: flex; align-items: center; gap: var(--space-8); min-width: 0; }
+.escPair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-16); align-items: stretch; }
+.escPair > * { min-width: 0; }
+@media (max-width: 1180px) { .escPair { grid-template-columns: minmax(0, 1fr); } }
+.escWhy span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tcRow > :first-child { justify-self: start; }
 .tcPage { display: flex; flex-direction: column; gap: var(--space-12); max-width: 1120px; }
 .tcGrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-16); align-items: start; }
@@ -370,3 +376,9 @@
 .tcWho { list-style: none; margin: 0; padding: 0 var(--space-16) var(--space-16); display: flex; flex-direction: column; gap: var(--space-8); }
 .tcWho li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: var(--space-8); align-items: start; font-size: 13px; color: var(--text-secondary); }
 @media (max-width: 1100px) { .tcRow { grid-template-columns: 120px minmax(0, 1fr) auto; } .tcRow > :nth-child(3) { display: none; } .tcGrid { grid-template-columns: minmax(0, 1fr); } }
+
+.escTitle { min-width: 0; flex-wrap: nowrap !important; }
+.escTitle > * { white-space: nowrap; flex: none; }
+.escTitle > :last-child { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.escWhy { min-width: 0; }
+.escWhy > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; display: block; }

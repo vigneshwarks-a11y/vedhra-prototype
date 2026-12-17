@@ -233,7 +233,6 @@ const ClassRecord = page(() => import('@/screens/admin/academics/ClassRecord'), 
 const AttendanceRecord = page(() => import('@/screens/admin/academics/AttendanceRecord'), 'AttendanceRecord');
 const EventsOd = page(() => import('@/screens/admin/campus/EventsOd'), 'EventsOd');
 const EventOdDetail = page(() => import('@/screens/admin/campus/EventOdDetail'), 'EventOdDetail');
-const OdRulesPage = page(() => import('@/screens/admin/campus/OdRules'), 'OdRulesPage');
 const ProofReview = page(() => import('@/screens/admin/campus/ProofReview'), 'ProofReview');
 const InternalMarks = page(() => import('@/screens/admin/exams/InternalMarks'), 'InternalMarks');
 const InternalRecord = page(() => import('@/screens/admin/exams/InternalRecord'), 'InternalRecord');
@@ -247,6 +246,8 @@ const AccreditationKai = page(() => import('@/screens/admin/rankings/Accreditati
 const ActionPage = page(() => import('@/screens/admin/act/ActionPage'), 'ActionPage');
 const PlanCourse = page(() => import('@/screens/faculty/courses/plan/PlanCourse'), 'PlanCourse');
 const TeacherConcernPage = page(() => import('@/screens/admin/serviceDesk/TeacherConcerns'), 'TeacherConcernPage');
+const AdmissionsIntel = page(() => import('@/screens/admin/intel/AdmissionsIntel'), 'AdmissionsIntel');
+const SystemsAccess = page(() => import('@/screens/admin/systems/SystemsAccess'), 'SystemsAccess');
 const DraftBuilder = page(() => import('@/screens/admin/examScheduler/DraftBuilder'), 'DraftBuilder');
 const ExamRecord = page(() => import('@/screens/admin/examScheduler/ExamRecord'), 'ExamRecord');
 const PublishDraft = page(() => import('@/screens/admin/examScheduler/PublishDraft'), 'PublishDraft');
@@ -457,7 +458,7 @@ const router = createHashRouter([
       { path: 'admin/campus/events', element: HOD_PORTAL_VISIBLE ? <EventsOd /> : <Navigate to="/" replace /> },
       { path: 'admin/campus/events/:eventKey', element: HOD_PORTAL_VISIBLE ? <EventOdDetail /> : <Navigate to="/" replace /> },
       { path: 'admin/campus/events/:eventKey/proof/:actId', element: HOD_PORTAL_VISIBLE ? <ProofReview /> : <Navigate to="/" replace /> },
-      { path: 'admin/campus/od-rules', element: HOD_PORTAL_VISIBLE ? <OdRulesPage /> : <Navigate to="/" replace /> },
+      { path: 'admin/campus/od-rules', element: <Navigate to="/admin/campus/events" replace /> },
       { path: 'admin/exams/internal', element: HOD_PORTAL_VISIBLE ? <InternalMarks /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/internal/:courseCode', element: HOD_PORTAL_VISIBLE ? <InternalRecord /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/eligibility', element: HOD_PORTAL_VISIBLE ? <ExamEligibility /> : <Navigate to="/" replace /> },
@@ -477,6 +478,8 @@ const router = createHashRouter([
       { path: 'admin/quality', element: HOD_PORTAL_VISIBLE ? <ReplyQuality /> : <Navigate to="/" replace /> },
       { path: 'admin/kai/exam-schedule', element: HOD_PORTAL_VISIBLE ? <ExamScheduleKai /> : <Navigate to="/" replace /> },
       { path: 'admin/kai/accreditation', element: HOD_PORTAL_VISIBLE ? <AccreditationKai /> : <Navigate to="/" replace /> },
+      { path: 'admin/intel/admissions', element: HOD_PORTAL_VISIBLE ? <AdmissionsIntel /> : <Navigate to="/" replace /> },
+      { path: 'admin/systems', element: HOD_PORTAL_VISIBLE ? <SystemsAccess /> : <Navigate to="/" replace /> },
       { path: 'admin/act/:key', element: HOD_PORTAL_VISIBLE ? <ActionPage /> : <Navigate to="/" replace /> },
       { path: 'admin/kai/:task', element: HOD_PORTAL_VISIBLE ? <KaiTaskChat /> : <Navigate to="/" replace /> },
       { path: '*', element: <Placeholder title="Page not found" /> },
