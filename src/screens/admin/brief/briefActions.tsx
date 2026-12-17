@@ -9,6 +9,7 @@ import type { AdminRole, AdminRoleId } from '@/screens/admin/adminRole';
 import { ActionPanel, type SendResult } from '@/screens/admin/kit/ActionPanel';
 import { CATALOGUE, CH_LABEL, defineAction, typeOf, type ActionItem, type Channel } from '@/screens/admin/kit/actionCatalogue';
 import { approvalFor } from '@/screens/admin/kit/approval';
+import { routinePrefs } from './routineStore';
 import { recordSend, recordUndo } from '@/screens/admin/kit/useActionHost';
 import k from '@/screens/admin/kit/kit.module.css';
 import h from '@/screens/shared/kaiHome/kaiHome.module.css';
@@ -143,7 +144,7 @@ export type BriefActions = ReturnType<typeof useBriefActions>;
 /** "Do all routine ones": lists the low-risk notices, confirm, send */
 export function RoutinePanel({ items, role, ba, onClose }: { items: ActionItem[]; role: AdminRole; ba: BriefActions; onClose: () => void }) {
   const [off, setOff] = useState<Set<string>>(new Set());
-  const [channel, setChannel] = useState<Channel>('both');
+  const [channel, setChannel] = useState<Channel>(routinePrefs(role.id).channel);
   const chosen = items.filter((i) => !off.has(i.key));
   const total = chosen.reduce((a, i) => a + i.count, 0);
   const flip = (key: string) =>
@@ -217,7 +218,7 @@ type CardIn = { id: string; icon: Parameters<typeof Icon>[0]['name']; tone: stri
 export function AdminForYou({ cards, role }: { cards: CardIn[]; role: AdminRole }) {
   const ba = useBriefActions(role);
   const items = cards.map((c) => ({ c, it: briefActionFor(c.id, role) }));
-  const routine = items.filter((x) => x.it && isRoutine(x.it, role) && !ba.sent[x.it.key]).map((x) => x.it as ActionItem);
+  const routine = items.filter((x) => x.it && isRoutine(x.it, role) && routinePrefs(role.id).on[x.it.key] !== false && !ba.sent[x.it.key]).map((x) => x.it as ActionItem);
   const openRoutine = ba.open === 'routine';
   return (
     <section className={h.section} aria-label="For you today">

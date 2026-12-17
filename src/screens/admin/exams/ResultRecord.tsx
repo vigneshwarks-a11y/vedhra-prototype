@@ -9,6 +9,10 @@ import { useCampus } from '@/store/campus';
 import { applyGrace, askForApaar, creditsOf, failText, isApaar, recordApaar, removeGrace, resultRows, uploadCredits, useResults } from '@/store/results';
 import { PASS_RULE, SUPP_EXAM } from '@/data/admin/results.sample';
 import { ResultBadge } from './DeptResults';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { withEffects } from '@/screens/admin/academics/nextSteps';
+import { NextSteps } from '@/screens/admin/academics/nextSteps';
+import { HOLD_REASONS, holdResults, resultActions, useHeld } from './resultActions';
 import p from '../people/people.module.css';
 import r from './results.module.css';
 
@@ -26,6 +30,8 @@ export function ResultRecord() {
   const row = resultRows(res).find((x) => x.studentId === studentId);
   usePageBreadcrumb(`Results / ${row?.name ?? 'Student'}`);
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
+  const heldNow = useHeld();
+  const host = withEffects(useActionHost(), (it, x) => (it.key === 'rs-hold' ? holdResults([studentId], x.value ?? HOLD_REASONS[0]) : undefined));
   const [id, setId] = useState('');
   const [idError, setIdError] = useState('');
   if (!row) return <Navigate to="/admin/exams/results" replace />;
@@ -89,7 +95,7 @@ export function ResultRecord() {
                         ? `Fails: ${failText(q)}. ${q.short} grace ${q.short === 1 ? 'mark' : 'marks'} would make it a pass.`
                         : q.inRange
                           ? `Fails: ${failText(q)}. Signed without grace marks. Next attempt ${SUPP_EXAM.nextAttempt}.`
-                        : `Fails: ${failText(q)}. That’s ${q.short} short, more than grace allows. Next attempt ${SUPP_EXAM.nextAttempt}.`}
+                          : `Fails: ${failText(q)}. That’s ${q.short} short, more than grace allows. Next attempt ${SUPP_EXAM.nextAttempt}.`}
               </p>
               {res.stage === 'check' && q.grace > 0 && (
                 <div className={p.formActions}>
@@ -203,6 +209,8 @@ export function ResultRecord() {
           </p>
         </Card>
       </div>
+      <NextSteps actions={resultActions([row], heldNow)} host={host} hint="Each step goes to this student only. Everything sent is written to the audit log." />
+      {host.toast}
       {toast && <Toast tone="success" message={toast.msg} action={toast.undo ? { label: 'Undo', onClick: () => (toast.undo!(), setToast(null)) } : undefined} onClose={() => setToast(null)} />}
     </div>
   );

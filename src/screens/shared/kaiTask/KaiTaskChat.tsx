@@ -27,7 +27,7 @@ const TONE: TaskQuestion = {
   step: 'Tone',
   ask: 'How should the messages sound?',
   options: [
-    { id: 'warm', label: 'Warm and personal', hint: 'As I drafted them', kai: true },
+    { id: 'warm', label: 'Warm and personal', hint: 'As drafted', kai: true },
     { id: 'brief', label: 'Short and to the point', hint: 'Two sentences each' },
     { id: 'formal', label: 'Formal', hint: '“Dear …”, no first names' },
   ],
@@ -35,7 +35,7 @@ const TONE: TaskQuestion = {
 const WHEN: TaskQuestion = {
   id: 'when',
   step: 'When',
-  ask: 'When should I do this once you confirm?',
+  ask: 'When should this run once you confirm?',
   options: [
     { id: 'now', label: 'Straight away', hint: 'As soon as you confirm', kai: true },
     { id: 'later', label: 'Later today, 17:00', hint: 'Queued; you can cancel until then' },
@@ -53,23 +53,23 @@ const fmtAt = (date: string, time: string) => {
 /** What KAI watches after each kind of action (follow-through, not just a reminder) */
 const followFor = (label: string) =>
   /pay|fee|instal/i.test(label)
-    ? 'I’ll remind you 2 days before each due date and check the payment went through.'
+    ? 'Reminder 2 days before each due date, then a check that the payment went through.'
     : /remind me|reminder/i.test(label)
-      ? 'I’ll send it on time and tell you if anything it depends on changes.'
+      ? 'Sent on time; you’re told if anything it depends on changes.'
       : /\bmove|reschedul/i.test(label)
-        ? 'If a student says they can’t make the new time or the room booking changes, I’ll tell you and offer another slot.'
+        ? 'If a student can’t make the new time or the room booking changes, you’re told and offered another slot.'
         : /note|message|remind|email|ask |reply|letter|request/i.test(label)
-          ? 'If there’s no reply in 2 days, I’ll tell you and draft a short follow-up.'
+          ? 'No reply in 2 days: you’re told and a short follow-up is drafted.'
           : /book|slot|meeting|room|court/i.test(label)
-            ? 'If anyone declines or the slot changes, I’ll offer the next free time.'
+            ? 'If anyone declines or the slot changes, the next free time is offered.'
             : /pay|fee|instal/i.test(label)
-              ? 'I’ll remind you 2 days before each due date and check the payment went through.'
+              ? 'Reminder 2 days before each due date, then a check that the payment went through.'
               : /attendance|class|absent/i.test(label)
-                ? 'I’ll check attendance after the next class and tell you if it didn’t improve.'
+                ? 'Attendance is checked after the next class; you’re told if it didn’t improve.'
                 : /plan|study|block|practice|quiz/i.test(label)
-                  ? 'If a block is missed, I’ll move it to your next free slot and tell you.'
-                  : 'I’ll check on it and tell you if something needs you.';
-const WISH: TaskQuestion = { id: 'wish', step: 'Anything else', ask: 'Anything else I should know before I draft? Type it below, or skip.', options: [] };
+                  ? 'A missed block moves to your next free slot, and you’re told.'
+                  : 'It’s checked; you’re told if something needs you.';
+const WISH: TaskQuestion = { id: 'wish', step: 'Anything else', ask: 'Anything else before the draft? Type it below, or skip.', options: [] };
 const OTHER = '__other';
 const isMessage = (body: string) => /^(Hi|Hello|Dear)\b/m.test(body);
 const kaiPicks = (q: TaskQuestion) =>
@@ -131,7 +131,7 @@ function Chat({ t }: { t: KaiTask }) {
             id: OTHER,
             label: otherAct.trim(),
             why: 'Your own request',
-            draft: { title: 'Your request', body: `${otherAct.trim()}\n\nI’ll work this out with you here: I draft what’s needed, ask if anything is unclear, and nothing is sent until you confirm.` },
+            draft: { title: 'Your request', body: `${otherAct.trim()}\n\nWorked out here with you: KAI drafts what’s needed, asks if anything is unclear, and nothing is sent until you confirm.` },
             done: `Started: “${otherAct.trim()}” · KAI follows up in this chat`,
           },
         ]
@@ -225,7 +225,7 @@ function Chat({ t }: { t: KaiTask }) {
       setOtherOn(false);
       setPicked(ids);
       push({ kind: 'me', text: otherAct.trim() });
-      push({ kind: 'kai', node: <p className="body-md text-primary">That’s several steps: move the class, tell the students, book a room and shift the lesson plan. I’ll do them together after a few questions.</p> });
+      push({ kind: 'kai', node: <p className="body-md text-primary">That’s several steps: move the class, tell the students, book a room and shift the lesson plan. All done together after a few questions.</p> });
       const f = flowFor(ids);
       setFlow(f);
       setQi(0);
@@ -324,7 +324,7 @@ function Chat({ t }: { t: KaiTask }) {
         if (cur.options.length && !/\?$/.test(q)) {
           setOther((o) => ({ ...o, [cur.id]: q }));
           setAnswers((a) => ({ ...a, [cur.id]: cur.multi ? [...new Set([...(a[cur.id] ?? []), OTHER])] : [OTHER] }));
-          return sayKai(<p className="body-md text-primary">Got it, I’ll use your answer: “{q}”. Press Continue when you’re ready.</p>);
+          return sayKai(<p className="body-md text-primary">Got it, using your answer: “{q}”. Press Continue when you’re ready.</p>);
         }
       }
       if (phase === 'review' && /shorter|shorten|brief|concise/.test(l)) {
@@ -339,7 +339,7 @@ function Chat({ t }: { t: KaiTask }) {
             ]),
           ),
         );
-        return sayKai(<p className="body-md text-primary">Done. I made each draft shorter; check them above before you confirm.</p>);
+        return sayKai(<p className="body-md text-primary">Done. Each draft is shorter now; check them above before you confirm.</p>);
       }
       if (phase === 'review' && /formal|polite/.test(l)) {
         setDrafts((d) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, v.replace(/^(Hi|Hello) /gm, 'Dear ')])));
@@ -366,7 +366,7 @@ function Chat({ t }: { t: KaiTask }) {
           </>
         ) : (
           <p className="body-md text-primary">
-            I can’t change that from here. {phase === 'ask' ? 'Pick an answer above, or' : 'Edit the draft directly, or'} ask me about {t.from.label.toLowerCase()}.
+            That can’t be changed from here. {phase === 'ask' ? 'Pick an answer above, or' : 'Edit the draft directly, or'} ask about {t.from.label.toLowerCase()}.
           </p>
         ),
       );

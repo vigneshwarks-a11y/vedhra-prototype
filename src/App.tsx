@@ -190,8 +190,11 @@ const ExamCycles = page(() => import('@/screens/admin/examScheduler/ExamCycles')
 const DraftBuilder = page(() => import('@/screens/admin/examScheduler/DraftBuilder'), 'DraftBuilder');
 const ExamRecord = page(() => import('@/screens/admin/examScheduler/ExamRecord'), 'ExamRecord');
 const PublishDraft = page(() => import('@/screens/admin/examScheduler/PublishDraft'), 'PublishDraft');
-const SchedulingRules = page(() => import('@/screens/admin/examScheduler/ComingNext'), 'SchedulingRules');
-const SlotTemplates = page(() => import('@/screens/admin/examScheduler/ComingNext'), 'SlotTemplates');
+const ChangeInvigilator = page(() => import('@/screens/admin/examScheduler/ChangeInvigilator'), 'ChangeInvigilator');
+const SchedulingRules = page(() => import('@/screens/admin/examScheduler/Rules'), 'SchedulingRules');
+const AddRulePage = page(() => import('@/screens/admin/examScheduler/Rules'), 'AddRulePage');
+const SlotTemplates = page(() => import('@/screens/admin/examScheduler/Templates'), 'SlotTemplates');
+const TemplateForm = page(() => import('@/screens/admin/examScheduler/Templates'), 'TemplateForm');
 const SchedulingReports = page(() => import('@/screens/admin/examScheduler/ComingNext'), 'SchedulingReports');
 const StudentAskKai = page(() => import('@/screens/student/ask/StudentAskKai'), 'StudentAskKai');
 const FacultyProfile = page(() => import('@/screens/shared/profile/MyProfile'), 'FacultyProfile');
@@ -407,9 +410,13 @@ const router = createHashRouter([
       { path: 'admin/exams/cycles', element: HOD_PORTAL_VISIBLE ? <ExamCycles /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/cycles/:cycleId/draft', element: HOD_PORTAL_VISIBLE ? <DraftBuilder /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/cycles/:cycleId/exams/:examId', element: HOD_PORTAL_VISIBLE ? <ExamRecord /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/cycles/:cycleId/exams/:examId/invigilator', element: HOD_PORTAL_VISIBLE ? <ChangeInvigilator /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/cycles/:cycleId/publish', element: HOD_PORTAL_VISIBLE ? <PublishDraft /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/rules', element: HOD_PORTAL_VISIBLE ? <SchedulingRules /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/rules/new', element: HOD_PORTAL_VISIBLE ? <AddRulePage /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/templates', element: HOD_PORTAL_VISIBLE ? <SlotTemplates /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/templates/new', element: HOD_PORTAL_VISIBLE ? <TemplateForm /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/templates/:id', element: HOD_PORTAL_VISIBLE ? <TemplateForm /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/reports', element: HOD_PORTAL_VISIBLE ? <SchedulingReports /> : <Navigate to="/" replace /> },
       { path: 'admin/requests', element: HOD_PORTAL_VISIBLE ? <RequestCenter /> : <Navigate to="/" replace /> },
       { path: 'admin/requests/:requestId', element: HOD_PORTAL_VISIBLE ? <RequestCenter /> : <Navigate to="/" replace /> },

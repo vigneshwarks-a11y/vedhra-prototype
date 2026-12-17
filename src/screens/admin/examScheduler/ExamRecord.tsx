@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { InfoTip } from '@/components/InfoTip';
 import { BackLink, SelectField } from '@/components/controls';
@@ -102,6 +102,7 @@ export function ExamRecord() {
                   Students
                 </th>
                 <th scope="col">Invigilator</th>
+                <th scope="col" aria-label="Actions" />
               </tr>
             </thead>
             <tbody>
@@ -111,6 +112,15 @@ export function ExamRecord() {
                   <td className={tb.num}>{r.seats}</td>
                   <td className={tb.num}>{r.students}</td>
                   <td>{pl.invigilators[i]}</td>
+                  <td>
+                    <span className={s.actions}>
+                      {!readOnly && (
+                        <Link to={`/admin/exams/cycles/${cycle.id}/exams/${exam.id}/invigilator?room=${i}`} aria-label={`Change invigilator for ${r.room}`}>
+                          <Icon name="edit" size={16} />
+                        </Link>
+                      )}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>

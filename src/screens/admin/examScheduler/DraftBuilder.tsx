@@ -12,7 +12,10 @@ import { COHORTS, DAYS, EXAMS, FULL_CYCLE, SLOTS, TOTAL_SEATS, UNFIT, cohortOf, 
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { allPlacements, applyFix, partOf, rebalance, useExamSchedule } from '@/store/examSchedule';
 import { busiest, cellKey, loadOf, statsOf } from './engine';
-import { LevelTile, PartBadge, whenText } from './shared';
+import { InvigilatorView } from './InvigilatorView';
+import { SeatingView } from './SeatingView';
+import { plural, slotCmp } from './seating';
+import { PartBadge, whenText } from './shared';
 import tb from '@/components/table.module.css';
 import s from './examScheduler.module.css';
 
@@ -36,7 +39,7 @@ export function DraftBuilder() {
   const st = useExamSchedule();
   const [qs, setQs] = useSearchParams();
   const loc = useLocation();
-  const [main, setMain] = useState<Main>('timetable');
+  const [main, setMain] = useState<Main>(qs.get('view') === 'invigilators' ? 'invigilators' : qs.get('view') === 'seating' ? 'seating' : 'timetable');
   const [mode, setMode] = useState<Mode>('week');
   const [week, setWeek] = useState(0);
   const [more, setMore] = useState<string[]>([]);
@@ -51,7 +54,7 @@ export function DraftBuilder() {
   const mine = p?.placements ?? {};
   const scheduled = Object.keys(mine)
     .map((id) => examById(id)!)
-    .sort((a, b) => mine[a.id].day - mine[b.id].day || mine[a.id].slot.localeCompare(mine[b.id].slot) || a.code.localeCompare(b.code));
+    .sort((a, b) => mine[a.id].day - mine[b.id].day || slotCmp(mine[a.id].slot, mine[b.id].slot) || a.code.localeCompare(b.code));
   const paged = usePaged(scheduled, [part, mode]);
   const stats = useMemo(() => statsOf(all, [part]), [all, part]);
   const load = useMemo(() => loadOf(mine), [mine]);
@@ -95,7 +98,7 @@ export function DraftBuilder() {
   const days = WEEKS[week].days;
   const warns = [
     ...(backlog.length ? [{ k: 'backlog', icon: 'alert' as IconName, text: `${backlog.length} ${backlog.length === 1 ? 'exam is' : 'exams are'} unscheduled`, tone: 'warning' }] : []),
-    ...(p.off.length ? [{ k: 'off', icon: 'alert' as IconName, text: `${p.off.length} ${p.off.length === 1 ? 'rule' : 'rules'} turned off`, tone: 'warning' }] : []),
+    ...(p.off.length ? [{ k: 'off', icon: 'alert' as IconName, text: `${plural(p.off.length, 'rule')} turned off`, tone: 'warning' }] : []),
     ...(p.edited ? [{ k: 'edited', icon: 'info' as IconName, text: 'Changed since the draft was built', tone: 'info' }] : []),
   ];
 
@@ -106,7 +109,7 @@ export function DraftBuilder() {
   };
   const reb = () => {
     const moved = rebalance(cycle.id, part);
-    setToast(moved.length ? `Moved ${moved.length} ${moved.length === 1 ? 'elective' : 'electives'} to lighter days` : 'No elective can move without a clash');
+    setToast(moved.length ? `Moved ${plural(moved.length, 'elective')} to lighter days` : 'No elective can move without a clash');
   };
 
   return (
@@ -168,7 +171,8 @@ export function DraftBuilder() {
             )}
           </div>
 
-          {main !== 'timetable' && <EmptyState icon={main === 'seating' ? 'building' : 'users'} title="Coming next" />}
+          {main === 'seating' && <SeatingView pl={mine} part={part} />}
+          {main === 'invigilators' && <InvigilatorView mine={mine} all={all} cycleId={cycle.id} part={part} readOnly={readOnly} />}
 
           {main === 'timetable' && mode === 'week' && (
             <div className={s.weekScroll}>
@@ -372,15 +376,12 @@ function WeekRow({
         const hot = l.seats / TOTAL_SEATS > 0.85;
         return (
           <div key={k} className={`${s.cell} ${ids.length ? '' : s.cellEmpty} ${hot ? s.cellHot : ''}`}>
-            <span className={s.cellHead}>{ids.length ? `${ids.length} exams · ${num(l.seats)} seats` : 'No exams'}</span>
+            <span className={s.cellHead}>{ids.length ? `${plural(ids.length, 'exam')} · ${num(l.seats)} seats` : 'No exams'}</span>
             {vis.map((id) => {
               const e = examById(id)!;
               return (
                 <Link key={id} to={recordTo(id)} className={s.chip} aria-label={`${e.code}, ${e.students} students`}>
-                  <span className={s.chipCode}>
-                    <LevelTile level={e.level} />
-                    {e.code}
-                  </span>
+                  <span className={s.chipCode}>{e.code}</span>
                   <span>{e.students}</span>
                 </Link>
               );

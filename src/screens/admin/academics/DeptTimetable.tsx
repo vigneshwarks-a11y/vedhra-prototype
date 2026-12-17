@@ -1,10 +1,18 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
+import { Checkbox } from '@/components/Checkbox';
+import { ActionBar } from '@/screens/admin/kit/ActionBar';
+import { ActionPanel } from '@/screens/admin/kit/ActionPanel';
+import { RowActions, RowActionPanel, useRowActions } from '@/screens/admin/kit/RowActions';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { useAdminRole } from '@/screens/admin/adminRole';
+import { withEffects } from './nextSteps';
+import { ISSUES, PUBLISH_TT, timetableActions } from './timetableActions';
 import { Badge, IconButton } from '@/components/primitives';
 import tb from '@/components/table.module.css';
-import { PageHeader, Tabs, Toast } from '@/components/controls';
+import { InfoTip, PageHeader, Tabs, Toast } from '@/components/controls';
 import { StatStrip } from '@/components/composites';
 import { Pager, usePaged } from '@/components/Pager';
 import { DEPT_CLASSES, TERM_LAST_DAY, TT_TODAY } from '@/data/admin/academics.sample';
@@ -34,6 +42,33 @@ export function DeptTimetable() {
   const openClass = (o: Occurrence) => navigate(`/admin/academics/timetable/${o.date}/${o.id}${o.change ? '?moved=1' : ''}`);
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
   const next = termById('even27', campus);
+  const role = useAdminRole();
+  const [handled, setHandled] = useState<Record<number, string>>({});
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [live, setLive] = useState(false);
+  const mark = (ids: number[], text: string) => {
+    setHandled((h) => ({ ...h, ...Object.fromEntries(ids.map((i) => [i, text])) }));
+    return () => setHandled((h) => Object.fromEntries(Object.entries(h).filter(([k]) => !ids.includes(+k))));
+  };
+  const host = withEffects(useActionHost(), (it, r) => {
+    const ids = (it.people ?? []).slice(0, r.sent).map((x) => x.id);
+    if (it.key === 'tt-fix') return mark(ids, `${r.owner ?? 'Owner'} to fix by ${r.due ?? ''}`);
+    if (it.key === 'tt-swap') return mark(ids, `Room swap asked of ${r.owner ?? 'the estate office'}`);
+    if (it.key === 'tt-publish') {
+      setLive(true);
+      return () => setLive(false);
+    }
+  });
+  const ctl = useRowActions(host);
+  const [sel, setSel] = useState<Set<number>>(new Set());
+  const toggleIssue = (id: number) =>
+    setSel((c) => {
+      const n = new Set(c);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const open = ISSUES.filter((x) => !handled[x.id]);
 
   const days = DAYS.map((_, i) => addDaysIso(week, i));
   const occ = days.map((d) => ({ d, list: classesOn(d, tt) }));
@@ -71,6 +106,67 @@ export function DeptTimetable() {
           },
         ]}
       />
+      <section className={p.card} aria-label="Clashes and gaps">
+        <div className={p.toolbar}>
+          <span className="label-md text-primary">Clashes and gaps</span>
+          <InfoTip label="About clashes and gaps">Slots where a room, teacher or cohort is double-booked, or a class has no teacher or room. Fix them before you publish.</InfoTip>
+          <span className={p.count}>{open.length} to fix</span>
+          <Button size="sm" icon="calendar" aria-expanded={publishOpen} disabled={live} onClick={() => setPublishOpen(!publishOpen)}>
+            {live ? 'Timetable published' : 'Publish timetable'}
+          </Button>
+        </div>
+        {publishOpen && <ActionPanel item={PUBLISH_TT} role={role} onCancel={() => setPublishOpen(false)} onSend={(r) => (host.report(PUBLISH_TT, r), setPublishOpen(false))} />}
+        <ActionBar count={sel.size} actions={timetableActions(ISSUES.filter((x) => sel.has(x.id)))} onClear={() => setSel(new Set())} host={host} />
+        <table className={tb.table} aria-label="Clashes and gaps">
+          <thead>
+            <tr>
+              <th scope="col" style={{ width: 40 }}>
+                <span className="visually-hidden">Select</span>
+              </th>
+              <th scope="col">Class</th>
+              <th scope="col">Slot</th>
+              <th scope="col">Issue</th>
+              <th scope="col">Students</th>
+              <th scope="col">Status</th>
+              <th scope="col">
+                <span className="visually-hidden">Action</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {ISSUES.map((x, xi) => (
+              <Fragment key={x.id}>
+                <tr>
+                  <td>
+                    <Checkbox aria-label={`Select ${x.code}`} checked={sel.has(x.id)} onChange={() => toggleIssue(x.id)} />
+                  </td>
+                  <td>
+                    <span className={p.rowMain}>
+                      <span className={p.rowTitle}>
+                        {x.code} {x.title}
+                      </span>
+                      <span className={p.rowMeta}>{x.faculty}</span>
+                    </span>
+                  </td>
+                  <td className={a.time}>{x.slot}</td>
+                  <td>
+                    <span className={p.rowMain}>
+                      <span>{x.kind}</span>
+                      <span className={p.rowMeta}>{x.detail}</span>
+                    </span>
+                  </td>
+                  <td>{x.students}</td>
+                  <td>{handled[x.id] ? <Badge tone="info">{handled[x.id]}</Badge> : <Badge tone="warning">To fix</Badge>}</td>
+                  <td className={p.actionCell}>
+                    <RowActions rowId={x.id} label={`${x.code} ${x.slot}`} ctl={ctl} up={xi >= ISSUES.length - 2} actions={timetableActions([x])} />
+                  </td>
+                </tr>
+                <RowActionPanel rowId={x.id} colSpan={7} ctl={ctl} />
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </section>
       <section className={p.card} aria-label="Timetable">
         <Tabs<Tab>
           className={p.tabs}
@@ -283,6 +379,7 @@ export function DeptTimetable() {
             </p>
           ))}
       </section>
+      {host.toast}
       {toast && (
         <Toast
           tone="success"

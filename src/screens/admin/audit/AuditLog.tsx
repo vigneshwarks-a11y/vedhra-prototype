@@ -1,5 +1,10 @@
 import { Fragment, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { Checkbox } from '@/components/Checkbox';
+import { ActionBar } from '@/screens/admin/kit/ActionBar';
+import { RowActions, RowActionPanel, useRowActions } from '@/screens/admin/kit/RowActions';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { auditActions } from './auditActions';
 import { InfoTip, Input, PageHeader, SelectField } from '@/components/controls';
 import { Card, StatStrip } from '@/components/composites';
 import { Badge, IconButton, type BadgeTone } from '@/components/primitives';
@@ -10,7 +15,7 @@ import { useDesk } from '@/screens/admin/serviceDesk/store';
 import { useActionAudit } from '@/screens/admin/kit/auditStore';
 import s from './AuditLog.module.css';
 
-type Row = { at: number; by: string; area: string; action: string; recordId: string; title: string; detail?: string; to?: string };
+type Row = { key?: string; at: number; by: string; area: string; action: string; recordId: string; title: string; detail?: string; to?: string };
 type Who = 'all' | 'kai' | 'auto' | 'staff';
 
 const D = 24 * 3_600_000;
@@ -35,6 +40,8 @@ const ACTION_TONE: Record<string, BadgeTone> = {
   Approve: 'success',
   Reject: 'danger',
   Undo: 'warning',
+  Forwarded: 'info',
+  Delegated: 'info',
   'Mark done': 'info',
   'Auto-closed': 'info',
   'Requester replied': 'warning',
@@ -75,6 +82,10 @@ export function AuditLog() {
   const [action, setAction] = useState('all');
   const [who, setWho] = useState<Who>('all');
   const [page, setPage] = useState(1);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const host = useActionHost();
+  const ctl = useRowActions(host);
+  const nav = useNavigate();
 
   const rows: Row[] = useMemo(
     () =>
@@ -86,13 +97,18 @@ export function AuditLog() {
           action: e.action,
           recordId: '',
           title: e.title,
-          detail: e.text ?? `${e.count} ${e.noun ?? ''}${e.channel ? ` · ${e.channel}` : ''}${e.approval ? ` · for approval to ${e.approval}` : ''}`.trim(),
+          detail: `${e.text ?? `${e.count} ${e.noun ?? ''}${e.channel ? ` · ${e.channel}` : ''}`.trim()}${e.approval ? ` · sent for approval to ${e.approval}` : ''}`,
         })),
         ...audit.map((e) => ({ at: e.at, by: e.by, area: e.area, action: e.action, detail: e.detail, ...splitRecord(e.record) })),
         ...list.flatMap((tk) =>
           tk.meta.log.map((l) => ({ at: l.at, by: l.by, area: 'Service desk', action: ACTION[l.kind] ?? l.kind, recordId: tk.id, title: tk.c.title, detail: l.text, to: `/admin/requests/${tk.id}` })),
         ),
-      ].sort((a, b) => b.at - a.at),
+      ]
+        .sort((a, b) => b.at - a.at)
+        .map((r, i, all) => {
+          const base = `${r.at}|${r.by}|${r.action}|${r.recordId}|${r.title}`;
+          return { ...r, key: `${base}|${all.slice(0, i).filter((x) => `${x.at}|${x.by}|${x.action}|${x.recordId}|${x.title}` === base).length}` };
+        }),
     [audit, list, acts],
   );
 
@@ -108,7 +124,7 @@ export function AuditLog() {
     ];
   }, [rows]);
 
-  const areas = useMemo(() => [...new Set(rows.map((r) => r.area))].sort(), [rows]);
+  const areas = useMemo(() => [...new Set([...rows.map((r) => r.area), 'Actions'])].sort(), [rows]);
   const actions = useMemo(() => [...new Set(rows.map((r) => r.action))].sort(), [rows]);
 
   const term = q.trim().toLowerCase();
@@ -122,6 +138,17 @@ export function AuditLog() {
   const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
   const current = Math.min(page, pages);
   const slice = shown.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const ref = (r: Row) => ({ id: r.key!, at: r.at, by: r.by, area: r.area, action: r.action, title: r.recordId ? `${r.recordId} · ${r.title}` : r.title });
+  const chosen = shown.filter((r) => picked.has(r.key!));
+  const pageAll = slice.length > 0 && slice.every((r) => picked.has(r.key!));
+  const pageSome = slice.some((r) => picked.has(r.key!));
+  const togglePick = (key: string) =>
+    setPicked((c) => {
+      const n = new Set(c);
+      if (n.has(key)) n.delete(key);
+      else n.add(key);
+      return n;
+    });
   const filtersOn = !!term || area !== 'all' || action !== 'all' || who !== 'all';
   const reset =
     <T,>(set: (v: T) => void) =>
@@ -133,13 +160,15 @@ export function AuditLog() {
         title={
           <span className={s.titleRow}>
             Audit log
-            <InfoTip>Every decision and change made in the admin portal, newest first. Read-only. Request numbers and SLAs are on Support &amp; Request.</InfoTip>
+            <InfoTip>Every decision and change made in the admin portal, newest first. Read-only: entries are never edited, but you can follow up on them. Request numbers and SLAs are on Support &amp; Request.</InfoTip>
           </span>
         }
         kaiLine={false}
       />
 
       <StatStrip stats={stats} label="Audit activity" variant="compact" />
+
+      <ActionBar count={chosen.length} actions={auditActions(chosen.map(ref))} onClear={() => setPicked(new Set())} host={host} />
 
       <Card aria-label="Activity" className={s.card}>
         <div className={s.toolbar}>
@@ -169,19 +198,38 @@ export function AuditLog() {
         <div className={t.wrap}>
           <table className={`${t.table} ${s.table}`}>
             <colgroup>
+              <col className={s.cCb} />
               <col className={s.cTime} />
               <col className={s.cAction} />
               <col />
               <col className={s.cBy} />
               <col className={s.cDetail} />
+              <col className={s.cActs} />
             </colgroup>
             <thead>
               <tr>
+                <th scope="col">
+                  <Checkbox
+                    aria-label="Select all on this page"
+                    checked={pageAll}
+                    indeterminate={!pageAll && pageSome}
+                    onChange={() =>
+                      setPicked((c) => {
+                        const n = new Set(c);
+                        slice.forEach((r) => (pageAll ? n.delete(r.key!) : n.add(r.key!)));
+                        return n;
+                      })
+                    }
+                  />
+                </th>
                 <th scope="col">Time</th>
                 <th scope="col">Action</th>
                 <th scope="col">Record</th>
                 <th scope="col">By</th>
                 <th scope="col">Detail</th>
+                <th scope="col">
+                  <span className="visually-hidden">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -189,15 +237,18 @@ export function AuditLog() {
                 const day = dayOf(r.at);
                 const newDay = i === 0 || dayOf(slice[i - 1].at) !== day;
                 return (
-                  <Fragment key={`${r.at}-${r.recordId}-${i}`}>
+                  <Fragment key={r.key}>
                     {newDay && (
                       <tr className={s.dayRow}>
-                        <th scope="rowgroup" colSpan={5} className="caption-overline text-tertiary">
+                        <th scope="rowgroup" colSpan={7} className="caption-overline text-tertiary">
                           {day}
                         </th>
                       </tr>
                     )}
                     <tr>
+                      <td>
+                        <Checkbox aria-label={`Select entry ${r.recordId || r.title}`} checked={picked.has(r.key!)} onChange={() => togglePick(r.key!)} />
+                      </td>
                       <td className="body-sm text-secondary tabular">{timeOf(r.at)}</td>
                       <td>
                         <Badge tone={ACTION_TONE[r.action] ?? 'neutral'}>{r.action}</Badge>
@@ -230,13 +281,24 @@ export function AuditLog() {
                           {r.detail ?? '—'}
                         </span>
                       </td>
+                      <td>
+                        <RowActions
+                          rowId={r.key!}
+                          label={`entry ${r.recordId || r.title}`}
+                          ctl={ctl}
+                          onView={r.to ? () => nav(r.to!) : undefined}
+                          actions={auditActions([ref(r)])}
+                          up={i > slice.length - 3 && slice.length > 4}
+                        />
+                      </td>
                     </tr>
+                    <RowActionPanel rowId={r.key!} colSpan={7} ctl={ctl} />
                   </Fragment>
                 );
               })}
               {!shown.length && (
                 <tr>
-                  <td colSpan={5} className={`body-sm text-secondary ${s.empty}`}>
+                  <td colSpan={7} className={`body-sm text-secondary ${s.empty}`}>
                     No entries match.
                   </td>
                 </tr>
@@ -256,6 +318,7 @@ export function AuditLog() {
           </span>
         </div>
       </Card>
+      {host.toast}
     </div>
   );
 }

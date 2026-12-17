@@ -1,6 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
+import { Checkbox } from '@/components/Checkbox';
+import { ActionBar } from '@/screens/admin/kit/ActionBar';
+import { RowActions, RowActionPanel, useRowActions } from '@/screens/admin/kit/RowActions';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { withEffects } from '@/screens/admin/academics/nextSteps';
+import { HOLD_REASONS, PROGRAMMES, holdResults, programmeActions, publishProgramme, resultActions, useHeld, usePublished } from './resultActions';
 import { Icon } from '@/components/Icon';
 import { Avatar, Badge } from '@/components/primitives';
 import tb from '@/components/table.module.css';
@@ -76,6 +82,21 @@ export function DeptResults() {
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
   const rows = resultRows(res);
   const c = counts(rows);
+  const heldNow = useHeld();
+  const publishedNow = usePublished();
+  const host = withEffects(useActionHost(), (it, r) => {
+    if (it.key.startsWith('rs-publish-')) return publishProgramme(it.key.slice('rs-publish-'.length));
+    if (it.key === 'rs-hold') {
+      const ids = (it.people ?? [])
+        .slice(0, r.sent)
+        .map((x) => rows.find((s) => s.roll === x.prog)?.studentId)
+        .filter((x): x is string => !!x);
+      return holdResults(ids, r.value ?? HOLD_REASONS[0]);
+    }
+  });
+  const ctl = useRowActions(host);
+  const progCtl = useRowActions(host);
+  const [sel, setSel] = useState<Set<string>>(new Set());
   const { cohort, setCohort, matches } = useCohort();
   const look = rows.filter((x) => x.outcome !== 'pass' || !x.apaar);
   const shown = (tab === 'look' ? look : rows).filter((x) => matches(x) && (!paper || x.papers.some((q) => q.code === paper)));
@@ -104,6 +125,21 @@ export function DeptResults() {
     };
   });
   const pagedPapers = usePaged(papers, [tab]);
+  const picked = rows.filter((x) => sel.has(x.studentId));
+  const pageOn = paged.rows.length > 0 && paged.rows.every((x) => sel.has(x.studentId));
+  const toggle = (id: string) =>
+    setSel((cur) => {
+      const n = new Set(cur);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const togglePage = () =>
+    setSel((cur) => {
+      const n = new Set(cur);
+      paged.rows.forEach((x) => (pageOn ? n.delete(x.studentId) : n.add(x.studentId)));
+      return n;
+    });
 
   return (
     <div className={p.page}>
@@ -143,6 +179,40 @@ export function DeptResults() {
           },
         ]}
       />
+
+      <section className={p.card} aria-label="Programmes">
+        <table className={tb.table} aria-label="Results by programme">
+          <thead>
+            <tr>
+              <th scope="col">Programme</th>
+              <th scope="col">Students</th>
+              <th scope="col">With a paper to retake</th>
+              <th scope="col">Status</th>
+              <th scope="col">
+                <span className="visually-hidden">Action</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {PROGRAMMES.map((g, gi) => (
+              <Fragment key={g.id}>
+                <tr>
+                  <td>
+                    <span className={p.rowTitle}>{g.name}</span>
+                  </td>
+                  <td>{g.students}</td>
+                  <td>{g.backlogs}</td>
+                  <td>{publishedNow.has(g.id) ? <Badge tone="success">Published</Badge> : <Badge tone="warning">Not published</Badge>}</td>
+                  <td className={p.actionCell}>
+                    <RowActions rowId={g.id} label={g.name} ctl={progCtl} up={gi >= PROGRAMMES.length - 1} actions={programmeActions(g, publishedNow.has(g.id))} />
+                  </td>
+                </tr>
+                <RowActionPanel rowId={g.id} colSpan={5} ctl={progCtl} />
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </section>
 
       <section className={p.card} aria-label="Results">
         <Tabs<Tab>
@@ -209,12 +279,12 @@ export function DeptResults() {
                       {q.grace ? <span className={p.rowMeta}> · {q.grace} with grace</span> : null}
                     </td>
                     <td>{q.pct}% of those who sat</td>
-                  <td className={p.actionCell}>
-                    <span className={`${p.link} ${p.iconLink}`}>
-                      <Icon name="eye" size={16} />
-                      View
-                    </span>
-                  </td>
+                    <td className={p.actionCell}>
+                      <span className={`${p.link} ${p.iconLink}`}>
+                        <Icon name="eye" size={16} />
+                        View
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -223,9 +293,13 @@ export function DeptResults() {
           </>
         ) : (
           <>
+            <ActionBar count={picked.length} actions={resultActions(picked, heldNow)} onClear={() => setSel(new Set())} host={host} />
             <table className={tb.table} aria-label="Results by student">
               <thead>
                 <tr>
+                  <th scope="col" style={{ width: 40 }}>
+                    <Checkbox aria-label="Select all on this page" checked={pageOn} indeterminate={!pageOn && paged.rows.some((x) => sel.has(x.studentId))} onChange={togglePage} />
+                  </th>
                   <th scope="col">Student</th>
                   <th scope="col">Papers</th>
                   <th scope="col">Marks (internal + exam)</th>
@@ -236,66 +310,73 @@ export function DeptResults() {
                 </tr>
               </thead>
               <tbody>
-                {paged.rows.map((x) => (
-                  <tr
-                    key={x.studentId}
-                    className={tb.clickable}
-                    tabIndex={0}
-                    aria-label={`${x.name}, ${x.papers.map((q) => q.code).join(' and ')}. Open`}
-                    onClick={() => open(x)}
-                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open(x))}
-                  >
-                    <td>
-                      <span className={p.cell}>
-                        <Avatar initials={x.initials} size="sm" />
-                        <span className={p.rowMain}>
-                          <span className={p.rowTitle}>{x.name}</span>
-                          <span className={p.rowMeta}>
-                            {x.roll}
-                            {x.apaar ? '' : ' · no APAAR ID'}
+                {paged.rows.map((x, xi) => (
+                  <Fragment key={x.studentId}>
+                    <tr
+                      className={tb.clickable}
+                      tabIndex={0}
+                      aria-label={`${x.name}, ${x.papers.map((q) => q.code).join(' and ')}. Open`}
+                      onClick={() => open(x)}
+                      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open(x))}
+                    >
+                      <td onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                        <Checkbox aria-label={`Select ${x.name}`} checked={sel.has(x.studentId)} onChange={() => toggle(x.studentId)} />
+                      </td>
+                      <td>
+                        <span className={p.cell}>
+                          <Avatar initials={x.initials} size="sm" />
+                          <span className={p.rowMain}>
+                            <span className={p.rowTitle}>{x.name}</span>
+                            <span className={p.rowMeta}>
+                              {x.roll}
+                              {x.apaar ? '' : ' · no APAAR ID'}
+                            </span>
                           </span>
                         </span>
-                      </span>
-                    </td>
-                    <td>
-                      <span className={r.lines}>
-                        {x.papers.map((q) => (
-                          <span key={q.code}>
-                            {q.code} {q.title}
+                      </td>
+                      <td>
+                        <span className={r.lines}>
+                          {x.papers.map((q) => (
+                            <span key={q.code}>
+                              {q.code} {q.title}
+                            </span>
+                          ))}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={r.lines}>
+                          {x.papers.map((q) => (
+                            <span key={q.code} className={q.pass ? undefined : q.absent ? p.muted : p.bad}>
+                              {q.absent ? (
+                                `${q.internal} + absent`
+                              ) : (
+                                <>
+                                  {q.internal} + {q.ext} = {q.total}
+                                  {q.grace ? <span className={r.grace}> (+{q.grace} grace)</span> : null}
+                                </>
+                              )}
+                            </span>
+                          ))}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={p.rowMain}>
+                          <span>
+                            <ResultBadge row={x} />
                           </span>
-                        ))}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={r.lines}>
-                        {x.papers.map((q) => (
-                          <span key={q.code} className={q.pass ? undefined : q.absent ? p.muted : p.bad}>
-                            {q.absent ? (
-                              `${q.internal} + absent`
-                            ) : (
-                              <>
-                                {q.internal} + {q.ext} = {q.total}
-                                {q.grace ? <span className={r.grace}> (+{q.grace} grace)</span> : null}
-                              </>
-                            )}
-                          </span>
-                        ))}
-                      </span>
-                    </td>
-                    <td>
-                      <ResultBadge row={x} />
-                    </td>
-                    <td className={p.actionCell}>
-                      <span className={`${p.link} ${p.iconLink}`}>
-                        <Icon name="eye" size={16} />
-                        View
-                      </span>
-                    </td>
-                  </tr>
+                          {heldNow[x.studentId] && <span className={p.rowMeta}>Held: {heldNow[x.studentId]}</span>}
+                        </span>
+                      </td>
+                      <td className={p.actionCell}>
+                        <RowActions rowId={x.studentId} label={x.name} ctl={ctl} up={xi >= paged.rows.length - 3 && paged.rows.length > 3} onView={() => open(x)} actions={resultActions([x], heldNow)} />
+                      </td>
+                    </tr>
+                    <RowActionPanel rowId={x.studentId} colSpan={6} ctl={ctl} />
+                  </Fragment>
                 ))}
                 {!shown.length && (
                   <tr>
-                    <td colSpan={5} className={p.empty}>
+                    <td colSpan={6} className={p.empty}>
                       {tab === 'look' && !look.length ? 'Nothing needs a look: everyone passed and has an APAAR ID.' : 'No students match these filters.'}
                     </td>
                   </tr>
@@ -318,6 +399,7 @@ export function DeptResults() {
           }}
         />
       )}
+      {host.toast}
       {toast && (
         <Toast
           tone="success"
@@ -438,8 +520,7 @@ function StageCard({ onSign, onToast }: { onSign: () => void; onToast: (msg: str
         <>
           <h3 className={t.h}>Waiting for the exam cell</h3>
           <p className={t.body}>
-            Signed at {time(res.sentAt)} today: {c.passed} pass, {c.failed} fail, {c.absent} absent, {done.length} with grace marks. The exam cell publishes the results; you’ll see it here and in the
-            Audit log.
+            Signed at {time(res.sentAt)} today: {c.passed} pass, {c.failed} fail, {c.absent} absent, {done.length} with grace marks. The exam cell publishes the results; you’ll see it here and in the Audit log.
           </p>
           {res.note && <blockquote className={t.note}>{res.note}</blockquote>}
           <div className={t.foot}>
