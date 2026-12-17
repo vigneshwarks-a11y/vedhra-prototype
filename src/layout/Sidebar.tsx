@@ -353,7 +353,7 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
       </nav>
 
       {accordion ? (
-        /* Accordion sidebar foot: Sign out, with Settings beside it */
+        /* Accordion sidebar foot: Sign out, with Settings beside it unless the nav has its own Settings section */
         <div className={s.sideFoot}>
           <button
             type="button"
@@ -365,9 +365,12 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
             <Icon name="logout" size={20} />
             <span className={s.hideWhenCollapsed}>Sign out</span>
           </button>
-          <Link to={isStudentPath(currentPath) ? '/student/settings/kai' : isAdminPath(currentPath) ? '/admin/settings/brief' : '/settings/kai'} className={s.sideFootIcon} aria-label="Settings" title="Settings">
-            <Icon name="settings" size={20} />
-          </Link>
+          {/* Hidden when the nav already carries a Settings section (admin) */}
+          {!nav.some((g) => g.label === 'Settings') && (
+            <Link to={isStudentPath(currentPath) ? '/student/settings/kai' : '/settings/kai'} className={s.sideFootIcon} aria-label="Settings" title="Settings">
+              <Icon name="settings" size={20} />
+            </Link>
+          )}
         </div>
       ) : (
         <button type="button" className={`label-md ${s.logout}`} onClick={() => setToast('Signed out (demo). Nothing was changed.')} title={collapsed ? 'Logout' : undefined} aria-label={collapsed ? 'Logout' : undefined}>

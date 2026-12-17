@@ -4,22 +4,13 @@ import { Checkbox } from '@/components/Checkbox';
 import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
 import { Card } from '@/components/composites';
-import { Dialog, EmptyState, Input, KaiPromptBar, PageHeader, SelectField, Tabs, TextArea, Toast } from '@/components/controls';
+import { EmptyState, Input, KaiPromptBar, PageHeader, SelectField, Tabs, TextArea, Toast } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
 import { KaiTaskButton } from '@/screens/shared/kaiTask/KaiTaskButton';
 import { PickBanner, pickStyles } from '@/components/kai/PickBanner';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
-import {
-  abstractDraft,
-  abstractDraftSource,
-  abstractSteps,
-  eventTypeLabel,
-  events,
-  eventsPrompts,
-  scholars,
-  type EventType,
-  type FacultyEvent,
-} from '@/data/events.sample';
+import { abstractDraft, abstractDraftSource, abstractSteps, eventTypeLabel, events, eventsPrompts, scholars, type EventType, type FacultyEvent } from '@/data/events.sample';
 import { EventRegisterDialog, type RegisterChoice } from './EventRegisterDialog';
 import s from './Events.module.css';
 import { useActed } from './eventActed';
@@ -34,10 +25,7 @@ const LAUNCHER = { context: 'About Events', suggestions: ['Which events fit my r
 const DRAFT_PROMPT = 'Draft an abstract for the conference';
 const STEP_MS = 800;
 
-const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [
-  { value: 'all', label: 'All types' },
-  ...(Object.keys(eventTypeLabel) as EventType[]).map((t) => ({ value: t, label: eventTypeLabel[t] })),
-];
+const TYPE_OPTIONS: { value: TypeFilter; label: string }[] = [{ value: 'all', label: 'All types' }, ...(Object.keys(eventTypeLabel) as EventType[]).map((t) => ({ value: t, label: eventTypeLabel[t] }))];
 
 const words = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
@@ -87,8 +75,7 @@ export function Events() {
   /* ── Filtering ── */
   const isActed = (id: string) => acted.includes(id);
   const q = query.trim().toLowerCase();
-  const matches = (e: FacultyEvent) =>
-    (type === 'all' || e.type === type) && (!q || `${e.title} ${e.when} ${e.meta} ${eventTypeLabel[e.type]}`.toLowerCase().includes(q));
+  const matches = (e: FacultyEvent) => (type === 'all' || e.type === type) && (!q || `${e.title} ${e.when} ${e.meta} ${eventTypeLabel[e.type]}`.toLowerCase().includes(q));
   const inTab = (e: FacultyEvent) => (tab === 'all' ? true : tab === 'foryou' ? !!e.forYou : isActed(e.id));
   const visible = events.filter((e) => inTab(e) && matches(e));
   const featured = visible.find((e) => e.featured);
@@ -228,7 +215,6 @@ export function Events() {
       )}
       <div className={s.columns}>
         <div className={s.col} role="tabpanel" aria-label={tab === 'foryou' ? 'For you' : tab === 'all' ? 'All events' : 'Registered'}>
-
           {grid.length > 0 && (
             <ul className={s.grid} aria-label="Events">
               {grid.map((e) => (
@@ -273,7 +259,6 @@ export function Events() {
             </Card>
           )}
         </div>
-
       </div>
 
       <AbstractPanel
@@ -315,9 +300,7 @@ export function Events() {
         }}
       />
 
-      {toast && (
-        <Toast message={toast.message} tone={toast.tone} onClose={closeToast} action={toast.undo ? { label: 'Undo', onClick: toast.undo } : undefined} />
-      )}
+      {toast && <Toast message={toast.message} tone={toast.tone} onClose={closeToast} action={toast.undo ? { label: 'Undo', onClick: toast.undo } : undefined} />}
     </>
   );
 }
@@ -360,20 +343,7 @@ function EventCard({ event: e, done, onAct, onCancel }: { event: FacultyEvent; d
   );
 }
 
-function AbstractPanel({
-  phase,
-  mine,
-  setMine,
-  onClose,
-  onSave,
-}: {
-  phase: DraftPhase;
-  step: number;
-  mine: string | null;
-  setMine: (t: string | null) => void;
-  onClose: () => void;
-  onSave: (text: string) => void;
-}) {
+function AbstractPanel({ phase, mine, setMine, onClose, onSave }: { phase: DraftPhase; step: number; mine: string | null; setMine: (t: string | null) => void; onClose: () => void; onSave: (text: string) => void }) {
   const text = mine ?? abstractDraft;
   const n = words(text);
   const over = n > 250;
@@ -420,7 +390,7 @@ function ShareDialog({ open, onClose, onShare }: { open: boolean; onClose: () =>
   const names = useMemo(() => scholars.filter((x) => picked.includes(x.id)).map((x) => x.name), [picked]);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (
-    <Dialog
+    <InlinePanel
       open={open}
       onClose={onClose}
       title="Share with scholars"
@@ -454,6 +424,6 @@ function ShareDialog({ open, onClose, onShare }: { open: boolean; onClose: () =>
         <TextArea id="share-note" aria-label="Note to scholars" rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
         <p className="body-xs text-tertiary">Sent from you, not KAI. Saved locally in this prototype.</p>
       </div>
-    </Dialog>
+    </InlinePanel>
   );
 }

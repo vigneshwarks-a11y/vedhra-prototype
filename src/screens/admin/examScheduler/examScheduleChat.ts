@@ -125,7 +125,7 @@ export function examScheduleChat(): KaiTask {
         why: 'Builds draft v1 for review. Nothing is published until you confirm on the Publish page',
         draft: {
           title: 'Conflict check',
-          body: `Programs: {parts}\nRules: {keepnote} · locked rules always on · seats: {seatnote} · a full preferred slot {overnote}\n\nWould be placed: ${st.scheduled} of ${EXAMS.length}\nHard clashes: ${st.conflicts}\nNeed a decision: ${multi} exams use more than one room\nWon’t fit: ${wontFit.length}\n${wontFit.map((w) => `· ${w}`).join('\n')}\n\nNothing is published. The won’t-fit exams wait in the draft with a suggested fix each.`,
+          body: `Programs: {parts}\nRules: {keepnote} · locked rules always on · seats: {seatnote} · a full preferred slot {overnote}\n\nWould be placed: ${st.scheduled} of ${EXAMS.length}\nHard clashes: ${st.conflicts}\nNeed a decision: ${multi} ${multi === 1 ? 'exam uses' : 'exams use'} more than one room\nWon’t fit: ${wontFit.length}\n${wontFit.map((w) => `· ${w}`).join('\n')}\n\nNothing is published. The won’t-fit exams wait in the draft with a suggested fix each.`,
         },
         done: 'Draft v1 created for {parts} · nothing is published',
         open: { label: 'Open the draft', to: `/admin/exams/cycles/${FULL_CYCLE}/draft` },

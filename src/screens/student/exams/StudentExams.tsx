@@ -16,6 +16,8 @@ import { KaiChat } from '@/screens/student/kai/KaiChat';
 import { useLearn } from '@/screens/student/learn/store';
 import { dayLabel } from '@/data/student/learn.sample';
 import { useStudyDrafts } from '@/screens/student/learn/plan/studyGuide.store';
+import { CalendarLegend } from '@/components/calendar/CalendarLegend';
+import { MonthGrid as SharedMonthGrid } from '@/components/calendar/MonthGrid';
 import s from './exams.module.css';
 
 type View = 'list' | 'planner' | 'calendar' | 'prepare';
@@ -23,7 +25,6 @@ type ToastState = { message: string; undo?: () => void } | null;
 
 const LAUNCHER = { context: 'About your mid-sems', suggestions: ['Which paper should I start revising first?', 'What’s covered in the Data Structures mid-sem?'] as [string, string] };
 const PLANNER_LAUNCHER = { context: 'About your study plan', suggestions: ['Am I on track for Discrete Mathematics?', 'Can I swap Thursday and Friday?'] as [string, string] };
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const hours = `${Math.floor(totalExamMinutes / 60)}h ${totalExamMinutes % 60}m`;
 
 /** S06 Exams: list (177:3172), calendar (196:20112, `?view=calendar`), study planner (177:3566, `?view=planner`), practice paper task (190:12085). */
@@ -363,31 +364,40 @@ function ScheduleTab({ selected, onPick }: { selected: string; onPick: (id: stri
             {examPapers.length} papers · {hours}
           </span>
         </div>
-        <MonthGrid selected={selected} onPick={onPick} />
+        <ExamMonth selected={selected} onPick={onPick} />
       </Card>
-      <Card aria-labelledby="ex-days" className={s.right}>
-        <h2 id="ex-days" className="heading-sm text-primary">
-          Day by day
-        </h2>
-        <ul className={s.dayList}>
-          {examPapers.map((p) => (
-            <li key={p.id} className={p.id === selected ? s.dayOn : undefined}>
-              <button type="button" className={s.dayRow} onClick={() => onPick(p.id)}>
-                <span className={s.dayDate}>
-                  <span className="label-md text-primary">{p.day}</span>
-                  <span className="caption-overline text-tertiary">Dec</span>
-                </span>
-                <span className={s.stack}>
-                  <span className="label-md text-primary">{p.short}</span>
-                  <span className="body-xs text-tertiary">
-                    {p.time} · {p.minutes} min
+      <div className={s.right}>
+        <CalendarLegend
+          title="Exam types"
+          items={[
+            { id: 'mid', label: 'Mid-semester', tone: 'danger', count: examPapers.filter((x) => x.type !== 'Lab exam').length },
+            { id: 'lab', label: 'Lab exam', tone: 'success', count: examPapers.filter((x) => x.type === 'Lab exam').length },
+          ]}
+        />
+        <Card aria-labelledby="ex-days">
+          <h2 id="ex-days" className="heading-sm text-primary">
+            Day by day
+          </h2>
+          <ul className={s.dayList}>
+            {examPapers.map((p) => (
+              <li key={p.id} className={p.id === selected ? s.dayOn : undefined}>
+                <button type="button" className={s.dayRow} onClick={() => onPick(p.id)}>
+                  <span className={s.dayDate}>
+                    <span className="label-md text-primary">{p.day}</span>
+                    <span className="caption-overline text-tertiary">Dec</span>
                   </span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Card>
+                  <span className={s.stack}>
+                    <span className="label-md text-primary">{p.short}</span>
+                    <span className="body-xs text-tertiary">
+                      {p.time} · {p.minutes} min
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
     </div>
   );
 }
@@ -473,47 +483,30 @@ function HallTicketTab({ onDownload }: { onDownload: () => void }) {
   );
 }
 
-/** December 2026: 8 Dec is a Tuesday. */
-function MonthGrid({ selected, onPick }: { selected: string; onPick: (id: string) => void }) {
-  const cells: (number | null)[] = [null, ...Array.from({ length: 31 }, (_, i) => i + 1)];
-  while (cells.length % 7) cells.push(null);
+const pad2 = (n: number) => String(n).padStart(2, '0');
+/** December 2026 in the shared month calendar: one exam per day, picked day shown in Day by day. */
+function ExamMonth({ selected, onPick }: { selected: string; onPick: (id: string) => void }) {
+  const byIso = (iso: string) => examPapers.filter((x) => `2026-12-${pad2(x.day)}` === iso);
+  const sel = examPapers.find((x) => x.id === selected);
   return (
-    <div>
-      <div className={s.weekdays} aria-hidden="true">
-        {WEEKDAYS.map((d) => (
-          <span key={d} className="caption-overline text-tertiary" style={{ paddingBottom: 8 }}>
-            {d}
-          </span>
-        ))}
-      </div>
-      <div className={s.month} role="grid" aria-label="December 2026">
-        {cells.map((d, i) => {
-          if (d === null) return <span key={`b${i}`} className={`${s.cell} ${s.blank}`} />;
-          const p = examPapers.find((x) => x.day === d);
-          if (!p)
-            return (
-              <span key={d} className={s.cell} role="gridcell">
-                <span className="body-xs text-secondary">{d}</span>
-              </span>
-            );
-          return (
-            <button
-              key={d}
-              type="button"
-              role="gridcell"
-              aria-selected={p.id === selected}
-              aria-label={`${p.date}: ${p.title} ${p.type}, ${p.time}`}
-              className={`${s.cell} ${p.type === 'Lab exam' ? s.lab : s.mid} ${p.id === selected ? s.on : ''}`}
-              onClick={() => onPick(p.id)}
-            >
-              <span className="body-xs text-secondary">{d}</span>
-              <span className={`label-sm ${s.trunc}`}>{p.short}</span>
-              <span className="body-xs text-tertiary">{p.code}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <SharedMonthGrid
+      year={2026}
+      month={11}
+      today="2026-12-02"
+      picked={sel ? `2026-12-${pad2(sel.day)}` : null}
+      onPick={(iso) => {
+        const p = byIso(iso)[0];
+        if (p) onPick(p.id);
+      }}
+      ariaLabel="December 2026"
+      dateLabel={(iso) => {
+        const p = byIso(iso)[0];
+        return p ? `${p.date}: ${p.title} ${p.type}, ${p.time}` : iso;
+      }}
+      linesOn={(iso) =>
+        byIso(iso).map((p) => ({ id: p.id, title: `${p.short} · ${p.code}`, tone: p.type === 'Lab exam' ? ('success' as const) : ('danger' as const), tooltip: `${p.title} · ${p.time}`, onClick: () => onPick(p.id) }))
+      }
+    />
   );
 }
 

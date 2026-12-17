@@ -1,9 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
-import { Dialog, PageHeader, Stepper, TextArea, Toast } from '@/components/controls';
+import { InfoTip, PageHeader, Stepper, TextArea, Toast } from '@/components/controls';
+import { Checkbox } from '@/components/Checkbox';
+import tb from '@/components/table.module.css';
+import { ActionBar } from '@/screens/admin/kit/ActionBar';
+import { ActionPanel } from '@/screens/admin/kit/ActionPanel';
+import { RowActions, RowActionPanel, useRowActions } from '@/screens/admin/kit/RowActions';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { useAdminRole } from '@/screens/admin/adminRole';
+import { withEffects } from '@/screens/admin/academics/nextSteps';
+import { PUBLISH_CAL, calendarActions, calendarRows, rowIdsOf, type CalRow } from './termActions';
 import { useAuditLog } from '@/store/audit';
 import { facultyById, requestPublish, useCampus, withdrawRequest } from '@/store/campus';
 import { useTimetable } from '@/store/timetable';
@@ -52,6 +61,7 @@ export function TermCalendar() {
         {next && <NextTerm term={next} onSend={() => setSending(next)} onToast={setToast} />}
         {current && <CurrentTerm term={current} />}
       </div>
+      {next && current && <DatesAndDeadlines next={next} current={current} />}
       {sending && (
         <SendDialog
           term={sending}
@@ -180,7 +190,8 @@ function NextTerm({ term, onSend, onToast }: { term: Term; onSend: () => void; o
         <>
           <h3 className={t.h}>Waiting for the Principal</h3>
           <p className={t.body}>
-            Sent {req ? `at ${time(req.at)} today` : 'today'} with {r.offs.length} courses, {r.teachers.length} teachers, {r.draft?.slots.length ?? 0} timetable classes a week and {r.joining} lateral-entry students. You’ll see their decision here and in the Audit log.
+            Sent {req ? `at ${time(req.at)} today` : 'today'} with {r.offs.length} courses, {r.teachers.length} teachers, {r.draft?.slots.length ?? 0} timetable classes a week and {r.joining} lateral-entry students.
+            You’ll see their decision here and in the Audit log.
           </p>
           {req?.detail && req.detail !== 'No note' && <blockquote className={t.note}>{req.detail}</blockquote>}
           <div className={t.foot}>
@@ -278,26 +289,9 @@ function SendDialog({ term, onClose, onSent }: { term: Term; onClose: () => void
   const [note, setNote] = useState('');
   const mallika = r.offs.filter((o) => o.teacher === 'mallika').map((o) => o.code);
   return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={`Send ${term.name} to the Principal?`}
-      description="The Principal publishes the term for the whole college. Once they do:"
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button
-            variant="primary"
-            onClick={() => {
-              requestPublish(term.id, note.trim());
-              onSent();
-            }}
-          >
-            Send
-          </Button>
-        </>
-      }
-    >
+    <section className={`${s.card} ${s.cardPad}`} aria-label={`Send ${term.name} to the Principal`}>
+      <h2 className={t.title}>Send {term.name} to the Principal</h2>
+      <p className={s.sub}>The Principal publishes the term for the whole college. Once they do:</p>
       <ul className={s.list}>
         <li>
           {r.teachers.length} teachers see their {term.name} courses and class times under Courses → Upcoming{mallika.length ? `, including Dr. Mallika K (${mallika.join(', ')})` : ''}.
@@ -311,7 +305,127 @@ function SendDialog({ term, onClose, onSent }: { term: Term; onClose: () => void
         <span className={s.fieldLabel}>Note to the Principal (optional)</span>
         <TextArea rows={3} aria-label="Note to the Principal" placeholder="e.g. Dr. Mallika K takes two new courses; I’ve kept her within her hours." value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
-    </Dialog>
+      <div className={s.formActions}>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button
+          variant="primary"
+          onClick={() => {
+            requestPublish(term.id, note.trim());
+            onSent();
+          }}
+        >
+          Send
+        </Button>
+      </div>
+    </section>
   );
 }
 
+const BADGE: Record<CalRow['status'], 'success' | 'neutral' | 'warning' | 'danger'> = { Confirmed: 'success', Unconfirmed: 'neutral', Overlap: 'danger', 'Due soon': 'warning' };
+
+/** Dates and deadlines table: bulk and row actions to tell people, ask departments, assign tasks and publish the calendar */
+function DatesAndDeadlines({ next, current }: { next: Term; current: Term }) {
+  const campus = useCampus();
+  const role = useAdminRole();
+  const rows = calendarRows(next, current);
+  const [handled, setHandled] = useState<Record<string, string>>({});
+  const [live, setLive] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const mark = (rowIds: string[], text: string) => {
+    setHandled((h) => ({ ...h, ...Object.fromEntries(rowIds.map((i) => [i, text])) }));
+    return () => setHandled((h) => Object.fromEntries(Object.entries(h).filter(([k]) => !rowIds.includes(k))));
+  };
+  const host = withEffects(useActionHost(), (it, r) => {
+    if (it.key === 'tc-publish') {
+      setLive(true);
+      return () => setLive(false);
+    }
+    const rowIds = rowIdsOf(it);
+    if (it.key.startsWith('tc-notify')) return mark(rowIds, 'Change notified');
+    if (it.key.startsWith('tc-confirm')) return mark(rowIds, 'Asked departments to confirm');
+    if (it.key.startsWith('tc-assign')) return mark(rowIds, `${r.owner ?? 'Owner'} to do by ${r.due ?? ''}`);
+    if (it.key.startsWith('tc-remind')) return mark(rowIds, 'Reminder sent');
+  });
+  const ctl = useRowActions(host);
+  const psy = campus.faculty.filter((f) => f.dept === 'Psychology');
+  const students = campus.students.filter((x) => x.dept === 'Psychology' && x.status === 'active').length || 540;
+  const ctx = { students, faculty: psy, role: role.id, next };
+  const toggle = (id: string) =>
+    setSel((c) => {
+      const n = new Set(c);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const pub = PUBLISH_CAL(next, students, psy.length);
+  const allOn = sel.size === rows.length;
+  return (
+    <section className={s.card} aria-label="Dates and deadlines">
+      <div className={s.toolbar}>
+        <span className="label-md text-primary">Dates and deadlines</span>
+        <InfoTip label="About dates and deadlines">The next term’s dates and the deadlines coming up in this one. Select rows to tell people, ask departments to confirm, or assign a task.</InfoTip>
+        <span className={s.count}>{rows.filter((r) => r.status === 'Overlap').length} to fix</span>
+        <Button size="sm" icon="calendar" aria-expanded={publishOpen} disabled={live} onClick={() => setPublishOpen(!publishOpen)}>
+          {live ? 'Calendar published' : 'Publish term calendar'}
+        </Button>
+      </div>
+      {publishOpen && <ActionPanel item={pub} role={role} onCancel={() => setPublishOpen(false)} onSend={(r) => (host.report(pub, r), setPublishOpen(false))} />}
+      <ActionBar
+        count={sel.size}
+        actions={calendarActions(
+          rows.filter((r) => sel.has(r.id)),
+          ctx,
+        )}
+        onClear={() => setSel(new Set())}
+        host={host}
+      />
+      <table className={tb.table} aria-label="Dates and deadlines">
+        <thead>
+          <tr>
+            <th scope="col" style={{ width: 40 }}>
+              <Checkbox aria-label="Select all dates and deadlines" checked={allOn} indeterminate={sel.size > 0 && !allOn} onChange={() => setSel(allOn ? new Set() : new Set(rows.map((r) => r.id)))} />
+            </th>
+            <th scope="col">Date or deadline</th>
+            <th scope="col">When</th>
+            <th scope="col">Term</th>
+            <th scope="col">Status</th>
+            <th scope="col">
+              <span className="visually-hidden">Action</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, ri) => (
+            <Fragment key={r.id}>
+              <tr>
+                <td>
+                  <Checkbox aria-label={`Select ${r.label}`} checked={sel.has(r.id)} onChange={() => toggle(r.id)} />
+                </td>
+                <td>
+                  <span className={s.rowMain}>
+                    <span className={s.rowTitle}>{r.label}</span>
+                    {r.note && <span className={s.rowMeta}>{r.note}</span>}
+                  </span>
+                </td>
+                <td>{r.when}</td>
+                <td>{r.term}</td>
+                <td>
+                  <span className={s.rowMain}>
+                    <Badge tone={live && r.kind === 'date' && r.status !== 'Overlap' ? 'success' : BADGE[r.status]}>{live && r.kind === 'date' && r.status !== 'Overlap' ? 'Published' : r.status}</Badge>
+                    {handled[r.id] && <span className={s.rowMeta}>{handled[r.id]}</span>}
+                  </span>
+                </td>
+                <td className={s.actionCell}>
+                  <RowActions rowId={r.id} label={r.label} ctl={ctl} up={ri >= rows.length - 2} actions={calendarActions([r], ctx)} />
+                </td>
+              </tr>
+              <RowActionPanel rowId={r.id} colSpan={6} ctl={ctl} />
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
+      {host.toast}
+    </section>
+  );
+}

@@ -445,5 +445,5 @@ export function Home() {
   const model = useMemo(() => facultyHome(phase), [phase]);
   // First login: nothing is set up yet, so Home is the setup steps (Rubina, 17 Dec: stages start from an empty state)
   if (account === 'new') return <FacultyFirstRun />;
-  return <HomeSwitch kai={<KaiHome model={model} />} overview={<HomeOverview />} />;
+  return <HomeSwitch kai={<KaiHome model={model} />} overview={<HomeOverview />} overviewLabel="Explore" />;
 }

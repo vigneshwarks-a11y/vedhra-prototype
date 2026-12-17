@@ -9,7 +9,7 @@ import { withEffects } from '@/screens/admin/academics/nextSteps';
 import { NOT_ELIGIBLE_REASONS, eligibilityActions, releaseTickets, setMarks, useMarks, useReleased } from './eligibilityActions';
 import { Avatar, Badge } from '@/components/primitives';
 import tb from '@/components/table.module.css';
-import { Dialog, PageHeader, Stepper, Tabs, TextArea, Toast } from '@/components/controls';
+import { PageHeader, Stepper, Tabs, TextArea, Toast } from '@/components/controls';
 import { StatStrip } from '@/components/composites';
 import { Pager, usePaged } from '@/components/Pager';
 import { CohortFilters, useCohort } from '../people/cohort';
@@ -120,7 +120,13 @@ export function ExamEligibility() {
         sent={state.cert.sent}
         issuedAt={state.cert.issued?.at}
         outcomes={issued}
+        confirming={sending}
         onSend={() => setSending(true)}
+        onCancel={() => setSending(false)}
+        onSent={() => {
+          setSending(false);
+          setToast(`Sent to the exam cell. You’ll see the hall tickets here once they’re issued.`);
+        }}
         onWithdraw={() => (withdrawCertification(), setToast('List withdrawn. Certify it again when it’s ready.'))}
       />
       <StatStrip
@@ -254,16 +260,6 @@ export function ExamEligibility() {
         </table>
         <Pager paged={paged} noun="students" />
       </section>
-      {sending && (
-        <CertifyDialog
-          rows={rows}
-          onClose={() => setSending(false)}
-          onSent={() => {
-            setSending(false);
-            setToast(`Sent to the exam cell. You’ll see the hall tickets here once they’re issued.`);
-          }}
-        />
-      )}
       {toast && <Toast tone="success" message={toast} onClose={() => setToast(null)} />}
       {host.toast}
     </div>
@@ -277,7 +273,10 @@ function Certification({
   sent,
   issuedAt,
   outcomes,
+  confirming,
   onSend,
+  onCancel,
+  onSent,
   onWithdraw,
 }: {
   rows: EligStudent[];
@@ -285,7 +284,10 @@ function Certification({
   sent?: { at: string; note: string };
   issuedAt?: string;
   outcomes?: Record<string, Outcome>;
+  confirming: boolean;
   onSend: () => void;
+  onCancel: () => void;
+  onSent: () => void;
   onWithdraw: () => void;
 }) {
   const openRows = rows.filter((r) => r.status.key === 'open');
@@ -306,7 +308,8 @@ function Certification({
       <div className={t.stepper}>
         <Stepper steps={['Check the list', 'With the exam cell', 'Hall tickets issued']} current={step === 'draft' ? 0 : step === 'sent' ? 1 : 3} />
       </div>
-      {step === 'draft' && (
+      {step === 'draft' && confirming && <CertifyPanel rows={rows} onClose={onCancel} onSent={onSent} />}
+      {step === 'draft' && !confirming && (
         <>
           <p className={t.body}>
             {openRows.length
@@ -353,33 +356,21 @@ function Certification({
   );
 }
 
-function CertifyDialog({ rows, onClose, onSent }: { rows: EligStudent[]; onClose: () => void; onSent: () => void }) {
+/** The certify step, inline in the certification card: summary, a required tick, Confirm and Cancel */
+function CertifyPanel({ rows, onClose, onSent }: { rows: EligStudent[]; onClose: () => void; onSent: () => void }) {
   const [note, setNote] = useState('');
+  const [ticked, setTicked] = useState(false);
   const outs = rows.map((r) => ({ r, o: outcomeOf(r) }));
   const open = rows.filter((r) => r.status.key === 'open');
   const of = (k: Outcome['ticket']) => outs.filter((x) => x.o.ticket === k && !open.includes(x.r));
   return (
-    <Dialog
-      open
-      onClose={onClose}
-      title="Certify the list and send it to the exam cell?"
-      description={`The exam cell issues hall tickets on ${TICKETS_ON} from the list as it stands then:`}
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button
-            variant="primary"
-            icon="check"
-            onClick={() => {
-              certify(note.trim());
-              onSent();
-            }}
-          >
-            Certify and send
-          </Button>
-        </>
-      }
-    >
+    <div role="group" aria-labelledby="el-confirm">
+      <div className={t.hRow}>
+        <h3 id="el-confirm" className={t.h}>
+          Certify the list and send it to the exam cell?
+        </h3>
+      </div>
+      <p className={t.body}>The exam cell issues hall tickets on {TICKETS_ON} from the list as it stands then:</p>
       <ul className={p.list}>
         <li>{of('issued').length} students get a hall ticket for every paper.</li>
         {!!of('partial').length && (
@@ -404,7 +395,7 @@ function CertifyDialog({ rows, onClose, onSent }: { rows: EligStudent[]; onClose
         )}
         {!!open.length && <li>Still open: {open.map((r) => r.name).join(', ')}. If it isn’t decided before the tickets are issued, that paper is left off the hall ticket.</li>}
       </ul>
-      <label className={p.field}>
+      <label className={p.field} style={{ marginTop: 'var(--space-12)' }}>
         <span className={p.fieldLabel}>Note to the exam cell (optional)</span>
         <TextArea
           rows={3}
@@ -414,6 +405,24 @@ function CertifyDialog({ rows, onClose, onSent }: { rows: EligStudent[]; onClose
           onChange={(ev) => setNote(ev.target.value)}
         />
       </label>
-    </Dialog>
+      <label className={p.cell} style={{ marginTop: 'var(--space-12)' }}>
+        <Checkbox aria-label="I have checked the list and certify it" checked={ticked} onChange={(ev) => setTicked(ev.target.checked)} />
+        <span className="body-md text-primary">I have checked the list and certify it</span>
+      </label>
+      <div className={t.foot}>
+        <Button
+          variant="primary"
+          icon="check"
+          disabled={!ticked}
+          onClick={() => {
+            certify(note.trim());
+            onSent();
+          }}
+        >
+          Certify and send
+        </Button>
+        <Button onClick={onClose}>Cancel</Button>
+      </div>
+    </div>
   );
 }

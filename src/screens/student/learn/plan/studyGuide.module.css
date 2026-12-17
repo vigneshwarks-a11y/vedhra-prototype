@@ -3,7 +3,9 @@
 .weekStrip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 .stripDay {
   display: flex;
@@ -11,15 +13,17 @@
   gap: var(--space-4);
   min-height: 64px;
   padding: var(--space-6);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border-left: 1px solid var(--border-subtle);
   background: var(--bg-surface);
 }
+.stripDay:first-child {
+  border-left: 0;
+}
 .stripDayOff {
-  background: var(--bg-muted);
+  background: var(--bg-subtle);
 }
 .stripDayExam {
-  border-color: var(--status-warning);
+  box-shadow: inset 3px 0 0 var(--status-warning);
 }
 .stripDots {
   display: flex;

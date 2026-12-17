@@ -14,11 +14,11 @@
 .ring { flex-shrink: 0; }
 .ringTrack { fill: none; stroke: var(--bg-muted); stroke-width: 5; }
 .ringValue { fill: none; stroke: var(--brand-600); stroke-width: 5; stroke-linecap: round; }
-/* Warm tint: the whole card, its icon tile and its ring */
-.tone_warning { background: var(--bg-warning); border-color: color-mix(in srgb, var(--status-warning) 30%, transparent); }
+/* Tone: plain white card (no tinted fill, no coloured border); only the icon tile, figure and ring take the colour */
+.tone_warning .value { color: var(--text-warning); }
 .tone_warning .icon { background: color-mix(in srgb, var(--status-warning) 18%, transparent); color: var(--text-warning); }
 .tone_warning .ringValue { stroke: var(--status-warning); }
-.tone_danger { background: var(--bg-danger); border-color: color-mix(in srgb, var(--status-danger) 28%, transparent); }
+.tone_danger .value { color: var(--text-danger); }
 .tone_danger .icon { background: color-mix(in srgb, var(--status-danger) 14%, transparent); color: var(--text-danger); }
 .tone_success .icon { background: var(--bg-success); color: var(--text-success); }
 /* Ring sits beside the figure and detail line, under the label, so the label keeps the full card width */

@@ -1,19 +1,6 @@
-/** Which faculty “… with KAI” task is open as a pop-up over the current page (null = none). */
-let current: string | null = null;
-const subs = new Set<() => void>();
+import { kaiTaskPath } from '@/data/kaiTasks.sample';
 
-export const kaiTaskPopup = {
-  get: () => current,
-  subscribe: (f: () => void) => {
-    subs.add(f);
-    return () => subs.delete(f);
-  },
-};
+/** Faculty “… with KAI” tasks open as their own full page (/kai/:task), never as a pop-up over the current page. */
 export function openKaiTask(id: string) {
-  current = id;
-  subs.forEach((f) => f());
-}
-export function closeKaiTask() {
-  current = null;
-  subs.forEach((f) => f());
+  window.location.hash = `#${kaiTaskPath({ id })}`;
 }

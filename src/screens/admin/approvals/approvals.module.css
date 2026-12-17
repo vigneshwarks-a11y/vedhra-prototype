@@ -62,3 +62,7 @@
 
 .itemView { display: inline-flex; align-items: center; gap: 4px; font: var(--type-label-sm); color: var(--text-link); white-space: nowrap; }
 .item:hover .itemView { text-decoration: underline; }
+
+.tableCard { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding-bottom: var(--space-8); }
+.tableCard .filter { display: flex; align-items: center; gap: var(--space-12); }
+.tableCard .empty { text-align: center; }

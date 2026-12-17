@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Alert } from '@/components/composites';
-import { Dialog, SelectField, TextArea } from '@/components/controls';
+import { SelectField, TextArea } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
 import { CHOICE_DEADLINE, optInChecks, optInPolicy, optOutReasons, profile } from '@/data/student/placements.sample';
 import { CheckRow, cx } from './parts';
 import s from './placements.module.css';
@@ -20,14 +21,15 @@ export function OptInDialog({ open, onClose, onConfirm }: { open: boolean; onClo
   const all = optInChecks.every((c) => checks[c.id]);
 
   return (
-    <Dialog
+    <InlinePanel
       open={open}
       onClose={onClose}
       width={step === 1 ? 880 : 520}
-      showClose
       title={
         <span className={s.stack4}>
-          <span className="caption-overline text-brand">Step {step} of 2 · {step === 1 ? 'Policy acknowledgement' : 'Confirm'}</span>
+          <span className="caption-overline text-brand">
+            Step {step} of 2 · {step === 1 ? 'Policy acknowledgement' : 'Confirm'}
+          </span>
           <span>{step === 1 ? 'Before you opt in' : 'Confirm your opt-in'}</span>
         </span>
       }
@@ -103,7 +105,7 @@ export function OptInDialog({ open, onClose, onConfirm }: { open: boolean; onClo
           <p className="body-sm text-secondary">Eligible drives open once you confirm.</p>
         </div>
       )}
-    </Dialog>
+    </InlinePanel>
   );
 }
 
@@ -120,7 +122,7 @@ export function OptOutDialog({ open, onClose, onConfirm, initialReason }: { open
     }
   }, [open, initialReason]);
   return (
-    <Dialog
+    <InlinePanel
       open={open}
       onClose={onClose}
       width={520}
@@ -155,6 +157,6 @@ export function OptOutDialog({ open, onClose, onConfirm, initialReason }: { open
       <CheckRow label="I confirm I don’t want to take part in this placement cycle." checked={sure} onChange={setSure}>
         I confirm I don’t want to take part in this placement cycle.
       </CheckRow>
-    </Dialog>
+    </InlinePanel>
   );
 }

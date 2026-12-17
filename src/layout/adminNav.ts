@@ -31,6 +31,11 @@ export const adminNav: NavGroup[] = [
     ],
   },
   { items: [{ label: 'Events and OD', to: '/admin/campus/events', icon: 'event' }] },
+  {
+    label: 'Settings',
+    icon: 'settings',
+    items: [{ label: 'Connectors', to: '/admin/settings/connectors', icon: 'link' }],
+  },
 ];
 export const allAdminNavItems = adminNav.flatMap((g) => g.items);
 
@@ -77,6 +82,9 @@ export function adminNavPath(p: string): string {
   }
   const m = p.match(/^\/admin\/kai\/([^/]+)/);
   if (m) return KAI_CHAT_HOME[m[1]] ?? p;
+  // A page under its own sidebar item (Exam scheduling, Settings) lights that item first
+  const item = allAdminNavItems.find((i) => i.to !== '/admin' && (p === i.to || p.startsWith(i.to + '/')));
+  if (item) return item.to;
   const own = OWNED_BY.find(([from]) => p === from || p.startsWith(from + '/'));
   return own ? own[1] : p;
 }

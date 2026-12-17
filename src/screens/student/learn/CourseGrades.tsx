@@ -191,7 +191,7 @@ export function CourseGrades({ course }: { course: StudentCourse }) {
                 <div>
                   <span className="caption-overline text-tertiary">What to do next</span>
                   <div className={s.col} style={{ gap: 6 }}>
-                    <Link className={cx('label-sm', s.nextLink)} to="/student/progress/goals/new?q=Master%20B-trees%208%2F10">
+                    <Link className={cx('label-sm', s.nextLink)} to="/student/goals/new?q=Master%20B-trees%208%2F10">
                       <Icon name="plus" size={14} />
                       New goal: master B-trees
                       <Icon name="chevron-right" size={14} />

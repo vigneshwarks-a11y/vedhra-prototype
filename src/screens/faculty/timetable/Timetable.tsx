@@ -13,9 +13,10 @@ import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { COURSE_ROUTES, PREP_BRIEF, SAMPLE_NOW, type TimetableEvent } from '@/data/timetable.sample';
 import { ScheduleClassPanel } from './ScheduleClassPanel';
-import { AgendaList, CalendarsFilter, TeachingTasks, useCalendarItems } from './CalendarPanels';
+import { CalendarsFilter, relDay, TeachingTasks, useCalendarItems, type CalendarItem } from './CalendarPanels';
 import { CALENDAR_KINDS, type CalendarKind } from '@/data/teachingTasks.sample';
-import { cx, DateToolbar, EventCard } from './parts';
+import { cx, DateToolbar } from './parts';
+import t from '@/screens/student/timetable/timetable.module.css';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import {
   addDays,
@@ -31,18 +32,22 @@ import {
   localSchedule,
   monthTitle,
   MONTHS_LONG,
-  MONTHS_SHORT,
   parseIso,
   relativeStart,
   sameDay,
   shortDay,
   startOfWeek,
+  toMinutes,
   upNext,
   useLocalSchedule,
   WEEKDAYS_LONG,
   WEEKDAYS_SHORT,
   weekTitle,
 } from './schedule';
+import { CalendarLegend } from '@/components/calendar/CalendarLegend';
+import { MonthGrid } from '@/components/calendar/MonthGrid';
+import type { CalTone } from '@/components/calendar/EventLine';
+import { CAT_LEGEND, CAT_TONE } from './parts';
 import s from './Timetable.module.css';
 
 const TODAY = new Date(SAMPLE_NOW.getFullYear(), SAMPLE_NOW.getMonth(), SAMPLE_NOW.getDate());
@@ -97,7 +102,7 @@ export function Timetable({ view = 'week' }: { view?: 'day' | 'week' | 'month' |
         actions={
           <>
             <KaiTaskButton task="plan-week" />
-            <Button variant="primary" icon="refresh" to="/class-swaps">
+            <Button variant="secondary" icon="refresh" to="/class-swaps">
               Swap
             </Button>
           </>
@@ -283,6 +288,118 @@ type ViewProps = {
   onToast: (t: ToastState) => void;
 };
 
+/* ── Shared calendar look: the student Timetable classes (t) so both portals stay identical ── */
+const kindClass = (e: TimetableEvent) => (e.category === 'meeting' ? t.meeting : e.category === 'teaching' ? (/^lab/i.test(e.place) ? t.lab : /^tutorial/i.test(e.place) ? t.tutorial : undefined) : t.tutorial);
+const isPastEvent = (e: TimetableEvent) => new Date(`${e.date}T${e.end}:00`) <= SAMPLE_NOW;
+
+/** Side-by-side lanes for events that overlap in one day column */
+function layoutLanes(list: TimetableEvent[]) {
+  const sorted = [...list].sort((a, b) => a.start.localeCompare(b.start));
+  const out: { e: TimetableEvent; lane: number; lanes: number }[] = [];
+  let cluster: typeof out = [];
+  let ends: number[] = [];
+  let clusterEnd = 0;
+  const flush = () => {
+    cluster.forEach((c) => (c.lanes = ends.length));
+    out.push(...cluster);
+    cluster = [];
+    ends = [];
+  };
+  for (const e of sorted) {
+    const st = toMinutes(e.start);
+    if (cluster.length && st >= clusterEnd) flush();
+    let lane = ends.findIndex((x) => x <= st);
+    if (lane < 0) lane = ends.length;
+    ends[lane] = toMinutes(e.end);
+    clusterEnd = Math.max(clusterEnd, toMinutes(e.end));
+    cluster.push({ e, lane, lanes: 1 });
+  }
+  flush();
+  return out;
+}
+
+function WeekGrid({ byDay, suggestion, onOpen }: { byDay: { d: Date; events: TimetableEvent[] }[]; suggestion: TimetableEvent | null; onOpen: (e: TimetableEvent) => void }) {
+  const cols = byDay.slice(5).some((b) => b.events.length > 0 || (suggestion && sameDay(b.d, parseIso(suggestion.date)!))) ? byDay : byDay.slice(0, 5);
+  const all = [...cols.flatMap((b) => b.events), ...(suggestion ? [suggestion] : [])];
+  const first = all.length ? Math.floor(Math.min(...all.map((e) => toMinutes(e.start))) / 60) : 9;
+  const last = all.length ? Math.ceil(Math.max(...all.map((e) => toMinutes(e.end))) / 60) : 17;
+  const hours = Array.from({ length: Math.max(1, last - first) }, (_, i) => first + i);
+  const nowTop = SAMPLE_NOW.getHours() * 60 + SAMPLE_NOW.getMinutes() - first * 60;
+  return (
+    <div className={t.grid} style={{ gridTemplateColumns: `48px repeat(${cols.length}, minmax(0, 1fr))` }} role="grid" aria-label="Week timetable">
+      <div className={t.corner} />
+      {cols.map(({ d }) => {
+        const today = sameDay(d, TODAY);
+        return (
+          <div key={iso(d)} className={cx(t.dayHead, today && t.today)} role="columnheader" aria-current={today ? 'date' : undefined}>
+            <span className={cx('label-md', t.dayNum)}>{d.getDate()}</span>
+            <span className={cx('body-sm', today ? 'text-link' : 'text-primary')}>{WEEKDAYS_SHORT[d.getDay()]}</span>
+          </div>
+        );
+      })}
+      <div className={t.times}>
+        {hours.map((h) => (
+          <span key={h} className={cx('body-xs text-secondary', t.time)}>
+            {String(h).padStart(2, '0')}:00
+          </span>
+        ))}
+      </div>
+      {cols.map(({ d, events }) => {
+        const today = sameDay(d, TODAY);
+        const list = suggestion && sameDay(d, parseIso(suggestion.date)!) ? [...events, suggestion] : events;
+        return (
+          <div key={iso(d)} className={cx(t.dayCol, today && t.today)}>
+            {hours.map((h) => (
+              <div key={h} className={t.cell} />
+            ))}
+            {layoutLanes(list).map(({ e, lane, lanes }) => {
+              const style = {
+                top: toMinutes(e.start) - first * 60 + 4,
+                height: toMinutes(e.end) - toMinutes(e.start) - 8,
+                left: `calc(${(lane / lanes) * 100}% + var(--space-6))`,
+                right: 'auto',
+                width: `calc(${100 / lanes}% - var(--space-12))`,
+              };
+              const body = (
+                <>
+                  <span className="label-sm text-primary">
+                    {(e.prepReady || e === suggestion) && (
+                      <span className={s.kaiMark} aria-label={e === suggestion ? 'Suggested by KAI' : 'Prep brief ready'}>
+                        <Icon name="sparkles" size={12} />
+                      </span>
+                    )}
+                    {e.title}
+                  </span>
+                  <span className="body-xs text-secondary">
+                    {e.start} · {e.place.split(' · ').pop()}
+                  </span>
+                </>
+              );
+              return e === suggestion ? (
+                <div key={e.id} className={cx(t.item, t.meeting)} style={style}>
+                  {body}
+                </div>
+              ) : (
+                <button
+                  key={e.id}
+                  type="button"
+                  className={cx(t.item, kindClass(e), isPastEvent(e) && t.past)}
+                  style={style}
+                  onClick={() => onOpen(e)}
+                  aria-label={`${e.title}, ${e.start} to ${e.end}, ${e.place}. Show details`}
+                >
+                  {body}
+                </button>
+              );
+            })}
+            {today && nowTop > 0 && nowTop < hours.length * 60 && <div className={t.nowLine} style={{ top: nowTop }} aria-label={`Now, ${SAMPLE_NOW.getHours()}:${String(SAMPLE_NOW.getMinutes()).padStart(2, '0')}`} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ───────────────────────── Week (F04) ───────────────────────── */
 type MoveState = 'idle' | 'working' | 'suggested';
 
@@ -346,49 +463,9 @@ function WeekView({ date, stateKey, onOpen, onPrep, onToast }: ViewProps & { onP
 
   return (
     <div className={s.columns}>
-      <section className={s.weekCard} aria-labelledby="week-title">
-        <div className={s.weekHead}>
-          <h2 id="week-title" className="heading-sm text-primary">
-            Week at a glance
-          </h2>
-        </div>
-        {byDay.map(({ d, events }) => {
-          const today = sameDay(d, TODAY);
-          const showSuggestion = suggestion && sameDay(d, wed);
-          return (
-            <div key={iso(d)} className={cx(s.dayRow, today && s.dayRowToday, isWeekend(d) && s.dayRowWeekend)}>
-              <div className={s.dayLabel}>
-                <span className={cx('caption-overline', today ? 'text-brand' : 'text-tertiary')}>{WEEKDAYS_LONG[d.getDay()]}</span>
-                <span className="heading-md text-primary">
-                  {d.getDate()} {MONTHS_SHORT[d.getMonth()]}
-                </span>
-                {today && <Badge tone="info">Today</Badge>}
-              </div>
-              {events.length === 0 && !showSuggestion ? (
-                <p className="body-sm text-secondary">No classes or meetings</p>
-              ) : (
-                <div className={s.events}>
-                  {events.map((e) => (
-                    <EventCard key={e.id} event={e} onOpen={onOpen} />
-                  ))}
-                  {showSuggestion && suggestion && (
-                    <div className={s.suggested}>
-                      <Badge tone="ai">Suggested</Badge>
-                      <span className="label-sm tabular text-secondary">
-                        {suggestion.start} – {suggestion.end}
-                      </span>
-                      <span className="label-md text-primary">{suggestion.title}</span>
-                      <span className="body-xs text-secondary">
-                        {suggestion.place} · moved from {shortDay(thu)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </section>
+      <div className={s.gridWrap}>
+        <WeekGrid byDay={byDay} suggestion={suggestion} onOpen={onOpen} />
+      </div>
 
       <aside className={s.right}>
         <TeachingTasks today={iso(TODAY)} onToast={onToast} />
@@ -560,12 +637,63 @@ function AgendaView({ date, stateKey, onToast }: Omit<ViewProps, 'onOpen'>) {
   const [shown, setShown] = useState<CalendarKind[]>(CALENDAR_KINDS.map((k) => k.id));
   return (
     <div className={s.columns}>
-      <AgendaList month={date} items={all.filter((i) => shown.includes(i.kind))} today={iso(TODAY)} />
+      <div className={s.gridWrap}>
+        <AgendaCards month={date} items={all.filter((i) => shown.includes(i.kind))} today={iso(TODAY)} />
+      </div>
       <aside className={s.right}>
         <TeachingTasks today={iso(TODAY)} onToast={onToast} />
         <CalendarsFilter items={all} shown={shown} onChange={setShown} />
       </aside>
     </div>
+  );
+}
+
+const KIND_ROW: Record<CalendarKind, string | undefined> = { session: undefined, quiz: t.catQuiz, assignment: t.catAssignment, forum: t.catForum, exam: t.catExam, meeting: t.catMeeting };
+
+/** Agenda in the student look: one card, a heading per day, rows with a 3px bar. */
+function AgendaCards({ month, items, today }: { month: Date; items: CalendarItem[]; today: string }) {
+  const days = [...new Set(items.map((i) => i.date))];
+  if (!days.length) return <EmptyState icon="calendar" title={`Nothing in ${MONTHS_LONG[month.getMonth()]}`} body="Turn on more calendars, or move to another month." />;
+  return (
+    <Card className={t.agenda} aria-label={`${MONTHS_LONG[month.getMonth()]} agenda`}>
+      {days.map((day) => (
+        <section key={day} className={t.agendaDay} aria-label={shortDay(parseIso(day)!)}>
+          <p className={cx('label-md', day === today ? 'text-link' : 'text-primary')}>
+            {shortDay(parseIso(day)!)} <span className="body-xs text-tertiary">· {relDay(day, today)}</span>
+          </p>
+          <ul className={t.agendaList}>
+            {items
+              .filter((i) => i.date === day)
+              .map((i) => {
+                const kind = CALENDAR_KINDS.find((k) => k.id === i.kind)!;
+                const body = (
+                  <>
+                    <span className="label-sm text-secondary tabular">{i.time}</span>
+                    <span className={t.agendaText}>
+                      <span className="label-md text-primary">{i.title}</span>
+                      <span className="body-xs text-secondary">
+                        {kind.label} · {i.meta}
+                      </span>
+                    </span>
+                  </>
+                );
+                const cls = cx(t.agendaRow, KIND_ROW[i.kind]);
+                return (
+                  <li key={i.kind + i.id + i.date}>
+                    {i.to ? (
+                      <Link to={i.to} className={cx(cls, s.agendaLink)}>
+                        {body}
+                      </Link>
+                    ) : (
+                      <div className={cls}>{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      ))}
+    </Card>
   );
 }
 
@@ -608,13 +736,52 @@ function DayView({ date, stateKey, onOpen, onToast }: ViewProps) {
 
   return (
     <div className={s.columns}>
-      <section className={s.dayList} aria-label={`Schedule for ${dayTitle(date)}`}>
+      <div className={s.gridWrap}>
         {events.length === 0 ? (
           <EmptyState icon="calendar" title="No classes or meetings" body="This day is free. Use the arrows or the date field to see another day." />
         ) : (
-          events.map((e) => <EventCard key={e.id} event={e} size="lg" onOpen={onOpen} />)
+          <Card>
+            <ul className={t.dayList} aria-label={`Schedule for ${dayTitle(date)}`}>
+              {events.map((e) => (
+                <li key={e.id} className={cx(t.dayItem, kindClass(e), isPastEvent(e) && t.past)}>
+                  <button type="button" className={s.dayMain} onClick={() => onOpen(e)} aria-label={`${e.title}, ${e.start} to ${e.end}, ${e.place}. Show details`}>
+                    <span className={t.dayTime}>
+                      <span className="label-md text-primary tabular">{e.start}</span>
+                      <span className="body-xs text-secondary tabular">{e.end}</span>
+                    </span>
+                    <span className={t.grow}>
+                      <span className="label-md text-primary">{e.title}</span>
+                      <span className="body-xs text-secondary">
+                        {e.place}
+                        {e.students !== undefined && ` · ${e.students} students`}
+                        {e.local && ' · added by you'}
+                      </span>
+                      {e.kaiNote && (
+                        <span className={cx('body-xs text-primary', s.dayNote)}>
+                          <span className="text-ai">
+                            <Icon name="sparkles" size={14} />
+                          </span>
+                          {e.kaiNote.text}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                  {e.changed && <Badge tone="warning">Changed</Badge>}
+                  {e.category === 'teaching' ? (
+                    <Button size="sm" icon="check" to="/attendance/mark">
+                      Mark attendance
+                    </Button>
+                  ) : (
+                    <Button size="sm" onClick={() => onOpen(e)}>
+                      Open
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Card>
         )}
-      </section>
+      </div>
       <aside className={s.right}>
         <TeachingTasks today={iso(TODAY)} onToast={onToast} />
         {gap && (
@@ -683,11 +850,7 @@ function MonthView({ date, stateKey, onOpen, onToast }: ViewProps) {
   const navigate = useNavigate();
   const first = new Date(date.getFullYear(), date.getMonth(), 1);
   const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-  const gridStart = startOfWeek(first);
-  const weeks = Math.ceil((((first.getDay() + 6) % 7) + daysInMonth) / 7);
-  const cells = Array.from({ length: weeks * 7 }, (_, i) => addDays(gridStart, i));
   const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
-  const [expanded, setExpanded] = useState<string[]>([]);
   const [plan, setPlan] = useState<Record<string, PlanState>>({});
   /** Plan grading blocks runs as a KAI chat; suggested blocks show dashed in the grid while it is open */
   const [planChat, setPlanChat] = useState(false);
@@ -756,7 +919,6 @@ function MonthView({ date, stateKey, onOpen, onToast }: ViewProps) {
     });
   };
 
-  const toggle = (k: string) => setExpanded((x) => (x.includes(k) ? x.filter((y) => y !== k) : [...x, k]));
   const openDay = (d: Date) =>
     navigate({
       pathname: '/timetable/day',
@@ -766,56 +928,21 @@ function MonthView({ date, stateKey, onOpen, onToast }: ViewProps) {
   return (
     <div className={s.columns}>
       <div className={s.monthMain}>
-        <section className={s.month} aria-label={monthTitle(date)}>
-          <div className={s.monthHead} aria-hidden="true">
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((w) => (
-              <span key={w} className="caption-overline text-tertiary">
-                {w}
-              </span>
-            ))}
-          </div>
-          <div className={s.monthGrid} role="list">
-            {cells.map((d) => {
-              const k = iso(d);
-              const inMonth = d.getMonth() === date.getMonth();
-              const today = sameDay(d, TODAY);
-              const evs = eventsOn(d, stateKey);
-              const sugg = suggestedByDate.filter((e) => e.date === k);
-              const open = expanded.includes(k);
-              const visible = open ? evs : evs.slice(0, 2);
-              const more = evs.length - visible.length;
-              return (
-                <div key={k} role="listitem" className={cx(s.cell, !inMonth && s.cellOut, today && s.cellToday)}>
-                  <div className={s.cellHead}>
-                    <button type="button" className={cx('label-md tabular', s.cellDate, !inMonth && 'text-tertiary', today && 'text-brand')} aria-label={`Open ${dayTitle(d)} in day view`} onClick={() => openDay(d)}>
-                      {d.getDate()}
-                    </button>
-                    {today && <Badge tone="info">Today</Badge>}
-                  </div>
-                  {visible.map((e) => (
-                    <button key={e.id} type="button" className={s.line} onClick={() => onOpen(e)} title={`${e.start} ${e.title}`}>
-                      <span className={cx(s.dot, s[`dot_${e.tone}`])} aria-hidden="true" />
-                      <span className="body-xs text-secondary tabular">{e.start}</span>
-                      <span className={cx('label-sm text-primary', s.lineTitle)}>{e.title}</span>
-                    </button>
-                  ))}
-                  {sugg.map((e) => (
-                    <span key={e.id} className={cx(s.line, s.lineSuggested)}>
-                      <Icon name="sparkles" size={12} />
-                      <span className="body-xs text-secondary tabular">{e.start}</span>
-                      <span className={cx('label-sm text-ai', s.lineTitle)}>Grading (suggested)</span>
-                    </span>
-                  ))}
-                  {(more > 0 || open) && evs.length > 2 && (
-                    <button type="button" className={cx('label-sm', s.more)} aria-expanded={open} onClick={() => toggle(k)}>
-                      {open ? 'Show less' : `+${more} more`}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <MonthGrid
+          year={date.getFullYear()}
+          month={date.getMonth()}
+          today={iso(TODAY)}
+          ariaLabel={monthTitle(date)}
+          onPick={(k) => openDay(parseIso(k)!)}
+          onMore={(k) => openDay(parseIso(k)!)}
+          dateLabel={(k) => `Open ${dayTitle(parseIso(k)!)} in day view`}
+          linesOn={(k) => {
+            const d = parseIso(k)!;
+            const evs = eventsOn(d, stateKey).map((e) => ({ id: e.id, title: e.title, tone: CAT_TONE[e.category], tooltip: `${e.start} ${e.title}`, onClick: () => onOpen(e) }));
+            const sugg = suggestedByDate.filter((e) => e.date === k).map((e) => ({ id: e.id, title: 'Grading (suggested)', tone: 'ai' as CalTone, tooltip: `${e.start} Grading (suggested)`, dashed: true }));
+            return [...evs, ...sugg];
+          }}
+        />
 
         {!hidden.includes(monthKey) && planState === 'idle' && (
           <KaiInsight
@@ -868,7 +995,7 @@ function MonthView({ date, stateKey, onOpen, onToast }: ViewProps) {
           confirmIcon="calendar"
           blocked={!suggestions.length}
           onConfirm={addBlocks}
-          footnote="Shown dashed in the grid. Nothing is added until you confirm; you can undo."
+          footnote="Shown with a sparkle in the grid. Nothing is added until you confirm; you can undo."
         />
         {!hidden.includes(monthKey) && planState === 'suggested' && (
           <KaiInsight
@@ -902,6 +1029,7 @@ function MonthView({ date, stateKey, onOpen, onToast }: ViewProps) {
         )}
       </div>
       <aside className={s.right}>
+        <CalendarLegend items={CAT_LEGEND.map((c) => ({ ...c, count: monthEvents.reduce((n, m) => n + m.events.filter((e) => e.category === c.id).length, 0) }))} />
         <TeachingTasks today={iso(TODAY)} onToast={onToast} />
       </aside>
     </div>

@@ -251,11 +251,21 @@ const SystemsAccess = page(() => import('@/screens/admin/systems/SystemsAccess')
 const DraftBuilder = page(() => import('@/screens/admin/examScheduler/DraftBuilder'), 'DraftBuilder');
 const ExamRecord = page(() => import('@/screens/admin/examScheduler/ExamRecord'), 'ExamRecord');
 const PublishDraft = page(() => import('@/screens/admin/examScheduler/PublishDraft'), 'PublishDraft');
+const ChangeInvigilator = page(() => import('@/screens/admin/examScheduler/ChangeInvigilator'), 'ChangeInvigilator');
+const SchedulingRules = page(() => import('@/screens/admin/examScheduler/Rules'), 'SchedulingRules');
+const AddRulePage = page(() => import('@/screens/admin/examScheduler/Rules'), 'AddRulePage');
+const SlotTemplates = page(() => import('@/screens/admin/examScheduler/Templates'), 'SlotTemplates');
+const TemplateForm = page(() => import('@/screens/admin/examScheduler/Templates'), 'TemplateForm');
+const SchedulingReports = page(() => import('@/screens/admin/examScheduler/SchedulingReports'), 'SchedulingReports');
 const StudentAskKai = page(() => import('@/screens/student/ask/StudentAskKai'), 'StudentAskKai');
 const FacultyProfile = page(() => import('@/screens/shared/profile/MyProfile'), 'FacultyProfile');
 const StudentProfile = page(() => import('@/screens/shared/profile/MyProfile'), 'StudentProfile');
 const FacultyTuneBrief = page(() => import('@/screens/faculty/brief/FacultyTuneBrief'), 'FacultyTuneBrief');
 const StudentTuneBrief = page(() => import('@/screens/student/brief/StudentTuneBrief'), 'StudentTuneBrief');
+const AdminConnectors = page(() => import('@/screens/admin/settings/Connectors'), 'Connectors');
+const AdminGoogleSetup = page(() => import('@/screens/admin/settings/GoogleSetup'), 'GoogleSetup');
+const ConnectedAccounts = page(() => import('@/screens/shared/connectors/ConnectedAccounts'), 'ConnectedAccounts');
+const ConnectConsent = page(() => import('@/screens/shared/connectors/ConnectedAccounts'), 'ConnectConsent');
 const StudentKaiSettings = page(() => import('@/screens/student/settings/StudentKaiSettings'), 'StudentKaiSettings');
 const StudentHome = page(() => import('@/screens/student/home/StudentHome'), 'StudentHome');
 import { HOD_PORTAL_VISIBLE } from '@/config/portals';
@@ -365,6 +375,8 @@ const router = createHashRouter([
       { path: 'question-bank/variants', element: createElement(page(() => import('@/screens/faculty/questionBank/QbAgentPage'), 'QbVariantsPage')) },
       { path: 'question-bank/:courseId', element: createElement(page(() => import('@/screens/faculty/questionBank/QuestionBank'), 'QuestionBank')) },
       { path: 'settings/kai', element: <KaiSettings /> },
+      { path: 'settings/connectors', element: <ConnectedAccounts portal="faculty" /> },
+      { path: 'settings/connectors/google', element: <ConnectConsent portal="faculty" /> },
       { path: 'brief/tune', element: <FacultyTuneBrief /> },
       { path: 'profile', element: <FacultyProfile /> },
       { path: 'foundations', element: <Foundations /> },
@@ -416,6 +428,8 @@ const router = createHashRouter([
       { path: 'student/ask', element: <StudentAskKai /> },
       { path: 'student/brief/tune', element: <StudentTuneBrief /> },
       { path: 'student/settings/kai', element: <StudentKaiSettings /> },
+      { path: 'student/settings/connectors', element: <ConnectedAccounts portal="student" /> },
+      { path: 'student/settings/connectors/google', element: <ConnectConsent portal="student" /> },
       { path: 'student/notifications', element: <NotificationsStudent /> },
       { path: 'student/profile', element: <StudentProfile /> },
       { path: 'student/enrolment', element: <CourseEnrolment /> },
@@ -435,6 +449,9 @@ const router = createHashRouter([
       { path: 'admin', element: HOD_PORTAL_VISIBLE ? <AdminBrief /> : <Navigate to="/" replace /> },
       { path: 'admin/decisions', element: HOD_PORTAL_VISIBLE ? <AdminDecisions /> : <Navigate to="/" replace /> },
       { path: 'admin/decisions/:recId', element: HOD_PORTAL_VISIBLE ? <AdminDecisions /> : <Navigate to="/" replace /> },
+      { path: 'admin/settings/connectors', element: HOD_PORTAL_VISIBLE ? <AdminConnectors /> : <Navigate to="/" replace /> },
+      { path: 'admin/settings/connectors/google', element: HOD_PORTAL_VISIBLE ? <AdminGoogleSetup /> : <Navigate to="/" replace /> },
+      { path: 'admin/settings/connectors/mailbox', element: HOD_PORTAL_VISIBLE ? <ConnectConsent portal="admin" /> : <Navigate to="/" replace /> },
       { path: 'admin/settings/brief', element: HOD_PORTAL_VISIBLE ? <TuneBrief /> : <Navigate to="/" replace /> },
       { path: 'admin/intel/academic', element: HOD_PORTAL_VISIBLE ? <AcademicIntel /> : <Navigate to="/" replace /> },
       { path: 'admin/intel/exams', element: HOD_PORTAL_VISIBLE ? <ExamIntel /> : <Navigate to="/" replace /> },
@@ -468,10 +485,14 @@ const router = createHashRouter([
       { path: 'admin/exams/cycles', element: HOD_PORTAL_VISIBLE ? <ExamCycles /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/cycles/:cycleId/draft', element: HOD_PORTAL_VISIBLE ? <DraftBuilder /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/cycles/:cycleId/exams/:examId', element: HOD_PORTAL_VISIBLE ? <ExamRecord /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/cycles/:cycleId/exams/:examId/invigilator', element: HOD_PORTAL_VISIBLE ? <ChangeInvigilator /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/cycles/:cycleId/publish', element: HOD_PORTAL_VISIBLE ? <PublishDraft /> : <Navigate to="/" replace /> },
-      { path: 'admin/exams/rules', element: <Navigate to="/admin/exams/cycles" replace /> },
-      { path: 'admin/exams/templates', element: <Navigate to="/admin/exams/cycles" replace /> },
-      { path: 'admin/exams/reports', element: <Navigate to="/admin/exams/cycles" replace /> },
+      { path: 'admin/exams/rules', element: HOD_PORTAL_VISIBLE ? <SchedulingRules /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/rules/new', element: HOD_PORTAL_VISIBLE ? <AddRulePage /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/templates', element: HOD_PORTAL_VISIBLE ? <SlotTemplates /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/templates/new', element: HOD_PORTAL_VISIBLE ? <TemplateForm /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/templates/:id', element: HOD_PORTAL_VISIBLE ? <TemplateForm /> : <Navigate to="/" replace /> },
+      { path: 'admin/exams/reports', element: HOD_PORTAL_VISIBLE ? <SchedulingReports /> : <Navigate to="/" replace /> },
       { path: 'admin/requests', element: HOD_PORTAL_VISIBLE ? <RequestCenter /> : <Navigate to="/" replace /> },
       { path: 'admin/requests/concern/:id', element: HOD_PORTAL_VISIBLE ? <TeacherConcernPage /> : <Navigate to="/" replace /> },
       { path: 'admin/requests/:requestId', element: HOD_PORTAL_VISIBLE ? <RequestCenter /> : <Navigate to="/" replace /> },

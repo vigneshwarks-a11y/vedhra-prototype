@@ -149,6 +149,17 @@ export const studentCandidateCards = (): HomeCard[] => [
     category: 'Exams & results',
     course: 'CS-604',
   },
+  {
+    id: 'sgpa',
+    icon: 'target',
+    tone: 'ai',
+    title: 'Set your SGPA goal for this term',
+    line: '8.81 on released marks · mid-sems in 7 days',
+    cta: 'Set goal',
+    to: '/student/progress/goals/new',
+    urgency: 58,
+    category: 'Goals & study plan',
+  },
   { id: 'week', icon: 'calendar', tone: 'ai', title: 'Plan my week', line: '9 free hours Wed to Fri', cta: 'Plan week', to: '/student/kai/day', urgency: 45, category: 'Goals & study plan' },
   {
     id: 'placement',

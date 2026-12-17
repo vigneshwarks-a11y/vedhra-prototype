@@ -3,7 +3,8 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/primitives';
 import { Card } from '@/components/composites';
-import { Dialog, PageHeader, SelectField, Switch, Toast } from '@/components/controls';
+import { Dialog, InfoTip, PageHeader, SelectField, Switch, Toast } from '@/components/controls';
+import { connectorsBase } from '@/screens/shared/connectors/ConnectedAccounts';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { useKaiLauncher } from '@/layout/KaiContext';
 import { EXAM_TODAY, setKaiStatus, useKaiStatus } from '@/layout/askKai/kaiStatus';
@@ -57,31 +58,38 @@ export function StudentKaiSettings() {
   };
   return (
     <div className={s.page}>
-      <PageHeader title="KAI settings" subtitle="Choose what KAI can use to help you. You can change this at any time." />
+      <PageHeader
+        title="KAI settings"
+        subtitle="Choose what KAI can use to help you. You can change this at any time."
+        actions={
+          <Button icon="link" to={connectorsBase('student')}>
+            Connected accounts
+          </Button>
+        }
+      />
       <div className={s.columns}>
         <div className={s.col}>
-          <Card>
-            <div className={s.row}>
-              <span className={s.text}>
-                <span className="heading-sm text-primary">Personalise KAI</span>
-                <span className="body-sm text-secondary">KAI uses your records to give answers about you, not just general ones.</span>
-              </span>
-              <Switch
-                label="Personalise KAI"
-                checked={st.personalise}
-                onChange={(v) => {
-                  update({ personalise: v });
-                  setToast(v ? { message: 'KAI can use your records again', tone: 'success' } : { message: 'Personalisation off. KAI only answers general questions.', undo: undo({ personalise: true }) });
-                }}
-              />
+          <Card aria-labelledby="ks-use" className={s.fill}>
+            <div className={s.cardHead}>
+              <h2 id="ks-use" className="heading-sm text-primary">
+                What KAI can use
+                <InfoTip label="About personalisation">KAI uses your records to give answers about you, not just general ones. When Personalise KAI is off, KAI uses none of these.</InfoTip>
+              </h2>
             </div>
-          </Card>
-          <Card aria-labelledby="ks-use">
-            <h2 id="ks-use" className="heading-sm text-primary">
-              What KAI can use
-            </h2>
-            {off && <p className="body-xs text-tertiary">Personalisation is off, so KAI uses none of these.</p>}
             <ul className={s.list}>
+              <li className={s.row}>
+                <span className={s.text}>
+                  <span className="label-md text-primary">Personalise KAI</span>
+                </span>
+                <Switch
+                  label="Personalise KAI"
+                  checked={st.personalise}
+                  onChange={(v) => {
+                    update({ personalise: v });
+                    setToast(v ? { message: 'KAI can use your records again', tone: 'success' } : { message: 'Personalisation off. KAI only answers general questions.', undo: undo({ personalise: true }) });
+                  }}
+                />
+              </li>
               {SOURCES.map((x) => (
                 <li key={x.id} className={s.row}>
                   <span className={s.text}>
@@ -108,9 +116,9 @@ export function StudentKaiSettings() {
             </h2>
             <div className={s.row}>
               <span className={s.text}>
-                <span className="label-md text-primary">Share my weekly check-ins with a counsellor</span>
-                <span className="body-xs text-tertiary">Off by default. Only you see your check-ins unless you turn this on.</span>
+                <span className="label-md text-primary">Share weekly check-ins with a counsellor</span>
               </span>
+              <InfoTip label="About wellbeing sharing">Off by default. Only you see your check-ins unless you turn this on.</InfoTip>
               <Switch
                 label="Share my weekly check-ins with a counsellor"
                 checked={st.wellbeing}
@@ -122,18 +130,18 @@ export function StudentKaiSettings() {
             </div>
           </Card>
         </div>
-
         <div className={s.col}>
           <Card aria-labelledby="ks-exam">
             <h2 id="ks-exam" className="heading-sm text-primary">
               Exam-day mode
+              <InfoTip label="About exam-day mode">
+                On an exam day Ask KAI pauses until the exam ends. Preview it as if {EXAM_TODAY.title} ({EXAM_TODAY.time}) were today.
+              </InfoTip>
             </h2>
             <div className={s.row}>
               <span className={s.text}>
                 <span className="label-md text-primary">Preview exam-day mode</span>
-                <span className="body-xs text-tertiary">
-                  On an exam day Ask KAI pauses until the exam ends. Preview it as if {EXAM_TODAY.title} ({EXAM_TODAY.time}) were today.
-                </span>
+                <span className="body-xs text-tertiary">Pauses Ask KAI</span>
               </span>
               <Switch
                 label="Preview exam-day mode"
@@ -150,7 +158,7 @@ export function StudentKaiSettings() {
               What KAI is watching · {watches.length}
             </h2>
             {watches.length === 0 ? (
-              <p className="body-sm text-tertiary">Nothing right now. Ask KAI “tell me when my fan is fixed” or “tell me when biryani is on”.</p>
+              <p className="body-sm text-tertiary">Nothing right now. Ask KAI “tell me when my fan is fixed”.</p>
             ) : (
               <ul className={s.memory}>
                 {watches.map((w) => (
@@ -178,8 +186,10 @@ export function StudentKaiSettings() {
             )}
             <div className={s.row}>
               <span className={s.text}>
-                <span className="label-md text-primary">Quiet hours</span>
-                <span className="body-xs text-tertiary">KAI holds its messages until they end. Safety and hostel emergencies still come through.</span>
+                <span className="label-md text-primary">
+                  Quiet hours
+                  <InfoTip label="About quiet hours">KAI holds its messages until they end. Safety and hostel emergencies still come through.</InfoTip>
+                </span>
               </span>
               <Switch label="Quiet hours" checked={prefs.quiet} onChange={(v) => setPrefs({ quiet: v }, v ? `Quiet hours on · ${prefs.from}–${prefs.to}` : 'Quiet hours off')} />
             </div>
@@ -192,7 +202,7 @@ export function StudentKaiSettings() {
               </div>
             )}
           </Card>
-          <Card aria-labelledby="ks-never">
+          <Card aria-labelledby="ks-never" className={s.fill}>
             <h2 id="ks-never" className="heading-sm text-primary">
               KAI never shares
             </h2>
@@ -204,8 +214,13 @@ export function StudentKaiSettings() {
                 </li>
               ))}
             </ul>
-            <p className="body-xs text-tertiary">Your data is never used to train AI models.</p>
+            <p className={`body-xs text-tertiary ${s.foot}`}>
+              <Icon name="lock" size={14} />
+              Your data is never used to train AI models
+            </p>
           </Card>
+        </div>
+        <div className={s.col}>
           <Card aria-labelledby="ks-mem">
             <div className={s.cardHead}>
               <h2 id="ks-mem" className="heading-sm text-primary">
@@ -239,7 +254,20 @@ export function StudentKaiSettings() {
               </ul>
             )}
           </Card>
-          <Card aria-labelledby="ks-uselog">
+          <Card aria-labelledby="ks-data">
+            <h2 id="ks-data" className="heading-sm text-primary">
+              Your data
+            </h2>
+            <div className={s.dataBtns}>
+              <Button size="sm" icon="download" onClick={() => setToast({ message: 'Your KAI history is downloading (JSON)', tone: 'success' })}>
+                Download history
+              </Button>
+              <Button size="sm" icon="close" disabled={!st.history} onClick={() => setConfirm('history')}>
+                {st.history ? 'Delete chats' : 'Chats deleted'}
+              </Button>
+            </div>
+          </Card>
+          <Card aria-labelledby="ks-uselog" className={s.fill}>
             <h2 id="ks-uselog" className="heading-sm text-primary">
               My AI use log · {kai.studentUse.length}
             </h2>
@@ -258,19 +286,6 @@ export function StudentKaiSettings() {
             ) : (
               <p className="body-sm text-tertiary">Your university has turned off this view.</p>
             )}
-          </Card>
-          <Card aria-labelledby="ks-data">
-            <h2 id="ks-data" className="heading-sm text-primary">
-              Your data
-            </h2>
-            <div className={s.dataBtns}>
-              <Button size="sm" icon="download" onClick={() => setToast({ message: 'Your KAI history is downloading (JSON)', tone: 'success' })}>
-                Download my KAI history
-              </Button>
-              <Button size="sm" icon="close" disabled={!st.history} onClick={() => setConfirm('history')}>
-                {st.history ? 'Delete chat history' : 'Chat history deleted'}
-              </Button>
-            </div>
           </Card>
         </div>
       </div>

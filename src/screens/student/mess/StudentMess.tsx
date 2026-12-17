@@ -4,7 +4,8 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
 import { Card, CardHeader } from '@/components/composites';
-import { Dialog, KaiPromptBar, PageHeader, SelectField, Tabs, TextArea, Toast } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
+import { KaiPromptBar, PageHeader, SelectField, Tabs, TextArea, Toast } from '@/components/controls';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { meals, messOffs, SAT_MESS_OFF, weekMenu, type MessOff } from '@/data/student/campus.sample';
@@ -70,11 +71,21 @@ export function StudentMess() {
       {/* The mess-off suggestion lives in the KAI line at the top of the screen (one notice per screen) */}
       <Card aria-labelledby="ms-month">
         <CardHeader id="ms-month" title="This month" />
-        <KV rows={[{ label: 'Mess-off days', value: `${offs.length} of ${ALLOWED} allowed` }, { label: 'Rebate due', value: `₹${rebate}` }]} />
+        <KV
+          rows={[
+            { label: 'Mess-off days', value: `${offs.length} of ${ALLOWED} allowed` },
+            { label: 'Rebate due', value: `₹${rebate}` },
+          ]}
+        />
       </Card>
       <Card aria-labelledby="ms-rate">
         <CardHeader id="ms-rate" title="Last week’s rating" />
-        <KV rows={[{ label: 'Your average', value: '3.8 of 5' }, { label: 'Mess 2 average', value: '3.6 of 5' }]} />
+        <KV
+          rows={[
+            { label: 'Your average', value: '3.8 of 5' },
+            { label: 'Mess 2 average', value: '3.6 of 5' },
+          ]}
+        />
       </Card>
       <SampleNote what="Mess" />
     </div>
@@ -85,16 +96,18 @@ export function StudentMess() {
       <PageHeader
         title="Mess"
         subtitle="Mess 2 · Veg plan"
-        actions={<>
-<>
-            <Button icon="calendar" onClick={() => setDlg(true)}>
-              Mess-off request
-            </Button>
-            <Button icon="message" onClick={() => setTab('feedback')}>
-              Rate today’s food
-            </Button>
+        actions={
+          <>
+            <>
+              <Button icon="calendar" onClick={() => setDlg(true)}>
+                Mess-off request
+              </Button>
+              <Button icon="message" onClick={() => setTab('feedback')}>
+                Rate today’s food
+              </Button>
+            </>
           </>
-</>}
+        }
       />
       <KaiPromptBar
         topic="the mess"
@@ -239,7 +252,7 @@ export function StudentMess() {
         }}
         footnote="Nothing is sent or changed until you confirm."
       />
-      <Dialog
+      <InlinePanel
         open={dlg}
         onClose={() => setDlg(false)}
         title="Request a mess-off"
@@ -272,7 +285,7 @@ export function StudentMess() {
             <SelectField label="Meal" value={meal} onChange={setMeal} options={MEALS.map((d) => ({ value: d, label: d }))} />
           </label>
         </div>
-      </Dialog>
+      </InlinePanel>
       {toast && <Toast tone="success" message={toast.msg} onClose={closeToast} action={toast.undo ? { label: 'Undo', onClick: () => (toast.undo?.(), setToast(null)) } : undefined} />}
     </div>
   );

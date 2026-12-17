@@ -53,15 +53,15 @@ const STEPS: { id: LifeStep; label: string }[] = [
   { id: 'track', label: 'Track progress' },
 ];
 const ORDER = STEPS.map((x) => x.id);
-const HUB = '/student/progress?tab=goals';
+const HUB = '/student/goals';
 const stamp = () => TODAY_ISO;
 
-/** /student/progress/goals/:goalId?step=… · one goal: Set goal → Recommended path → Try it out → Add to my plan → Track progress. */
+/** /student/goals/:goalId?step=… · one goal: Set goal → Recommended path → Try it out → Add to my plan → Track progress. */
 export function GoalDetail() {
   const { goalId } = useParams();
   const { myGoals } = useGoals();
   const g = myGoals.find((x) => x.id === goalId);
-  usePageBreadcrumb(`My progress / Goals / ${g?.title ?? 'Goal'}`);
+  usePageBreadcrumb(`Plan & Goals / Grade goals / ${g?.title ?? 'Goal'}`);
   useKaiLauncher({ context: 'About this goal', suggestions: ['What should I do first for this goal?', 'Is this target realistic?'], offset: 72 });
   if (!g)
     return (

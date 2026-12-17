@@ -1,7 +1,11 @@
 import { Pager, usePaged } from '@/components/Pager';
-import { useState } from 'react';
-import { Icon } from '@/components/Icon';
-import { Link, useNavigate } from 'react-router-dom';
+import { Fragment, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Checkbox } from '@/components/Checkbox';
+import { ActionBar } from '@/screens/admin/kit/ActionBar';
+import { RowActions, RowActionPanel, useRowActions } from '@/screens/admin/kit/RowActions';
+import { useActionHost } from '@/screens/admin/kit/useActionHost';
+import { odActions, pairsOf, useCredited, withOdEffects } from './eventOdActions';
 import { Button } from '@/components/Button';
 import { Badge } from '@/components/primitives';
 import tb from '@/components/table.module.css';
@@ -86,6 +90,19 @@ export function EventsOd() {
   const awayWeek = new Set(events.filter((e) => e.dates.some((d) => d >= TT_TODAY && d <= '2026-11-29')).flatMap((e) => e.acts.filter((a) => a.od !== 'declined').map((a) => a.studentId))).size;
 
   const paged = usePaged(lists[tab], [tab]);
+  const credited = useCredited();
+  const host = withOdEffects(useActionHost());
+  const ctl = useRowActions(host);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const toggle = (k: string) =>
+    setSel((c) => {
+      const n = new Set(c);
+      if (n.has(k)) n.delete(k);
+      else n.add(k);
+      return n;
+    });
+  const picked = lists[tab].filter((e) => sel.has(e.key));
+  const allOn = paged.rows.length > 0 && paged.rows.every((e) => sel.has(e.key));
 
   return (
     <div className={p.page}>
@@ -137,16 +154,25 @@ export function EventsOd() {
           className={p.tabs}
           label="Which events"
           value={tab}
-          onChange={setTab}
+          onChange={(t) => (setTab(t), setSel(new Set()))}
           items={[
             { id: 'needs', label: 'Needs you', count: lists.needs.length },
             { id: 'upcoming', label: 'Upcoming', count: lists.upcoming.length },
             { id: 'past', label: 'Past', count: lists.past.length },
           ]}
         />
+        <ActionBar count={picked.length} actions={odActions(pairsOf(picked), credited)} onClear={() => setSel(new Set())} host={host} />
         <table className={tb.table} aria-label="Events">
           <thead>
             <tr>
+              <th scope="col" style={{ width: 40 }}>
+                <Checkbox
+                  aria-label="Select all events on this page"
+                  checked={allOn}
+                  indeterminate={!allOn && paged.rows.some((e) => sel.has(e.key))}
+                  onChange={() => setSel(allOn ? new Set() : new Set(paged.rows.map((e) => e.key)))}
+                />
+              </th>
               <th scope="col">Event</th>
               <th scope="col">When</th>
               <th scope="col">Students</th>
@@ -158,41 +184,44 @@ export function EventsOd() {
             </tr>
           </thead>
           <tbody>
-            {paged.rows.map((e) => {
+            {paged.rows.map((e, ei) => {
               const missed = e.acts.reduce((n, a) => n + classesMissed(e, a.studentId).length, 0);
               return (
-                <tr
-                  key={e.key}
-                  className={tb.clickable}
-                  tabIndex={0}
-                  aria-label={`${e.title}. Open`}
-                  onClick={() => openEvent(e)}
-                  onKeyDown={(ev) => (ev.key === 'Enter' || ev.key === ' ') && (ev.preventDefault(), openEvent(e))}
-                >
-                  <td>
-                    <span className={p.rowMain}>
-                      <span className={p.rowTitle}>{e.title}</span>
-                      <span className={p.rowMeta}>
-                        {KIND[e.kind]} · {e.org} · {e.place}
+                <Fragment key={e.key}>
+                  <tr className={tb.clickable} tabIndex={0} aria-label={`${e.title}. Open`} onClick={() => openEvent(e)} onKeyDown={(ev) => (ev.key === 'Enter' || ev.key === ' ') && (ev.preventDefault(), openEvent(e))}>
+                    <td onClick={(ev) => ev.stopPropagation()}>
+                      <Checkbox aria-label={`Select ${e.title}`} checked={sel.has(e.key)} onChange={() => toggle(e.key)} />
+                    </td>
+                    <td>
+                      <span className={p.rowMain}>
+                        <span className={p.rowTitle}>{e.title}</span>
+                        <span className={p.rowMeta}>
+                          {KIND[e.kind]} · {e.org} · {e.place}
+                        </span>
                       </span>
-                    </span>
-                  </td>
-                  <td className={c.nowrap}>{e.dates.map(dayLabel).join(', ')}</td>
-                  <td>{e.acts.length}</td>
-                  <td>{missed ? `${missed} · ${teachersAffected(e).join(', ')}` : <span className={p.muted}>None</span>}</td>
-                  <td>{eventStatus(e).badge}</td>
-                  <td className={p.actionCell}>
-                    <Link to={`/admin/campus/events/${encodeURIComponent(e.key)}`} className={`${p.link} ${p.iconLink}`} onClick={(ev) => ev.stopPropagation()}>
-                      <Icon name="eye" size={16} />
-                      View
-                    </Link>
-                  </td>
-                </tr>
+                    </td>
+                    <td className={c.nowrap}>{e.dates.map(dayLabel).join(', ')}</td>
+                    <td>{e.acts.length}</td>
+                    <td>{missed ? `${missed} · ${teachersAffected(e).join(', ')}` : <span className={p.muted}>None</span>}</td>
+                    <td>{eventStatus(e).badge}</td>
+                    <td className={p.actionCell}>
+                      {(() => {
+                        const acts = odActions(pairsOf([e]), credited);
+                        return (
+                          <span style={{ display: 'inline-block', marginRight: acts.length ? 0 : 36 }}>
+                            <RowActions rowId={e.key} label={e.title} ctl={ctl} up={ei >= paged.rows.length - 2 && paged.rows.length > 2} onView={() => openEvent(e)} actions={acts} />
+                          </span>
+                        );
+                      })()}
+                    </td>
+                  </tr>
+                  <RowActionPanel rowId={e.key} colSpan={7} ctl={ctl} />
+                </Fragment>
               );
             })}
             {!lists[tab].length && (
               <tr>
-                <td colSpan={6} className={p.empty}>
+                <td colSpan={7} className={p.empty}>
                   {tab === 'needs' ? 'Nothing needs you. New OD requests, proofs to check and overdue proof show up here.' : 'No events.'}
                 </td>
               </tr>
@@ -201,6 +230,7 @@ export function EventsOd() {
         </table>
         <Pager paged={paged} noun="events" />
       </section>
+      {host.toast}
     </div>
   );
 }

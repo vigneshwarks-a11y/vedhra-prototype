@@ -7,10 +7,11 @@
 @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
 .card { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-16); border-radius: var(--radius-md); background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.18); min-width: 0; }
 .tag { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-4); padding: 2px var(--space-8); border-radius: 999px; }
-.amber { background: #fde68a; color: #713f12; }
-.coral { background: #fecdd3; color: #881337; }
-.mint { background: #a7f3d0; color: #064e3b; }
-.sky { background: #bae6fd; color: #0c4a6e; }
+/* Tag tones mapped to brand tints (names kept so callers don't change) */
+.amber { background: var(--cat-warm-bg); color: var(--cat-ink); }
+.coral { background: var(--cat-cyan-bg); color: var(--cat-ink); }
+.mint { background: var(--cat-teal-bg); color: var(--cat-ink); }
+.sky { background: var(--cat-blue-bg); color: var(--cat-ink); }
 .title { color: var(--text-inverse); margin: 2px 0 0; }
 .muted { opacity: 0.8; }
 .why { opacity: 0.92; }

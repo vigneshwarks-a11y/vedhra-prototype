@@ -10,6 +10,8 @@ import { Badge } from '@/components/primitives';
 import { ActionPanel, type ActionItem, type Recipient } from '@/screens/admin/intel/actions';
 import type { Gap, GapStatus } from '@/data/admin/rankings.sample';
 import type { AdminRole } from '@/screens/admin/adminRole';
+import { logAction } from '@/screens/admin/kit/auditStore';
+import { recordSend, recordUndo } from '@/screens/admin/kit/useActionHost';
 import s from './rankings.module.css';
 import { DateField } from '@/components/DateField';
 
@@ -46,7 +48,7 @@ export function evidenceItem(list: Gap[]): ActionItem {
     owner: 'IQAC',
     due: '10 Jan',
     verb: 'Request evidence',
-    sentLabel: 'Evidence requested',
+    sentLabel: 'Request sent',
     noun: owners.length === 1 ? 'owner' : 'owners',
     count: owners.length,
     segment: `${owners.length} owners holding ${list.length} open NIRF and NAAC evidence gaps`,
@@ -190,9 +192,17 @@ export function GapsTab({ role, gaps, setGaps, notify }: { role: AdminRole; gaps
     notify(`Deleted ${noun(ids.length)}`, { label: 'Undo', onClick: () => setGaps(before) });
   };
   const markDone = (ids: string[]) => {
+    const before = gaps;
     patch(ids, (g) => ({ ...g, status: 'done' }));
     setSel(new Set());
-    notify(`${noun(ids.length)} marked done`);
+    logAction(role, { action: 'Mark done', title: 'Evidence gaps', count: ids.length, noun: ids.length === 1 ? 'gap' : 'gaps', text: `${role.name} marked ${noun(ids.length)} done` });
+    notify(`${noun(ids.length)} marked done`, {
+      label: 'Undo',
+      onClick: () => {
+        setGaps(before);
+        logAction(role, { action: 'Undo', title: 'Evidence gaps', count: ids.length, noun: 'gaps', text: `${role.name} undid marking ${noun(ids.length)} done` });
+      },
+    });
   };
   const saveEdit = () => {
     if (!edit) return;
@@ -221,8 +231,17 @@ export function GapsTab({ role, gaps, setGaps, notify }: { role: AdminRole; gaps
         role={role}
         onCancel={() => setPanel(null)}
         onSend={(r) => {
+          const before = gaps;
+          const item = evidenceItem(list);
           patch(ids, (g) => (g.status === 'open' ? { ...g, status: 'requested' } : g));
-          notify(r.toast);
+          recordSend(role, item, r);
+          notify(r.toast, {
+            label: 'Undo',
+            onClick: () => {
+              setGaps(before);
+              recordUndo(role, item, r.sent);
+            },
+          });
           setPanel(null);
           setSel(new Set());
         }}

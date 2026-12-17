@@ -6,21 +6,12 @@ import { Button } from '@/components/Button';
 import { Checkbox } from '@/components/Checkbox';
 import { Badge, Progress } from '@/components/primitives';
 import { Card, CardHeader, KaiNote, StatStrip } from '@/components/composites';
-import { Chip, Dialog, EmptyState, Input, PageHeader, SelectField, Tabs, TextArea, Toast } from '@/components/controls';
+import { Chip, EmptyState, Input, PageHeader, SelectField, Tabs, TextArea, Toast } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { clubFilters, discoverClubs, moreClubs, type Opportunity } from '@/data/student/campus.sample';
-import {
-  activityPoints,
-  activityRecord,
-  announcements,
-  clubEvents,
-  clubFiles,
-  clubTasks,
-  myClubs,
-  openings,
-  type MyClub,
-} from '@/data/student/clubs.sample';
+import { activityPoints, activityRecord, announcements, clubEvents, clubFiles, clubTasks, myClubs, openings, type MyClub } from '@/data/student/clubs.sample';
 import { campus as c, OppCard } from '../campus/parts';
 import k from './clubs.module.css';
 
@@ -91,10 +82,7 @@ export function ClubActivity() {
 
   return (
     <div className={c.page}>
-      <PageHeader
-        title="Events & Clubs"
-        subtitle="Your clubs this week: events, tasks and announcements in one place."
-      />
+      <PageHeader title="Events & Clubs" subtitle="Your clubs this week: events, tasks and announcements in one place." />
       <EventsClubsSwitch value="clubs" />
       <Tabs<Tab>
         label="Club sections"
@@ -176,11 +164,7 @@ export function ClubActivity() {
                   <ul className={k.list}>
                     {tasks.map((t) => (
                       <li key={t.id} className={cx(k.task, taskDone[t.id] && k.taskDone)}>
-                        <Checkbox
-                          checked={!!taskDone[t.id]}
-                          onChange={() => setTaskDone((d) => ({ ...d, [t.id]: !d[t.id] }))}
-                          aria-label={`Mark “${t.title}” ${taskDone[t.id] ? 'not done' : 'done'}`}
-                        />
+                        <Checkbox checked={!!taskDone[t.id]} onChange={() => setTaskDone((d) => ({ ...d, [t.id]: !d[t.id] }))} aria-label={`Mark “${t.title}” ${taskDone[t.id] ? 'not done' : 'done'}`} />
                         <span className={k.grow}>
                           <span className="label-md text-primary">{t.title}</span>
                           <span className="body-xs text-secondary">
@@ -330,7 +314,13 @@ export function ClubActivity() {
                           {joinedOpenings[o.id] ? (
                             <Badge tone="success">{kind === 'role' ? 'Nominated' : kind === 'volunteer' ? 'Volunteering' : 'Joined'}</Badge>
                           ) : (
-                            <Button size="sm" onClick={() => (setJoinedOpenings((j) => ({ ...j, [o.id]: true })), setToast({ msg: `${o.action}: done · ${clubName(o.club)}`, undo: () => setJoinedOpenings((j) => ({ ...j, [o.id]: false })) }))}>
+                            <Button
+                              size="sm"
+                              onClick={() => (
+                                setJoinedOpenings((j) => ({ ...j, [o.id]: true })),
+                                setToast({ msg: `${o.action}: done · ${clubName(o.club)}`, undo: () => setJoinedOpenings((j) => ({ ...j, [o.id]: false })) })
+                              )}
+                            >
                               {o.action}
                             </Button>
                           )}
@@ -404,7 +394,10 @@ export function ClubActivity() {
               <div className={c.stack}>
                 <CardHeader id="cl-points" title="Activity points" />
                 <p className="heading-lg text-primary tabular">
-                  {activityPoints.earned} <span className="body-sm text-secondary">of {activityPoints.needed} by {activityPoints.by}</span>
+                  {activityPoints.earned}{' '}
+                  <span className="body-sm text-secondary">
+                    of {activityPoints.needed} by {activityPoints.by}
+                  </span>
                 </p>
                 <Progress value={(activityPoints.earned / activityPoints.needed) * 100} label="Activity points" />
                 <p className="body-xs text-secondary">{activityPoints.note}</p>
@@ -469,11 +462,11 @@ export function ClubActivity() {
       )}
 
       {/* Pause or leave */}
-      <Dialog
+      <InlinePanel
         open={!!stepBack}
         onClose={() => setStepBack(null)}
         title={stepBack ? `Step back from ${stepBack.name}?` : ''}
-                footer={
+        footer={
           <>
             <Button onClick={() => setStepBack(null)}>Cancel</Button>
             <Button
@@ -502,11 +495,11 @@ export function ClubActivity() {
       />
 
       {/* Propose an event */}
-      <Dialog
+      <InlinePanel
         open={propose}
         onClose={() => setPropose(false)}
         title="Propose an event"
-                footer={
+        footer={
           <>
             <Button onClick={() => setPropose(false)}>Cancel</Button>
             <Button
@@ -540,10 +533,10 @@ export function ClubActivity() {
             </label>
           </div>
         </div>
-      </Dialog>
+      </InlinePanel>
 
       {/* Discover: apply or join */}
-      <Dialog
+      <InlinePanel
         open={!!open}
         onClose={() => setOpen(null)}
         title={open?.title}
@@ -570,7 +563,7 @@ export function ClubActivity() {
         ) : (
           <p className="body-sm text-secondary">By invitation only.</p>
         )}
-      </Dialog>
+      </InlinePanel>
       <KaiTaskPanel
         open={task}
         onClose={() => setTask(false)}
@@ -590,7 +583,10 @@ export function ClubActivity() {
         }}
         onConfirm={() => {
           setTask(false);
-          commit(discoverClubs.find((o) => o.id === 'ds')!, 'Applied');
+          commit(
+            discoverClubs.find((o) => o.id === 'ds')!,
+            'Applied',
+          );
         }}
         footnote="Nothing is sent until you confirm. Clubs never see your grades."
       />

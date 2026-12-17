@@ -80,12 +80,12 @@ export function ActionPanel({ item, role, onSend, onCancel, startPreview = false
       field: isUpdate ? item.updateField?.label : undefined,
       value: isUpdate ? field : undefined,
     };
-    if (decision === 'reject') return onSend({ sent: included, excluded: ex, when: null, approval: null, channel, toast: `Rejected: ${included} ${nounFor(legacyBatch ? 'refunds' : item.noun, included)}`, ...extra });
+    if (decision === 'reject') return onSend({ sent: included, excluded: ex, when: null, approval: null, channel, toast: `Rejected: ${nf(included)} ${nounFor(legacyBatch ? 'refunds' : item.noun, included)}`, ...extra });
     const base = isApprove
-      ? `${item.sentLabel}: ${included} ${item.impactText ?? nounFor(item.noun, included)}`
+      ? `${item.sentLabel}: ${nf(included)} ${item.impactText ?? nounFor(item.noun, included)}`
       : isUpdate
-        ? `${item.sentLabel}: ${included} ${nounFor(item.noun, included)}`
-        : `${item.sentLabel} to ${included} ${nounFor(item.noun, included)}${ex ? ` (${ex} excluded)` : ''}`;
+        ? `${item.sentLabel}: ${nf(included)} ${nounFor(item.noun, included)}`
+        : `${item.sentLabel}${type === 'notify' || type === 'followup' ? ' to' : ':'} ${nf(included)} ${nounFor(item.noun, included)}${ex ? ` (${ex} excluded)` : ''}`;
     if (needsApproval) onSend({ sent: included, excluded: ex, when: null, approval: approver, channel, toast: `Sent for approval to ${approver}`, ...extra });
     else if (hasMessage && when === 'later') onSend({ sent: included, excluded: ex, when: fmtDate(date), approval: null, channel, toast: `Scheduled for ${fmtDate(date)}: ${base}`, ...extra });
     else onSend({ sent: included, excluded: ex, when: null, approval: null, channel, toast: base, ...extra });

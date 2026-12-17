@@ -106,11 +106,7 @@ export function AiStrip({ children, link }: { children: ReactNode; link?: { labe
   );
 }
 
-export function SampleNote({ what }: { what: string }) {
-  return (
-    <div className={s.sample} role="note">
-      <Icon name="alert" size={14} />
-      <p className="body-xs">Sample data: {what} isn’t in the HTML prototype yet. Confirm with the product team.</p>
-    </div>
-  );
+/** Was a visible “sample data” dev note; prototype screens no longer show it. */
+export function SampleNote(_: { what: string }) {
+  return null;
 }

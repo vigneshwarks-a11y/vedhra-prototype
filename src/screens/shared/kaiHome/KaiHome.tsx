@@ -12,7 +12,6 @@ import { GOAL_SUGGESTIONS, PERSONA_GOALS } from '@/data/admin/goals.sample';
 import { inFocus } from '@/screens/admin/roleAccess';
 import { greetingFor, type HomeModel } from './kaiHomeData';
 import { WeeklyBrief } from './WeeklyBrief';
-import { openKaiTask } from '@/screens/shared/kaiTask/kaiTaskPopupBus';
 import { ConnectSources } from './ConnectSources';
 import s from './kaiHome.module.css';
 
@@ -31,7 +30,16 @@ export function resetHomeMode() {
 }
 
 /** Home with a “KAI home | Overview” toggle: KAI home by default, the existing dashboard as Overview. */
-export function HomeSwitch({ kai, overview }: { kai: React.ReactNode | ((openOverview: () => void) => React.ReactNode); overview: React.ReactNode }) {
+export function HomeSwitch({
+  kai,
+  overview,
+  overviewLabel = 'Overview',
+}: {
+  kai: React.ReactNode | ((openOverview: () => void) => React.ReactNode);
+  overview: React.ReactNode;
+  /** Label for the dashboard view; student and faculty call it Explore (meeting, 17 Dec 2026) */
+  overviewLabel?: string;
+}) {
   const [mode, setMode] = useState<HomeMode>(loadMode);
   const change = (m: HomeMode) => {
     setMode(m);
@@ -45,7 +53,7 @@ export function HomeSwitch({ kai, overview }: { kai: React.ReactNode | ((openOve
           onChange={change}
           items={[
             { id: 'kai', label: 'KAI home' },
-            { id: 'overview', label: 'Overview' },
+            { id: 'overview', label: overviewLabel },
           ]}
         />
       </div>
@@ -155,12 +163,6 @@ function GoalsCard({ onOpen }: { onOpen?: () => void }) {
 
 /** One “For you” card: tinted icon tile, title, one data line, full-width secondary button (a link, or a click handler). */
 export function HomeCard({ tone, icon, title, line, cta, to, onClick }: { tone: string; icon: IconName; title: string; line: string; cta: string; to?: string; onClick?: () => void }) {
-  // Faculty "… with KAI" cards (/kai/…) open the task as a pop-up over Home, not a separate KAI page
-  if (to?.startsWith('/kai/') && !onClick) {
-    const id = to.slice('/kai/'.length).split('?')[0];
-    onClick = () => openKaiTask(id);
-    to = undefined;
-  }
   return (
     <article className={s.card}>
       <span className={s.tile} data-tone={tone} aria-hidden="true">
@@ -209,6 +211,13 @@ export function RecentChats({ chats, onPick, onAll }: { chats: Chat[]; onPick: (
   );
 }
 
+/** Suggested questions under the Ask box, one row per portal */
+const STARTERS: Record<HomeModel['portal'], string[]> = {
+  student: ['What should I do first today?', 'Plan my week around the mid-sems', 'How do I get Operating Systems above 75%?', 'What fees are due?'],
+  faculty: ['What should I do first today?', 'Which students need attention this week?', 'Which course should I evaluate first?', 'What is pending in my approvals?'],
+  admin: ['What needs my decision today?', 'Which requests are past SLA?', 'What is overdue in fees?', 'How is attendance this week?'],
+};
+
 export function KaiHome({ model, onOpenBrief }: { model: HomeModel; onOpenBrief?: () => void }) {
   const { ask, openPanel } = useKai();
   const launcher = useMemo(() => ({ context: 'Home', suggestions: model.suggestions, hidden: true }), [model.suggestions]);
@@ -227,12 +236,20 @@ export function KaiHome({ model, onOpenBrief }: { model: HomeModel; onOpenBrief?
 
       <div className={s.ask}>
         <Composer placeholder="Ask anything" label="Ask KAI" onSend={(q) => ask(q)} />
+        {/* Starter questions: one tap sends the question to KAI */}
+        <div className={s.starters} role="group" aria-label="Suggested questions">
+          {STARTERS[model.portal].map((q) => (
+            <button key={q} type="button" className={`label-sm ${s.starter}`} onClick={() => ask(q)}>
+              {q}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Student: the brief's day and delivery are set once in Tune my brief, so no weekly setup card here */}
       {model.portal === 'admin' ? <GoalsCard onOpen={onOpenBrief} /> : model.portal === 'student' ? null : <WeeklyBrief model={model} />}
 
-      {model.portal === 'faculty' && <ConnectSources portal={model.portal} />}
+      {model.portal === 'faculty' && <ConnectSources portal="faculty" />}
 
       {model.portal === 'admin' ? (
         <AdminForYou cards={model.cards} role={adminRole} />

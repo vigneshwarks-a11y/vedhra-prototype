@@ -56,7 +56,7 @@ export type Prefs = {
   priorities: Category[];
   indicators: string[];
   frequency: 'Daily' | 'Weekly' | 'Monthly';
-  channel: 'In app' | 'Email' | 'WhatsApp';
+  channel: 'In app' | 'Email';
   time: string;
   minImpactLakh: number;
   minConfidence: number;
@@ -121,7 +121,11 @@ function load(): State {
   for (const r of ADMIN_ROLES) {
     try {
       const raw = localStorage.getItem(PKEY(r.id));
-      if (raw) prefs[r.id] = { ...defaultPrefs(), ...JSON.parse(raw) };
+      if (raw) {
+        const saved = { ...defaultPrefs(), ...JSON.parse(raw) };
+        if (saved.channel !== 'In app' && saved.channel !== 'Email') saved.channel = 'In app';
+        prefs[r.id] = saved;
+      }
     } catch {
       /* defaults */
     }
