@@ -10,7 +10,7 @@ import { Button } from '@/components/Button';
 import { Badge } from '@/components/primitives';
 import tb from '@/components/table.module.css';
 import { PageHeader, Tabs } from '@/components/controls';
-import { StatStrip } from '@/components/composites';
+import { KaiNudge, StatStrip } from '@/components/composites';
 import { TT_TODAY } from '@/data/admin/academics.sample';
 import { useActivities, type Activity } from '@/data/studentActivities.sample';
 import { useOdRules } from '@/store/odRules';
@@ -116,6 +116,17 @@ export function EventsOd() {
           </Button>
         }
       />
+      {waiting > 0 && (
+        <KaiNudge
+          title={`${waiting} OD ${waiting === 1 ? 'request is' : 'requests are'} waiting for you${overdue ? ` and ${overdue} proof ${overdue === 1 ? 'is' : 'are'} overdue` : ''}`}
+          line="KAI has checked each against your OD rules and the classes students would miss. Approve the clean ones in one go and look only at the exceptions."
+          action={
+            <Button variant="ai" to="/admin/kai/event-od">
+              Review with KAI
+            </Button>
+          }
+        />
+      )}
       <StatStrip
         variant="compact"
         label="Events and OD summary"

@@ -6,7 +6,7 @@ import { Avatar, IconButton } from '@/components/primitives';
 import { Toast } from '@/components/controls';
 import { facultyNav, type NavGroup } from './nav';
 import { isStudentPath } from './studentNav';
-import { isAdminPath } from './adminNav';
+import { adminNavPath, isAdminPath } from './adminNav';
 import { usePortal, type PortalSettings } from './PortalContext';
 import s from './Shell.module.css';
 import vedhraLogo from '@/assets/brand/vedhra-inverted-wordmark.svg';
@@ -117,13 +117,16 @@ const ProfileMenu = forwardRef<HTMLDivElement, { user: SidebarUser; onClose: () 
 
 /** Sidebar / Faculty (Figma component 8:68): brand + collapse, nav groups, profile with portal settings menu. */
 export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsibleGroups = false, accordion = false, workspace, topSlot }: SidebarProps) {
-  const { pathname: currentPath, search } = useLocation();
+  const { pathname: rawPath, search } = useLocation();
+  // An admin KAI chat or a page folded into another (Approvals → Support & Request) lights its owner
+  // Student Clubs live under Events & Clubs
+  const currentPath = isAdminPath(rawPath) ? adminNavPath(rawPath) : /^\/student\/clubs(\/|$)/.test(rawPath) ? '/student/events' : rawPath;
   const navigate = useNavigate();
   // Items may carry a query (Payment history = /student/fees?tab=history): those match only with that query
   const matches = (to: string) => {
     const [path, query] = to.split('?');
     if (query) return currentPath === path && new URLSearchParams(search).toString().includes(query);
-    return currentPath === path || (path !== '/' && path !== '/student' && currentPath.startsWith(path + '/'));
+    return currentPath === path || (path !== '/' && path !== '/student' && path !== '/admin' && currentPath.startsWith(path + '/'));
   };
   /** The current page's item: the longest matching path, so /exams/evaluation lights Evaluation, not My exams too. */
   const activeTo = nav.flatMap((g) => g.items).reduce<string | null>((best, i) => (matches(i.to) && (!best || i.to.length > best.length) ? i.to : best), null);
@@ -332,7 +335,7 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
                       to={item.to}
                       end={item.to === '/' || item.to === '/student' || item.to === '/admin'}
                       className={({ isActive }) =>
-                        `${s.navItem} ${(activeTo ? item.to === activeTo : isActive) || (item.to === '/admin/requests' && currentPath === '/admin/kai/queue') || (item.to === '/admin/approvals' && currentPath === '/admin/kai/approvals') || (item.to === '/admin/people/assignments' && currentPath === '/admin/kai/assign') || (item.to === '/admin/academics/timetable' && currentPath === '/admin/kai/timetable') || (item.to === '/admin/academics/attendance' && currentPath === '/admin/kai/shortage') || (item.to === '/admin/campus/events' && currentPath === '/admin/kai/event-od') || (item.to === '/admin/exams/internal' && currentPath === '/admin/kai/internal-marks') || (item.to === '/admin/exams/eligibility' && currentPath === '/admin/kai/eligibility') || (item.to === '/admin/exams/results' && currentPath === '/admin/kai/results') || (item.to === '/admin/quality' && currentPath === '/admin/kai/quality') ? s.navItemActive : ''}`
+                        `${s.navItem} ${(activeTo ? item.to === activeTo : isActive) ? s.navItemActive : ''}`
                       }
                       title={collapsed ? item.label : undefined}
                       aria-label={collapsed ? item.label : item.count ? `${item.label}, ${item.count} waiting` : undefined}

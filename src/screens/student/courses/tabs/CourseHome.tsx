@@ -125,10 +125,10 @@ export function CourseHome({ course: c, ctx }: { course: StudentCourse; ctx: Cou
         label={`${c.code} at a glance`}
         variant="compact"
         stats={[
-          { label: 'Syllabus covered', value: `${c.syllabus}%`, meta: `${meta.contactDone} of ${meta.contactPlanned} hours` },
-          { label: 'My learning progress', value: `${sum.learningPct}%`, meta: `${sum.done} of ${sum.sessions.length} sessions` },
+          { label: 'Syllabus covered', value: `${c.syllabus}%`, bar: c.syllabus, meta: `${meta.contactDone} of ${meta.contactPlanned} hours` },
+          { label: 'My learning progress', value: `${sum.learningPct}%`, bar: sum.learningPct, meta: `${sum.done} of ${sum.sessions.length} sessions` },
           { label: 'Marks released', value: String(sum.released.length), meta: sum.assessed ? `Running ${sum.runningPct.toFixed(1)}%` : 'Official results only' },
-          { label: 'Due this week', value: String(sum.dueThisWeek), meta: sum.dueNext[0] ? `Next: ${sum.dueNext[0].title.split(' · ')[0]}` : 'Quizzes and assignments' },
+          { label: 'Due this week', value: String(sum.dueThisWeek), tone: sum.dueThisWeek ? 'warning' : undefined, meta: sum.dueNext[0] ? `Next: ${sum.dueNext[0].title.split(' · ')[0]}` : 'Quizzes and assignments' },
         ]}
       />
 

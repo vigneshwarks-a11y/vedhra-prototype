@@ -19,6 +19,7 @@ import { useTimetable } from '@/store/timetable';
 import type { Term } from '@/data/admin/campus.sample';
 import s from '@/screens/admin/people/people.module.css';
 import t from './term.module.css';
+import { SectionTabs } from '@/screens/admin/intel/IntelKit';
 
 const STATE: Record<Term['state'], { label: string; tone: 'success' | 'neutral' | 'info' | 'warning' }> = {
   current: { label: 'Current', tone: 'success' },
@@ -54,6 +55,7 @@ export function TermCalendar() {
 
   return (
     <div className={s.page}>
+      <SectionTabs section="academic" />
       <PageHeader title="Term and calendar" subtitle="Get next term ready, send it to the Principal to publish, and see what teachers and students get." kaiLine={false} />
       <div className={t.layout}>
         {next && <NextTerm term={next} onSend={() => setSending(next)} onToast={setToast} />}

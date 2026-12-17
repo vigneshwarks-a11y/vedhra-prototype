@@ -139,3 +139,32 @@
   flex-direction: column;
   gap: var(--space-16);
 }
+
+/* Tune my brief · suggested priorities */
+.goalList { display: grid; gap: var(--space-8); }
+.goal { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; width: 100%; padding: var(--space-12) var(--space-16); text-align: left; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); cursor: pointer; color: inherit; font: inherit; }
+.goal:hover { background: var(--bg-subtle); }
+.goal[aria-pressed='true'] { background: var(--bg-ai-subtle); border-color: var(--brand-600); }
+.goalCheck { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--border-strong, var(--border-subtle)); border-radius: var(--radius-sm, 4px); color: var(--text-inverse); }
+.goal[aria-pressed='true'] .goalCheck { background: var(--brand-600); border-color: var(--brand-600); }
+.goalText { display: grid; gap: 2px; }
+/* Tune my brief: full width, goals and order on the left, settings on the right */
+.tuneGrid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-16); align-items: start; }
+.tuneMain { display: flex; flex-direction: column; gap: var(--space-16); min-width: 0; }
+.tuneSide { display: flex; flex-direction: column; gap: var(--space-16); position: sticky; top: var(--space-16); }
+.goalGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-12); }
+.goalCard { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--space-16) var(--space-16); text-align: left; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); cursor: pointer; color: inherit; font: inherit; transition: border-color 120ms ease, box-shadow 120ms ease; }
+.goalCard:hover { border-color: var(--brand-300, var(--border-default)); }
+.goalCard[aria-pressed='true'] { border-color: var(--brand-500); box-shadow: 0 0 0 3px var(--bg-ai); background: linear-gradient(180deg, var(--bg-ai-subtle, var(--bg-ai)) 0%, var(--bg-surface) 60%); }
+.goalTop { display: flex; align-items: center; justify-content: space-between; }
+.goalBar { display: block; height: 6px; border-radius: var(--radius-full); background: var(--bg-muted); overflow: hidden; }
+.goalBar > span { display: block; height: 100%; border-radius: inherit; background: var(--brand-500); }
+.goalNums { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); }
+.prioSw { grid-template-columns: 24px 28px minmax(0, 1fr) auto !important; }
+.prioSw[data-off] .catName { opacity: 0.5; }
+.prioSw .catName { flex-direction: column; align-items: flex-start; gap: 2px; }
+.sideFields { display: flex; flex-direction: column; gap: var(--space-12); }
+.sideSlider { display: flex; flex-direction: column; gap: var(--space-6); }
+.sideSlider input[type='range'] { width: 100%; accent-color: var(--brand-600); }
+.reachCard { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-16); border-radius: var(--radius-lg); border: 1px solid var(--brand-200); background: linear-gradient(135deg, var(--bg-ai) 0%, var(--bg-surface) 80%); }
+@media (max-width: 1180px) { .tuneGrid { grid-template-columns: minmax(0, 1fr); } .tuneSide { position: static; } }

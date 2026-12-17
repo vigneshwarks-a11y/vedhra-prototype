@@ -2,7 +2,7 @@
 const PAGES: [string, string][] = [
   ['/attendance/leave', 'Approvals'],
   ['/class-swaps', 'Approvals'],
-  ['/exams/papers', 'Approvals'],
+  ['/exams/papers', 'Question papers'],
   ['/exams/evaluation', 'Evaluation'],
   ['/lesson-planner', 'Lesson planner'],
   ['/placements', 'Placements'],

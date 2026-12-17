@@ -21,6 +21,7 @@ import { usePublishBrief } from './homeBrief';
 import { HOME_TODAY } from '@/data/homeDate.sample';
 import { TeachingTermStrip } from './HomeTeaching';
 import { HomeSwitch, KaiHome } from '@/screens/shared/kaiHome/KaiHome';
+import { FacultyFirstRun } from './FacultyFirstRun';
 import { facultyHome } from '@/screens/shared/kaiHome/kaiHomeData';
 import s from './Home.module.css';
 
@@ -440,7 +441,9 @@ function FacultyBriefHero() {
 
 /** F01 Home: KAI home (personalised, assistant-first) by default, with the existing dashboard as Overview. */
 export function Home() {
-  const { phase } = usePortal();
+  const { phase, account } = usePortal();
   const model = useMemo(() => facultyHome(phase), [phase]);
+  // First login: nothing is set up yet, so Home is the setup steps (Rubina, 17 Dec: stages start from an empty state)
+  if (account === 'new') return <FacultyFirstRun />;
   return <HomeSwitch kai={<KaiHome model={model} />} overview={<HomeOverview />} />;
 }

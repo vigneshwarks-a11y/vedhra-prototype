@@ -5,7 +5,7 @@ import { Icon } from '@/components/Icon';
 import { InfoTip } from '@/components/InfoTip';
 import { PageHeader, SelectField, Switch } from '@/components/controls';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
-import { COURSES, FOCUS_MODES, LOCKED, NUMBERS, applyBriefPrefs, defaultBriefPrefs, loadBriefPrefs, passingCards, saveBriefPrefs, type BriefPrefs, type Category, type ToggleId } from '@/data/student/briefPrefs';
+import { CGPA_TARGETS, COURSES, FOCUS_MODES, GOALS, LOCKED, withGoal, NUMBERS, applyBriefPrefs, defaultBriefPrefs, loadBriefPrefs, passingCards, saveBriefPrefs, type BriefPrefs, type Category, type ToggleId } from '@/data/student/briefPrefs';
 import { studentCandidateCards } from '@/screens/shared/kaiHome/kaiHomeData';
 import s from './tuneBrief.module.css';
 
@@ -116,6 +116,34 @@ export function StudentTuneBrief() {
 
       <div className={s.layout}>
         <div className={s.main}>
+          <Section title="My goal this term" hint="KAI builds your brief around it">
+            <div className={s.stack}>
+              <div className={s.goals} role="radiogroup" aria-label="My goal this term">
+                {GOALS.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={p.goal === g.id}
+                    className={s.goal}
+                    onClick={() => {
+                      setP((x) => withGoal(x, g.id));
+                      setSaved(false);
+                    }}
+                  >
+                    <span className="label-md text-primary">{g.label}</span>
+                    <span className="body-xs text-secondary">{g.desc}</span>
+                  </button>
+                ))}
+              </div>
+              <div className={s.goalRow}>
+                <span className="label-md text-primary">Target CGPA</span>
+                <SelectField label="Target CGPA" value={p.targetCgpa} onChange={(v) => set({ targetCgpa: v })} options={CGPA_TARGETS.map((v) => ({ value: v, label: v }))} />
+                <span className="body-sm text-secondary">Picking a goal re-orders your priorities, focus and numbers below. You can still change any of them.</span>
+              </div>
+            </div>
+          </Section>
+
           <Section title="Priorities" hint="highest first">
             <ol className={s.list} aria-label="Priorities, highest first">
               {p.priorities.map((c: Category, i) => (
@@ -336,6 +364,9 @@ export function StudentTuneBrief() {
             <span className="heading-sm text-primary">Your brief</span>
             <span className="body-xs text-tertiary">Live preview</span>
           </div>
+          <p className={`body-sm text-secondary ${s.goalLine}`}>
+            Goal: <strong className="text-primary">{GOALS.find((g) => g.id === p.goal)?.label}</strong> · target CGPA {p.targetCgpa}
+          </p>
           <div className={s.previewCard}>
             <dl className={s.nums}>
               {p.numbers.map((k) => (

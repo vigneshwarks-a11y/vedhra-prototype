@@ -167,9 +167,19 @@
     min-height: 0;
   }
   /* What KAI can use: rows share the card height evenly */
-  .fill > .list {
+  .fill > .list,
+  .fill > .never {
     flex: 1;
-    justify-content: space-between;
+    gap: 0;
+  }
+  .fill > .list > li,
+  .fill > .never > li {
+    flex: 1;
+    max-height: 96px;
+  }
+  .fill > .never > li {
+    padding: var(--space-8) 0;
+    border-top: 1px solid var(--border-subtle);
   }
   .fill > .useLog {
     flex: 1;

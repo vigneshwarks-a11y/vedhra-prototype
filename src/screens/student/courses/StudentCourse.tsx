@@ -44,7 +44,7 @@ export function StudentCourse() {
   const [params, setParams] = useSearchParams();
   const rawTab = params.get('tab');
   const tab = resolveTab(rawTab);
-  usePageBreadcrumb(`My courses / ${c?.code ?? 'Course'}`);
+  usePageBreadcrumb(`Learn / ${c?.code ?? 'Course'}`);
   useKaiLauncher({ context: `About ${c?.title ?? 'this course'}`, suggestions: c ? [c.prompts[0], c.prompts[1]] : ['What’s new this week?', 'What’s coming up?'] });
 
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
@@ -108,7 +108,7 @@ export function StudentCourse() {
           assignment: { label: 'Plan my assignment with KAI', run: () => ctx.openTutor(next ? `Help me plan “${next.title}” (${next.meta}): break it into steps with dates.` : `Help me plan my next ${c.code} assignment.`) },
           forum: { label: 'Write a question with KAI', run: () => ctx.openTutor('Help me write a clear forum question about ') },
           grades: { label: 'Understand my grades with KAI', run: () => ctx.openTutor(`Explain my marks in ${c.title} so far, and what would raise my grade the most.`) },
-          insights: { label: 'Make flashcards with KAI', run: () => ctx.openBuilder('cards') },
+          insights: { label: 'Fix my weak topics with KAI', run: () => ctx.openTutor(`Which ${c.code} topics am I weakest on, and what should I do about each before the next quiz?`) },
         };
         return map[tab];
       })()}

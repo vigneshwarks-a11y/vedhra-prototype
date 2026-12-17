@@ -38,7 +38,7 @@ export type StudentCourseInsight = {
 const DS: StudentCourseInsight = {
   headline: 'Strong on hands-on work, slipping on tree theory',
   summary:
-    'Your assignments and lab record are well above the class average (90% each), so you understand how to build data structures. Your quiz scores have dropped from 80% to 50% over the last three quizzes, and every lost mark in Quiz 3 was on search trees. Fix BST deletion and B-tree splits before Quiz 4 on Thu 3 Dec and the mid-sem on 9 Dec, and you are on course for an A+.',
+    'Your assignments and lab record are well above the class average (90% each), so you understand how to build data structures. Your quiz scores have dropped from 80% to 50% over the last three quizzes, and every lost mark in Quiz 3 was on search trees. Fix BST deletion and B-tree splits before Quiz 4 on Thu 3 Dec and the mid-sem on 9 Dec, and an A+ is still within reach.',
   pace: 'track',
   paceBody: 'You meet 3 of the 4 rules for challenge work. A first-attempt quiz score of 80% or more is the one missing.',
   strengths: [

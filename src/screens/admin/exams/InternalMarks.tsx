@@ -31,6 +31,7 @@ import {
   type IMStatus,
 } from '@/store/internalMarks';
 import p from '../people/people.module.css';
+import { SectionTabs } from '@/screens/admin/intel/IntelKit';
 
 export const STATUS_TONE: Record<IMStatus, BadgeTone> = {
   'no-students': 'neutral',
@@ -92,6 +93,7 @@ export function InternalMarks() {
 
   return (
     <div className={p.page}>
+      <SectionTabs section="exams" />
       <PageHeader
         title="Internal marks"
         subtitle={`Internal marks for every Psychology course this term. Teachers submit them by ${MARKS_DUE}; you send them to the exam cell by ${EXAM_CELL_DUE}.`}

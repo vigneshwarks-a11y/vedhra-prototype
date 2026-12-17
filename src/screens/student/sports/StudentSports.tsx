@@ -185,7 +185,7 @@ export function StudentSports() {
           </Card>
           <Card aria-labelledby="sp-clubs">
             <div className={c.stack}>
-              <CardHeader id="sp-clubs" title="Sports clubs" link={{ label: 'Club Activity', to: '/student/clubs' }} />
+              <CardHeader id="sp-clubs" title="Sports clubs" link={{ label: 'All clubs', to: '/student/clubs' }} />
               <ul className={s.list}>
                 {sportsClubs.map((o) => (
                   <li key={o.id} className={s.item}>

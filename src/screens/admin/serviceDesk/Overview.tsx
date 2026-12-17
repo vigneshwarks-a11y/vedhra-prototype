@@ -1,20 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { Card, CardHeader } from '@/components/composites';
 import { InfoTip } from '@/components/controls';
 import { Badge } from '@/components/primitives';
-import { Icon } from '@/components/Icon';
 import { useAdminRole } from '@/screens/admin/adminRole';
-import { makeRecipient, type Recipient } from '@/screens/admin/kit/actionCatalogue';
-import { ActionPanel } from '@/screens/admin/kit/ActionPanel';
-import { useActionHost } from '@/screens/admin/kit/useActionHost';
-import { withEffects } from '@/screens/admin/academics/nextSteps';
-import { applyDesk, assignPastSla } from './deskActions';
 import { QUESTION_TYPES, SUPPORT, fmtN, scaleN } from '@/screens/admin/brief/briefStore';
-import { ago, needsAttention, sla, suggestion, useDesk } from './store';
+import { ago, needsAttention, sla, suggestion, useDesk, whyYou } from './store';
+import { isOpen as apOpen, mine as apMine, useApprovals, useAudit } from '@/screens/admin/approvals/store';
+import { Icon } from '@/components/Icon';
 import { cx } from './parts';
+import { TeacherConcernsCard } from './TeacherConcerns';
 import t from '@/components/table.module.css';
 import s from './serviceDesk.module.css';
 
@@ -58,37 +55,25 @@ const INSTITUTIONS = [
 /** Change vs the previous 30 days, in % (sample) */
 const DELTA = { raised: 6, kai: 3, staff: -4, open: -9, late: -12, esc: 15 };
 
-const dl = (v: number, goodWhen: 'up' | 'down') => ({ meta: `${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}% vs prior`, metaTone: v >= 0 === (goodWhen === 'up') ? ('success' as const) : ('danger' as const) });
+const dl = (v: number, goodWhen: 'up' | 'down') => ({ meta: `${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}% vs prior 30d`, metaTone: v >= 0 === (goodWhen === 'up') ? ('success' as const) : ('danger' as const) });
 
 export function Overview({ onAll }: { onAll: () => void }) {
   const role = useAdminRole();
   const navigate = useNavigate();
   const { list } = useDesk();
   const sup = SUPPORT(role.id);
-  const host = withEffects(useActionHost(), applyDesk);
-  const [lateOpen, setLateOpen] = useState(false);
   const staffDone = sup.raised - sup.answered - sup.pending;
   const kaiPct = Math.round((sup.answered / sup.raised) * 100);
-  const unassigned = Math.round(sup.pending * 0.22);
-  const progress = sup.pending - unassigned - sup.pastSla;
 
   const kpis: Kpi[] = [
     { label: 'Raised', icon: 'support', value: fmtN(sup.raised), ...dl(DELTA.raised, 'up'), metaTone: undefined },
     { label: 'Answered by KAI', icon: 'sparkles', value: fmtN(sup.answered), ring: kaiPct, ...dl(DELTA.kai, 'up') },
-    { label: 'Staff resolved', icon: 'check', value: fmtN(staffDone), ...dl(DELTA.staff, 'up'), metaTone: undefined },
+    { label: 'Resolved by staff', icon: 'check', value: fmtN(staffDone), ...dl(DELTA.staff, 'up'), metaTone: undefined },
     { label: 'Still open', icon: 'clock', value: fmtN(sup.pending), tone: 'warning', ...dl(DELTA.open, 'down') },
     { label: 'Past SLA', icon: 'alert', value: fmtN(sup.pastSla), tone: 'danger', ...dl(DELTA.late, 'down') },
     { label: 'Escalated today', icon: 'flash', value: fmtN(sup.escalated), ...dl(DELTA.esc, 'down') },
   ];
 
-  const segs = [
-    { label: 'Answered by KAI', n: sup.answered, c: s.segKai },
-    { label: 'Resolved by staff', n: staffDone, c: s.segDone },
-    { label: 'In progress', n: progress, c: s.segProg },
-    { label: 'Open, unassigned', n: unassigned, c: s.segOpen },
-    { label: 'Past SLA', n: sup.pastSla, c: s.segLate },
-  ];
-  const finished = sup.answered + staffDone;
 
   const types = useMemo(() => {
     const q = QUESTION_TYPES(role.id);
@@ -143,168 +128,148 @@ export function Overview({ onAll }: { onAll: () => void }) {
     return list
       .filter((x) => x.open && (suggestion(x) || needsAttention(x)))
       .sort((a, b) => Number(!!suggestion(b)) - Number(!!suggestion(a)) || due(a) - due(b))
-      .slice(0, 5);
+      .slice(0, 3);
   }, [list]);
+  const escalated = list.filter((x) => x.open && (suggestion(x) || needsAttention(x))).length;
 
-  /* Past SLA: the real requests in the queue first, then sample requesters up to the headline figure (the rest of the institution) */
-  const lateItem = useMemo(() => {
-    const real: Recipient[] = list
-      .filter((x) => x.open && ['risk', 'overdue'].includes(sla(x).k))
-      .slice(0, sup.pastSla)
-      .map((x, i) => ({ id: i, name: x.req.name, prog: x.team.name, val: x.id, last: '—' }));
-    const stub = assignPastSla([]);
-    const pad = Array.from({ length: Math.max(0, sup.pastSla - real.length) }, (_, i) => {
-      const r = makeRecipient({ ...stub, key: 'sd-late', kind: 'student', fmt: 'txt', txt: ['Open'] }, real.length + i, role.id === 'dept');
-      return { ...r, prog: TEAMS[(real.length + i) % TEAMS.length].name, val: `SR-${3300 + i}` };
-    });
-    return assignPastSla([...real, ...pad]);
-  }, [list, sup.pastSla, role.id]);
-
+  const approvals = useApprovals();
+  const waiting = approvals.filter((a) => apOpen(a) && apMine(a));
+  const audit = useAudit().slice(0, 3);
+  const origins = list.flatMap((x) => x.meta.origins);
+  const kaiSent = origins.filter((o) => o.kind !== 'manual');
+  const asIs = kaiSent.length ? Math.round((kaiSent.filter((o) => !o.change).length / kaiSent.length) * 100) : 0;
   void scaleN;
   return (
     <div className={s.ov}>
-      {host.toast}
       <div className={s.ovScope}>
         <Badge tone="info">{role.id === 'dept' ? 'School of Computing' : role.scopeShort}</Badge>
         <span className="body-sm text-tertiary">Last 30 days</span>
         <InfoTip label="About these figures">KAI answers first. Anything it can’t answer comes to you with a draft reply you can edit and send. “Still open” is every request with staff that isn’t closed.</InfoTip>
       </div>
-      <KpiCards items={kpis} label="Support in the last 30 days" />
+      <KpiCards items={kpis.filter((x) => x.label !== 'Resolved by staff' && x.label !== 'Escalated today')} label="Support in the last 30 days" className={s.kpi4} />
 
       <Card>
-        <div className={s.lateRow}>
-          <span className={s.lateTile}>
-            <Icon name="alert" size={16} />
-          </span>
-          <div className={s.grow}>
-            <div className="label-md text-primary tabular">{fmtN(sup.pastSla)} past SLA</div>
-            <div className="body-sm text-secondary">Not yet assigned to an owner</div>
-          </div>
-          <Button size="sm" icon="user" aria-expanded={lateOpen} onClick={() => setLateOpen(!lateOpen)}>
-            Assign {fmtN(sup.pastSla)} past SLA
-          </Button>
-        </div>
-        {lateOpen && (
-          <div className={s.latePanel}>
-            <ActionPanel
-              key={lateItem.people?.length}
-              item={lateItem}
-              role={role}
-              onCancel={() => setLateOpen(false)}
-              onSend={(r) => {
-                host.report(lateItem, r);
-                setLateOpen(false);
-              }}
-            />
-          </div>
-        )}
-      </Card>
-
-      <Card>
-        <CardHeader title="Finished vs not finished" />
-        <div className={s.stack} role="img" aria-label={segs.map((g) => `${g.label} ${fmtN(g.n)}`).join(', ')}>
-          {segs.map((g) => (
-            <span key={g.label} className={cx(s.seg, g.c)} style={{ flexGrow: g.n }} title={`${g.label} · ${fmtN(g.n)}`} />
-          ))}
-        </div>
-        <ul className={s.legend}>
-          {segs.map((g) => (
-            <li key={g.label} className="body-sm">
-              <i className={g.c} aria-hidden="true" />
-              {g.label}
-              <b className="numeric-sm tabular">{fmtN(g.n)}</b>
-            </li>
-          ))}
-        </ul>
-        <p className={cx('body-sm text-secondary', s.sum)}>
-          <b className="tabular">{fmtN(finished)}</b> finished + <b className="tabular">{fmtN(sup.pending)}</b> not finished = <b className="tabular">{fmtN(sup.raised)}</b> raised
-        </p>
-      </Card>
-
-      <Card>
-        <CardHeader title="Escalated to you · KAI drafts ready" />
+        <CardHeader
+          title={
+            <span className={s.headRow}>
+              Escalated to you · {escalated}
+              <InfoTip label="How a request reaches you">
+                KAI answers first. A request comes to you when KAI can’t answer it, when the team it went to misses its reply time, or when it needs your approval. Each row says which one.
+              </InfoTip>
+            </span>
+          }
+          action={
+            <span className={s.headRow}>
+              <Button size="sm" onClick={onAll}>
+                See all {escalated}
+              </Button>
+              <Button size="sm" variant="ai" to="/admin/kai/queue">
+                Clear them with KAI
+              </Button>
+            </span>
+          }
+        />
         {drafts.length === 0 ? (
           <p className={s.empty}>Nothing waiting for you.</p>
         ) : (
           <ul className={s.draftList}>
-            {drafts.map((x) => (
-              <li key={x.id} className={s.draftRow}>
-                <div className={s.grow}>
-                  <div className="label-md">{x.c.title}</div>
-                  <div className="body-xs text-tertiary">
-                    {x.req.name} · {x.portal === 'faculty' ? 'Faculty' : 'Student'} · {ago(x.meta.createdAt)}
+            {drafts.map((x) => {
+              const why = whyYou(x);
+              return (
+                <li key={x.id} className={s.escRow}>
+                  <span className={cx(s.escDot, s[`esc_${why.tone}`])} aria-hidden="true" />
+                  <div className={s.grow}>
+                    <div className={s.escTitle}>
+                      <span className="label-md text-primary">{x.c.title}</span>
+                      {sla(x).k === 'overdue' || sla(x).k === 'risk' ? <Badge tone="danger">Past SLA</Badge> : null}
+                    </div>
+                    <div className="body-xs text-tertiary">
+                      {x.req.name} · {x.typeLabel} · {ago(x.meta.createdAt)}
+                    </div>
+                    <div className={cx('body-sm', s.escWhy)}>
+                      <Icon name="arrow-right" size={14} />
+                      <span>
+                        <b>Why you:</b> {why.text}
+                      </span>
+                    </div>
                   </div>
-                </div>
-                {sla(x).k === 'overdue' || sla(x).k === 'risk' ? <Badge tone="danger">Past SLA</Badge> : null}
-                {suggestion(x) ? <Badge tone="info">KAI draft ready</Badge> : <Badge tone="neutral">Escalated</Badge>}
-                <Button size="sm" onClick={() => navigate(`/admin/requests/${x.id}`)}>
-                  Review draft
-                </Button>
-              </li>
-            ))}
+                  <Button size="sm" icon={suggestion(x) ? 'sparkles' : null} onClick={() => navigate(`/admin/requests/${x.id}`)}>
+                    {suggestion(x) ? 'Review KAI draft' : 'Open'}
+                  </Button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </Card>
 
-      <Card className={s.ovTable}>
-        <CardHeader title="By question type" />
-        <div className={t.wrap + ' ' + s.bare}>
-          <table className={t.table} aria-label="Requests by question type">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th className={s.r}>Raised</th>
-                <th className={s.r}>KAI answered</th>
-                <th className={s.r}>Staff resolved</th>
-                <th className={s.r}>Still open</th>
-                <th className={s.r}>Past SLA</th>
-                <th className={s.r}>Avg time to close</th>
-              </tr>
-            </thead>
-            <tbody>
-              {types.map((r) => (
-                <tr key={r.label} className={s.tr} onClick={onAll}>
-                  <td>{r.label}</td>
-                  <td className={s.r}>{fmtN(r.raised)}</td>
-                  <td className={s.r}>{fmtN(r.kai)}</td>
-                  <td className={s.r}>{fmtN(r.staff)}</td>
-                  <td className={s.r}>{fmtN(r.open)}</td>
-                  <td className={cx(s.r, r.late > 0 && 'text-danger')}>{fmtN(r.late)}</td>
-                  <td className={s.r}>{r.days} days</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+      <TeacherConcernsCard />
+      <div className={s.deskStrip}>
+        <span className={s.deskItem}>
+          <span className={cx(s.deskIcon, s.deskWarn)}>
+            <Icon name="check" size={16} />
+          </span>
+          <span className="body-sm">
+            <b className="tabular">{waiting.length}</b> approvals waiting
+          </span>
+          <Button size="sm" variant="ai" to="/admin/kai/approvals">
+            Clear with KAI
+          </Button>
+        </span>
+        <span className={s.deskItem}>
+          <span className={s.deskIcon}>
+            <Icon name="sparkles" size={16} />
+          </span>
+          <span className="body-sm">
+            <b className="tabular">{asIs}%</b> of KAI drafts sent unchanged
+          </span>
+          <Button size="sm" to="/admin/quality">
+            Improve
+          </Button>
+        </span>
+        <span className={s.deskItem}>
+          <span className={cx(s.deskIcon, s.deskNeutral)}>
+            <Icon name="shield" size={16} />
+          </span>
+          <span className="body-sm">{audit.length ? `${audit[0].action} · ${audit[0].record}` : 'Activity log'}</span>
+          <Button size="sm" to="/admin/audit">
+            Open
+          </Button>
+        </span>
+      </div>
 
-      <div className={cx(s.ovPair, role.id === 'super' && s.ovPair2)}>
-        <Card className={s.ovTable}>
-          <CardHeader title="By team" />
-          <div className={t.wrap + ' ' + s.bare}>
-            <table className={t.table} aria-label="Open requests by team">
-              <thead>
-                <tr>
-                  <th>Team</th>
-                  <th className={s.r}>Open</th>
-                  <th className={s.r}>Past SLA</th>
-                  <th className={s.r}>Avg first response</th>
-                </tr>
-              </thead>
-              <tbody>
-                {teams.map((r) => (
-                  <tr key={r.name}>
-                    <td>{r.name}</td>
-                    <td className={s.r}>{fmtN(r.open)}</td>
-                    <td className={cx(s.r, r.late > 0 && 'text-danger')}>{fmtN(r.late)}</td>
-                    <td className={s.r}>{r.first}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      <div className={s.pair2}>
+        <Card>
+          <CardHeader title="What people ask" />
+          <ul className={s.bars}>
+            {[...types].sort((x, y) => y.raised - x.raised).slice(0, 5).map((r) => (
+              <li key={r.label} className={s.barLi} onClick={onAll}>
+                <span className="body-sm text-primary">{r.label}</span>
+                <span className={s.barT} title={`${fmtN(r.kai)} of ${fmtN(r.raised)} answered by KAI`}>
+                  <span style={{ width: `${(r.kai / r.raised) * 100}%` }} />
+                </span>
+                <span className="body-xs text-secondary tabular">{Math.round((r.kai / r.raised) * 100)}% KAI · {fmtN(r.open)} open</span>
+              </li>
+            ))}
+          </ul>
         </Card>
-        {role.id === 'super' && (
+        <Card>
+          <CardHeader title="Where requests are stuck" />
+          <ul className={s.bars}>
+            {[...teams].sort((x, y) => y.late - x.late).slice(0, 5).map((r) => (
+              <li key={r.name} className={s.barLi} onClick={onAll}>
+                <span className="body-sm text-primary">{r.name}</span>
+                <span className={s.barT}>
+                  <span className={s.barLate} style={{ width: `${(r.late / Math.max(1, r.open)) * 100}%` }} />
+                </span>
+                <span className="body-xs text-secondary tabular" title={`First reply in ${r.first}`}>
+                  <b className="text-danger">{fmtN(r.late)}</b> late of {fmtN(r.open)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      {role.id === 'super' && (
           <Card className={s.ovTable}>
             <CardHeader title="By institution" />
             <div className={t.wrap + ' ' + s.bare}>

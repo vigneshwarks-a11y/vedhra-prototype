@@ -20,6 +20,7 @@ import { facultyById, termById, useCampus } from '@/store/campus';
 import { addDaysIso, classesOn, dateOf, dayLabel, slotLabel, undoMove, useTimetable, type Occurrence } from '@/store/timetable';
 import p from '../people/people.module.css';
 import a from './academics.module.css';
+import { SectionTabs } from '@/screens/admin/intel/IntelKit';
 
 type Tab = 'week' | 'changes' | 'next';
 const THIS_WEEK = '2026-11-23';
@@ -78,6 +79,7 @@ export function DeptTimetable() {
 
   return (
     <div className={p.page}>
+      <SectionTabs section="academic" />
       <PageHeader
         title="Timetable"
         subtitle="Psychology’s classes this term. Move a class and the teacher sees it as Changed in their timetable."

@@ -1,39 +1,13 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Avatar, IconButton } from '@/components/primitives';
 import { Input, SelectField, Tabs, TextArea, Toast } from '@/components/controls';
 import { PRIORITIES, type Origin } from '@/data/admin/serviceDesk.sample';
 import {
-  ME,
-  STAFF,
-  absAt,
-  assign,
-  decide,
-  diffPct,
-  draftFromPrompt,
-  firstOf,
-  moveTeam,
-  originText,
-  portalTeamName,
-  reject,
-  reopen,
-  sendReply,
-  setPriority,
-  similarTo,
-  simulateRequesterReply,
-  sla,
-  suggestion,
-  teamsFor,
-  whenOf,
-  type After,
-  type AnyCase,
-  type Ticket,
+  ME, STAFF, absAt, assign, decide, diffPct, draftFromPrompt, firstOf, moveTeam, originText, portalTeamName, reject, reopen, sendReply, setPriority,
+  ownerName, similarTo, simulateRequesterReply, sla, suggestion, teamsFor, whenOf, whyYou, type After, type AnyCase, type Ticket,
 } from './store';
-import { NextSteps, withEffects } from '@/screens/admin/academics/nextSteps';
-import { useActionHost } from '@/screens/admin/kit/useActionHost';
-import { applyDesk, deskActions } from './deskActions';
 import { CHANNEL, OriginTag, Prio, Sla, StatusBadge, cx } from './parts';
 import s from './serviceDesk.module.css';
 
@@ -64,7 +38,6 @@ export function TicketDetail({ t, list, index, total, onStep, onClose }: { t: Ti
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const host = withEffects(useActionHost(), applyDesk);
   const restricted = !!t.meta.restricted && t.meta.owner !== ME && !t.team.members.includes(ME);
   const msgCount = t.c.thread.filter((i) => i.k !== 'ev').length;
   const urgent = t.meta.priority === 'Urgent' || t.meta.priority === 'High';
@@ -91,7 +64,9 @@ export function TicketDetail({ t, list, index, total, onStep, onClose }: { t: Ti
           <b>{t.req.name}</b>
           <span>{t.portal === 'faculty' ? 'Faculty' : 'Student'}</span>
           <span>{t.typeLabel}</span>
-          <span>{t.meta.owner ? `Owner ${STAFF[t.meta.owner]?.name}${t.meta.owner === ME ? ' (you)' : ''}` : `Unassigned · ${t.team.name}`}</span>
+          <span>
+            {t.meta.owner ? `Owner ${STAFF[t.meta.owner]?.name}${t.meta.owner === ME ? ' (you)' : ''}` : `Unassigned · ${t.team.name}`}
+          </span>
           <span className={s.idText}>{t.id}</span>
         </p>
         {approval && (
@@ -141,15 +116,13 @@ export function TicketDetail({ t, list, index, total, onStep, onClose }: { t: Ti
       <div className={s.dBody}>
         {tab === 'conversation' ? (
           <>
-            {!restricted && <Brief t={t} list={list} />}
-            {!restricted && <NextSteps actions={deskActions([t])} host={host} hint="Each step changes this request and tells the requester where it applies. Undo is on the toast." />}
+            {!restricted && <Brief t={t} list={list} onToast={setToast} />}
             <Conversation t={t} restricted={restricted} focus={0} onToast={setToast} />
           </>
         ) : (
           <Details t={t} restricted={restricted} />
         )}
       </div>
-      {host.toast}
       {toast && <Toast tone="success" message={toast} onClose={() => setToast(null)} />}
     </section>
   );
@@ -219,11 +192,7 @@ function AssignMenu({ t, open, setOpen, onDone }: { t: Ticket; open: boolean; se
               {t.meta.owner === id && <span className={s.miNote}>current</span>}
             </button>
           ))}
-          {!shownPeople.length && (
-            <p className="body-sm text-tertiary" style={{ padding: 8 }}>
-              No one matches “{q}”.
-            </p>
-          )}
+          {!shownPeople.length && <p className="body-sm text-tertiary" style={{ padding: 8 }}>No one matches “{q}”.</p>}
           <p className={s.mh}>Move to a team · {t.portal === 'faculty' ? 'Faculty' : 'Student'} portal</p>
           {teams.map((x) => (
             <button
@@ -236,9 +205,7 @@ function AssignMenu({ t, open, setOpen, onDone }: { t: Ticket; open: boolean; se
                 onDone(`${t.id} moved to ${x.name}`);
               }}
             >
-              <span className={s.queueAv} aria-hidden="true">
-                Q
-              </span>
+              <span className={s.queueAv} aria-hidden="true">Q</span>
               {x.name}
               {x.id === t.portalTeam && <span className={s.miNote}>current team</span>}
             </button>
@@ -282,45 +249,68 @@ function RejectPanel({ t, onCancel, onDone }: { t: Ticket; onCancel: () => void;
   );
 }
 
-/* ── KAI brief: what a person needs before replying, in a few lines ── */
-function Brief({ t, list }: { t: Ticket; list: Ticket[] }) {
+/* ── KAI brief: what it is, why it is with you, and what to do, before the conversation ── */
+type Step = { text: string; cta?: string; run?: () => void; to?: string };
+function Brief({ t, list, onToast }: { t: Ticket; list: Ticket[]; onToast: (m: string) => void }) {
   const [open, setOpen] = useState(false);
   const ai = t.meta.ai;
   const tried = t.c.kaiTried ?? (t.c.thread.find((i) => i.k === 'kai') as { text: string; sources?: string[] } | undefined);
   const sim = similarTo(t, list);
-  const low = ai.confidence < 0.55;
+  const why = whyYou(t);
+  const first = firstOf(t.req);
+  const late = ['overdue', 'risk'].includes(sla(t).k);
+  const toReply = () => document.getElementById(`reply-${t.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const steps: Step[] = [
+    t.stage === 'approval'
+      ? { text: `Approve or decline: ${ai.reason.charAt(0).toLowerCase() + ai.reason.slice(1)}`, cta: 'Go to the decision', run: toReply }
+      : { text: suggestion(t) ? `Send KAI’s reply to ${first}. It’s ready below; edit it if you need to.` : `Reply to ${first}. Ask KAI to write it if you like.`, cta: 'Go to the reply', run: toReply },
+    !t.meta.owner
+      ? { text: `No one in ${t.team.name} owns it yet.`, cta: 'Take it myself', run: () => (assign(t, ME), onToast(`${t.id} is now yours`)) }
+      : late
+        ? { text: `Ask ${ownerName(t)} (${t.team.name}) to close it today.`, cta: 'Send a nudge', run: () => onToast(`Nudge sent to ${ownerName(t)}`) }
+        : { text: `${ownerName(t)} in ${t.team.name} owns it and is on time.` },
+    sim.length > 0 ? { text: `${sim.length} more ${sim.length === 1 ? 'person has' : 'people have'} the same issue. Answer them together.`, cta: 'Open them', to: `/admin/requests/${sim[0].id}` } : { text: `Mark it solved once ${first} confirms it’s sorted.` },
+  ];
   return (
-    <div className={s.brief}>
-      <Icon name="sparkles" size={16} />
-      <div className={s.grow}>
-        <p className={s.summary}>{ai.summary}</p>
-        <p className={s.briefWhy}>
-          Why it’s here: {ai.reason.charAt(0).toLowerCase() + ai.reason.slice(1)}
-          {/frustrat|urgent|upset|angry|worried/i.test(ai.tone) ? ` · ${firstOf(t.req)} sounds ${ai.tone.toLowerCase()}` : ''}
-          {low ? ' · KAI isn’t sure, read the thread' : ''}
-        </p>
-        {(tried || sim.length > 0) && (
-          <p className={s.briefWhy}>
-            {tried && (
-              <button type="button" className={s.linkBtn} aria-expanded={open} onClick={() => setOpen(!open)}>
-                {open ? 'Hide what KAI checked' : 'What KAI already checked'}
-              </button>
-            )}
-            {tried && sim.length > 0 && ' · '}
-            {sim.length > 0 && (
-              <Link to={`/admin/requests/${sim[0].id}`} className={s.linkBtn}>
-                {sim.length} more on the same issue
-              </Link>
-            )}
-          </p>
-        )}
-        {open && tried && (
-          <p className={s.checked}>
-            {tried.text}
-            {tried.sources ? ` (${tried.sources.join(', ')})` : ''}
-          </p>
-        )}
+    <div className={s.brief2}>
+      <div className={s.b2Head}>
+        <Icon name="sparkles" size={16} />
+        <span className="label-md">KAI summary</span>
+        {ai.confidence < 0.55 && <span className="body-xs text-tertiary">· KAI isn’t sure, read the thread</span>}
       </div>
+      <p className={s.summary}>{ai.summary}</p>
+      <p className={cx(s.b2Why, s[`b2Why_${why.tone}`])}>
+        <b>Why it’s with you:</b> {why.text}
+        {/frustrat|urgent|upset|angry|worried/i.test(ai.tone) ? `. ${first} sounds ${ai.tone.toLowerCase()}.` : ''}
+      </p>
+      <div className={s.b2Plan}>
+        <p className="label-sm text-secondary">Action plan</p>
+        <ol className={s.b2Steps}>
+          {steps.map((st, i) => (
+            <li key={i}>
+              <span className={s.b2Num}>{i + 1}</span>
+              <span className={cx('body-sm', s.grow)}>{st.text}</span>
+              {st.cta && st.to ? (
+                <Button size="sm" to={st.to}>
+                  {st.cta}
+                </Button>
+              ) : st.cta ? (
+                <Button size="sm" onClick={st.run}>
+                  {st.cta}
+                </Button>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      </div>
+      {tried && (
+        <p className="body-xs">
+          <button type="button" className={s.linkBtn} aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? 'Hide what KAI already checked' : 'What KAI already checked'}
+          </button>
+        </p>
+      )}
+      {open && tried && <p className={s.checked}>{tried.text}{tried.sources ? ` (${tried.sources.join(', ')})` : ''}</p>}
     </div>
   );
 }
@@ -363,11 +353,7 @@ function Details({ t, restricted }: { t: Ticket; restricted: boolean }) {
           <Field k="Role" v={t.req.role} />
           <Field k="Email" v={t.req.email} />
           <Field k="Mobile" v={t.req.phone} />
-          {t.req.extra
-            ?.filter(([k]) => k !== 'Department')
-            .map(([k, v]) => (
-              <Field key={k} k={k} v={v} />
-            ))}
+          {t.req.extra?.filter(([k]) => k !== 'Department').map(([k, v]) => <Field key={k} k={k} v={v} />)}
         </div>
       </section>
       <section>
@@ -400,7 +386,8 @@ function Path({ t }: { t: Ticket }) {
     { title: 'Raised', sub: `${t.req.name} · ${CHANNEL[t.c.channel]?.label ?? t.c.channel}`, st: 'done' },
     { title: 'KAI checked', sub: kai ? 'Answered from the records it can see, then handed over' : 'Skipped: came in by email', st: 'done' },
   ];
-  if (t.c.approval) steps.push({ title: 'Approval', sub: `${t.c.approval.approver} · ${t.c.approval.state}`, st: t.c.approval.state === 'waiting' ? 'cur' : t.c.approval.state === 'declined' ? 'rej' : 'done' });
+  if (t.c.approval)
+    steps.push({ title: 'Approval', sub: `${t.c.approval.approver} · ${t.c.approval.state}`, st: t.c.approval.state === 'waiting' ? 'cur' : t.c.approval.state === 'declined' ? 'rej' : 'done' });
   steps.push({
     title: t.team.name,
     sub: t.stage === 'waiting' ? 'Waiting on the requester · SLA paused' : t.open ? `${t.meta.owner ? STAFF[t.meta.owner]?.name : 'In the queue'} · ${sla(t).text}` : 'Replied',
@@ -471,11 +458,7 @@ function Conversation({ t, restricted, focus, onToast }: { t: Ticket; restricted
 }
 
 /** Event lines are written for the requester (“You raised this…”); the desk reads them about the requester */
-const asAdmin = (t: Ticket, x: string) =>
-  x
-    .replace(/\bYou\b/g, firstOf(t.req))
-    .replace(/\byou\b/g, firstOf(t.req))
-    .replace(/\byour\b/gi, 'their');
+const asAdmin = (t: Ticket, x: string) => x.replace(/\bYou\b/g, firstOf(t.req)).replace(/\byou\b/g, firstOf(t.req)).replace(/\byour\b/gi, 'their');
 function ThreadLine({ t, it, origin }: { t: Ticket; it: Item; origin?: Origin }) {
   const when = whenOf(t, it.day, it.time);
   if (it.k === 'ev') {
@@ -494,8 +477,7 @@ function ThreadLine({ t, it, origin }: { t: Ticket; it: Item; origin?: Origin })
     );
   }
   if (it.k === 'chat' || it.k === 'callback') {
-    const text =
-      it.k === 'chat' ? `${it.lines.map((l) => `${l.who === 'me' ? firstOf(t.req) : l.who === 'staff' ? it.staff : 'System'}: ${l.text}`).join('\n')}\n\nOutcome: ${it.outcome}` : `Callback ${it.state}: ${it.slot}`;
+    const text = it.k === 'chat' ? `${it.lines.map((l) => `${l.who === 'me' ? firstOf(t.req) : l.who === 'staff' ? it.staff : 'System'}: ${l.text}`).join('\n')}\n\nOutcome: ${it.outcome}` : `Callback ${it.state}: ${it.slot}`;
     return (
       <li className={s.msg}>
         <Avatar initials={it.k === 'chat' ? it.initials : 'CB'} size="sm" />
@@ -518,18 +500,7 @@ function ThreadLine({ t, it, origin }: { t: Ticket; it: Item; origin?: Origin })
           <Icon name="sparkles" size={16} />
         </span>
       ) : (
-        <Avatar
-          initials={
-            kind === 'me'
-              ? t.req.initials
-              : name
-                  .split(' ')
-                  .map((w) => w[0])
-                  .join('')
-                  .slice(0, 2)
-          }
-          size="sm"
-        />
+        <Avatar initials={kind === 'me' ? t.req.initials : name.split(' ').map((w) => w[0]).join('').slice(0, 2)} size="sm" />
       )}
       <div className={cx(s.bubble, kind === 'me' ? s.bubbleMe : kind === 'kai' ? s.bubbleKai : s.bubbleStaff)}>
         <div className={s.mHead}>
@@ -538,13 +509,12 @@ function ThreadLine({ t, it, origin }: { t: Ticket; it: Item; origin?: Origin })
           <span className="t">{when}</span>
         </div>
         <p className={s.mText}>{it.text}</p>
-        {'files' in it &&
-          it.files?.map((f) => (
-            <span key={f} className={s.file}>
-              <Icon name="attach" size={12} />
-              {f}
-            </span>
-          ))}
+        {'files' in it && it.files?.map((f) => (
+          <span key={f} className={s.file}>
+            <Icon name="attach" size={12} />
+            {f}
+          </span>
+        ))}
         {kind === 'kai' && it.sources && (
           <div className={s.sources} style={{ marginTop: 6 }}>
             {it.sources.map((x) => (
@@ -565,11 +535,7 @@ function Composer({ t, focus, onToast }: { t: Ticket; focus: number; onToast: (m
   const setD = (patch: Partial<Draft>) => setDState((x) => (drafts[t.id] = { ...x, ...patch }));
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const sendWrap = useRef<HTMLSpanElement>(null);
-  const sendRef = {
-    get current() {
-      return sendWrap.current?.querySelector('button') ?? null;
-    },
-  };
+  const sendRef = { get current() { return sendWrap.current?.querySelector('button') ?? null; } };
   const sug = suggestion(t);
 
   // Load KAI's suggested reply (locked) when there is one and the box is empty
@@ -587,7 +553,9 @@ function Composer({ t, focus, onToast }: { t: Ticket; focus: number; onToast: (m
     return (
       <div className={s.closedNote}>
         <Icon name="check" size={16} />
-        <span>{t.stage === 'resolved' ? `Marked solved. Waiting for ${firstOf(t.req)} to confirm on their Service & Support page.` : t.stage === 'rejected' ? 'Declined and closed.' : 'Closed.'}</span>
+        <span>
+          {t.stage === 'resolved' ? `Marked solved. Waiting for ${firstOf(t.req)} to confirm on their Service & Support page.` : t.stage === 'rejected' ? 'Declined and closed.' : 'Closed.'}
+        </span>
         <button type="button" className={s.linkBtn} onClick={() => (reopen(t), onToast(`${t.id} reopened`))}>
           Reopen
         </button>
@@ -618,7 +586,7 @@ function Composer({ t, focus, onToast }: { t: Ticket; focus: number; onToast: (m
   };
 
   return (
-    <div className={cx(s.reply, locked && s.replyLocked)}>
+    <div id={`reply-${t.id}`} className={cx(s.reply, locked && s.replyLocked)}>
       {t.stage === 'waiting' && (
         <div className={s.wait}>
           <Icon name="pause" size={16} />
@@ -629,16 +597,14 @@ function Composer({ t, focus, onToast }: { t: Ticket; focus: number; onToast: (m
         </div>
       )}
       <div className={cx('body-sm', s.row)}>
-        <span className={s.dh}>
-          {lastStaff ? 'Follow up' : 'Reply'} to {firstOf(t.req)}
-        </span>
+        <span className={s.dh}>{lastStaff ? 'Follow up' : 'Reply'} to {firstOf(t.req)}</span>
         <span className="body-sm text-tertiary">They see it on their Support page</span>
       </div>
       {d.ai && (
         <div className={cx(s.aiBar, !locked && s.aiBarEdit)}>
           <Icon name="sparkles" size={16} />
           <span>
-            <b>{d.ai.kind === 'prompt' ? 'KAI draft' : `KAI suggestion: ${d.ai.label}`}</b> · {locked ? (d.savedChange ? `edited ${d.savedChange}%, saved` : 'locked') : 'editing, changes are tracked'}
+            <b>{d.ai.kind === 'prompt' ? 'Written by KAI from your prompt' : 'Written by KAI'}</b>{locked ? (d.savedChange ? ` · you edited ${d.savedChange}%` : '') : ' · editing'}
           </span>
           <span className={s.aiBarBtns}>
             {locked ? (

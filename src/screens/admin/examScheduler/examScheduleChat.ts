@@ -100,8 +100,8 @@ export function examScheduleChat(): KaiTask {
   return {
     id: 'exam-schedule',
     portal: 'admin',
-    title: 'Create timetable with KAI',
-    from: { label: 'Exam cycles', to: '/admin/exams/cycles' },
+    title: 'Create the exam timetable with KAI',
+    from: { label: 'Exam timetable', to: '/admin/exams/cycles' },
     sources: 'Salesforce exam cycles, rooms and seats, faculty availability and the class timetable',
     noticed: `The December 2026 end-term cycle has ${EXAMS.length} exams for ${num(students(both))} students in 10 days. Rooms and faculty are free, so KAI can build a draft that you review before anything is published.`,
     points: [

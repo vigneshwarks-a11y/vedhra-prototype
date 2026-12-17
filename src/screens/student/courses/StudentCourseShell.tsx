@@ -75,7 +75,7 @@ export function StudentCourseShell({
           <div className={cx(s.metaRow, m.studentMetaRow)}>
             <Link to="/student/courses" className={cx('label-md', s.backPill, m.studentBack)}>
               <Icon name="arrow-right" size={14} className={s.backIcon} />
-              My courses
+              All courses
             </Link>
             <span className="body-sm text-secondary">
               {c.credits} credits · {meta.type} · {c.code} · {c.schedule}

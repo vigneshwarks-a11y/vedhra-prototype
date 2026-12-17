@@ -4,7 +4,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { InfoTip } from '@/components/InfoTip';
 import { Avatar, Badge } from '@/components/primitives';
-import { KaiNote, StatStrip } from '@/components/composites';
+import { KaiNote, sampleTrend, StatStrip } from '@/components/composites';
 import { EmptyState, Input, PageHeader, SelectField, Toast } from '@/components/controls';
 import { useKaiLauncher, type LauncherConfig } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
@@ -143,11 +143,12 @@ function StudentsTab() {
         label="Student summary"
         variant="compact"
         stats={[
-          { label: 'Students', value: inCourse.length, meta: `${inCourse.length} registrations` },
-          { label: 'At risk', value: atRisk, meta: 'below 75%', tone: atRisk ? 'danger' : undefined },
-          { label: 'Average attendance', value: formatPct(avg), meta: 'marked classes' },
-          { label: 'Classes held', value: held, meta: `${scope.length} class groups` },
-          { label: 'Need attention', value: attention, meta: 'KAI: watch or higher', tone: attention ? 'warning' : undefined },
+          // Trend lines: last 8 weeks (SAMPLE history ending at today's figure)
+          { label: 'Students', value: inCourse.length, meta: `${inCourse.length} registrations`, trend: sampleTrend(inCourse.length) },
+          { label: 'At risk', value: atRisk, meta: 'below 75%', tone: atRisk ? 'danger' : undefined, trend: sampleTrend(atRisk) },
+          { label: 'Average attendance', value: formatPct(avg), meta: 'marked classes', trend: sampleTrend(avg) },
+          { label: 'Classes held', value: held, meta: `${scope.length} class groups`, trend: sampleTrend(held, true) },
+          { label: 'Need attention', value: attention, meta: 'KAI: watch or higher', tone: attention ? 'warning' : undefined, trend: sampleTrend(attention) },
         ]}
       />
 

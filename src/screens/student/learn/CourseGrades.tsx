@@ -138,8 +138,8 @@ export function CourseGrades({ course }: { course: StudentCourse }) {
         label={`${course.code} grades at a glance`}
         variant="compact"
         stats={[
-          { label: 'Running total', value: `${pct.toFixed(1)}%`, meta: 'Official marks only' },
-          { label: 'Assessed so far', value: `${assessed}%`, meta: `${100 - assessed}% of the course still to come` },
+          { label: 'Running total', value: `${pct.toFixed(1)}%`, bar: pct, meta: 'Official marks only' },
+          { label: 'Assessed so far', value: `${assessed}%`, bar: assessed, meta: `${100 - assessed}% of the course still to come` },
           { label: 'Marks released', value: String(released.length), meta: `of ${items.length} graded items` },
           { label: 'Still to be assessed', value: String(pending.length), meta: pending[0] ? `Next: ${pending[0].title}` : 'Nothing left' },
         ]}

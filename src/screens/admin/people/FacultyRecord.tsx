@@ -16,7 +16,7 @@ import s from './people.module.css';
 /**
  * HOD · Faculty record (/admin/people/faculty/:facultyId), a full page: details, and the teaching load and courses
  * for each term. “Edit record” (or ?edit=1 from the table's Edit) turns the details card into a form. Department
- * and courses stay fixed (courses change on Teaching assignments). Own department only; saving is audited, with undo.
+ * and courses stay fixed (courses change on Teaching Assignments). Own department only; saving is audited, with undo.
  */
 export function FacultyRecord() {
   const { facultyId } = useParams();
@@ -109,7 +109,7 @@ export function FacultyRecord() {
                   <p className={s.sub}>
                     No courses yet.{' '}
                     <Link to="/admin/people/assignments" className={s.link}>
-                      Assign on Teaching assignments
+                      Assign on Teaching Assignments
                     </Link>
                   </p>
                 )}
@@ -163,7 +163,7 @@ function FacultyForm({ f, onCancel, onSave }: { f: Faculty; onCancel: () => void
       >
         <div>
           <h2 className={s.h}>Edit details</h2>
-          <p className={s.formNote}>Department can’t be changed here. Courses are assigned on Teaching assignments.</p>
+          <p className={s.formNote}>Department can’t be changed here. Courses are assigned on Teaching Assignments.</p>
         </div>
         <div className={s.formRow}>
           <Field label="Full name" error={errors.name}>
@@ -177,7 +177,7 @@ function FacultyForm({ f, onCancel, onSave }: { f: Faculty; onCancel: () => void
           <Field label="Email" error={errors.email}>
             <Input aria-label="Email" type="email" value={d.email} onChange={(e) => put('email', e.target.value)} />
           </Field>
-          <Field label="Teaching hours a week (max)" hint={!errors.cap && cap < next ? `Below the ${next} h already assigned for Even 2027` : 'Used for the load bars and Teaching assignments'} error={errors.cap}>
+          <Field label="Teaching hours a week (max)" hint={!errors.cap && cap < next ? `Below the ${next} h already assigned for Even 2027` : 'Used for the load bars and Teaching Assignments'} error={errors.cap}>
             <Input aria-label="Teaching hours a week" inputMode="numeric" value={d.cap} onChange={(e) => put('cap', e.target.value)} />
           </Field>
         </div>

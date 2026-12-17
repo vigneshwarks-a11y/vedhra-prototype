@@ -16,7 +16,6 @@
 .card:hover { background: rgb(255 255 255 / 0.18); }
 .card:focus-visible, .seeAll:focus-visible { outline: 2px solid var(--text-inverse); outline-offset: 2px; }
 .cardTop { display: flex; align-items: center; gap: var(--space-8); }
-.rank { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--bg-surface); color: var(--text-brand); flex-shrink: 0; }
 .metric { opacity: 0.8; }
 .valueRow { display: flex; align-items: baseline; gap: var(--space-8); }
 .valueRow > span:last-child { opacity: 0.7; }

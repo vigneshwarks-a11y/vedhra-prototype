@@ -221,7 +221,6 @@ export function RequestCenter() {
             items={[
               { id: 'overview', label: 'Overview' },
               { id: 'all', label: 'All requests', count: counts.open },
-              { id: 'decisions', label: 'Decisions' },
             ]}
           />
           {view === 'decisions' ? (
