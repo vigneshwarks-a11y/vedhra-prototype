@@ -3,6 +3,8 @@ import type { Phase } from '@/layout/PortalContext';
 import { SUPPORT, fmtN, awaitingMe, briefFor, recById, viewFor, decisionFor, getBriefState } from '@/screens/admin/brief/briefStore';
 import type { AdminRole } from '@/screens/admin/adminRole';
 import { approvesForOthers, briefFocus, inFocus } from '@/screens/admin/roleAccess';
+import { actorFor, budgetNow, canAct, statusOf } from '@/screens/admin/intel/budget/budgetStore';
+import { scopeDepts } from '@/screens/admin/intel/budget/budgetKit';
 import { GOALS, applyBriefPrefs, loadBriefPrefs } from '@/data/student/briefPrefs';
 import { applyBriefPrefs as applyFacultyBriefPrefs, loadFacultyBriefPrefs } from '@/data/faculty/briefPrefs';
 
@@ -221,7 +223,7 @@ const REC_CARD: Record<string, { icon: IconName; tone: CardTone; title: string; 
 const PERSONA_CARDS: Record<string, HomeCard[]> = {
   super: [
     { id: 'ch-collect', icon: 'wallet', tone: 'danger', title: 'Group collections at 81%, goal 95%', line: '₹10.01 Cr overdue · mostly Ken42 University', cta: 'Open fees', to: '/admin/intel/fees', urgency: 99 },
-    { id: 'ch-budget', icon: 'chart', tone: 'warning', title: '2 budget heads will overrun', line: 'KAI found room to cover it; needs your approval', cta: 'Open budget', to: '/admin/intel/budget', urgency: 97 },
+    { id: 'ch-budget', icon: 'chart', tone: 'warning', title: '3 budget heads will overrun by ₹2.40 Cr', line: 'KAI’s reallocation and an order hold cover it; needs your approval', cta: 'Open budget', to: '/admin/intel/budget', urgency: 97 },
     { id: 'ch-nirf', icon: 'trophy', tone: 'info', title: 'Two institutions near the NIRF top 100', line: 'Within 6 points of the cut-off', cta: 'Open ranking', to: '/admin/rankings', urgency: 94 },
   ],
   dean: [
@@ -244,7 +246,6 @@ const PERSONA_CARDS: Record<string, HomeCard[]> = {
   ],
   finance: [
     { id: 'fin-forecast', icon: 'trend-up', tone: 'warning', title: '₹39.94 Cr still to collect by 31 March', line: 'Compare plans: reminders, instalments, 90-day follow-up', cta: 'See scenarios', to: '/admin/intel/fees?tab=forecast', urgency: 96 },
-    { id: 'fin-budget', icon: 'chart', tone: 'warning', title: 'Budget: labs at 92% of the year’s spend', line: 'Q4 requests will cross the line', cta: 'Open budget', to: '/admin/intel/budget', urgency: 90 },
   ],
   exams: [
     { id: 'ex-elig', icon: 'users', tone: 'danger', title: '38 students not yet eligible for exams', line: 'Final list locks on 5 Jan', cta: 'Open eligibility', to: '/admin/exams/eligibility', urgency: 99 },
@@ -307,6 +308,8 @@ export function adminHome(role: AdminRole): HomeModel {
       });
   });
   (PERSONA_CARDS[role.key] ?? []).forEach((c) => cards.push(c));
+  const bc = budgetCard(role.key);
+  if (bc) cards.push(bc);
   briefFor(st, role.id).filter((r) => inFocus(role.key, r.rec.category)).forEach((r, i) => {
     if (approvals.some((d) => d.recId === r.rec.id)) return;
     const m = REC_CARD[r.rec.id] ?? { icon: 'idea' as IconName, tone: 'info' as CardTone, title: 'Review recommendation', cta: 'Open' };
@@ -326,4 +329,23 @@ export function adminHome(role: AdminRole): HomeModel {
     includeOptions: [],
     suggestions: PERSONA_ASK[role.key] ?? ['Which requests are past SLA?', 'What is overdue in fees?'],
   };
+}
+
+/** The 2027-28 budget step waiting for this role, counted live from the budget cycle (none for the Chairman: his own card covers it). */
+function budgetCard(roleKey: string): HomeCard | null {
+  const actor = actorFor(roleKey);
+  if (!actor || roleKey === 'super') return null;
+  const st = budgetNow();
+  const n = scopeDepts(roleKey).filter((d) => canAct(actor, statusOf(st, d.id))).length;
+  if (!n) return null;
+  const many = n === 1 ? '1 department' : `${n} departments`;
+  const c =
+    actor === 'hod'
+      ? { title: 'Submit your 2027-28 budget proposal', line: `${many} not sent · due 15 Jan · KAI can fill it`, cta: 'Open budget', tone: 'warning' as const, urgency: 94 }
+      : actor === 'dean'
+        ? { title: `${n} budget ${n === 1 ? 'proposal' : 'proposals'} to review`, line: '2027-28 · your review is due 22 Jan', cta: 'Review', tone: 'info' as const, urgency: 90 }
+        : actor === 'finance'
+          ? { title: `${many} waiting for your budget figures`, line: '2027-28 · above expected income, KAI suggests cuts', cta: 'Set figures', tone: 'warning' as const, urgency: 90 }
+          : { title: `${many} ready for budget approval`, line: '2027-28 · Finance has set the figures', cta: 'Review', tone: 'info' as const, urgency: 89 };
+  return { id: 'budget-step', icon: 'wallet', to: '/admin/intel/budget?tab=planning', ...c };
 }

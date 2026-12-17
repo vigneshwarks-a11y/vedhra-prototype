@@ -43,7 +43,7 @@ const mk = (b: Base): ActionItem => ({
 });
 
 export type ActionKey =
-  'fee90' | 'feeWeek' | 'feeRisk' | 'feeRecon' | 'feeRefund' | 'acAtt' | 'acUnmarked' | 'acRisk' | 'acCopo' | 'acClash' | 'exCond' | 'exPapers' | 'exSeat' | 'exInvig' | 'exLate' | 'rkScopus' | 'rkSurvey' | 'rkNaac';
+  'fee90' | 'feeWeek' | 'feeRisk' | 'feeRecon' | 'feeRefund' | 'acAtt' | 'acUnmarked' | 'acRisk' | 'acCopo' | 'acClash' | 'exCond' | 'exPapers' | 'exSeat' | 'exInvig' | 'exLate' | 'rkScopus' | 'rkSurvey' | 'rkNaac' | 'bdHold' | 'bdChase';
 
 export function makeAction(key: ActionKey, c: Ctx): ActionItem | null {
   const { S, k, role } = c;
@@ -427,6 +427,46 @@ export function makeAction(key: ActionKey, c: Ctx): ActionItem | null {
         segment: '7 NAAC criterion owners ahead of the SSR deadline on 30 Jan 2027',
         fields: ['name', 'due date'],
         template: 'Dear {name}, a reminder that your SSR section is due on {due date}. Please upload the remaining evidence and confirm your draft.',
+      });
+    case 'bdHold':
+      return mk({
+        key,
+        item: 'Hold lab and equipment orders above ₹5 lakh',
+        verb: 'Send the hold',
+        sentLabel: 'Hold sent',
+        count: 14,
+        affected: '11 HODs and 3 purchase officers',
+        owner: 'Finance Head',
+        due: '20 Dec',
+        kind: 'faculty',
+        noun: 'HODs and purchase officers',
+        progHead: 'Department',
+        fmt: 'date',
+        col: 'Hold until',
+        outcome: 'Acknowledged',
+        segment: 'Every HOD with a lab or equipment budget, and the purchase office',
+        fields: ['name', 'due date'],
+        template: 'Dear {name}, to keep 2026-27 within budget, please place no new lab or equipment order above ₹5 lakh until {due date}, except safety items. Orders already placed are not affected. Reply if an order cannot wait.',
+      });
+    case 'bdChase':
+      return mk({
+        key,
+        item: '2027-28 budget proposals not yet submitted',
+        verb: 'Send reminder',
+        sentLabel: 'Reminder sent',
+        count: 2,
+        affected: '2 departments in the School of Computing',
+        owner: 'Finance Head',
+        due: '15 Jan',
+        kind: 'faculty',
+        noun: 'HODs',
+        progHead: 'Department',
+        fmt: 'date',
+        col: 'Proposal due',
+        outcome: 'Submitted',
+        segment: 'HODs whose 2027-28 proposal is a draft or was sent back',
+        fields: ['name', 'due date'],
+        template: 'Dear {name}, your 2027-28 budget proposal is due on {due date}. In Vedhra, open Budget › Budget Planning: KAI can fill each line from this year’s budget, and you only change what is different next year.',
       });
   }
 }

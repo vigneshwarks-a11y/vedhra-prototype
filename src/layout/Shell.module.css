@@ -706,3 +706,14 @@
 /* Vedhra brand: Deep Field sidebar (guide: primary canvas) on every portal */
 :global([data-brand='vedhra']) .shell[data-canvas] .sidebar { background: #0e2038; }
 :global([data-brand='vedhra']) .shell { background: var(--bg-app); }
+
+/* Collapsed sidebar (all portals and roles): one clean column of full-size icons.
+   Icons never shrink, section chevrons hide, no rule between every section, and a waiting count becomes a small badge on the icon. */
+.navChev { display: contents; }
+.sidebar[data-collapsed] .navChev { display: none; }
+.sidebar .navItem > svg { flex-shrink: 0; }
+.sidebar[data-collapsed] .navGroup + .navGroup { border-top: 0; padding-top: 0; }
+.sidebar[data-collapsed] .nav { gap: var(--space-4); }
+.sidebar[data-collapsed] .navItem { position: relative; width: 40px; height: 40px; margin: 0 auto; }
+.sidebar[data-collapsed] .navItem .navCount { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; font: 600 10px/16px var(--font-sans); background: var(--red-500, #e5484d); color: var(--neutral-0); border-radius: var(--radius-full); text-align: center; }
+.sidebar[data-collapsed] .navNested { margin: 0; padding: 0; border: 0; }

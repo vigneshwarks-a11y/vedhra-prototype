@@ -400,6 +400,7 @@ export type PlanStep = {
   action?: ActionItem | null;
   to?: string;
   kai?: boolean;
+  onClick?: () => void;
 };
 export function ActionPlan({ steps, drawer, basis, title = 'KAI action plan' }: { steps: PlanStep[]; drawer?: ActionDrawer; basis?: ReactNode; title?: string }) {
   return (
@@ -427,7 +428,7 @@ export function ActionPlan({ steps, drawer, basis, title = 'KAI action plan' }: 
               )}
             </div>
             <div className={s.kbCtas}>
-              <CtaButton c={{ label: st.cta, action: st.action, to: st.to, kai: st.kai }} drawer={drawer} primary />
+              <CtaButton c={{ label: st.cta, action: st.action, to: st.to, kai: st.kai, onClick: st.onClick }} drawer={drawer} primary />
             </div>
           </li>
         ))}

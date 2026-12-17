@@ -11,7 +11,7 @@ export const GOAL_SUGGESTIONS: Record<'super' | 'admin' | 'dept', GoalSuggestion
     { id: 'nirf-top100', area: 'Ranking', label: 'Enter the NIRF top 100', cat: 'rankings', why: 'Two institutions are within 6 points of the cut-off', now: 'Rank 128', target: 'Top 100', pct: 72 },
     { id: 'naac-a-plus', area: 'Accreditation', label: 'Get NAAC A+ at the next visit', cat: 'rankings', why: 'Ken42 University is up for review in 2027', now: 'CGPA 3.18', target: '3.26+', pct: 80 },
     { id: 'placements', area: 'Placements', label: 'Place 90% of the final-year batch', cat: 'student', why: '58% placed so far; most drives run January to March', now: '58%', target: '90%', pct: 64 },
-    { id: 'budget', area: 'Budget', label: 'Keep spending within the 2026-27 budget', cat: 'fees', why: 'Capital spend is at 71% with 4 months left', now: '71% used', target: '≤100%', pct: 71 },
+    { id: 'budget', area: 'Budget', label: 'Keep spending within the 2026-27 budget', cat: 'fees', why: '3 heads will overrun at today’s pace; KAI has a plan', now: '68% used', target: '≤100%', pct: 68 },
   ],
   admin: [
     { id: 'collect-95', area: 'Fees', label: 'Collect 95% of fees by 31 March', cat: 'fees', why: 'Collections are at 83% with 15 weeks to go', now: '83%', target: '95%', pct: 87 },
@@ -34,7 +34,7 @@ export const GOAL_SUGGESTIONS: Record<'super' | 'admin' | 'dept', GoalSuggestion
 export const PERSONA_GOALS: Record<string, GoalSuggestion[]> = {
   finance: [
     { id: 'collect-95', area: 'Fees', label: 'Collect 95% of fees by 31 March', cat: 'fees', why: 'Collections are at 83% with 15 weeks to go', now: '83%', target: '95%', pct: 87 },
-    { id: 'budget', area: 'Budget', label: 'Keep spending within the 2026-27 budget', cat: 'fees', why: 'Labs and IT will overrun at today’s pace', now: '71% used', target: '≤100%', pct: 71 },
+    { id: 'budget', area: 'Budget', label: 'Keep spending within the 2026-27 budget', cat: 'fees', why: 'Labs, IT and events will overrun at today’s pace', now: '68% used', target: '≤100%', pct: 68 },
     { id: 'recon-48h', area: 'Reconciliation', label: 'Match every payment within 48 hours', cat: 'fees', why: '361 payments are not matched today', now: '94%', target: '100%', pct: 94 },
   ],
   admissions: [

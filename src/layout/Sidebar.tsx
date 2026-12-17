@@ -308,11 +308,16 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
                 aria-expanded={isOpen(group)}
                 title={collapsed ? group.label : undefined}
                 aria-label={collapsed ? group.label : undefined}
-                onClick={() => toggleGroup(group)}
+                onClick={() => {
+                  if (!collapsed) return toggleGroup(group);
+                  if (accordion) setOpenOne(group.label!);
+                  else setOpenGroups((o) => ({ ...o, [group.label!]: true }));
+                  onToggle();
+                }}
               >
                 <Icon name={group.icon!} size={20} />
                 <span className={`${s.navLabel} ${s.hideWhenCollapsed}`}>{group.label}</span>
-                <span className={s.hideWhenCollapsed} style={{ display: 'contents' }}>
+                <span className={s.navChev} aria-hidden="true">
                   <Icon name={isOpen(group) ? 'chevron-down' : 'chevron-right'} size={16} />
                 </span>
               </button>
@@ -342,7 +347,7 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
                     >
                       <Icon name={item.icon} size={20} />
                       <span className={`label-md ${s.navLabel} ${s.hideWhenCollapsed}`}>{item.label}</span>
-                      {item.count ? <span className={`label-sm tabular ${s.navCount} ${s.hideWhenCollapsed}`}>{item.count}</span> : null}
+                      {item.count ? <span className={`label-sm tabular ${s.navCount}`}>{item.count}</span> : null}
                     </NavLink>
                   </li>
                 ))}

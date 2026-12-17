@@ -1,0 +1,68 @@
+/* Budget module (planning, actuals, budget vs actuals). Modelled on the Budget Dashboard Figma, in Vedhra's design system. */
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-16); padding: var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.field { display: flex; flex-direction: column; gap: var(--space-6); }
+.fieldGrow { flex: 1 1 240px; }
+.fieldGrow > label { width: 100%; }
+.kpis5 { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+@media (max-width: 1279px) { .kpis5 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+
+.tableCard { padding: 0 !important; gap: 0 !important; overflow: hidden; }
+.tableCard table { border: 0; }
+.tableCard > div:last-child { border: 0; border-radius: 0; }
+.tableHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-16); border-bottom: 1px solid var(--border-subtle); }
+.inlineFilters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); border-bottom: 1px solid var(--border-subtle); }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.entity { display: inline-flex; align-items: center; gap: var(--space-4); }
+.entityText { display: flex; flex-direction: column; min-width: 0; }
+.chev { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--icon-secondary); cursor: pointer; flex: none; }
+.chev:hover { background: var(--bg-muted); color: var(--text-primary); }
+.chevGap { width: 24px; flex: none; }
+.lineRow td { background: var(--bg-subtle, #fafbfc); }
+.trailRow td { background: var(--bg-subtle, #fafbfc); padding-top: 0 !important; }
+.trail { list-style: none; margin: 0; padding: var(--space-8) var(--space-12); display: flex; flex-direction: column; gap: var(--space-4); border-left: 2px solid var(--brand-200); }
+.actRow { display: inline-flex; align-items: center; gap: var(--space-6); white-space: nowrap; }
+.lakh { width: 96px; height: 30px; padding: 0 var(--space-8); border: 1px solid var(--border-strong); border-radius: var(--radius-md); font: inherit; text-align: right; font-variant-numeric: tabular-nums; background: var(--bg-surface); color: var(--text-primary); }
+.lakh:focus { outline: 2px solid var(--brand-200); outline-offset: 0; }
+.usedCell { display: inline-flex; align-items: center; gap: var(--space-8); }
+.clickRows tbody tr { cursor: pointer; }
+.clickRows tbody tr:hover td { background: var(--brand-50); }
+.linkText { color: var(--text-link); }
+.more { padding: var(--space-12) var(--space-16); margin: 0; }
+
+/* paired bars */
+.pair { display: flex; flex-direction: column; gap: var(--space-8); }
+.pairLegend { display: flex; gap: var(--space-16); margin-bottom: var(--space-4); }
+.legendItem { display: inline-flex; align-items: center; gap: var(--space-6); }
+.sw { width: 10px; height: 10px; border-radius: 3px; }
+.swA { background: #9db8ee; }
+.swB { background: var(--brand-600); }
+.pairRow { display: grid; grid-template-columns: 220px minmax(0, 1fr) 190px; gap: var(--space-12); align-items: center; }
+.pairLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+.pairBars { display: flex; flex-direction: column; gap: 3px; }
+.pairTrack { height: 9px; border-radius: var(--radius-full); background: #f2f4f7; overflow: hidden; }
+.pairFill { display: block; height: 100%; border-radius: var(--radius-full); }
+.fillA { background: #9db8ee; }
+.fillB { background: var(--brand-600); }
+.fillOver { background: var(--red-500); }
+.pairVals { text-align: right; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.range { display: inline-flex; gap: var(--space-6); }
+
+/* grouped bar chart */
+.chart { display: flex; flex-direction: column; gap: var(--space-12); }
+.plot { display: flex; flex-direction: column; padding-right: 28px; }
+.cRow { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--space-12); align-items: center; }
+.cLabel { text-align: right; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cArea { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 0; border-left: 1px solid var(--border-strong); min-height: 52px; }
+.cBar { position: relative; z-index: 1; display: block; height: 14px; border-radius: 0 4px 4px 0; }
+.grid { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--border-default); }
+.axis { position: relative; height: 20px; border-top: 1px solid var(--border-strong); }
+.axis > span { position: absolute; top: 4px; transform: translateX(-50%); white-space: nowrap; }
+.varPill { display: inline-block; padding: 1px 8px; border-radius: var(--radius-full); background: var(--bg-muted); font-variant-numeric: tabular-nums; }
+.varNeg { background: var(--amber-50); color: var(--amber-700); }
+.varBad { background: var(--red-50); color: var(--red-700); }
+.kpis6 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width: 1279px) { .kpis6 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+.pipe { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-8); }
+.pipeStep { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); border-radius: var(--radius-md); background: var(--brand-50); border: 1px solid var(--brand-100); }
+.pipeEmpty { background: var(--bg-surface); border-color: var(--border-subtle); }

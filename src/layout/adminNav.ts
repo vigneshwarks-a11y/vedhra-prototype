@@ -7,7 +7,7 @@ import { NAV_MODULE, hasModule } from '@/screens/admin/roleAccess';
  * fees), rankings, and Support & Request (KAI answers first; unresolved questions come to the admin).
  */
 export const adminNav: NavGroup[] = [
-  { items: [{ label: 'My Daily Brief', to: '/admin', icon: 'home' }] },
+  { items: [{ label: 'Home', to: '/admin', icon: 'home' }] },
   {
     label: 'Intelligence',
     icon: 'chart',
@@ -47,7 +47,7 @@ export function adminNavFor(roleKey: string): NavGroup[] {
 }
 export const isAdminPath = (p: string) => p === '/admin' || p.startsWith('/admin/');
 
-/** Each “… with KAI” chat (/admin/kai/:task) belongs to the page that opened it: the sidebar lights that page, not My Daily Brief. */
+/** Each “… with KAI” chat (/admin/kai/:task) belongs to the page that opened it: the sidebar lights that page, not Home. */
 const KAI_CHAT_HOME: Record<string, string> = {
   queue: '/admin/requests',
   quality: '/admin/requests',

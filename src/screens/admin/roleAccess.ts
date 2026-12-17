@@ -21,7 +21,7 @@ export type AdminModule =
   | 'events';
 
 /** Tabbed areas: the tab ids each persona gets (missing = every tab). */
-export type TabArea = 'academic' | 'exams' | 'fees' | 'rankings';
+export type TabArea = 'academic' | 'exams' | 'fees' | 'rankings' | 'budget';
 
 type Access = { modules: AdminModule[]; tabs?: Partial<Record<TabArea, string[]>>; focus: Category[] | 'all'; why: string };
 
@@ -31,21 +31,21 @@ export const ROLE_ACCESS: Record<string, Access> = {
   super: { modules: EVERYTHING, focus: 'all', why: 'Chairman: every module across the group.' },
   vc: {
     modules: ['brief', 'academic', 'exams', 'fees', 'budget', 'admissions', 'rankings', 'support', 'students', 'faculty', 'events', 'systems'],
-    tabs: { academic: ['overview', 'risk'], exams: ['overview', 'results'], fees: ['command', 'forecast', 'collections', 'risk'] },
+    tabs: { academic: ['overview', 'risk'], exams: ['overview', 'results'], fees: ['command', 'forecast', 'collections', 'risk'], budget: ['overview', 'planning', 'bva'] },
     focus: 'all',
     why: 'Vice-Chancellor cockpit: outcomes and risks, not the working pages.',
   },
   dean: {
-    modules: ['brief', 'academic', 'exams', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events'],
-    tabs: { exams: ['overview', 'timetable', 'results'] },
+    modules: ['brief', 'academic', 'exams', 'budget', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events'],
+    tabs: { exams: ['overview', 'timetable', 'results'], budget: ['planning', 'bva'] },
     focus: ['student', 'exams', 'faculty', 'rankings', 'risk'],
-    why: 'Dean: academics across every school. Builds the class and exam timetables, owns outcomes, NAAC and NIRF, and the HODs report here.',
+    why: 'Dean: academics across every school. Builds the class and exam timetables, owns outcomes, NAAC and NIRF, reviews the schools’ budget proposals, and the HODs report here.',
   },
   dept: {
-    modules: ['brief', 'academic', 'exams', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events'],
-    tabs: { exams: ['overview', 'internal', 'eligibility', 'results'], rankings: ['overview', 'naac', 'plans', 'gaps'] },
+    modules: ['brief', 'academic', 'exams', 'budget', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events'],
+    tabs: { exams: ['overview', 'internal', 'eligibility', 'results'], rankings: ['overview', 'naac', 'plans', 'gaps'], budget: ['planning', 'actuals', 'bva'] },
     focus: ['student', 'exams', 'faculty', 'support', 'risk'],
-    why: 'HOD: one department. Its students, faculty, internal marks, eligibility and NAAC evidence.',
+    why: 'HOD: one department. Its students, faculty, internal marks, eligibility, NAAC evidence and its budget proposal.',
   },
   finance: {
     modules: ['brief', 'fees', 'budget', 'support', 'students', 'faculty'],
@@ -90,7 +90,7 @@ function saveOverrides(next: Record<string, AdminModule[]>) {
   }
   accessListeners.forEach((l) => l());
 }
-/** Turn one module on or off for a role. My Daily Brief cannot be turned off. */
+/** Turn one module on or off for a role. Home (the brief) cannot be turned off. */
 export function setModule(roleKey: string, m: AdminModule, on: boolean) {
   if (m === 'brief') return;
   const cur = accessOf(roleKey).modules;

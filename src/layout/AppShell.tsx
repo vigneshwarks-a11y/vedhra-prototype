@@ -52,7 +52,7 @@ function useBreadcrumb() {
     if (pathname.startsWith('/admin/act/')) return 'Take action';
     if (pathname === '/admin/kai/accreditation') return 'Ranking and Accreditation / Ask KAI';
     if (pathname === '/admin/people/students/import') return 'Students / Import students';
-    if (pathname === '/admin/settings/brief') return 'My Daily Brief / Tune my brief';
+    if (pathname === '/admin/settings/brief') return 'Home / Tune my brief';
     const SECTION_PAGE: [string, string][] = [
       ['/admin/academics/attendance', 'Academic / Attendance'],
       ['/admin/academics/timetable', 'Academic / Timetable'],
@@ -62,7 +62,7 @@ function useBreadcrumb() {
       ['/admin/exams/eligibility', 'Examination / Eligibility'],
       ['/admin/exams/results', 'Examination / Results'],
     ];
-    if (pathname.startsWith('/admin/decisions')) return 'My Daily Brief / Decisions';
+    if (pathname.startsWith('/admin/decisions')) return 'Home / Decisions';
     const sp = SECTION_PAGE.find(([p]) => pathname === p || pathname.startsWith(p + '/'));
     if (sp) return sp[1];
     const a = allAdminNavItems.filter((n) => pathname === n.to || (n.to !== '/admin' && pathname.startsWith(n.to + '/'))).sort((x, y) => y.to.length - x.to.length)[0];
