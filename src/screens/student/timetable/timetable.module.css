@@ -11,31 +11,32 @@
 .grid { display: grid; grid-template-columns: 48px repeat(5, minmax(0, 1fr)); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); overflow: hidden; }
 .corner, .dayHead { height: 52px; border-bottom: 1px solid var(--border-default); }
 .dayHead { display: flex; align-items: center; gap: var(--space-12); padding: 0 var(--space-12); border-left: 1px solid var(--border-subtle); }
-.dayHead.today { background: var(--bg-ai-subtle); }
+.dayHead.today { background: var(--bg-info); }
 .dayNum { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: var(--radius-full); }
 .today .dayNum { background: var(--bg-brand); color: var(--text-inverse); }
 .times { display: flex; flex-direction: column; }
 .time { height: 60px; padding: var(--space-8) var(--space-6) 0 0; text-align: right; border-bottom: 1px solid var(--border-subtle); }
 .dayCol { position: relative; border-left: 1px solid var(--border-subtle); }
-.dayCol.today { background: var(--bg-ai-subtle); }
+.dayCol.today { background: var(--bg-info); }
 .cell { height: 60px; border-bottom: 1px solid var(--border-subtle); }
-.item { position: absolute; left: var(--space-6); right: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-8); border: 0; border-left: 3px solid var(--status-info); border-radius: 0; background: var(--bg-info); text-align: left; overflow: hidden; cursor: pointer; }
+.item { position: absolute; left: 0; right: var(--space-6); display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-8); border: 0; border-left: 3px solid var(--status-info); border-radius: 0; background: var(--bg-surface); text-align: left; overflow: hidden; cursor: pointer; }
 .item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.item:hover { outline: 1px solid var(--border-strong); }
-.lab { border-left-color: var(--status-success); background: var(--bg-success); }
-.tutorial { border-left-color: var(--border-strong); background: var(--bg-muted); }
-.meeting, .study { border-left-color: var(--status-ai); background: var(--bg-ai); }
+.item:hover { background: var(--bg-subtle); }
+.lab { border-left-color: var(--status-success); }
+.tutorial { border-left-color: var(--border-strong); }
+.meeting, .study { border-left-color: var(--status-ai); }
 .past { opacity: 0.5; }
 .nowLine { position: absolute; left: 0; right: 0; height: 2px; background: var(--status-danger); pointer-events: none; z-index: 1; }
 
 /* Day view */
-.dayList { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
-.dayItem { display: flex; align-items: center; gap: var(--space-24); padding: var(--space-12); border-radius: var(--radius-md); background: var(--bg-info); }
-.dayItem.lab { background: var(--bg-success); }
-.dayItem.tutorial, .dayItem.event { background: var(--bg-muted); }
-.dayItem.meeting, .dayItem.study { background: var(--bg-ai-subtle); }
-.dayItem.free { background: var(--bg-surface); border: 1px solid var(--border-default); }
-.dayItem.suggest { background: var(--bg-ai-subtle); border: 1px solid var(--border-ai); }
+.dayList { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border-default); border-radius: var(--radius-lg); overflow: hidden; }
+.dayItem { display: flex; align-items: center; gap: var(--space-24); padding: var(--space-12); border-left: 3px solid var(--status-info); background: var(--bg-surface); }
+.dayItem + .dayItem { border-top: 1px solid var(--border-subtle); }
+.dayItem.lab { border-left-color: var(--status-success); }
+.dayItem.tutorial, .dayItem.event { border-left-color: var(--border-strong); }
+.dayItem.meeting, .dayItem.study { border-left-color: var(--status-ai); }
+.dayItem.free { border-left-color: transparent; }
+.dayItem.suggest { border-left-color: var(--status-ai); border-left-style: dashed; background: var(--bg-surface); }
 .dayItem.past { opacity: 0.5; }
 .dayTime { display: flex; flex-direction: column; width: 44px; flex-shrink: 0; }
 .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
@@ -60,31 +61,11 @@
 .calNavText { display: flex; flex-direction: column; gap: var(--space-2); }
 .calNavText h2, .calNavText p { margin: 0; }
 .calNavBtns { display: flex; align-items: center; gap: var(--space-8); }
-.month { display: flex; flex-direction: column; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); overflow: hidden; }
-.monthHead, .monthRow { display: grid; grid-template-columns: 36px repeat(7, minmax(0, 1fr)); }
-.monthHead { padding: var(--space-8) 0; border-bottom: 1px solid var(--border-default); text-align: center; }
-.monthRow + .monthRow { border-top: 1px solid var(--border-subtle); }
-.weekCol { display: flex; align-items: flex-start; justify-content: center; padding-top: var(--space-8); }
-.monthCell { display: flex; flex-direction: column; gap: var(--space-2); min-height: 104px; min-width: 0; padding: var(--space-4) var(--space-6) var(--space-6); border-left: 1px solid var(--border-subtle); }
-.monthCellOut { background: var(--bg-subtle); }
-.monthToday { background: var(--bg-info); }
-.monthPicked { box-shadow: inset 0 0 0 2px var(--border-focus, var(--status-info)); }
-.monthDate { display: flex; align-items: center; justify-content: space-between; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
-.monthNum { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: var(--radius-full); }
-.monthToday .monthNum { background: var(--bg-brand); color: var(--text-inverse); }
-.monthEvent { display: block; width: 100%; padding: 1px var(--space-6); border: 0; border-left: 3px solid var(--status-info); border-radius: 0; background: var(--bg-surface); color: var(--text-primary); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.monthEvent:hover { background: var(--bg-subtle); }
-.moreLink { align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer; }
 .catQuiz { border-left-color: var(--status-warning); }
 .catAssignment { border-left-color: var(--status-success); }
 .catForum { border-left-color: var(--border-strong); }
 .catExam { border-left-color: var(--status-danger); }
 .catMeeting { border-left-color: var(--text-tertiary); }
-.calSwatch.catQuiz { background: var(--status-warning); }
-.calSwatch.catAssignment { background: var(--status-success); }
-.calSwatch.catForum { background: var(--border-strong); }
-.calSwatch.catExam { background: var(--status-danger); }
-.calSwatch.catMeeting { background: var(--text-tertiary); }
 .calList { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
 .calItem { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: var(--space-8); cursor: pointer; }
 .nextRow, .agendaRow { display: flex; width: 100%; padding: var(--space-8) var(--space-12); border: 1px solid var(--border-subtle); border-left: 3px solid var(--status-info); border-radius: 0; background: var(--bg-surface); text-align: left; cursor: pointer; }
@@ -97,7 +78,6 @@
 .agendaRow { align-items: flex-start; gap: var(--space-16); }
 .agendaRow > span:first-child { width: 56px; flex-shrink: 0; }
 .agendaText { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-@media (max-width: 767px) { .monthCell { min-height: 64px; } .monthEvent { display: none; } }
 
 .goalSum { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-8); }
 .goalBar { height: 6px; border-radius: var(--radius-full); background: var(--bg-subtle); overflow: hidden; }
@@ -117,9 +97,6 @@
   .columnsFit { flex: 1; min-height: 0; align-items: stretch; }
   .columnsFit > .stack { min-height: 0; }
   .columnsFit > .stack > :last-child { flex: 1; min-height: 0; overflow-y: auto; }
-  .columnsFit .month { overflow: hidden; }
-  .columnsFit .monthRow { flex: 1; min-height: 0; }
-  .columnsFit .monthCell { min-height: 0; overflow: hidden; }
   .columnsFit > .right { min-height: 0; }
   .nextCard { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .nextInner { flex: 1; min-height: 0; }

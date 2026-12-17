@@ -34,7 +34,9 @@
 .days {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 .day {
   display: flex;
@@ -42,16 +44,19 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-6) 0;
-  border-radius: var(--radius-md);
+  border-left: 1px solid var(--border-subtle);
   color: var(--text-secondary);
+}
+.day:first-child {
+  border-left: 0;
 }
 .day:hover {
   background: var(--bg-subtle);
 }
 .dayOn,
 .dayOn:hover {
-  background: var(--bg-brand);
-  color: var(--text-inverse);
+  background: var(--bg-info);
+  color: var(--text-primary);
 }
 .dots {
   display: flex;
@@ -65,7 +70,7 @@
   background: var(--status-info);
 }
 .dayOn .dot {
-  background: var(--icon-inverse);
+  background: var(--bg-brand);
 }
 
 .list {

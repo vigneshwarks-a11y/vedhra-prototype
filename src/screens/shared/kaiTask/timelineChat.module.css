@@ -519,7 +519,3 @@ button.nextRow {
 }
 .shell [hidden] { display: none !important; }
 
-/* In the faculty pop-up (KaiTaskPopup): fill the box, no page margins, no back link (the pop-up has its own close) */
-:global([data-kai-popup]) .shell { min-height: 100%; margin: 0; }
-:global([data-kai-popup]) .shell > header > a:first-child { visibility: hidden; }
-:global([data-kai-popup]) .shell > header { padding-right: 56px; }

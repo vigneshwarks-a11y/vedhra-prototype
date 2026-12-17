@@ -32,14 +32,15 @@
 .kaiNote { display: flex; align-items: flex-start; gap: var(--space-8); margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: var(--bg-ai-subtle); }
 .kaiNote > svg { margin-top: 3px; color: var(--text-ai); flex-shrink: 0; }
 
-.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-6); }
-.day { display: flex; flex-direction: column; align-items: center; padding: var(--space-8) 0; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-primary); cursor: pointer; }
-.dayOn { background: var(--bg-brand); border-color: var(--bg-brand); color: var(--text-inverse); }
-.slot { display: flex; gap: var(--space-16); padding: var(--space-12) var(--space-12); border-radius: var(--radius-md); }
+.days { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--border-default); border-radius: var(--radius-lg); overflow: hidden; }
+.day { display: flex; flex-direction: column; align-items: center; padding: var(--space-8) 0; border: 0; border-left: 1px solid var(--border-subtle); border-radius: 0; background: var(--bg-surface); color: var(--text-primary); cursor: pointer; }
+.day:first-child { border-left: 0; }
+.dayOn { background: var(--bg-info); }
+.slot { display: flex; gap: var(--space-16); padding: var(--space-12) var(--space-12); border-left: 3px solid var(--status-info); border-radius: 0; background: var(--bg-surface); }
 .slot p { margin: 0; }
-.slotLec { background: var(--bg-ai-subtle); }
-.slotLab { background: var(--bg-success); }
-.slotTut { background: var(--bg-subtle); }
+.slotLec { border-left-color: var(--status-info); }
+.slotLab { border-left-color: var(--status-success); }
+.slotTut { border-left-color: var(--border-strong); }
 .slotTime { display: flex; flex-direction: column; width: 48px; flex-shrink: 0; }
 .past { opacity: 0.5; }
 

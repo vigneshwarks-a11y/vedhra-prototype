@@ -114,7 +114,7 @@ function ToPopup({ to, id }: { to: string; id: string }) {
   return null;
 }
 
-/** The task chat itself, also shown in the faculty “… with KAI” pop-up (KaiTaskPopup). */
+/** The task chat itself, shown on the full-page “… with KAI” screen. */
 export function Chat({ t }: { t: KaiTask }) {
   const adminRole = useAdminRole();
   const pace = useKaiPace(650);

@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/Button';
-import { Checkbox } from '@/components/Checkbox';
+import { CalendarLegend } from '@/components/calendar/CalendarLegend';
+import { MonthGrid as SharedMonthGrid } from '@/components/calendar/MonthGrid';
+import type { CalTone } from '@/components/calendar/EventLine';
 import { Card, CardHeader } from '@/components/composites';
 import { InfoTip } from '@/components/InfoTip';
 import { InlinePanel } from '@/components/InlinePanel';
 import { IconButton } from '@/components/primitives';
 import { setKaiStatus } from '@/layout/askKai/kaiStatus';
-import { CAL_TODAY, CATEGORIES, calEvents, dateOf, monthLabel, monthWeeks, relDay, shortDay, weekNo, type CalCategory, type CalEvent } from './calendarEvents';
+import { CAL_TODAY, CATEGORIES, calEvents, dateOf, monthLabel, relDay, shortDay, type CalCategory, type CalEvent } from './calendarEvents';
 import s from './timetable.module.css';
 
 const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).join(' ');
@@ -18,7 +20,6 @@ const CAT_CLASS: Record<CalCategory, string | undefined> = {
   Exam: s.catExam,
   Meeting: s.catMeeting,
 };
-const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /**
  * The reference LMS Calendar, inside Timetable: Month and Agenda views over sessions and every dated deadline, with
@@ -66,9 +67,10 @@ export function CalendarNav({ cal, view }: { cal: CalendarState; view: 'month' |
   );
 }
 
+const CAT_TONE: Record<CalCategory, CalTone> = { Session: 'info', Quiz: 'warning', Assignment: 'success', 'Forum closes': 'muted', Exam: 'danger', Meeting: 'neutral' };
+
 export function MonthGrid({ cal }: { cal: CalendarState }) {
   const { cursor, shown, picked, setPicked, setOpen } = cal;
-  const weeks = monthWeeks(cursor.y, cursor.m);
   const byDay = useMemo(() => {
     const m = new Map<string, CalEvent[]>();
     shown.forEach((e) => m.set(e.iso, [...(m.get(e.iso) ?? []), e]));
@@ -77,54 +79,17 @@ export function MonthGrid({ cal }: { cal: CalendarState }) {
     return m;
   }, [shown]);
   return (
-    <div className={s.month} role="grid" aria-label={`${monthLabel(cursor.y, cursor.m)} calendar`}>
-      <div className={s.monthHead} role="row">
-        <span className={s.weekCol} aria-hidden="true" />
-        {WD.map((d) => (
-          <span key={d} role="columnheader" className={cx('caption-overline', d === 'Sat' || d === 'Sun' ? 'text-tertiary' : 'text-secondary')}>
-            {d}
-          </span>
-        ))}
-      </div>
-      {weeks.map((w, i) => {
-        const firstIso = w.find(Boolean) as string;
-        return (
-          <div key={i} className={s.monthRow} role="row">
-            <span className={cx('caption-overline text-tertiary', s.weekCol)}>W{weekNo(firstIso)}</span>
-            {w.map((iso, j) => {
-              if (!iso) return <span key={j} className={cx(s.monthCell, s.monthCellOut)} role="gridcell" />;
-              const evs = byDay.get(iso) ?? [];
-              const today = iso === CAL_TODAY;
-              const more = evs.length - 3;
-              return (
-                <div key={iso} role="gridcell" className={cx(s.monthCell, today && s.monthToday, picked === iso && s.monthPicked)}>
-                  <button
-                    type="button"
-                    className={s.monthDate}
-                    aria-label={`${shortDay(iso)} · ${evs.length} ${evs.length === 1 ? 'item' : 'items'}`}
-                    aria-pressed={picked === iso}
-                    onClick={() => setPicked(picked === iso ? null : iso)}
-                  >
-                    <span className={cx('label-sm tabular', s.monthNum)}>{dateOf(iso).getDate()}</span>
-                    {evs.length > 0 && <span className="body-xs text-tertiary tabular">{evs.length}</span>}
-                  </button>
-                  {evs.slice(0, 3).map((e) => (
-                    <button key={e.id} type="button" className={cx('body-xs', s.monthEvent, CAT_CLASS[e.cat])} onClick={() => setOpen(e)} title={`${e.time ?? ''} ${e.title}`}>
-                      {e.title}
-                    </button>
-                  ))}
-                  {more > 0 && (
-                    <button type="button" className={cx('label-sm text-link', s.moreLink)} onClick={() => setPicked(iso)}>
-                      +{more} more
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        );
-      })}
-    </div>
+    <SharedMonthGrid
+      year={cursor.y}
+      month={cursor.m}
+      today={CAL_TODAY}
+      picked={picked}
+      onPick={(iso) => setPicked(picked === iso ? null : iso)}
+      ariaLabel={`${monthLabel(cursor.y, cursor.m)} calendar`}
+      dateLabel={(iso, n) => `${shortDay(iso)} · ${n} ${n === 1 ? 'item' : 'items'}`}
+      fit
+      linesOn={(iso) => (byDay.get(iso) ?? []).map((e) => ({ id: e.id, title: e.title, tone: CAT_TONE[e.cat], tooltip: `${e.time ?? ''} ${e.title}`, onClick: () => setOpen(e) }))}
+    />
   );
 }
 
@@ -171,36 +136,15 @@ export function AgendaList({ cal }: { cal: CalendarState }) {
 /** Calendars filter (Show all + one checkbox per category, with counts). */
 export function CalendarsFilter({ cal }: { cal: CalendarState }) {
   const { hidden, setHidden } = cal;
-  const toggle = (c: CalCategory) =>
+  const toggle = (c: string) =>
     setHidden((h) => {
       const n = new Set(h);
-      if (n.has(c)) n.delete(c);
-      else n.add(c);
+      if (n.has(c as CalCategory)) n.delete(c as CalCategory);
+      else n.add(c as CalCategory);
       return n;
     });
   return (
-    <Card>
-      <div className={s.stack}>
-        <div className={s.row}>
-          <h2 className="heading-sm text-primary">Calendars</h2>
-          <button type="button" className={cx('label-sm', s.linkBtn)} disabled={hidden.size === 0} onClick={() => setHidden(new Set())}>
-            Show all
-          </button>
-        </div>
-        <ul className={s.calList}>
-          {CATEGORIES.map((c) => (
-            <li key={c}>
-              <label className={s.calItem}>
-                <Checkbox aria-label={`Show ${c}`} checked={!hidden.has(c)} onChange={() => toggle(c)} />
-                <span className={cx(s.swatch, s.calSwatch, CAT_CLASS[c])} aria-hidden="true" />
-                <span className="body-sm text-primary">{c}</span>
-                <span className="body-xs text-tertiary tabular">{calEvents.filter((e) => e.cat === c).length}</span>
-              </label>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Card>
+    <CalendarLegend items={CATEGORIES.map((c) => ({ id: c, label: c, tone: CAT_TONE[c], count: calEvents.filter((e) => e.cat === c).length }))} hidden={hidden} onToggle={toggle} onShowAll={() => setHidden(new Set())} />
   );
 }
 

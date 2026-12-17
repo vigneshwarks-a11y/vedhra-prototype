@@ -5,6 +5,7 @@ import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
 import { KaiWorking, SegmentedControl } from '@/components/controls';
 import type { TimetableEvent } from '@/data/timetable.sample';
+import type { CalTone } from '@/components/calendar/EventLine';
 import { iso, parseDmy, parseIso, sameDay, toDmy } from './schedule';
 import s from './Timetable.module.css';
 
@@ -17,11 +18,10 @@ export function EventCard({ event, size = 'sm', onOpen }: { event: TimetableEven
   return (
     <button
       type="button"
-      className={cx(s.event, s[`tone_${event.tone}`], size === 'lg' && s.eventLg)}
+      className={cx(s.event, s[`cat_${event.category}`], size === 'lg' && s.eventLg)}
       onClick={() => onOpen(event)}
       aria-label={`${event.title}, ${event.start} to ${event.end}, ${event.place}. Show details`}
     >
-      <span className={s.bar} aria-hidden="true" />
       <span className={s.eventBody}>
         <span className={cx('label-sm tabular', s.eventTime)}>
           <Icon name="clock" size={14} />
@@ -183,3 +183,12 @@ export function DateToolbar({ view, title, date, onDate, onStep, onToday }: { vi
     </section>
   );
 }
+
+/** Bar colour by kind of event, shared by the week cards, day cards and month lines. */
+export const CAT_TONE: Record<TimetableEvent['category'], CalTone> = { teaching: 'info', meeting: 'warning', office: 'success', personal: 'muted' };
+export const CAT_LEGEND: { id: TimetableEvent['category']; label: string; tone: CalTone }[] = [
+  { id: 'teaching', label: 'Class', tone: 'info' },
+  { id: 'meeting', label: 'Meeting', tone: 'warning' },
+  { id: 'office', label: 'Office hours', tone: 'success' },
+  { id: 'personal', label: 'Your block', tone: 'muted' },
+];

@@ -11,6 +11,8 @@ import { GRADES, sampleBundles, sampleDistributions, sampleExamLater, sampleExam
 import { useExamsStore } from './examsStore';
 import { ExamsTabs, openMarkCourses } from './ExamsTabs';
 import { cx, useToastState } from './parts';
+import { CalendarLegend } from '@/components/calendar/CalendarLegend';
+import { MonthGrid } from '@/components/calendar/MonthGrid';
 import s from './Exams.module.css';
 
 const LAUNCHER = { context: 'About Exams', suggestions: ['What is due from me this week?', 'Do any invigilation duties clash with my classes?'] as [string, string] };
@@ -186,18 +188,18 @@ const ALL_DAYS = [...sampleExamWeek, ...sampleExamLater];
 const TODAY_ISO = '2026-11-24';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+const kindOf = (title: string): 'duty' | 'eval' | 'exam' => (/invigilation/i.test(title) ? 'duty' : /evaluate/i.test(title) ? 'eval' : 'exam');
+const KIND_TONE = { exam: 'info', duty: 'warning', eval: 'success' } as const;
+
 function MonthSchedule() {
   const [ym, setYm] = useState({ y: 2026, m: 10 });
-  const first = new Date(ym.y, ym.m, 1);
-  const lead = (first.getDay() + 6) % 7;
-  const days = new Date(ym.y, ym.m + 1, 0).getDate();
-  const cells: (number | null)[] = [...Array.from({ length: lead }, () => null), ...Array.from({ length: days }, (_, i) => i + 1)];
-  while (cells.length % 7) cells.push(null);
-  const iso = (d: number) => `${ym.y}-${String(ym.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const shift = (n: number) => setYm(({ y, m }) => ({ y: m + n < 0 ? y - 1 : m + n > 11 ? y + 1 : y, m: (m + n + 12) % 12 }));
+  const prefix = `${ym.y}-${String(ym.m + 1).padStart(2, '0')}`;
+  const inMonth = ALL_DAYS.filter((x) => x.iso.startsWith(prefix)).flatMap((x) => x.items);
+  const count = (k: 'exam' | 'duty' | 'eval') => inMonth.filter((it) => kindOf(it.title) === k).length;
 
   return (
-    <Card className={s.month} aria-labelledby="exams-schedule">
+    <section className={s.month} aria-labelledby="exams-schedule">
       <div className={s.sideHead}>
         <h2 id="exams-schedule" className="heading-sm text-primary">
           Your schedule
@@ -210,33 +212,29 @@ function MonthSchedule() {
           <IconButton icon="chevron-right" iconSize={16} aria-label="Next month" onClick={() => shift(1)} />
         </span>
       </div>
-      <div className={s.monthGrid} role="grid" aria-label={`${MONTHS[ym.m]} ${ym.y}`}>
-        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-          <span key={d} className={cx('caption-overline text-tertiary', s.monthDow)}>
-            {d}
-          </span>
-        ))}
-        {cells.map((d, i) => {
-          if (d === null) return <span key={`b${i}`} className={cx(s.monthCell, s.monthBlank)} />;
-          const items = ALL_DAYS.find((x) => x.iso === iso(d))?.items ?? [];
-          const today = iso(d) === TODAY_ISO;
-          return (
-            <div key={d} role="gridcell" className={s.monthCell} aria-label={`${d} ${MONTHS[ym.m]}${items.length ? `, ${items.length} item${items.length > 1 ? 's' : ''}` : ''}`}>
-              <span className={cx('label-sm tabular', today ? s.monthToday : 'text-secondary')}>{d}</span>
-              {items.map((it) => (
-                <span
-                  key={it.title}
-                  className={cx('body-xs', s.monthChip, /invigilation/i.test(it.title) ? s.chipDuty : /evaluate/i.test(it.title) ? s.chipEval : s.chipExam)}
-                  title={`${it.start} · ${it.title} · ${it.place}`}
-                >
-                  {it.start} {shortTitle(it.title)}
-                </span>
-              ))}
-            </div>
-          );
-        })}
-      </div>
-    </Card>
+      <MonthGrid
+        year={ym.y}
+        month={ym.m}
+        today={TODAY_ISO}
+        ariaLabel={`${MONTHS[ym.m]} ${ym.y}`}
+        linesOn={(k) =>
+          (ALL_DAYS.find((x) => x.iso === k)?.items ?? []).map((it) => ({
+            id: it.title,
+            title: `${it.start} ${shortTitle(it.title)}`,
+            tone: KIND_TONE[kindOf(it.title)],
+            tooltip: `${it.start} · ${it.title} · ${it.place}`,
+          }))
+        }
+      />
+      <CalendarLegend
+        title="Calendars"
+        items={[
+          { id: 'exam', label: 'Exam', tone: 'info', count: count('exam') },
+          { id: 'duty', label: 'Invigilation duty', tone: 'warning', count: count('duty') },
+          { id: 'eval', label: 'Evaluation', tone: 'success', count: count('eval') },
+        ]}
+      />
+    </section>
   );
 }
 

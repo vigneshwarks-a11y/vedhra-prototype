@@ -20,6 +20,16 @@ export const adminNav: NavGroup[] = [
   },
   { items: [{ label: 'Support & Request', to: '/admin/requests', icon: 'support' }] },
   {
+    label: 'Exam scheduling',
+    icon: 'calendar',
+    items: [
+      { label: 'Exam cycles', to: '/admin/exams/cycles', icon: 'calendar' },
+      { label: 'Scheduling rules', to: '/admin/exams/rules', icon: 'shield' },
+      { label: 'Slot templates', to: '/admin/exams/templates', icon: 'clock' },
+      { label: 'Scheduling reports', to: '/admin/exams/reports', icon: 'chart' },
+    ],
+  },
+  {
     label: 'People',
     icon: 'users',
     items: [
@@ -57,7 +67,7 @@ const KAI_CHAT_HOME: Record<string, string> = {
   'internal-marks': '/admin/intel/exams',
   eligibility: '/admin/intel/exams',
   results: '/admin/intel/exams',
-  'exam-schedule': '/admin/intel/exams',
+  'exam-schedule': '/admin/exams/cycles',
   accreditation: '/admin/rankings',
 };
 /** Pages that live inside another nav item (Approvals, Audit log and Reply quality are part of Support & Request). */
@@ -79,6 +89,9 @@ export function adminNavPath(p: string): string {
   }
   const m = p.match(/^\/admin\/kai\/([^/]+)/);
   if (m) return KAI_CHAT_HOME[m[1]] ?? p;
+  // A page under its own sidebar item (Exam scheduling, Settings) lights that item first
+  const item = allAdminNavItems.find((i) => i.to !== '/admin' && (p === i.to || p.startsWith(i.to + '/')));
+  if (item) return item.to;
   const own = OWNED_BY.find(([from]) => p === from || p.startsWith(from + '/'));
   return own ? own[1] : p;
 }

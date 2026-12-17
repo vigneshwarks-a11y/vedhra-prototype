@@ -5,8 +5,32 @@ import { Avatar, IconButton } from '@/components/primitives';
 import { Input, SelectField, Tabs, TextArea, Toast } from '@/components/controls';
 import { PRIORITIES, type Origin } from '@/data/admin/serviceDesk.sample';
 import {
-  ME, STAFF, absAt, assign, decide, diffPct, draftFromPrompt, firstOf, moveTeam, originText, portalTeamName, reject, reopen, sendReply, setPriority,
-  ownerName, similarTo, simulateRequesterReply, sla, suggestion, teamsFor, whenOf, whyYou, type After, type AnyCase, type Ticket,
+  ME,
+  STAFF,
+  absAt,
+  assign,
+  decide,
+  diffPct,
+  draftFromPrompt,
+  firstOf,
+  moveTeam,
+  originText,
+  portalTeamName,
+  reject,
+  reopen,
+  sendReply,
+  setPriority,
+  ownerName,
+  similarTo,
+  simulateRequesterReply,
+  sla,
+  suggestion,
+  teamsFor,
+  whenOf,
+  whyYou,
+  type After,
+  type AnyCase,
+  type Ticket,
 } from './store';
 import { NextSteps, withEffects } from '@/screens/admin/academics/nextSteps';
 import { useActionHost } from '@/screens/admin/kit/useActionHost';
@@ -279,7 +303,9 @@ function Brief({ t, list, onToast }: { t: Ticket; list: Ticket[]; onToast: (m: s
       : late
         ? { text: `Ask ${ownerName(t)} (${t.team.name}) to close it today.`, cta: 'Send a nudge', run: () => onToast(`Nudge sent to ${ownerName(t)}`) }
         : { text: `${ownerName(t)} in ${t.team.name} owns it and is on time.` },
-    sim.length > 0 ? { text: `${sim.length} more ${sim.length === 1 ? 'person has' : 'people have'} the same issue. Answer them together.`, cta: 'Open them', to: `/admin/requests/${sim[0].id}` } : { text: `Mark it solved once ${first} confirms it’s sorted.` },
+    sim.length > 0
+      ? { text: `${sim.length} more ${sim.length === 1 ? 'person has' : 'people have'} the same issue. Answer them together.`, cta: 'Open them', to: `/admin/requests/${sim[0].id}` }
+      : { text: `Mark it solved once ${first} confirms it’s sorted.` },
   ];
   return (
     <div className={s.brief2}>
@@ -320,7 +346,12 @@ function Brief({ t, list, onToast }: { t: Ticket; list: Ticket[]; onToast: (m: s
           </button>
         </p>
       )}
-      {open && tried && <p className={s.checked}>{tried.text}{tried.sources ? ` (${tried.sources.join(', ')})` : ''}</p>}
+      {open && tried && (
+        <p className={s.checked}>
+          {tried.text}
+          {tried.sources ? ` (${tried.sources.join(', ')})` : ''}
+        </p>
+      )}
     </div>
   );
 }
@@ -638,7 +669,8 @@ function Composer({ t, focus, onToast }: { t: Ticket; focus: number; onToast: (m
         <div className={cx(s.aiBar, !locked && s.aiBarEdit)}>
           <Icon name="sparkles" size={16} />
           <span>
-            <b>{d.ai.kind === 'prompt' ? 'Written by KAI from your prompt' : 'Written by KAI'}</b>{locked ? (d.savedChange ? ` · you edited ${d.savedChange}%` : '') : ' · editing'}
+            <b>{d.ai.kind === 'prompt' ? 'Written by KAI from your prompt' : 'Written by KAI'}</b>
+            {locked ? (d.savedChange ? ` · you edited ${d.savedChange}%` : '') : ' · editing'}
           </span>
           <span className={s.aiBarBtns}>
             {locked ? (

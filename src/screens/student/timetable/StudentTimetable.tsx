@@ -80,22 +80,26 @@ export function StudentTimetable() {
       <PageHeader
         title="Timetable"
         subtitle="Semester 6 · Section A · 30 Nov to 6 Dec 2026"
-        actions={<>
-<div className={s.headActions}>
-            <Button variant="ai" onClick={() => setTaskOpen(true)}>{hasMeeting ? 'Project meeting booked' : 'Find a meeting time'}</Button>
-            <SegmentedControl<TView>
-              label="View"
-              value={view}
-              onChange={(v) => setParams(v === 'week' ? {} : { view: v }, { replace: true })}
-              items={[
-                { id: 'day', label: 'Day' },
-                { id: 'week', label: 'Week' },
-                { id: 'month', label: 'Month' },
-                { id: 'agenda', label: 'Agenda' },
-              ]}
-            />
-          </div>
-</>}
+        actions={
+          <>
+            <div className={s.headActions}>
+              <Button variant="ai" onClick={() => setTaskOpen(true)}>
+                {hasMeeting ? 'Project meeting booked' : 'Find a meeting time'}
+              </Button>
+              <SegmentedControl<TView>
+                label="View"
+                value={view}
+                onChange={(v) => setParams(v === 'week' ? {} : { view: v }, { replace: true })}
+                items={[
+                  { id: 'day', label: 'Day' },
+                  { id: 'week', label: 'Week' },
+                  { id: 'month', label: 'Month' },
+                  { id: 'agenda', label: 'Agenda' },
+                ]}
+              />
+            </div>
+          </>
+        }
       />
       <KaiPromptBar topic="your timetable" onAsk={onAsk} prompts={['When am I free on Thursday?', 'Do I have any clashes this week?', { label: STUDY_DRAFT, kind: 'draft' }]} />
       <AcademicsTabs current="timetable" />
@@ -134,53 +138,69 @@ export function StudentTimetable() {
           </>
         }
       />
-      {(view === 'week' || view === 'day') && <div className={s.columns}>
-        {view === 'week' ? <WeekGrid slots={all} onOpen={setDetail} /> : <DayList day={day} setDay={setDay} slots={all} onAdd={askStudy} studyAdded={hasStudy} />}
-        <div className={s.right}>
-          <GoalToday />
-          <Card>
-            <div className={s.stack}>
-              <CardHeader title="Next class" />
-              <p className="label-md text-primary">Software Engineering</p>
-              <p className="body-xs text-secondary">Today · 11:00 · Room 304</p>
-              <span className={cx('label-sm', s.pill)}>
-                <Icon name="clock" size={12} /> In 20 min
-              </span>
-            </div>
-          </Card>
-          <Card>
-            <div className={s.stack}>
-              <CardHeader title="Free time this week" />
-              {freeTime.map((f) => (
-                <div key={f.day} className={s.row}>
-                  <span className="body-sm text-secondary">{f.day}</span>
-                  <span className="label-md text-primary tabular">{f.span}</span>
-                </div>
-              ))}
-              <div className={s.kaiBox}>
-                <Icon name="sparkles" size={14} />
-                <p className="body-sm text-primary">{hasStudy ? 'Study blocks added' : 'Fit your study plan here'}</p>
-                {!hasStudy && (
-                  <button type="button" className={cx('label-sm', s.linkBtn)} onClick={addStudy}>
-                    Plan it
-                  </button>
-                )}
+      {(view === 'week' || view === 'day') && (
+        <div className={s.columns}>
+          {view === 'week' ? <WeekGrid slots={all} onOpen={setDetail} /> : <DayList day={day} setDay={setDay} slots={all} onAdd={askStudy} studyAdded={hasStudy} />}
+          <div className={s.right}>
+            <GoalToday />
+            <Card>
+              <div className={s.stack}>
+                <CardHeader title="Next class" />
+                <p className="label-md text-primary">Software Engineering</p>
+                <p className="body-xs text-secondary">Today · 11:00 · Room 304</p>
+                <span className={cx('label-sm', s.pill)}>
+                  <Icon name="clock" size={12} /> In 20 min
+                </span>
               </div>
-            </div>
-          </Card>
-          <Card>
-            <div className={s.stack}>
-              <CardHeader title="Key" />
-              <ul className={s.key}>
-                <li className="body-sm text-primary"><span className={s.swatch} />Lecture</li>
-                <li className="body-sm text-primary"><span className={cx(s.swatch, s.lab)} />Lab</li>
-                <li className="body-sm text-primary"><span className={cx(s.swatch, s.tutorial)} />Tutorial</li>
-                {extras.length > 0 && <li className="body-sm text-primary"><span className={cx(s.swatch, s.meeting)} />Added by you</li>}
-              </ul>
-            </div>
-          </Card>
+            </Card>
+            <Card>
+              <div className={s.stack}>
+                <CardHeader title="Free time this week" />
+                {freeTime.map((f) => (
+                  <div key={f.day} className={s.row}>
+                    <span className="body-sm text-secondary">{f.day}</span>
+                    <span className="label-md text-primary tabular">{f.span}</span>
+                  </div>
+                ))}
+                <div className={s.kaiBox}>
+                  <Icon name="sparkles" size={14} />
+                  <p className="body-sm text-primary">{hasStudy ? 'Study blocks added' : 'Fit your study plan here'}</p>
+                  {!hasStudy && (
+                    <button type="button" className={cx('label-sm', s.linkBtn)} onClick={addStudy}>
+                      Plan it
+                    </button>
+                  )}
+                </div>
+              </div>
+            </Card>
+            <Card>
+              <div className={s.stack}>
+                <CardHeader title="Key" />
+                <ul className={s.key}>
+                  <li className="body-sm text-primary">
+                    <span className={s.swatch} />
+                    Lecture
+                  </li>
+                  <li className="body-sm text-primary">
+                    <span className={cx(s.swatch, s.lab)} />
+                    Lab
+                  </li>
+                  <li className="body-sm text-primary">
+                    <span className={cx(s.swatch, s.tutorial)} />
+                    Tutorial
+                  </li>
+                  {extras.length > 0 && (
+                    <li className="body-sm text-primary">
+                      <span className={cx(s.swatch, s.meeting)} />
+                      Added by you
+                    </li>
+                  )}
+                </ul>
+              </div>
+            </Card>
+          </div>
         </div>
-      </div>}
+      )}
 
       <KaiTaskPanel
         open={taskOpen}
@@ -239,17 +259,21 @@ function WeekGrid({ slots, onOpen }: { slots: (Slot & { extra?: 'meeting' | 'stu
       {DAYS.map((d, i) => (
         <div key={d.n} className={cx(s.dayHead, i === TODAY && s.today)} role="columnheader" aria-current={i === TODAY ? 'date' : undefined}>
           <span className={cx('label-md', s.dayNum)}>{d.n}</span>
-          <span className={cx('body-sm', i === TODAY ? 'text-link' : 'text-primary')}>{d.short}</span>
+          <span className={cx('caption-overline', i === TODAY ? 'text-link' : 'text-secondary')}>{d.short}</span>
         </div>
       ))}
       <div className={s.times}>
         {HOURS.map((h) => (
-          <span key={h} className={cx('body-xs text-secondary', s.time)}>{fmt(h)}</span>
+          <span key={h} className={cx('body-xs text-secondary', s.time)}>
+            {fmt(h)}
+          </span>
         ))}
       </div>
       {DAYS.map((d, i) => (
         <div key={d.n} className={cx(s.dayCol, i === TODAY && s.today)}>
-          {HOURS.map((h) => <div key={h} className={s.cell} />)}
+          {HOURS.map((h) => (
+            <div key={h} className={s.cell} />
+          ))}
           {slots
             .filter((sl) => sl.day === i)
             .map((sl) => (
@@ -261,7 +285,9 @@ function WeekGrid({ slots, onOpen }: { slots: (Slot & { extra?: 'meeting' | 'stu
                 onClick={() => onOpen(sl)}
               >
                 <span className="label-sm text-primary">{sl.title}</span>
-                <span className="body-xs text-secondary">{fmt(sl.start)} · {sl.room}</span>
+                <span className="body-xs text-secondary">
+                  {fmt(sl.start)} · {sl.room}
+                </span>
               </button>
             ))}
           {i === TODAY && <div className={s.nowLine} style={{ top: (NOW - FIRST) * ROW }} aria-label={`Now, ${fmt(NOW)}`} />}
@@ -282,7 +308,16 @@ function DayList({ day, setDay, slots, onAdd, studyAdded }: { day: number; setDa
     if (sl.start > cursor) {
       const hrs = sl.start - cursor;
       const suggest = day === TODAY && cursor >= 12 && !studyAdded;
-      entries.push({ start: cursor, end: sl.start, title: hrs >= 2 ? `Free · ${hrs} hours` : 'Free', meta: suggest ? 'KAI suggests: Operating Systems revision (deadlocks)' : '', tone: suggest ? s.suggest : s.free, free: true, suggest, past: day < TODAY || (day === TODAY && sl.start <= NOW) });
+      entries.push({
+        start: cursor,
+        end: sl.start,
+        title: hrs >= 2 ? `Free · ${hrs} hours` : 'Free',
+        meta: suggest ? 'KAI suggests: Operating Systems revision (deadlocks)' : '',
+        tone: suggest ? s.suggest : s.free,
+        free: true,
+        suggest,
+        past: day < TODAY || (day === TODAY && sl.start <= NOW),
+      });
     }
     entries.push({ start: sl.start, end: sl.end, title: sl.title, meta: `${sl.room}${sl.who ? ` · ${sl.who}` : ''}`, tone: kindClass(sl.extra ?? sl.kind) ?? '', past: isPast(sl), next: sl.id === nextId });
     cursor = Math.max(cursor, sl.end);
@@ -292,7 +327,10 @@ function DayList({ day, setDay, slots, onAdd, studyAdded }: { day: number; setDa
   return (
     <Card>
       <div className={s.dayNav}>
-        <h2 className="heading-sm text-primary">{d.long}{day === TODAY ? ' · today' : ''}</h2>
+        <h2 className="heading-sm text-primary">
+          {d.long}
+          {day === TODAY ? ' · today' : ''}
+        </h2>
         <span>
           <IconButton icon="chevron-left" aria-label="Previous day" disabled={day === 0} onClick={() => setDay(day - 1)} />
           <IconButton icon="chevron-right" aria-label="Next day" disabled={day === DAYS.length - 1} onClick={() => setDay(day + 1)} />
@@ -310,7 +348,11 @@ function DayList({ day, setDay, slots, onAdd, studyAdded }: { day: number; setDa
               {e.meta && <span className={cx('body-xs', e.suggest ? 'text-link' : 'text-secondary')}>{e.meta}</span>}
             </span>
             {e.next && <span className="label-sm text-link">Next</span>}
-            {e.suggest && <Button variant="ai" size="sm" onClick={onAdd}>Add</Button>}
+            {e.suggest && (
+              <Button variant="ai" size="sm" onClick={onAdd}>
+                Add
+              </Button>
+            )}
           </li>
         ))}
       </ul>

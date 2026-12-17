@@ -8,10 +8,16 @@ import { Pager, usePaged } from '@/components/Pager';
 import t from '@/components/table.module.css';
 import { studentCourses } from '@/data/student/courses.sample';
 import { TODAY } from '@/data/student/timetable.sample';
-import { WEEK_MAX, WEEK_MIN, dateWiseRows, dayLabel, getLeaves, iso, isoLabel, slotsFor, weekRange, type LogRow, type LogStatus } from '@/data/student/attendanceLog.sample';
+import { WEEK_MAX, WEEK_MIN, dateWiseRows, dayLabel, getLeaves, isoLabel, slotsFor, weekRange, type LogRow, type LogStatus } from '@/data/student/attendanceLog.sample';
+import { CalendarLegend } from '@/components/calendar/CalendarLegend';
+import { DayColumns } from '@/components/calendar/DayColumns';
+import { EventLine, type CalTone } from '@/components/calendar/EventLine';
+import { MonthGrid } from '@/components/calendar/MonthGrid';
 import s from './attendanceViews.module.css';
 import { DateField } from '@/components/DateField';
 
+const BAR: Record<LogStatus, CalTone> = { Present: 'success', Absent: 'danger', Late: 'warning', 'Duty leave': 'info', Upcoming: 'muted' };
+const STATUSES = ['Present', 'Absent', 'Late', 'Duty leave'] as const;
 const TONE: Record<LogStatus, BadgeTone> = { Present: 'success', Absent: 'danger', Late: 'warning', 'Duty leave': 'info', Upcoming: 'neutral' };
 
 /** Calendar: Month or Week, like a calendar app. Month shows each day's classes as coloured marks; pick a day to see them. */
@@ -53,12 +59,6 @@ function MonthView({ onWeek }: { onWeek: (week: number) => void }) {
   const [mi, setMi] = useState(1);
   const [picked, setPicked] = useState(TODAY_ISO);
   const first = MONTHS[mi];
-  const lead = (first.getDay() + 6) % 7; // Monday first
-  const daysIn = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  const cells = Array.from({ length: Math.ceil((lead + daysIn) / 7) * 7 }, (_, i) => {
-    const day = i - lead + 1;
-    return day >= 1 && day <= daysIn ? new Date(first.getFullYear(), first.getMonth(), day) : null;
-  });
   const monthRows = ALL_ROWS.filter((r) => r.date.getMonth() === first.getMonth() && r.status !== 'Upcoming');
   const count = (st: LogStatus) => monthRows.filter((r) => r.status === st).length;
   const dayRows = BY_DAY[picked] ?? [];
@@ -66,77 +66,54 @@ function MonthView({ onWeek }: { onWeek: (week: number) => void }) {
 
   return (
     <div className={s.monthLayout}>
-      <Card>
+      <div className={s.calMain}>
         <div className={s.weekHead}>
           <IconButton icon="chevron-left" iconSize={20} appearance="secondary" aria-label="Previous month" disabled={mi === 0} onClick={() => setMi(mi - 1)} />
-          <h2 className="heading-sm text-primary">{first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2>
+          <h2 className="heading-md text-primary">{first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2>
           <IconButton icon="chevron-right" iconSize={20} appearance="secondary" aria-label="Next month" disabled={mi === MONTHS.length - 1} onClick={() => setMi(mi + 1)} />
-          <span className={s.grow} />
-          <div className={s.legend}>
-            {(['Present', 'Absent', 'Late', 'Duty leave'] as const).map((st) => (
-              <Badge key={st} tone={TONE[st]}>
-                {st} {count(st)}
-              </Badge>
-            ))}
-          </div>
         </div>
-        <div className={s.month} role="grid" aria-label="Attendance by day">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-            <span key={d} className={`caption-overline text-tertiary ${s.dow}`} role="columnheader">
-              {d}
-            </span>
-          ))}
-          {cells.map((d, i) => {
-            if (!d) return <span key={i} className={s.dayEmpty} />;
-            const k = iso(d);
+        <MonthGrid
+          year={first.getFullYear()}
+          month={first.getMonth()}
+          today={TODAY_ISO}
+          picked={picked}
+          onPick={setPicked}
+          ariaLabel="Attendance by day"
+          dateLabel={(k) => {
             const rows = BY_DAY[k] ?? [];
-            const absent = rows.some((r) => r.status === 'Absent');
-            return (
-              <button
-                key={k}
-                type="button"
-                role="gridcell"
-                aria-selected={picked === k}
-                className={`${s.day} ${picked === k ? s.daySel : ''} ${k === TODAY_ISO ? s.dayToday : ''} ${absent ? s.dayAbsent : ''}`}
-                onClick={() => setPicked(k)}
-                aria-label={`${dayLabel(d)}: ${rows.length ? rows.map((r) => `${r.course} ${r.status}`).join(', ') : 'no classes'}`}
-              >
-                <span className="label-sm tabular">{d.getDate()}</span>
-                {rows.length > 0 && (
-                  <span className={s.marks}>
-                    {rows.map((r) => (
-                      <span key={r.id} className={s.mark} data-status={r.status} />
-                    ))}
+            return `${dayLabel(new Date(`${k}T00:00`))}: ${rows.length ? rows.map((r) => `${r.course} ${r.status}`).join(', ') : 'no classes'}`;
+          }}
+          linesOn={(k) => (BY_DAY[k] ?? []).map((r) => ({ id: r.id, title: `${r.status} · ${r.course}`, tone: BAR[r.status], tooltip: `${r.time} · ${r.course} · ${r.status}`, onClick: () => setPicked(k) }))}
+        />
+      </div>
+      <div className={s.calSide}>
+        <CalendarLegend title="Attendance" items={STATUSES.map((st) => ({ id: st, label: st, tone: BAR[st], count: count(st) }))} />
+        <Card>
+          <CardHeader title={isoLabel(picked)} />
+          <div className={s.dayList}>
+            {dayRows.length === 0 ? (
+              <p className="body-sm text-secondary">No classes on this day.</p>
+            ) : (
+              dayRows.map((r) => (
+                <EventLine key={r.id} tone={BAR[r.status]} wrap>
+                  <span className={s.slotText}>
+                    <span className="body-xs text-tertiary tabular">
+                      {r.time} · {r.room}
+                    </span>
+                    <span className="label-md text-primary">{r.course}</span>
+                    <span className="body-xs text-secondary">{r.status}</span>
                   </span>
-                )}
+                </EventLine>
+              ))
+            )}
+            {dayRows.length > 0 && (
+              <button type="button" className={`label-sm ${s.link}`} onClick={() => onWeek(weekOf(new Date(`${picked}T00:00`)))}>
+                See this week
               </button>
-            );
-          })}
-        </div>
-      </Card>
-      <Card>
-        <CardHeader title={isoLabel(picked)} />
-        <div className={s.dayList}>
-          {dayRows.length === 0 ? (
-            <p className="body-sm text-secondary">No classes on this day.</p>
-          ) : (
-            dayRows.map((r) => (
-              <div key={r.id} className={`${s.slot} ${r.status === 'Absent' ? s.slotAbsent : ''}`}>
-                <span className="body-xs text-tertiary tabular">
-                  {r.time} · {r.room}
-                </span>
-                <span className="label-md text-primary">{r.course}</span>
-                <Badge tone={TONE[r.status]}>{r.status}</Badge>
-              </div>
-            ))
-          )}
-          {dayRows.length > 0 && (
-            <button type="button" className={`label-sm ${s.link}`} onClick={() => onWeek(weekOf(new Date(`${picked}T00:00`)))}>
-              See this week
-            </button>
-          )}
-        </div>
-      </Card>
+            )}
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }
@@ -147,48 +124,45 @@ export function WeekView({ week, setWeek }: { week: number; setWeek: (w: number)
   const days = [0, 1, 2, 3, 4].map((d) => rows.filter((r) => (r.date.getDay() + 6) % 7 === d));
   const count = (st: LogStatus) => rows.filter((r) => r.status === st).length;
   return (
-    <Card>
-      <div className={s.weekHead}>
-        <IconButton icon="chevron-left" iconSize={20} appearance="secondary" aria-label="Previous week" disabled={week <= WEEK_MIN} onClick={() => setWeek(week - 1)} />
-        <h2 className="heading-sm text-primary tabular">{weekRange(week)}</h2>
-        <IconButton icon="chevron-right" iconSize={20} appearance="secondary" aria-label="Next week" disabled={week >= WEEK_MAX} onClick={() => setWeek(week + 1)} />
-        {week !== 0 && (
-          <button type="button" className={`label-sm ${s.link}`} onClick={() => setWeek(0)}>
-            This week
-          </button>
-        )}
-        <span className={s.grow} />
-        <div className={s.legend}>
-          {(['Present', 'Absent', 'Late', 'Duty leave'] as const).map((st) => (
-            <Badge key={st} tone={TONE[st]}>
-              {st} {count(st)}
-            </Badge>
-          ))}
+    <div className={s.monthLayout}>
+      <div className={s.calMain}>
+        <div className={s.weekHead}>
+          <IconButton icon="chevron-left" iconSize={20} appearance="secondary" aria-label="Previous week" disabled={week <= WEEK_MIN} onClick={() => setWeek(week - 1)} />
+          <h2 className="heading-md text-primary tabular">{weekRange(week)}</h2>
+          <IconButton icon="chevron-right" iconSize={20} appearance="secondary" aria-label="Next week" disabled={week >= WEEK_MAX} onClick={() => setWeek(week + 1)} />
+          {week !== 0 && (
+            <button type="button" className={`label-sm ${s.link}`} onClick={() => setWeek(0)}>
+              This week
+            </button>
+          )}
         </div>
+        <DayColumns
+          ariaLabel={`Attendance, ${weekRange(week)}`}
+          cols={days.map((list, d) => {
+            const date = new Date(2026, 10, 30 + week * 7 + d);
+            return {
+              key: String(d),
+              weekday: dayLabel(date),
+              today: week === 0 && d === TODAY,
+              body: list.map((r) => (
+                <EventLine key={r.id} tone={BAR[r.status]} wrap>
+                  <span className={s.slotText}>
+                    <span className="body-xs text-tertiary tabular">{r.time}</span>
+                    <span className="label-md text-primary">{r.course}</span>
+                    <span className="body-xs text-tertiary">
+                      {r.room} · {r.status}
+                    </span>
+                  </span>
+                </EventLine>
+              )),
+            };
+          })}
+        />
       </div>
-      <div className={s.grid}>
-        {days.map((list, d) => {
-          const date = new Date(2026, 10, 30 + week * 7 + d);
-          const today = week === 0 && d === TODAY;
-          return (
-            <div key={d} className={s.col}>
-              <div className={`${s.colHead} ${today ? s.today : ''}`}>
-                <span className="label-md text-primary">{dayLabel(date)}</span>
-                {today && <Badge tone="info">Today</Badge>}
-              </div>
-              {list.map((r) => (
-                <div key={r.id} className={`${s.slot} ${r.status === 'Absent' ? s.slotAbsent : ''}`}>
-                  <span className="body-xs text-tertiary tabular">{r.time}</span>
-                  <span className="label-md text-primary">{r.course}</span>
-                  <span className="body-xs text-tertiary">{r.room}</span>
-                  <Badge tone={TONE[r.status]}>{r.status}</Badge>
-                </div>
-              ))}
-            </div>
-          );
-        })}
+      <div className={s.calSide}>
+        <CalendarLegend title="Attendance" items={STATUSES.map((st) => ({ id: st, label: st, tone: BAR[st], count: count(st) }))} />
       </div>
-    </Card>
+    </div>
   );
 }
 

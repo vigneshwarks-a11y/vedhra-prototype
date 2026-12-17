@@ -8,7 +8,6 @@ import { PortalProvider, usePortal } from './PortalContext';
 import { allNavItems, facultyNav } from './nav';
 import { allStudentNavItems, isStudentPath, studentNav } from './studentNav';
 import { KaiLauncher } from './KaiLauncher';
-import { KaiTaskPopup } from '@/screens/shared/kaiTask/KaiTaskPopup';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { adminNav, allAdminNavItems, isAdminPath } from './adminNav';
 import { Sidebar } from './Sidebar';
@@ -125,7 +124,7 @@ function ShellFrame() {
       <div className={s.canvasFrame} aria-hidden="true" />
       <div className={s.main}>
         <TopBar breadcrumb={breadcrumb} />
-        <main className={s.content} id="main" data-portal={admin ? "admin" : student ? "student" : "faculty"}>
+        <main className={s.content} id="main" data-portal={admin ? 'admin' : student ? 'student' : 'faculty'}>
           {student ? (
             <StudentStateLayer>
               <Outlet />
@@ -142,7 +141,6 @@ function ShellFrame() {
           <KaiLauncher />
           <AskKaiPanel />
           <GlobalRaise />
-          {!student && <KaiTaskPopup />}
         </>
       )}
     </div>

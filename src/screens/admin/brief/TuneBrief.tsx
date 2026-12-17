@@ -5,8 +5,7 @@ import { BackLink, Chip, InfoTip, PageHeader, SegmentedControl, SelectField, Swi
 import { Badge } from '@/components/primitives';
 import { CATEGORIES, INDICATORS, type Category } from '@/data/admin/brief.sample';
 import { GOAL_SUGGESTIONS, type GoalSuggestion } from '@/data/admin/goals.sample';
-import { useAdminRole } from '@/screens/admin/adminRole';
-import { ADMIN_ROLES } from '@/screens/admin/adminRole';
+import { ADMIN_ROLES, useAdminRole } from '@/screens/admin/adminRole';
 import { CH_LABEL, type Channel } from '@/screens/admin/kit/actionCatalogue';
 import { RECIPIENT_LIMIT } from '@/screens/admin/kit/approval';
 import { ROUTINE_KINDS, resetRoutinePrefs, setRoutinePrefs, useRoutinePrefs } from './routineStore';
@@ -181,6 +180,61 @@ export function TuneBrief() {
                 </li>
               ))}
             </ol>
+          </Panel>
+
+          <Panel
+            title={
+              <>
+                Routine notices
+                <InfoTip label="About routine notices">
+                  These are settings only. KAI never sends anything without a person confirming. Switched-on notice types can be grouped under Do all routine ones on your brief, where you see the list, untick any and
+                  press Send yourself. Notices that need approval are never grouped.
+                </InfoTip>
+              </>
+            }
+            icon="send"
+          >
+            <div>
+              {ROUTINE_KINDS.map((c) => (
+                <div key={c.key} className={s.catRow}>
+                  <span className={s.catName}>
+                    <span className="label-md">{c.label}</span>
+                    <InfoTip label={c.label}>{c.hint}</InfoTip>
+                    {!c.live && <Badge>Not on brief yet</Badge>}
+                  </span>
+                  <Switch label={c.label} checked={rp.on[c.key]} onChange={(v) => setRoutinePrefs(role.id, { on: { ...rp.on, [c.key]: v } })} />
+                </div>
+              ))}
+            </div>
+            <div className={s.fields}>
+              <div className={s.param}>
+                <span className="label-md">Default channel</span>
+                <SegmentedControl<Channel>
+                  label="Default channel"
+                  value={rp.channel}
+                  onChange={(v) => setRoutinePrefs(role.id, { channel: v })}
+                  items={(['email', 'inapp', 'both'] as Channel[]).map((id) => ({ id, label: CH_LABEL[id] }))}
+                />
+              </div>
+            </div>
+            <div>
+              <div className={s.catRow}>
+                <span className={s.catName}>
+                  <span className="label-md">Approval limit by role</span>
+                  <InfoTip label="About approval limits">Set by the university and shown for reference. Anything above the limit, or to more than {RECIPIENT_LIMIT} people, goes to the next approver.</InfoTip>
+                  <Icon name="lock" size={14} />
+                </span>
+              </div>
+              {ADMIN_ROLES.map((r) => (
+                <div key={r.id} className={s.catRow}>
+                  <span className={r.id === role.id ? 'label-md' : 'body-md text-secondary'}>
+                    {r.level}
+                    {r.id === role.id && ' (you)'}
+                  </span>
+                  <span className="body-md tabular">{Number.isFinite(r.approveLimitLakh) ? `₹${r.approveLimitLakh} lakh` : 'No limit'}</span>
+                </div>
+              ))}
+            </div>
           </Panel>
         </div>
 

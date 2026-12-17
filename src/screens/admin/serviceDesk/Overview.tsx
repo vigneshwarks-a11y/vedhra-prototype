@@ -81,7 +81,6 @@ export function Overview({ onAll }: { onAll: () => void }) {
     { label: 'Escalated today', icon: 'flash', value: fmtN(sup.escalated), ...dl(DELTA.esc, 'down') },
   ];
 
-
   const types = useMemo(() => {
     const q = QUESTION_TYPES(role.id);
     const sh = q.map((x) => TYPE_SHAPE[x.label] ?? TYPE_SHAPE.Other);
@@ -293,34 +292,42 @@ export function Overview({ onAll }: { onAll: () => void }) {
         <Card>
           <CardHeader title="What people ask" />
           <ul className={s.bars}>
-            {[...types].sort((x, y) => y.raised - x.raised).slice(0, 5).map((r) => (
-              <li key={r.label} className={s.barLi} onClick={onAll}>
-                <span className="body-sm text-primary">{r.label}</span>
-                <span className={s.barT} title={`${fmtN(r.kai)} of ${fmtN(r.raised)} answered by KAI`}>
-                  <span style={{ width: `${(r.kai / r.raised) * 100}%` }} />
-                </span>
-                <span className="body-xs text-secondary tabular">{Math.round((r.kai / r.raised) * 100)}% KAI · {fmtN(r.open)} open</span>
-              </li>
-            ))}
+            {[...types]
+              .sort((x, y) => y.raised - x.raised)
+              .slice(0, 5)
+              .map((r) => (
+                <li key={r.label} className={s.barLi} onClick={onAll}>
+                  <span className="body-sm text-primary">{r.label}</span>
+                  <span className={s.barT} title={`${fmtN(r.kai)} of ${fmtN(r.raised)} answered by KAI`}>
+                    <span style={{ width: `${(r.kai / r.raised) * 100}%` }} />
+                  </span>
+                  <span className="body-xs text-secondary tabular">
+                    {Math.round((r.kai / r.raised) * 100)}% KAI · {fmtN(r.open)} open
+                  </span>
+                </li>
+              ))}
           </ul>
         </Card>
         <Card>
           <CardHeader title="Where requests are stuck" />
           <ul className={s.bars}>
-            {[...teams].sort((x, y) => y.late - x.late).slice(0, 5).map((r) => (
-              <li key={r.name} className={s.barLi} onClick={onAll}>
-                <span className="body-sm text-primary">{r.name}</span>
-                <span className={s.barT}>
-                  <span className={s.barLate} style={{ width: `${(r.late / Math.max(1, r.open)) * 100}%` }} />
-                </span>
-                <span className="body-xs text-secondary tabular" title={`First reply in ${r.first}`}>
-                  <b className="text-danger">{fmtN(r.late)}</b> late of {fmtN(r.open)}
-                </span>
-              </li>
-            ))}
+            {[...teams]
+              .sort((x, y) => y.late - x.late)
+              .slice(0, 5)
+              .map((r) => (
+                <li key={r.name} className={s.barLi} onClick={onAll}>
+                  <span className="body-sm text-primary">{r.name}</span>
+                  <span className={s.barT}>
+                    <span className={s.barLate} style={{ width: `${(r.late / Math.max(1, r.open)) * 100}%` }} />
+                  </span>
+                  <span className="body-xs text-secondary tabular" title={`First reply in ${r.first}`}>
+                    <b className="text-danger">{fmtN(r.late)}</b> late of {fmtN(r.open)}
+                  </span>
+                </li>
+              ))}
           </ul>
         </Card>
-      {role.id === 'super' && (
+        {role.id === 'super' && (
           <Card className={s.ovTable}>
             <CardHeader title="By institution" />
             <div className={t.wrap + ' ' + s.bare}>

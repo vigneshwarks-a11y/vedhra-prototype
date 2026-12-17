@@ -232,7 +232,7 @@ export function KaiHome({ model, onOpenBrief }: { model: HomeModel; onOpenBrief?
       {/* Student: the brief's day and delivery are set once in Tune my brief, so no weekly setup card here */}
       {model.portal === 'admin' ? <GoalsCard onOpen={onOpenBrief} /> : model.portal === 'student' ? null : <WeeklyBrief model={model} />}
 
-      {model.portal === 'faculty' && <ConnectSources portal={model.portal} />}
+      {model.portal === 'faculty' && <ConnectSources portal="faculty" />}
 
       {model.portal === 'admin' ? (
         <AdminForYou cards={model.cards} role={adminRole} />

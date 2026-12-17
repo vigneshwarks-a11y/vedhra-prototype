@@ -25,18 +25,6 @@
 .note > svg { color: var(--text-ai); flex-shrink: 0; }
 .note p { flex: 1; margin: 0; }
 
-/* calendar */
-.weekdays, .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-6); }
-.cell { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); min-height: 76px; padding: var(--space-8); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-surface); text-align: left; min-width: 0; }
-.cell.blank { border-color: transparent; background: var(--bg-subtle); opacity: 0.5; }
-button.cell { cursor: pointer; font: inherit; }
-.cell.mid { background: var(--bg-ai-subtle); border-color: var(--bg-ai-subtle); }
-.cell.lab { background: var(--bg-success); border-color: var(--bg-success); }
-.cell.on { border-color: var(--border-focus); }
-.cell .trunc { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cell.mid .trunc { color: var(--text-link); }
-.cell.lab .trunc { color: var(--text-success); }
-
 /* planner */
 .day { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) 0; border-top: 1px solid var(--border-subtle); }
 .day h3 { margin: 0; }
