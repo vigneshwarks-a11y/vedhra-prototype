@@ -16,6 +16,7 @@ import { QUESTION_TYPES, SUPPORT, fmtN, scaleN } from '@/screens/admin/brief/bri
 import { ago, needsAttention, sla, suggestion, useDesk, whyYou } from './store';
 import { isOpen as apOpen, mine as apMine, useApprovals, useAudit } from '@/screens/admin/approvals/store';
 import { cx } from './parts';
+import { TeacherConcernsCard } from './TeacherConcerns';
 import t from '@/components/table.module.css';
 import s from './serviceDesk.module.css';
 
@@ -166,7 +167,7 @@ export function Overview({ onAll }: { onAll: () => void }) {
         <span className="body-sm text-tertiary">Last 30 days</span>
         <InfoTip label="About these figures">KAI answers first. Anything it can’t answer comes to you with a draft reply you can edit and send. “Still open” is every request with staff that isn’t closed.</InfoTip>
       </div>
-      <KpiCards items={kpis.filter((x) => x.label !== 'Resolved by staff' && x.label !== 'Escalated today')} label="Support in the last 30 days" className={s.kpi4} />
+      <KpiCards items={kpis.filter((x) => x.label !== 'Resolved by staff' && x.label !== 'Escalated today' && x.label !== 'Past SLA')} label="Support in the last 30 days" className={s.kpi4} />
 
       <Card>
         <div className={s.lateRow}>
@@ -252,6 +253,7 @@ export function Overview({ onAll }: { onAll: () => void }) {
         )}
       </Card>
 
+      <TeacherConcernsCard />
       <div className={s.deskStrip}>
         <span className={s.deskItem}>
           <span className={cx(s.deskIcon, s.deskWarn)}>

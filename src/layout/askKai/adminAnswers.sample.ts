@@ -39,7 +39,7 @@ export function adminReplyFor(question: string): KaiReply {
       steps: ['Reading fee collections', 'Matching gateway payments'],
       intro: `Overdue fees stand at ${fees.a.value}, with ${fees.b.value} collected against what is due.`,
       bullets: [CHANGES[id].find((c) => c.metric === 'Overdue fees')?.note ?? 'Unreconciled payments are the main driver.'],
-      sources: ['Fees and collections', 'Payment gateway'],
+      sources: ['Fees and Collections', 'Payment gateway'],
       actions: [{ kind: 'link', label: 'Open fees intelligence', to: '/admin/intel/fees' }],
       followUps: ['Which requests are past SLA?', 'What is missing for NIRF?'],
     };
@@ -72,7 +72,7 @@ export function adminReplyFor(question: string): KaiReply {
           : id === 'super'
             ? 'Teaching-learning data for NIRF is missing for 3 programmes in the group.'
             : 'Teaching-learning data for NIRF is missing for 2 programmes.',
-      sources: ['Ranking and accreditation'],
+      sources: ['Ranking and Accreditation'],
       actions: [{ kind: 'link', label: 'Open NIRF', to: '/admin/rankings?tab=nirf' }],
       followUps: ['What is overdue in fees?', 'Where are the timetable clashes?'],
     };

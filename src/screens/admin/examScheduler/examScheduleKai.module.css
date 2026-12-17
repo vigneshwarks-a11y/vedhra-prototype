@@ -1,0 +1,333 @@
+/* Create the exam timetable with KAI. Fills the content area of the app shell; the chat scrolls, the composer stays at the bottom. */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--layout-topbar-height) - var(--canvas-gap, 0px) - var(--space-24) - var(--space-32));
+  min-height: 560px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-app);
+  overflow: hidden;
+}
+
+/* ── Header ── */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-24) var(--space-16);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  flex-shrink: 0;
+}
+.headRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+.title {
+  flex: 1;
+  min-width: 260px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.titleText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.titleText h1,
+.titleText p {
+  margin: 0;
+}
+.avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+}
+.steps {
+  min-width: 0;
+}
+.steps ol {
+  margin: 0;
+}
+
+/* ── Body: chat + side panel ── */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.chat {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-24) var(--space-24) var(--space-8);
+}
+.thread {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.composer {
+  flex-shrink: 0;
+  width: calc(100% - var(--space-48));
+  max-width: 820px;
+  margin: 0 auto;
+  padding: var(--space-8) 0 var(--space-16);
+}
+.composer > form {
+  position: static;
+  max-width: none;
+}
+.side {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-20, 20px);
+  border-left: 1px solid var(--border-default);
+  background: var(--bg-surface);
+}
+
+/* ── Inside KAI messages ── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 440px;
+}
+.cycleSelect {
+  width: 100%;
+}
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.opt {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--border-ai);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.opt:hover {
+  background: var(--bg-ai-subtle);
+}
+.opt:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.ruleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.lastRule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border: 1px dashed var(--border-ai);
+  border-radius: var(--radius-md);
+  background: var(--bg-ai-subtle);
+}
+.lastRule > :first-child {
+  flex-shrink: 0;
+}
+.policy {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.policyRow {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-8);
+}
+.lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  color: var(--icon-secondary);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+.checkCol {
+  width: 44px;
+}
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+.cohortName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.unfit {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-20, 20px);
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (max-width: 1000px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    display: none;
+  }
+  /* Only the current step keeps its label */
+  .steps li:not([aria-current]) > span:nth-child(2) {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .hideS {
+    display: none;
+  }
+  .scroll {
+    padding: var(--space-16) var(--space-12) var(--space-8);
+  }
+  .composer {
+    width: calc(100% - var(--space-24));
+  }
+}
+
+/* ── Messages ── */
+.msg {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  animation: rise 0.24s ease both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.kaiAvatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--bg-brand);
+  color: var(--icon-inverse);
+}
+.bubble {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-top: var(--space-4);
+}
+.bubble p {
+  margin: 0;
+}
+.bubble ul:not(.policy) {
+  list-style: disc;
+}
+.quiet .kaiAvatar {
+  background: var(--bg-ai);
+  color: var(--text-ai);
+}
+.me {
+  display: flex;
+  justify-content: flex-end;
+  animation: rise 0.24s ease both;
+}
+.meBubble {
+  max-width: min(560px, 80%);
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-lg) var(--radius-xs) var(--radius-lg) var(--radius-lg);
+  background: var(--bg-muted);
+  color: var(--text-primary);
+}
+.ask {
+  font-weight: 600;
+}
+.thinking {
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-8);
+  padding-top: var(--space-6);
+}
+.dots {
+  display: inline-flex;
+  gap: var(--space-4);
+}
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--border-focus);
+  animation: blink 1s infinite;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg,
+  .me,
+  .dots i {
+    animation: none;
+  }
+}

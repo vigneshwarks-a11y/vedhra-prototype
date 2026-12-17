@@ -147,7 +147,7 @@ export function approveOd(e: EventRow, ids: string[], via?: string) {
   const prev = snap(ids);
   ids.forEach((id) => setOd(id, 'approved', { approver: HOD_APPROVER, missing: undefined }));
   logAudit({
-    area: 'Campus life',
+    area: 'Campus Life',
     action: 'Approved OD',
     record: `${e.title} · ${whenLabel(e)}`,
     detail: [prev.map(name).join(', '), via].filter(Boolean).join(' · '),
@@ -158,7 +158,7 @@ export function declineOd(e: EventRow, id: string, reason: string) {
   const prev = snap([id]);
   setOd(id, 'declined', { approver: HOD_APPROVER, missing: undefined });
   logAudit({
-    area: 'Campus life',
+    area: 'Campus Life',
     action: 'Declined OD',
     record: `${e.title} · ${name(prev[0])}`,
     detail: reason,
@@ -173,7 +173,7 @@ export function toPrincipal(e: EventRow, id: string, via?: string) {
     missing: `Principal’s approval (over the ${odRules().cap}-day OD cap; recommended by the HOD)`,
   });
   logAudit({
-    area: 'Campus life',
+    area: 'Campus Life',
     action: 'Sent OD to the Principal',
     record: `${e.title} · ${name(a)}`,
     detail: [`${usedAfter(e, a)} of ${odRules().cap} OD days`, via].filter(Boolean).join(' · '),
@@ -184,7 +184,7 @@ export function markProof(e: EventRow, ids: string[], state: 'received' | 'lapse
   const prev = snap(ids);
   ids.forEach((id) => setOd(id, state === 'lapsed' ? 'declined' : 'approved', { proof: state }));
   logAudit({
-    area: 'Campus life',
+    area: 'Campus Life',
     action: state === 'received' ? 'Proof received' : 'OD lapsed, no proof',
     record: `${e.title}`,
     detail: prev.map(name).join(', '),
@@ -195,7 +195,7 @@ export function askForDoc(e: EventRow, id: string, via?: string) {
   const prev = snap([id]);
   setOd(id, 'pending', { reminded: true });
   logAudit({
-    area: 'Campus life',
+    area: 'Campus Life',
     action: 'Asked for a document',
     record: `${e.title} · ${name(prev[0])}`,
     detail: [prev[0].missing, via].filter(Boolean).join(' · '),
@@ -206,7 +206,7 @@ export function remindProof(e: EventRow, ids: string[]) {
   const prev = snap(ids);
   ids.forEach((id) => setOd(id, 'approved', { reminded: true }));
   logAudit({
-    area: 'Campus life',
+    area: 'Campus Life',
     action: 'Reminded about proof',
     record: `${e.title}`,
     detail: prev.map(name).join(', '),
@@ -220,7 +220,7 @@ export function acceptProof(e: EventRow, id: string) {
   const prev = snap([id]);
   setOd(id, 'approved', { proof: 'received', proofAsk: undefined });
   logAudit({
-    area: 'Campus life',
+    area: 'Campus Life',
     action: 'Proof accepted',
     record: `${e.title} · ${name(prev[0])}`,
     detail: prev[0].proofFile?.file ?? '',
@@ -232,7 +232,7 @@ export function askNewProof(e: EventRow, id: string, note: string) {
   const prev = snap([id]);
   setOd(id, 'approved', { proof: 'due', proofAsk: note, reminded: true });
   logAudit({
-    area: 'Campus life',
+    area: 'Campus Life',
     action: 'Asked for a new proof',
     record: `${e.title} · ${name(prev[0])}`,
     detail: note,
@@ -255,7 +255,7 @@ function uploadLater(a: Activity) {
       if (now?.proof !== 'due') return;
       setOd(a.id, now.od, { proof: 'submitted', proofFile: file });
       logAudit({
-        area: 'Campus life',
+        area: 'Campus Life',
         action: 'Proof uploaded by the student',
         record: `${a.title} · ${name(a)}`,
         detail: file.file,

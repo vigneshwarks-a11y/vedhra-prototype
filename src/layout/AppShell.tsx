@@ -39,7 +39,7 @@ function useBreadcrumb() {
     if (pathname === '/admin/kai/quality') return 'Reply quality / Improve KAI’s replies with KAI';
     if (pathname === '/admin/kai/queue') return 'Support & Request / Work through the queue with KAI';
     if (pathname === '/admin/kai/approvals') return 'Approvals / Clear today’s approvals with KAI';
-    if (pathname === '/admin/kai/assign') return 'Teaching assignments / Assign teachers with KAI';
+    if (pathname === '/admin/kai/assign') return 'Teaching Assignments / Assign teachers with KAI';
     if (pathname === '/admin/kai/timetable') return 'Academic / Build the Even 2027 timetable with KAI';
     if (pathname === '/admin/kai/shortage') return 'Academic / Act on the shortage list with KAI';
     if (pathname === '/admin/kai/event-od') return 'Events and OD / Approve event OD with KAI';
@@ -47,8 +47,10 @@ function useBreadcrumb() {
     if (pathname === '/admin/kai/eligibility') return 'Examination / Prepare the eligibility list with KAI';
     if (pathname === '/admin/kai/results') return 'Examination / Check the results with KAI';
     if (pathname === '/admin/kai/exam-schedule') return 'Examination / Create the exam timetable with KAI';
+    if (pathname.startsWith('/admin/act/')) return 'Take action';
+    if (pathname === '/admin/kai/accreditation') return 'Ranking and Accreditation / Ask KAI';
     if (pathname === '/admin/people/students/import') return 'Students / Import students';
-    if (pathname === '/admin/settings/brief') return 'My daily brief / Tune my brief';
+    if (pathname === '/admin/settings/brief') return 'My Daily Brief / Tune my brief';
     const SECTION_PAGE: [string, string][] = [
       ['/admin/academics/attendance', 'Academic / Attendance'],
       ['/admin/academics/timetable', 'Academic / Timetable'],
@@ -58,7 +60,7 @@ function useBreadcrumb() {
       ['/admin/exams/eligibility', 'Examination / Eligibility'],
       ['/admin/exams/results', 'Examination / Results'],
     ];
-    if (pathname.startsWith('/admin/decisions')) return 'My daily brief / Decisions';
+    if (pathname.startsWith('/admin/decisions')) return 'My Daily Brief / Decisions';
     const sp = SECTION_PAGE.find(([p]) => pathname === p || pathname.startsWith(p + '/'));
     if (sp) return sp[1];
     const a = allAdminNavItems.filter((n) => pathname === n.to || (n.to !== '/admin' && pathname.startsWith(n.to + '/'))).sort((x, y) => y.to.length - x.to.length)[0];

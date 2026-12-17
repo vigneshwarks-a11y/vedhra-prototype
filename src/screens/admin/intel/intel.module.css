@@ -84,7 +84,7 @@
 .secTabs { display: flex; flex-direction: column; gap: var(--space-8); margin-bottom: var(--space-8); }
 /* highlighted KPI row */
 .kpiHi { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
-.kpiHi > * { border-top: 3px solid var(--brand-500) !important; box-shadow: 0 2px 8px rgba(16, 24, 40, 0.06); background: linear-gradient(180deg, var(--bg-ai) 0%, var(--bg-surface, #fff) 70%) !important; }
+.kpiHi > * { box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06); }
 .mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); align-items: start; }
 @media (max-width: 1100px) { .mini { grid-template-columns: minmax(0, 1fr); } .kbItem { grid-template-columns: 24px minmax(0, 1fr); } .kbCtas { grid-column: 2; justify-content: flex-start; } }
 .riskList { list-style: none; margin: 0; padding: 0; }

@@ -101,7 +101,7 @@ export function Timetable({ view = 'week' }: { view?: 'day' | 'week' | 'month' |
         actions={
           <>
             <KaiTaskButton task="plan-week" />
-            <Button variant="primary" icon="refresh" to="/class-swaps">
+            <Button variant="secondary" icon="refresh" to="/class-swaps">
               Swap
             </Button>
           </>

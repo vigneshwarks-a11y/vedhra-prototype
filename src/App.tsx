@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, type ComponentType, type ReactNode } from 'react';
+import { Component, createElement, lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { createHashRouter, Navigate, RouterProvider } from 'react-router-dom';
 import { AppShell } from '@/layout/AppShell';
 import { Placeholder } from '@/screens/Placeholder';
@@ -9,34 +9,89 @@ import { studentLearnRoutes } from '@/screens/student/learn/routes';
  * that is broken mid-edit only breaks its own route instead of the whole app.
  */
 /** Keeps a screen that fails to load or render from taking down the shell. */
-class ScreenBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+class ScreenBoundary extends Component<{ render: () => ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) {
     return { error };
   }
+  private retry = () => this.setState({ error: null });
+  private onHmr = () => {
+    if (this.state.error) this.retry();
+  };
+  componentDidMount() {
+    // A screen that broke while a file was mid-edit comes back by itself once the fix is saved.
+    import.meta.hot?.on('vite:afterUpdate', this.onHmr);
+  }
+  componentWillUnmount() {
+    import.meta.hot?.off('vite:afterUpdate', this.onHmr);
+  }
   render() {
-    if (!this.state.error) return this.props.children;
+    if (!this.state.error) return this.props.render();
     return (
       <div role="alert">
         <h1 className="heading-xl text-primary">This screen could not load</h1>
         <p className="body-sm text-secondary">{this.state.error.message.split('\n')[0]}</p>
-        <button type="button" className="label-md text-link" onClick={() => location.reload()}>
-          Reload the page
+        <button type="button" className="label-md text-link" onClick={this.retry}>
+          Try again
         </button>
       </div>
     );
   }
 }
 
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const RELOAD_KEY = 'vedhra.chunkReload';
+
+/** Retries a screen whose file failed to load (e.g. a dev-server 500 while a file was being saved). */
+async function loadWithRetry<M>(load: () => Promise<M>): Promise<M> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const m = await load();
+      sessionStorage.removeItem(RELOAD_KEY);
+      return m;
+    } catch (err) {
+      if (attempt < 2) {
+        await wait(800 * (attempt + 1));
+        continue;
+      }
+      // Browsers can remember a failed module fetch; one fresh page load clears that.
+      const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
+      if (Date.now() - last > 15000) {
+        sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+        location.reload();
+        return new Promise<M>(() => {});
+      }
+      throw err;
+    }
+  }
+}
+
 function page<M extends Record<string, unknown>>(load: () => Promise<M>, name: keyof M & string) {
-  const Lazy = lazy(() => load().then((m) => ({ default: m[name] as ComponentType<Record<string, unknown>> })));
+  type Screen = ComponentType<Record<string, unknown>>;
+  // React.lazy keeps a failed load forever, so a failure swaps in a fresh one for the next try.
+  const make = (): Screen =>
+    lazy(() =>
+      loadWithRetry(load).then(
+        (m) => ({ default: m[name] as Screen }),
+        (err) => {
+          current = make();
+          throw err;
+        },
+      ),
+    );
+  let current = make();
   return function Page(props: Record<string, unknown>) {
     return (
-      <ScreenBoundary>
-        <Suspense fallback={<p className="body-sm text-tertiary">Loading…</p>}>
-          <Lazy {...props} />
-        </Suspense>
-      </ScreenBoundary>
+      <ScreenBoundary
+        render={() => {
+          const Screen = current;
+          return (
+            <Suspense fallback={<p className="body-sm text-tertiary">Loading…</p>}>
+              <Screen {...props} />
+            </Suspense>
+          );
+        }}
+      />
     );
   };
 }
@@ -187,6 +242,11 @@ const EligibilityRecord = page(() => import('@/screens/admin/exams/EligibilityRe
 const DeptResults = page(() => import('@/screens/admin/exams/DeptResults'), 'DeptResults');
 const ResultRecord = page(() => import('@/screens/admin/exams/ResultRecord'), 'ResultRecord');
 const ExamCycles = page(() => import('@/screens/admin/examScheduler/ExamCycles'), 'ExamCycles');
+const ExamScheduleKai = page(() => import('@/screens/admin/examScheduler/ExamScheduleKai'), 'ExamScheduleKai');
+const AccreditationKai = page(() => import('@/screens/admin/rankings/AccreditationKai'), 'AccreditationKai');
+const ActionPage = page(() => import('@/screens/admin/act/ActionPage'), 'ActionPage');
+const PlanCourse = page(() => import('@/screens/faculty/courses/plan/PlanCourse'), 'PlanCourse');
+const TeacherConcernPage = page(() => import('@/screens/admin/serviceDesk/TeacherConcerns'), 'TeacherConcernPage');
 const DraftBuilder = page(() => import('@/screens/admin/examScheduler/DraftBuilder'), 'DraftBuilder');
 const ExamRecord = page(() => import('@/screens/admin/examScheduler/ExamRecord'), 'ExamRecord');
 const PublishDraft = page(() => import('@/screens/admin/examScheduler/PublishDraft'), 'PublishDraft');
@@ -238,7 +298,7 @@ const router = createHashRouter([
       // Older tab routes redirect (links in Ask KAI, Home cards, notifications)
       { path: 'courses/:courseId/sessions', element: <CourseTabRedirect to="lesson-planning" /> },
       { path: 'courses/:courseId/create-resource', element: <CreateResource /> },
-      { path: 'courses/:courseId/plan-course', element: page(() => import('@/screens/faculty/courses/plan/PlanCourse'), 'PlanCourse')({}) },
+      { path: 'courses/:courseId/plan-course', element: <PlanCourse /> },
       { path: 'courses/:courseId/recording', element: <SessionRecording /> },
       { path: 'courses/:courseId/sessions/:sessionId/prepare', element: <Navigate to="upload" replace /> },
       { path: 'courses/:courseId/sessions/:sessionId/prepare/:step', element: <CourseMaterial /> },
@@ -308,11 +368,11 @@ const router = createHashRouter([
       { path: 'placements/guidance', element: <Guidance /> },
       { path: 'placements/internships', element: <InternshipReviews /> },
       { path: 'placements/grades', element: <InternshipGrades /> },
-      { path: 'question-bank', element: page(() => import('@/screens/faculty/questionBank/QuestionBank'), 'QuestionBank')({}) },
-      { path: 'question-bank/generate', element: page(() => import('@/screens/faculty/questionBank/QbAgentPage'), 'QbGeneratePage')({}) },
-      { path: 'question-bank/q/:qid', element: page(() => import('@/screens/faculty/questionBank/QuestionDetail'), 'QuestionDetail')({}) },
-      { path: 'question-bank/variants', element: page(() => import('@/screens/faculty/questionBank/QbAgentPage'), 'QbVariantsPage')({}) },
-      { path: 'question-bank/:courseId', element: page(() => import('@/screens/faculty/questionBank/QuestionBank'), 'QuestionBank')({}) },
+      { path: 'question-bank', element: createElement(page(() => import('@/screens/faculty/questionBank/QuestionBank'), 'QuestionBank')) },
+      { path: 'question-bank/generate', element: createElement(page(() => import('@/screens/faculty/questionBank/QbAgentPage'), 'QbGeneratePage')) },
+      { path: 'question-bank/q/:qid', element: createElement(page(() => import('@/screens/faculty/questionBank/QuestionDetail'), 'QuestionDetail')) },
+      { path: 'question-bank/variants', element: createElement(page(() => import('@/screens/faculty/questionBank/QbAgentPage'), 'QbVariantsPage')) },
+      { path: 'question-bank/:courseId', element: createElement(page(() => import('@/screens/faculty/questionBank/QuestionBank'), 'QuestionBank')) },
       { path: 'settings/kai', element: <KaiSettings /> },
       { path: 'settings/connectors', element: <ConnectedAccounts portal="faculty" /> },
       { path: 'settings/connectors/google', element: <ConnectConsent portal="faculty" /> },
@@ -433,8 +493,12 @@ const router = createHashRouter([
       { path: 'admin/exams/templates/:id', element: HOD_PORTAL_VISIBLE ? <TemplateForm /> : <Navigate to="/" replace /> },
       { path: 'admin/exams/reports', element: HOD_PORTAL_VISIBLE ? <SchedulingReports /> : <Navigate to="/" replace /> },
       { path: 'admin/requests', element: HOD_PORTAL_VISIBLE ? <RequestCenter /> : <Navigate to="/" replace /> },
+      { path: 'admin/requests/concern/:id', element: HOD_PORTAL_VISIBLE ? <TeacherConcernPage /> : <Navigate to="/" replace /> },
       { path: 'admin/requests/:requestId', element: HOD_PORTAL_VISIBLE ? <RequestCenter /> : <Navigate to="/" replace /> },
       { path: 'admin/quality', element: HOD_PORTAL_VISIBLE ? <ReplyQuality /> : <Navigate to="/" replace /> },
+      { path: 'admin/kai/exam-schedule', element: HOD_PORTAL_VISIBLE ? <ExamScheduleKai /> : <Navigate to="/" replace /> },
+      { path: 'admin/kai/accreditation', element: HOD_PORTAL_VISIBLE ? <AccreditationKai /> : <Navigate to="/" replace /> },
+      { path: 'admin/act/:key', element: HOD_PORTAL_VISIBLE ? <ActionPage /> : <Navigate to="/" replace /> },
       { path: 'admin/kai/:task', element: HOD_PORTAL_VISIBLE ? <KaiTaskChat /> : <Navigate to="/" replace /> },
       { path: '*', element: <Placeholder title="Page not found" /> },
     ],
