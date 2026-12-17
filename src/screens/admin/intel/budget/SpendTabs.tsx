@@ -165,7 +165,7 @@ export function ActualsTab() {
   const lineName = params.get('line');
   const [head, setHead] = useState('all');
   const [kind, setKind] = useState('all');
-  const [only, setOnly] = useState<'all' | Health>('all');
+  const [only, setOnly] = useState<'all' | Health>(params.get('status') === 'over' ? 'Over budget' : 'all');
   const [q, setQ] = useState('');
   const lines = scopeLines(role.key);
   const txns = useMemo(() => {

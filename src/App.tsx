@@ -456,6 +456,8 @@ const router = createHashRouter([
       { path: 'admin/intel/academic', element: HOD_PORTAL_VISIBLE ? <AcademicIntel /> : <Navigate to="/" replace /> },
       { path: 'admin/intel/exams', element: HOD_PORTAL_VISIBLE ? <ExamIntel /> : <Navigate to="/" replace /> },
       { path: 'admin/intel/fees', element: HOD_PORTAL_VISIBLE ? <FeeIntel /> : <Navigate to="/" replace /> },
+      { path: 'admin/budget', element: HOD_PORTAL_VISIBLE ? <BudgetIntel /> : <Navigate to="/" replace /> },
+      // Old address, from when Budget sat under Intelligence
       { path: 'admin/intel/budget', element: HOD_PORTAL_VISIBLE ? <BudgetIntel /> : <Navigate to="/" replace /> },
       { path: 'admin/rankings', element: HOD_PORTAL_VISIBLE ? <Rankings /> : <Navigate to="/" replace /> },
       { path: 'admin/approvals', element: HOD_PORTAL_VISIBLE ? <Approvals /> : <Navigate to="/" replace /> },

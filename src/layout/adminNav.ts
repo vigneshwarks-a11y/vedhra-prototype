@@ -15,11 +15,12 @@ export const adminNav: NavGroup[] = [
       { label: 'Academic', to: '/admin/intel/academic', icon: 'book' },
       { label: 'Examination', to: '/admin/intel/exams', icon: 'exam' },
       { label: 'Fees and Collections', to: '/admin/intel/fees', icon: 'wallet' },
-      { label: 'Budget', to: '/admin/intel/budget', icon: 'chart' },
       { label: 'Admissions', to: '/admin/intel/admissions', icon: 'student' },
       { label: 'Ranking and Accreditation', to: '/admin/rankings', icon: 'trophy' },
     ],
   },
+  // Budget is its own item, not intelligence: 2027-28 planning is a cycle HODs, Deans, Finance and the VC work through
+  { items: [{ label: 'Budget', to: '/admin/budget', icon: 'bank' }] },
   { items: [{ label: 'Support & Request', to: '/admin/requests', icon: 'support' }] },
   { items: [{ label: 'Systems and Access', to: '/admin/systems', icon: 'shield' }] },
   {
@@ -73,12 +74,13 @@ const OWNED_BY: [string, string][] = [
   ['/admin/term', '/admin/intel/academic'],
   ['/admin/exams', '/admin/intel/exams'],
   ['/admin/decisions', '/admin'],
+  ['/admin/intel/budget', '/admin/budget'],
 ];
 export function adminNavPath(p: string): string {
   const act = p.match(/^\/admin\/act\/([a-z]+)/i);
   if (act) {
     const k = act[1].toLowerCase();
-    return k.startsWith('fee') ? '/admin/intel/fees' : k.startsWith('ac') ? '/admin/intel/academic' : k.startsWith('ex') ? '/admin/intel/exams' : k.startsWith('rk') ? '/admin/rankings' : k.startsWith('bud') ? '/admin/intel/budget' : '/admin';
+    return k.startsWith('fee') ? '/admin/intel/fees' : k.startsWith('ac') ? '/admin/intel/academic' : k.startsWith('ex') ? '/admin/intel/exams' : k.startsWith('rk') ? '/admin/rankings' : k.startsWith('bd') ? '/admin/budget' : '/admin';
   }
   const m = p.match(/^\/admin\/kai\/([^/]+)/);
   if (m) return KAI_CHAT_HOME[m[1]] ?? p;
