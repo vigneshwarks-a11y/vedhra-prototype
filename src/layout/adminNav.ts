@@ -8,6 +8,16 @@ import { NAV_MODULE, hasModule } from '@/screens/admin/roleAccess';
  */
 export const adminNav: NavGroup[] = [
   { items: [{ label: 'Home', to: '/admin', icon: 'home' }] },
+  // Rubina's Chairman cockpit (17 Dec 2026) and the three pages of it this app lacked; only the Chairman has them
+  // Separate items, in the order of her menu
+  {
+    items: [
+      { label: 'Chairman’s Cockpit', to: '/admin/chair/cockpit', icon: 'grid' },
+      { label: 'Strategic Goals', to: '/admin/chair/goals', icon: 'target' },
+      { label: 'Financial Intelligence', to: '/admin/chair/finance', icon: 'bank' },
+      { label: 'Agentic Tasks', to: '/admin/chair/tasks', icon: 'sparkles' },
+    ],
+  },
   {
     label: 'Intelligence',
     icon: 'chart',

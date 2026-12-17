@@ -20,6 +20,8 @@ export type Kpi = {
   /** Colours only the detail line (e.g. "1 course below 75%"). */
   metaTone?: 'warning' | 'danger' | 'success';
   to?: string;
+  /** Opens something on this page (a drawer) instead of a link. */
+  onClick?: () => void;
   /** Recent values, oldest first: draws a small blue trend line under the figure. */
   trend?: number[];
 };
@@ -63,7 +65,11 @@ export function KpiCards({ items, label, className }: { items: Kpi[]; label: str
         );
         return (
           <li key={k.label} className={`${s.card} ${k.tone ? s[`tone_${k.tone}`] : ''} ${k.ring !== undefined ? s.hasRing : ''}`}>
-            {k.to && canOpen(k.to) ? (
+            {k.onClick ? (
+              <button type="button" className={`${s.link} ${s.linkBtn}`} onClick={k.onClick}>
+                {body}
+              </button>
+            ) : k.to && canOpen(k.to) ? (
               <Link to={k.to} className={s.link}>
                 {body}
               </Link>

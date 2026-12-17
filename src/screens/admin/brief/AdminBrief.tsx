@@ -1,6 +1,6 @@
 import { approvesForOthers, hasModule, inFocus, type AdminModule } from '@/screens/admin/roleAccess';
 const CHANGE_MODULE: Record<string, AdminModule> = { 'Average attendance': 'academic', 'Question papers approved': 'exams', 'Overdue fees': 'fees', 'Escalated to admin': 'support' };
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { share, useChartTip } from '@/components/ChartTip';
@@ -136,10 +136,29 @@ function ApprovalRow({ d, role, onNotice }: { d: Decision; role: AdminRole; onNo
   );
 }
 
+/** The Chairman's Overview is Rubina's cockpit (17 Dec 2026); loaded only when he opens it. */
+const ChairCockpit = lazy(() => import('@/screens/admin/chair/Chair').then((m) => ({ default: m.ChairCockpit })));
+
 export function AdminBrief() {
   const role = useAdminRole();
   useBrief();
-  return <HomeSwitch key={role.key} kai={(open) => <KaiHome model={adminHome(role)} onOpenBrief={open} />} overview={<AdminBriefOverview />} />;
+  const chair = hasModule(role.key, 'chair');
+  return (
+    <HomeSwitch
+      key={role.key}
+      kai={(open) => <KaiHome model={adminHome(role)} onOpenBrief={open} />}
+      overviewLabel={chair ? 'Cockpit' : 'Overview'}
+      overview={
+        chair ? (
+          <Suspense fallback={null}>
+            <ChairCockpit />
+          </Suspense>
+        ) : (
+          <AdminBriefOverview />
+        )
+      }
+    />
+  );
 }
 
 function AdminBriefOverview() {

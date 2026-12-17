@@ -32,3 +32,4 @@
   background: var(--brand-50);
   border-color: var(--brand-100);
 }
+.linkBtn { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }

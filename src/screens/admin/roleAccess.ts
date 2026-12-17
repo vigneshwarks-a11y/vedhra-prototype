@@ -18,7 +18,9 @@ export type AdminModule =
   | 'students'
   | 'faculty'
   | 'assignments'
-  | 'events';
+  | 'events'
+  /** Rubina's Chairman cockpit (17 Dec 2026) */
+  | 'chair';
 
 /** Tabbed areas: the tab ids each persona gets (missing = every tab). */
 export type TabArea = 'academic' | 'exams' | 'fees' | 'rankings' | 'budget';
@@ -28,7 +30,7 @@ type Access = { modules: AdminModule[]; tabs?: Partial<Record<TabArea, string[]>
 const EVERYTHING: AdminModule[] = ['brief', 'academic', 'exams', 'fees', 'budget', 'admissions', 'rankings', 'support', 'systems', 'students', 'faculty', 'assignments', 'events'];
 
 export const ROLE_ACCESS: Record<string, Access> = {
-  super: { modules: EVERYTHING, focus: 'all', why: 'Chairman: every module across the group.' },
+  super: { modules: [...EVERYTHING, 'chair'], focus: 'all', why: 'Chairman: every module across the group.' },
   vc: {
     modules: ['brief', 'academic', 'exams', 'fees', 'budget', 'admissions', 'rankings', 'support', 'students', 'faculty', 'events', 'systems'],
     tabs: { academic: ['overview', 'risk'], exams: ['overview', 'results'], fees: ['command', 'forecast', 'collections', 'risk'] },
@@ -131,6 +133,10 @@ export const NAV_MODULE: Record<string, AdminModule> = {
   '/admin/people/students': 'students',
   '/admin/people/faculty': 'faculty',
   '/admin/campus/events': 'events',
+  '/admin/chair/cockpit': 'chair',
+  '/admin/chair/goals': 'chair',
+  '/admin/chair/finance': 'chair',
+  '/admin/chair/tasks': 'chair',
 };
 
 export const hasModule = (roleKey: string, m: AdminModule) => accessOf(roleKey).modules.includes(m);

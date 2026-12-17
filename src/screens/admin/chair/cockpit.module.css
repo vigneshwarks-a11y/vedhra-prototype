@@ -1,0 +1,61 @@
+/* Compact Chairman's Cockpit: the app's own cards, tabs and lists */
+.page { display: flex; flex-direction: column; gap: var(--space-16); }
+.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpis3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); align-items: start; }
+@media (max-width: 1100px) { .cols { grid-template-columns: minmax(0, 1fr); } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.flush { padding: 0 !important; gap: 0 !important; overflow: hidden; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-12); padding: var(--space-16) var(--space-16) var(--space-8); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-6, 6px); padding: 0 var(--space-16) var(--space-12); }
+.att { padding: 0 var(--space-16); }
+.att :global(.chx-att) { gap: var(--space-8); }
+.tabsHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-8) var(--space-16) 0; border-bottom: 1px solid var(--border-subtle); }
+.rows { list-style: none; margin: 0; padding: var(--space-4) 0; }
+.row { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-10, 10px) var(--space-16); color: inherit; text-decoration: none; }
+.row:hover { background: var(--bg-subtle, #f8fafc); }
+.row:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.rows li + li .row { border-top: 1px solid var(--border-subtle); }
+.rowMain { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.urg { width: 3px; align-self: stretch; border-radius: 2px; flex-shrink: 0; }
+.u1 { background: var(--red-500, #ef4444); }
+.u2 { background: var(--amber-500, #f59e0b); }
+.u3 { background: var(--brand-600); }
+.taskIcon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--brand-50); color: var(--brand-600); flex-shrink: 0; }
+.more { display: inline-flex; align-items: center; gap: 4px; margin: var(--space-8) var(--space-16) var(--space-12); padding: 0; border: 0; background: none; font: inherit; color: var(--text-link, var(--brand-600)); cursor: pointer; text-decoration: none; }
+.link { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: var(--text-link, var(--brand-600)); cursor: pointer; text-decoration: none; }
+.panel { padding: var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
+.insights { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-8) var(--space-16); }
+.insights li { color: var(--text-secondary); }
+.grid2 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+.init { display: flex; flex-direction: column; gap: var(--space-6, 6px); padding: var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.initTop { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-8); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+/* Rubina's pieces inside our cards: no page padding, no page gap */
+.inner { padding-bottom: 0 !important; gap: 0 !important; }
+.insights li { display: block; }
+.inner :global(.chx-table) th, .inner :global(.chx-table) td { padding: 8px 10px; }
+.inner :global(.chx-table) td:first-child { white-space: nowrap; }
+
+/* What requires your attention: the app's own expandable rows */
+.attList { list-style: none; margin: 0; padding: 0 var(--space-16); display: flex; flex-direction: column; gap: var(--space-8); }
+.attItem { border: 1px solid var(--border-subtle); border-left-width: 3px; border-radius: var(--radius-md); background: var(--bg-surface, #fff); }
+.attU1 { border-left-color: var(--red-500, #ef4444); }
+.attU2 { border-left-color: var(--amber-500, #f59e0b); }
+.attU3 { border-left-color: var(--brand-600); }
+.attHead { display: flex; align-items: flex-start; gap: var(--space-12); width: 100%; padding: var(--space-10, 10px) var(--space-12); border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: inherit; }
+.attHead:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.attBody { display: flex; flex-direction: column; gap: var(--space-8); padding: 0 var(--space-12) var(--space-12); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--space-16); margin: 0; }
+.facts dd { margin: 2px 0 0; }
+.attActs { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+
+/* Strategic Goals and Financial Intelligence (compact) */
+.goalBtn { display: flex; flex-direction: column; gap: 2px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.goalProg { min-width: 180px; }
+.goalProg > span { display: block; margin-bottom: 4px; }
+.finCols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-16); align-items: start; }
+@media (max-width: 1100px) { .finCols { grid-template-columns: minmax(0, 1fr); } }
+.totalRow td { font-weight: 600; background: var(--bg-subtle); }
+.cardFoot { padding: var(--space-8) var(--space-16) var(--space-12); border-top: 1px solid var(--border-subtle); }
+.finCols table th, .finCols table td { padding-left: var(--space-10, 10px); padding-right: var(--space-10, 10px); white-space: nowrap; }
