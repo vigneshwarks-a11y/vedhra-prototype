@@ -1,22 +1,190 @@
 /* S23 KAI settings (182:8459) */
-.page { display: flex; flex-direction: column; gap: var(--space-12); }
-.columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-12); align-items: start; }
-@media (max-width: 1199px) { .columns { grid-template-columns: minmax(0, 1fr); } }
-.col { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
-.row { display: flex; align-items: center; gap: var(--space-16); }
-.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
-.list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.list > li { padding: var(--space-16) 0; border-top: 1px solid var(--border-subtle); }
-.list > li:last-child { padding-bottom: 0; }
-.never { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
-.never li { display: flex; align-items: center; gap: var(--space-8); }
-.never svg { color: var(--status-danger); flex-shrink: 0; }
-.cardHead { display: flex; align-items: center; justify-content: space-between; }
-.cardHead h2 { margin: 0; }
-.cardHead button { padding: 0; border: 0; background: none; cursor: pointer; }
-.memory { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.memory li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
-.dataBtns { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
-.page p { margin: 0; }
-.useLog { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; max-height: 280px; overflow-y: auto; }
-.useLog li { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-8) 0; border-top: 1px solid var(--border-subtle); }
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-12);
+  align-items: start;
+}
+@media (max-width: 1099px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list > li {
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.list > li:last-child {
+  padding-bottom: 0;
+}
+.master {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.never {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.never li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+.never svg {
+  color: var(--status-danger);
+  flex-shrink: 0;
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cardHead h2 {
+  margin: 0;
+}
+.cardHead > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.memory {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.memory li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+.dataBtns {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.page p {
+  margin: 0;
+}
+.useLog {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.useLog li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.page h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.text {
+  gap: 2px;
+}
+.useLog li {
+  align-items: flex-start;
+}
+.useLog li > span:last-child {
+  white-space: nowrap;
+}
+.cardHead {
+  min-height: 24px;
+}
+
+/* One-screen layout (17 Dec): columns fill the viewport to equal height, the last card in each column stretches,
+   the use log scrolls inside its card, and the page itself never scrolls. Short or narrow screens fall back to a normal flow. */
+.fill .foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6, 6px);
+  margin-top: auto;
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--border-subtle);
+}
+@media (min-width: 1100px) and (min-height: 720px) {
+  .page {
+    height: calc(100dvh - var(--layout-topbar-height) - var(--space-24) * 2);
+    margin-bottom: calc(var(--space-24) - var(--space-32) - 72px);
+  }
+  .columns {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .col {
+    min-height: 0;
+  }
+  .fill {
+    flex: 1;
+    min-height: 0;
+  }
+  /* What KAI can use: rows share the card height evenly */
+  .fill > .list,
+  .fill > .never {
+    flex: 1;
+    gap: 0;
+  }
+  .fill > .list > li,
+  .fill > .never > li {
+    flex: 1;
+    max-height: 96px;
+  }
+  .fill > .never > li {
+    padding: var(--space-8) 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .fill > .useLog {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 56px; /* the last entry scrolls clear of the floating Ask KAI pill */
+  }
+}

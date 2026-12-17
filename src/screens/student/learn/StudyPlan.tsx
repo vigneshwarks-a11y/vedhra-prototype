@@ -30,8 +30,9 @@ import s from './learn.module.css';
 const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).join(' ');
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const HOURS = Array.from({ length: 14 }, (_, i) => 8 + i); // 08:00–21:00
-const ROW = 40;
+const ROW = 60;
 const KIND: Record<TaskKind, string> = { exam: 'Exam prep', goal: 'Supports your goal', other: 'Other study task' };
+const classTone = (k: string) => (k === 'lab' ? s.cLab : k === 'tutorial' ? s.cTutorial : '');
 const hm = (t: string) => {
   const [h, m] = t.split(':').map(Number);
   return h + m / 60;
@@ -171,7 +172,6 @@ export function StudyPlan() {
           </Button>
         </div>
 
-
         <ul className={s.legend} aria-label="Legend">
           <li className="body-xs text-secondary">
             <span className={cx(s.sw, s.swExam)} /> Exam prep
@@ -202,13 +202,22 @@ export function StudyPlan() {
               <div className={s.weekCorner} />
               {days.map((d) => (
                 <div key={d} className={cx(s.weekHead, d === TODAY_ISO && s.todayHead)}>
-                  <button type="button" className={cx('label-sm', s.dayBtn)} onClick={() => { setDay(d); setMode('day'); }} aria-label={`Open ${dayLabel(d)}`}>
-                    {weekdayOf(d)} <span className={cx('heading-sm', d === TODAY_ISO && s.todayNum)}>{toDate(d).getDate()}</span>
+                  <button
+                    type="button"
+                    className={s.dayBtn}
+                    onClick={() => {
+                      setDay(d);
+                      setMode('day');
+                    }}
+                    aria-label={`Open ${dayLabel(d)}`}
+                  >
+                    <span className={cx('label-md', s.dayNum, d === TODAY_ISO && s.todayNum)}>{toDate(d).getDate()}</span>
+                    <span className={cx('body-sm', d === TODAY_ISO ? 'text-link' : 'text-primary')}>{weekdayOf(d)}</span>
                   </button>
                   {deadlines
                     .filter((x) => x.iso === d)
                     .map((x) => (
-                      <span key={x.label} className={cx('label-sm', s.deadline)}>
+                      <span key={x.label} className={cx('body-xs', s.deadline)}>
                         {x.label}
                       </span>
                     ))}
@@ -216,21 +225,24 @@ export function StudyPlan() {
               ))}
               <div className={s.hoursCol}>
                 {HOURS.map((h) => (
-                  <span key={h} className="body-xs text-tertiary tabular" style={{ height: ROW }}>
+                  <span key={h} className="body-xs text-secondary">
                     {mmToClock(h)}
                   </span>
                 ))}
               </div>
               {days.map((d) => (
-                <div key={d} className={cx(s.dayCol, d === TODAY_ISO && s.todayCol)} style={{ height: ROW * HOURS.length }}>
+                <div key={d} className={cx(s.dayCol, d === TODAY_ISO && s.todayCol)}>
                   {HOURS.map((h) => (
-                    <span key={h} className={s.hourLine} style={{ top: (h - 8) * ROW }} aria-hidden="true" />
+                    <div key={h} style={{ height: ROW, borderBottom: '1px solid var(--border-subtle)' }} aria-hidden="true" />
                   ))}
                   {classesOn(d)
                     .filter(() => toDate(d).getDay() !== 0 && toDate(d).getDay() !== 6)
                     .map((c) => (
-                      <div key={c.id} className={s.classBlock} style={{ top: (c.start - 8) * ROW, height: (c.end - c.start) * ROW - 2 }}>
-                        <span className="label-sm">{mmToClock(c.start)}</span> <span className="body-xs">{c.title}</span>
+                      <div key={c.id} className={cx(s.classBlock, classTone(c.kind))} style={{ top: (c.start - 8) * ROW + 4, height: (c.end - c.start) * ROW - 8 }}>
+                        <span className="label-sm text-primary">{c.title}</span>
+                        <span className="body-xs text-secondary">
+                          {mmToClock(c.start)} · {c.room}
+                        </span>
                       </div>
                     ))}
                   {tasks
@@ -240,11 +252,14 @@ export function StudyPlan() {
                         key={t.id}
                         type="button"
                         className={cx(s.taskBlock, s[`k_${t.kind}`], t.done && s.taskDone, isMissed(t) && s.taskMissed)}
-                        style={{ top: (hm(t.time) - 8) * ROW, height: Math.max(26, (t.mins / 60) * ROW - 2) }}
+                        style={{ top: (hm(t.time) - 8) * ROW + 4, height: Math.max(40, (t.mins / 60) * ROW - 8) }}
                         onClick={() => setOpen(t)}
                         aria-label={`${t.time} ${t.title}${t.kai ? ', planned with KAI' : ''}${t.done ? ', done' : isMissed(t) ? ', missed' : ''}`}
                       >
-                        <span className="label-sm">{t.time}</span> {t.kai && <span aria-hidden="true">✦ </span>}<span className="body-xs">{t.title}</span>
+                        <span className={cx('label-sm text-primary', s.tTitle)}>{t.title}</span>
+                        <span className="body-xs text-secondary">
+                          {t.time} · {t.course ?? 'Personal'}
+                        </span>
                       </button>
                     ))}
                 </div>
@@ -295,7 +310,13 @@ export function StudyPlan() {
                 const ts = tasks.filter((t) => t.goalId === g.id);
                 learn.removeGoal(g.id);
                 setManage(null);
-                setToast({ msg: 'Goal and its tasks removed', undo: () => { learn.addGoal(g); learn.addTasks(ts); } });
+                setToast({
+                  msg: 'Goal and its tasks removed',
+                  undo: () => {
+                    learn.addGoal(g);
+                    learn.addTasks(ts);
+                  },
+                });
               }}
             >
               Remove goal
@@ -364,10 +385,12 @@ export function StudyPlan() {
             <div className={s.proposal} role="region" aria-label="KAI’s reschedule proposal">
               {p.map((x) => (
                 <p key={x.id} className="body-sm text-primary">
-                  {x.title}: {dayLabel(x.from)} → <strong>{dayLabel(x.to)}, {x.time}</strong>
+                  {x.title}: {dayLabel(x.from)} →{' '}
+                  <strong>
+                    {dayLabel(x.to)}, {x.time}
+                  </strong>
                 </p>
               ))}
-              
             </div>
           );
         }}
@@ -398,7 +421,24 @@ export function StudyPlan() {
         }
         footnote="Nothing moves until you confirm. You can undo from the message that follows."
       />
-      {toast && <Toast tone="success" message={toast.msg} action={toast.undo ? { label: 'Undo', onClick: () => { toast.undo?.(); setToast(null); } } : undefined} onClose={closeToast} />}
+      {toast && (
+        <Toast
+          tone="success"
+          message={toast.msg}
+          action={
+            toast.undo
+              ? {
+                  label: 'Undo',
+                  onClick: () => {
+                    toast.undo?.();
+                    setToast(null);
+                  },
+                }
+              : undefined
+          }
+          onClose={closeToast}
+        />
+      )}
     </div>
   );
 }
@@ -445,46 +485,58 @@ function DayView({ days, day, setDay, tasks, onOpen, onDone }: { days: string[];
   const wd = toDate(day).getDay();
   const classes = wd === 0 || wd === 6 ? [] : classesOn(day);
   const items = [
-    ...classes.map((c) => ({ key: c.id, t: c.start, el: (
-      <div key={c.id} className={cx(s.dayItem, s.dayClass)}>
-        <span className="label-md text-primary tabular">
-          {mmToClock(c.start)}–{mmToClock(c.end)}
-        </span>
-        <span className={s.col}>
-          <span className="label-md text-primary">{c.title}</span>
-          <span className="body-xs text-tertiary">
-            {c.room} · {c.kind === 'lab' ? 'Lab' : 'Class'} · {c.who}
+    ...classes.map((c) => ({
+      key: c.id,
+      t: c.start,
+      el: (
+        <div key={c.id} className={cx(s.dayItem, s.dayClass, classTone(c.kind))}>
+          <span className={s.dayTime}>
+            <span className="label-md text-primary tabular">{mmToClock(c.start)}</span>
+            <span className="body-xs text-secondary tabular">{mmToClock(c.end)}</span>
           </span>
-        </span>
-        <Button size="sm" to="/student/timetable">
-          Open
-        </Button>
-      </div>
-    ) })),
-    ...tasks
-      .filter((t) => t.iso === day)
-      .map((t) => ({ key: t.id, t: hm(t.time), el: (
-        <div key={t.id} className={cx(s.dayItem, s[`k_${t.kind}`], t.done && s.taskDone, isMissed(t) && s.taskMissed)}>
-          <span className="label-md text-primary tabular">{t.time}</span>
           <span className={s.col}>
-            <span className="label-md text-primary">{t.title}</span>
-            <span className="body-xs text-tertiary">
-              {KIND[t.kind]} · {t.course ?? 'Personal'} · {t.mins} min · {t.done ? 'Done' : isMissed(t) ? 'Missed' : 'To do'}
+            <span className="label-md text-primary">{c.title}</span>
+            <span className="body-xs text-secondary">
+              {c.room} · {c.kind === 'lab' ? 'Lab' : 'Class'} · {c.who}
             </span>
-            {t.kai && (
-              <span className={cx('label-sm', s.kaiTag)}>
-                <Icon name="sparkles" size={12} /> Planned with KAI{t.type ? ` · ${t.type}` : ''}
-              </span>
-            )}
           </span>
-          <Button size="sm" icon={t.done ? null : 'check'} onClick={() => (t.done ? onOpen(t) : onDone(t))}>
-            {t.done ? 'Details' : 'Mark done'}
+          <Button size="sm" to="/student/timetable">
+            Open
           </Button>
         </div>
-      ) })),
+      ),
+    })),
+    ...tasks
+      .filter((t) => t.iso === day)
+      .map((t) => ({
+        key: t.id,
+        t: hm(t.time),
+        el: (
+          <div key={t.id} className={cx(s.dayItem, s[`k_${t.kind}`], t.done && s.taskDone, isMissed(t) && s.taskMissed)}>
+            <span className={s.dayTime}>
+              <span className="label-md text-primary tabular">{t.time}</span>
+              <span className="body-xs text-secondary tabular">{mmToClock(hm(t.time) + t.mins / 60)}</span>
+            </span>
+            <span className={s.col}>
+              <span className={cx('label-md text-primary', s.tTitle)}>{t.title}</span>
+              <span className="body-xs text-secondary">
+                {KIND[t.kind]} · {t.course ?? 'Personal'} · {t.mins} min · {t.done ? 'Done' : isMissed(t) ? 'Missed' : 'To do'}
+              </span>
+              {t.kai && (
+                <span className={cx('label-sm', s.kaiTag)}>
+                  <Icon name="sparkles" size={12} /> Planned with KAI{t.type ? ` · ${t.type}` : ''}
+                </span>
+              )}
+            </span>
+            <Button size="sm" icon={t.done ? null : 'check'} onClick={() => (t.done ? onOpen(t) : onDone(t))}>
+              {t.done ? 'Details' : 'Mark done'}
+            </Button>
+          </div>
+        ),
+      })),
   ].sort((a, b) => a.t - b.t);
   return (
-    <div className={s.col} style={{ gap: 8 }}>
+    <div className={s.col} style={{ gap: 12 }}>
       <div className={s.dayChips} role="tablist" aria-label="Day">
         {days.map((d) => (
           <button key={d} type="button" role="tab" aria-selected={d === day} className={cx(s.dayChip, d === day && s.dayChipOn)} onClick={() => setDay(d)}>
@@ -496,11 +548,11 @@ function DayView({ days, day, setDay, tasks, onOpen, onDone }: { days: string[];
       {deadlines
         .filter((x) => x.iso === day)
         .map((x) => (
-          <p key={x.label} className={cx('label-sm', s.deadline)}>
+          <p key={x.label} className={cx('body-xs', s.deadline)}>
             Deadline · {x.label}
           </p>
         ))}
-      {items.length ? items.map((i) => i.el) : <p className="body-sm text-secondary">Nothing planned for {dayLabel(day)}.</p>}
+      {items.length ? <div className={s.dayList}>{items.map((i) => i.el)}</div> : <p className="body-sm text-secondary">Nothing planned for {dayLabel(day)}.</p>}
     </div>
   );
 }
@@ -605,11 +657,32 @@ function GoalWizard({ initial, onCancel, onAccepted }: { initial: string; onCanc
 
   const accept = () => {
     if (!sug) return;
-    const g: Goal = { id: uid('g'), title: title.trim(), courseId: 'cs-601', kind: sug.kind, target, mins, days: daysSel, format, crit: crit.trim() || 'Answer at least 4 of 5 questions correctly in a final check', status: 'active' };
+    const g: Goal = {
+      id: uid('g'),
+      title: title.trim(),
+      courseId: 'cs-601',
+      kind: sug.kind,
+      target,
+      mins,
+      days: daysSel,
+      format,
+      crit: crit.trim() || 'Answer at least 4 of 5 questions correctly in a final check',
+      status: 'active',
+    };
     const placed: PlanTask[] = [...all];
     const ts: PlanTask[] = draft.map((d) => {
       const time = freeEveningSlot(d.iso, d.mins, placed) ?? '19:00';
-      const t: PlanTask = { id: uid('gt'), title: d.title, iso: d.iso, time, mins: d.mins, kind: sug.kind === 'exam' ? 'exam' : 'goal', course: 'CS-601', goalId: g.id, to: /Practise|Final check/.test(d.title) ? `/student/courses/cs-601/practice?topic=${sug.topic ?? 'avl'}` : undefined };
+      const t: PlanTask = {
+        id: uid('gt'),
+        title: d.title,
+        iso: d.iso,
+        time,
+        mins: d.mins,
+        kind: sug.kind === 'exam' ? 'exam' : 'goal',
+        course: 'CS-601',
+        goalId: g.id,
+        to: /Practise|Final check/.test(d.title) ? `/student/courses/cs-601/practice?topic=${sug.topic ?? 'avl'}` : undefined,
+      };
       placed.push(t);
       return t;
     });
@@ -653,7 +726,12 @@ function GoalWizard({ initial, onCancel, onAccepted }: { initial: string; onCanc
         {step === 1 && (
           <>
             {working >= 0 ? (
-              <KaiWorking title="KAI is planning your tasks" steps={['Reading your timetable and free evenings', 'Checking deadlines before the target', `Placing ${sug ? draftTasksFor(sug, title).length : 6} tasks`]} current={working} source="From your timetable, deadlines and results" />
+              <KaiWorking
+                title="KAI is planning your tasks"
+                steps={['Reading your timetable and free evenings', 'Checking deadlines before the target', `Placing ${sug ? draftTasksFor(sug, title).length : 6} tasks`]}
+                current={working}
+                source="From your timetable, deadlines and results"
+              />
             ) : (
               <div className={s.prefGrid}>
                 <div className={cx(s.field, s.wide)}>
@@ -697,7 +775,12 @@ function GoalWizard({ initial, onCancel, onAccepted }: { initial: string; onCanc
                 </div>
                 <div className={cx(s.field, s.wide)}>
                   <span className="label-md text-primary">How you’ll know you’ve reached it</span>
-                  <Input aria-label="How you’ll know you’ve reached it" value={crit} placeholder="e.g. Answer at least 4 of 5 questions on B-tree insert correctly in a final check" onChange={(e) => setCrit(e.target.value)} />
+                  <Input
+                    aria-label="How you’ll know you’ve reached it"
+                    value={crit}
+                    placeholder="e.g. Answer at least 4 of 5 questions on B-tree insert correctly in a final check"
+                    onChange={(e) => setCrit(e.target.value)}
+                  />
                   <span className="body-xs text-tertiary">Watching a video alone doesn’t count as understanding.</span>
                 </div>
               </div>
@@ -745,7 +828,8 @@ function GoalWizard({ initial, onCancel, onAccepted }: { initial: string; onCanc
             </div>
             {fill && (
               <p className={cx('body-sm', s.warnRow)}>
-                <Icon name="calendar" size={14} /> Your preferred days leave fewer than three study days before the target, so KAI also used the other days until {dayLabel(target)}. Change the target date or days to spread it out.
+                <Icon name="calendar" size={14} /> Your preferred days leave fewer than three study days before the target, so KAI also used the other days until {dayLabel(target)}. Change the target date or days to
+                spread it out.
               </p>
             )}
             {busyDays.length > 0 && (
@@ -753,7 +837,12 @@ function GoalWizard({ initial, onCancel, onAccepted }: { initial: string; onCanc
                 <Icon name="calendar" size={14} />{' '}
                 {busyDays
                   .slice(0, 2)
-                  .map((d) => `${dayLabel(d)} already has ${classesOn(d).length} class${classesOn(d).length > 1 ? 'es' : ''} (${classesOn(d).map((c) => `${c.title} ${mmToClock(c.start)}`).join(', ')})`)
+                  .map(
+                    (d) =>
+                      `${dayLabel(d)} already has ${classesOn(d).length} class${classesOn(d).length > 1 ? 'es' : ''} (${classesOn(d)
+                        .map((c) => `${c.title} ${mmToClock(c.start)}`)
+                        .join(', ')})`,
+                  )
                   .join('; ')}
                 {busyDays.length > 2 ? ` and ${busyDays.length - 2} more days have classes` : ''}. KAI placed tasks in the evening.
               </p>
@@ -766,7 +855,13 @@ function GoalWizard({ initial, onCancel, onAccepted }: { initial: string; onCanc
                     <span className="label-md text-primary">{d.title}</span>
                     <span className="body-xs text-tertiary">{d.mins} min</span>
                   </span>
-                  <SelectField size="sm" label={`Date for task ${i + 1}`} value={d.iso} onChange={(v) => setDraft((x) => x.map((t, j) => (j === i ? { ...t, iso: v } : t)))} options={candidates.map((c) => ({ value: c, label: dayLabel(c) }))} />
+                  <SelectField
+                    size="sm"
+                    label={`Date for task ${i + 1}`}
+                    value={d.iso}
+                    onChange={(v) => setDraft((x) => x.map((t, j) => (j === i ? { ...t, iso: v } : t)))}
+                    options={candidates.map((c) => ({ value: c, label: dayLabel(c) }))}
+                  />
                   {d.alts.length > 0 ? (
                     <SelectField
                       size="sm"
@@ -787,7 +882,7 @@ function GoalWizard({ initial, onCancel, onAccepted }: { initial: string; onCanc
             </ol>
             <div className={s.navRow}>
               <Button onClick={() => setStep(1)}>Back</Button>
-              
+
               <span className={s.grow} />
               <Button variant="primary" disabled={draft.length === 0} onClick={accept}>
                 Accept plan

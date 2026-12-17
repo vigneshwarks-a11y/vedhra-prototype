@@ -297,7 +297,7 @@
 .card > .cardHeader:first-child { margin: calc(var(--layout-card-padding) * -1) calc(var(--layout-card-padding) * -1) 0; padding: 10px var(--layout-card-padding); background: var(--neutral-25); border-bottom: 1px solid var(--neutral-100); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .card > .cardHeader:first-child .cardTitle { font: 500 14px/20px var(--font-sans); letter-spacing: 0; color: var(--neutral-700); }
 
-/* Admin and student portals: summary strips read as a row of cards, tinted by tone, so dashboards don't look flat */
+/* Admin and student portals: summary strips read as a row of plain white cards (no tinted fills, no coloured side bars) */
 :global([data-portal='admin']) .statStrip,
 :global([data-portal='student']) .statStrip { gap: var(--space-12); background: transparent; border: 0; border-radius: 0; overflow: visible; }
 :global([data-portal='admin']) .statStrip .statCell,
@@ -309,10 +309,6 @@
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
   overflow: hidden;
 }
-:global([data-portal='admin']) .statStrip .statCell[data-tone='warning'],
-:global([data-portal='student']) .statStrip .statCell[data-tone='warning'] { background: var(--bg-surface); }
-:global([data-portal='admin']) .statStrip .statCell[data-tone='danger'],
-:global([data-portal='student']) .statStrip .statCell[data-tone='danger'] { background: var(--bg-surface); }
 /* Optional bar under a KPI value (e.g. Syllabus covered, Learning progress) */
 .statBar { display: block; height: 6px; margin-top: var(--space-4); border-radius: 999px; background: var(--neutral-100); overflow: hidden; }
 .statBarFill { display: block; height: 100%; border-radius: inherit; background: var(--brand-500); }
@@ -328,7 +324,7 @@
 .sparkLine { fill: none; stroke: var(--brand-500); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sparkArea { fill: color-mix(in srgb, var(--brand-500) 12%, transparent); }
 .sparkDot { fill: var(--brand-500); }
-/* Faculty portal: KPI strips read as tinted cards (no coloured edges) (each figure stands out, graph under it) */
+/* Faculty portal: KPI strips read as plain white cards (no tinted fills, no coloured side bars) */
 :global([data-portal='faculty']) .statStrip { gap: var(--space-12); background: transparent; border: 0; border-radius: 0; overflow: visible; }
 :global([data-portal='faculty']) .statStrip .statCell {
   position: relative;

@@ -22,6 +22,23 @@ section.card {
 }
 .table .actions {
   overflow: visible;
+  text-align: right;
+}
+.table .actions > * + * {
+  margin-left: var(--space-8);
+}
+.table th:last-child {
+  text-align: right;
+}
+.table .stack {
+  white-space: normal;
+  font-weight: inherit;
+}
+.table .stack > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .examType {
   font: var(--type-label-md);

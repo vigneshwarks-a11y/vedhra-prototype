@@ -44,7 +44,7 @@ import { goalPath } from './GoalsHub';
 import type { ChatDraft, ChatStep, Feel, GoalAction, GoalChatDraft, StudentGoal, SubjectPlan } from './types';
 import s from './goals.module.css';
 
-const HUB = '/student/progress?tab=goals';
+const HUB = '/student/goals';
 const RAIL = ['Goal type', 'Target', 'Subjects', 'What’s in the way', 'Your time', 'KAI drafts', 'Confirm'];
 const STEP_ORDER: ChatStep[] = ['type', 'target', 'subjects', 'blockers', 'time'];
 const FEELS: { id: Feel; label: string }[] = [
@@ -107,7 +107,7 @@ const asGoal = (d: ChatDraft, id: string, createdAt: string): StudentGoal => ({
 });
 
 /**
- * Set a goal with KAI · /student/progress/goals/new (?edit=<id> changes a goal, ?draft=<id> reopens an unfinished one,
+ * Set a goal with KAI · /student/goals/new (?edit=<id> changes a goal, ?draft=<id> reopens an unfinished one,
  * ?term=7 starts with a Semester 7 SGPA goal, ?q=<text> reads a typed goal). One question at a time:
  * Goal type → Target → Subjects → What’s in the way → Your time → KAI drafts → Confirm. Several goals in one sentence
  * become several goals. Nothing is saved until the student confirms.
@@ -121,7 +121,7 @@ function Guide() {
   const [params] = useSearchParams();
   const editId = params.get('edit');
   const draftParam = params.get('draft');
-  usePageBreadcrumb(editId ? 'My progress / Goals / Change goal with KAI' : 'My progress / Goals / Set a goal with KAI');
+  usePageBreadcrumb(editId ? 'Plan & Goals / Grade goals / Change goal with KAI' : 'Plan & Goals / Grade goals / Set a goal with KAI');
   useKaiLauncher({ context: 'About your goals', suggestions: ['Which subject should I focus on?', 'Is 9.25 realistic this term?'], offset: 72 });
   const navigate = useNavigate();
   const myGoals = useLearn((st) => st.myGoals);
@@ -322,7 +322,7 @@ function Guide() {
       'kai',
       <>
         <p className="body-md text-primary">
-          {editing ? 'Saved.' : `Created ${plural(goals.length, 'goal')}.`} {made.length ? `${plural(made.length, 'task')} went into My Study Plan, marked “Planned with KAI”. ` : ''}You’ll see {goals.length === 1 ? 'it' : 'them'} on the Goals tab, on My progress and on Home.
+          {editing ? 'Saved.' : `Created ${plural(goals.length, 'goal')}.`} {made.length ? `${plural(made.length, 'task')} went into My Study Plan, marked “Planned with KAI”. ` : ''}You’ll see {goals.length === 1 ? 'it' : 'them'} on Grade goals, on My progress and on Home.
         </p>
         <div className={gs.actions}>
           {goals.slice(0, 3).map((g, i) => (
@@ -450,7 +450,7 @@ function Guide() {
               label="Your unfinished goals"
               intro="Goals you started with KAI that are not saved yet."
               rows={otherDrafts.map((x) => ({ id: x.id, title: x.drafts.map((y) => (y.kind ? titleOf(y) : 'No goal type yet')).join(' · '), ready: x.ready, meta: `${x.ready ? 'Plan drafted, not saved' : 'Answers saved'} · ${x.savedAt}` }))}
-              onContinue={(id) => navigate(`/student/progress/goals/new?draft=${id}`)}
+              onContinue={(id) => navigate(`/student/goals/new?draft=${id}`)}
             />
           ) : undefined
         }

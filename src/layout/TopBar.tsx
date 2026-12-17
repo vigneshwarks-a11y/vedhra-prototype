@@ -8,7 +8,6 @@ import { useLocation } from 'react-router-dom';
 import { isStudentPath } from './studentNav';
 import { isAdminPath } from './adminNav';
 import { Notifications } from './topbar/Notifications';
-import { DemoSettings } from './DemoSettings';
 import { AdminRoleSwitch } from '@/screens/admin/AdminRoleSwitch';
 import s from './Shell.module.css';
 
@@ -96,8 +95,7 @@ export function TopBar({ breadcrumb }: { breadcrumb: string }) {
             <Icon name="calendar" size={20} />
           </Link>
           <Notifications />
-          <span className={s.topDivider} aria-hidden="true" />
-          <DemoSettings />
+          {/* No gear here: admin Settings lives in the sidebar */}
         </div>
       </header>
     );
@@ -123,8 +121,7 @@ export function TopBar({ breadcrumb }: { breadcrumb: string }) {
           <Icon name="calendar" size={20} />
         </Link>
         <Notifications />
-        <span className={s.topDivider} aria-hidden="true" />
-        <DemoSettings />
+        {/* No gear here: Settings is the gear at the bottom of the sidebar */}
       </div>
     </header>
   );

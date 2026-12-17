@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/Button';
 import { Checkbox } from '@/components/Checkbox';
-import { Dialog, SelectField } from '@/components/controls';
+import { SelectField } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
 import type { FacultyEvent, RegisterForm } from '@/data/events.sample';
 import d from './dialogs.module.css';
 
@@ -45,7 +46,7 @@ export function EventRegisterDialog({
     });
 
   return (
-    <Dialog
+    <InlinePanel
       open
       onClose={onClose}
       width={520}
@@ -78,6 +79,6 @@ export function EventRegisterDialog({
           </label>
         ))}
       </div>
-    </Dialog>
+    </InlinePanel>
   );
 }

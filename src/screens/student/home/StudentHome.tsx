@@ -123,5 +123,5 @@ export function StudentHome() {
   const { account } = usePortal();
   // First login: courses exist but nothing else yet, so Home is the setup steps (Rubina, 17 Dec: stages)
   if (account === 'new') return <StudentFirstRun />;
-  return <HomeSwitch kai={<KaiHome model={studentHome()} />} overview={<StudentOverview />} />;
+  return <HomeSwitch kai={<KaiHome model={studentHome()} />} overview={<StudentOverview />} overviewLabel="Explore" />;
 }

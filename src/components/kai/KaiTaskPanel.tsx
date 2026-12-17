@@ -1,7 +1,4 @@
 import { type ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
-import { isStudentPath } from '@/layout/studentNav';
-import { isAdminPath } from '@/layout/adminNav';
 import { type IconName } from '@/components/Icon';
 import { KaiBullets } from './AgentWorkspace';
 import { KaiBuilder, type BuilderAnswers, type BuilderFollowUp, type BuilderPulled, type BuilderStep } from './KaiBuilder';
@@ -82,9 +79,7 @@ export function KaiTaskPanel({
   /** Typed text after the draft: KAI's reply */
   onRevise?: (text: string, a: BuilderAnswers) => ReactNode;
 }) {
-  // Faculty: the task opens as a pop-up over this page (not a full-screen KAI workspace, not the side chat)
-  const { pathname } = useLocation();
-  const popup = !isStudentPath(pathname) && !isAdminPath(pathname);
+  // All portals: the task opens as the full-screen KAI workspace (like the home brief chat), never a pop-up
 
   const [area, ...rest] = context.split(' · ');
   const uses = rest.join(' · ');
@@ -110,7 +105,6 @@ export function KaiTaskPanel({
     <KaiBuilder
       key={command}
       open={open}
-      popup={popup}
       onClose={onClose}
       title={title ?? command.replace(/[.!]$/, '')}
       context={`${area}${uses ? ` · ${uses}` : ''}`}

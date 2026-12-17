@@ -29,3 +29,14 @@
 .table tr:last-child td { border-bottom: 0; }
 .right { text-align: right; }
 @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+
+/* Set-up wizard: stepper, step title, body and actions in one card */
+.wizard { padding: 0; overflow: hidden; }
+.wizHead { padding: var(--space-16) var(--space-24); border-bottom: 1px solid var(--border-subtle); background: var(--bg-subtle); }
+.wizBody { display: flex; flex-direction: column; gap: var(--space-20, 20px); padding: var(--space-24); }
+.wizTitle { display: flex; flex-direction: column; gap: var(--space-4); }
+.wizTitle h2 { margin: 0; }
+.wizField { display: flex; flex-direction: column; gap: var(--space-6); }
+.wizField > :nth-child(2) { width: 100%; }
+.wizFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-16) var(--space-24); border-top: 1px solid var(--border-subtle); }
+.wizFoot > :last-child { margin-left: auto; }

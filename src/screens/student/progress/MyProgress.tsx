@@ -6,7 +6,7 @@ import { Badge, Progress } from '@/components/primitives';
 import { Card } from '@/components/composites';
 import { PageHeader, Tabs, Toast } from '@/components/controls';
 import { useKaiLauncher } from '@/layout/KaiContext';
-import { GoalsHub, NEW_GOAL, OverviewGoals } from '@/screens/student/goals/GoalsHub';
+import { NEW_GOAL, OverviewGoals } from '@/screens/student/goals/GoalsHub';
 import { removal } from '@/screens/student/goals/useGoals';
 import { learn } from '@/screens/student/learn/store';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
@@ -25,17 +25,17 @@ import { GoalToday } from '@/screens/student/timetable/GoalToday';
 import pm from './progress.module.css';
 import { FocusHero } from './FocusHero';
 
-type Tab = 'overview' | 'course' | 'kai' | 'goals';
+type Tab = 'overview' | 'course' | 'kai';
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** My progress: Overview (all courses + your goals) · By course (marks, insights, gradebook) · KAI practice (ungraded history) · Goals (every goal, this week’s focus, where I stand). Old `?tab=goal` links open Goals; `&setup=1` opens the KAI goal chat. */
+/** My progress: Overview (all courses + your goals) · By course (marks, insights, gradebook) · KAI practice (ungraded history). Goals live on their own page, /student/goals; old `?tab=goal(s)` links go there and `&setup=1` opens the KAI goal chat. */
 export function MyProgress() {
   usePageBreadcrumb('My progress');
   useKaiLauncher({ context: 'About your progress', suggestions: ['Which course needs me most this week?', 'What should I practise next?'] });
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const rawTab = params.get('tab');
-  const tab: Tab = rawTab === 'course' || rawTab === 'kai' ? rawTab : rawTab === 'goal' || rawTab === 'goals' ? 'goals' : 'overview';
+  const tab: Tab = rawTab === 'course' || rawTab === 'kai' ? rawTab : 'overview';
   const location = useLocation();
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
@@ -59,6 +59,8 @@ export function MyProgress() {
   const go = (t: Tab, extra?: Record<string, string>) => setParams(t === 'overview' ? {} : { tab: t, ...extra }, { replace: true });
 
   if (rawTab === 'goal' && params.get('setup') === '1') return <Navigate to={NEW_GOAL} replace />;
+  // Goals is its own page now (Plan & Goals › Grade goals); old tab links go there
+  if (rawTab === 'goal' || rawTab === 'goals') return <Navigate to="/student/goals" replace state={location.state} />;
   return (
     <div className={s.stack}>
       <PageHeader
@@ -80,16 +82,24 @@ export function MyProgress() {
           { id: 'overview', label: 'Overview' },
           { id: 'course', label: 'By course' },
           { id: 'kai', label: 'KAI practice' },
-          { id: 'goals', label: 'Goals' },
         ]}
       />
 
-      {tab === 'goals' && <GoalsHub onToast={(message, undo) => setToast({ message, undo })} />}
       {toast && (
         <Toast
           tone="success"
           message={toast.message}
-          action={toast.undo ? { label: 'Undo', onClick: () => { toast.undo?.(); setToast(null); } } : undefined}
+          action={
+            toast.undo
+              ? {
+                  label: 'Undo',
+                  onClick: () => {
+                    toast.undo?.();
+                    setToast(null);
+                  },
+                }
+              : undefined
+          }
           onClose={closeToast}
         />
       )}
@@ -105,66 +115,68 @@ export function MyProgress() {
           <div className={pm.goalsRow}>
             <div className={pm.mainCol}>
               <OverviewGoals />
-          <Card className={s.tableCard} aria-labelledby="mp-courses">
-              <div className={s.head}>
-                <h2 id="mp-courses" className="heading-sm text-primary">
-                  Courses this term
-                </h2>
-              </div>
-              <div className={s.tableWrap}>
-                <table className={s.table}>
-                  <thead>
-                    <tr>
-                      <th className="caption-overline text-tertiary">Course</th>
-                      <th className="caption-overline text-tertiary">Learning progress</th>
-                      <th className="caption-overline text-tertiary">Running total</th>
-                      <th className="caption-overline text-tertiary">Next due</th>
-                      <th>
-                        <span className="visually-hidden">Details</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map(({ c, sum }) => (
-                      <tr key={c.id}>
-                        <td>
-                          <span className="label-md text-primary">{c.code}</span>
-                          <br />
-                          <span className="body-xs text-tertiary">{c.title}</span>
-                        </td>
-                        <td>
-                          <span className={s.row} style={{ flexWrap: 'nowrap' }}>
-                            <Progress value={sum.learningPct} width={90} label={`${c.title} learning progress`} />
-                            <span className="body-xs text-tertiary tabular">{sum.learningPct}%</span>
-                          </span>
-                        </td>
-                        <td className="tabular">
-                          <span className="label-md text-primary">{sum.assessed ? `${round1(sum.runningPct)}%` : '—'}</span>
-                          <br />
-                          <span className="body-xs text-tertiary">{sum.assessed}% assessed</span>
-                        </td>
-                        <td>
-                          {sum.next ? (
-                            <>
-                              <span className="body-sm text-primary">{sum.next.title.split(' · ')[0]}</span>
-                              <br />
-                              <span className="body-xs text-tertiary" style={{ whiteSpace: 'nowrap' }}>{sum.next.meta.split(' · ')[1]?.replace(/^Due /, '') ?? ''}</span>
-                            </>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                        <td className={s.right}>
-                          <Button size="sm" onClick={() => go('course', { course: c.id })}>
-                            Details
-                          </Button>
-                        </td>
+              <Card className={s.tableCard} aria-labelledby="mp-courses">
+                <div className={s.head}>
+                  <h2 id="mp-courses" className="heading-sm text-primary">
+                    Courses this term
+                  </h2>
+                </div>
+                <div className={s.tableWrap}>
+                  <table className={s.table}>
+                    <thead>
+                      <tr>
+                        <th className="caption-overline text-tertiary">Course</th>
+                        <th className="caption-overline text-tertiary">Learning progress</th>
+                        <th className="caption-overline text-tertiary">Running total</th>
+                        <th className="caption-overline text-tertiary">Next due</th>
+                        <th>
+                          <span className="visually-hidden">Details</span>
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
+                    </thead>
+                    <tbody>
+                      {rows.map(({ c, sum }) => (
+                        <tr key={c.id}>
+                          <td>
+                            <span className="label-md text-primary">{c.code}</span>
+                            <br />
+                            <span className="body-xs text-tertiary">{c.title}</span>
+                          </td>
+                          <td>
+                            <span className={s.row} style={{ flexWrap: 'nowrap' }}>
+                              <Progress value={sum.learningPct} width={90} label={`${c.title} learning progress`} />
+                              <span className="body-xs text-tertiary tabular">{sum.learningPct}%</span>
+                            </span>
+                          </td>
+                          <td className="tabular">
+                            <span className="label-md text-primary">{sum.assessed ? `${round1(sum.runningPct)}%` : '—'}</span>
+                            <br />
+                            <span className="body-xs text-tertiary">{sum.assessed}% assessed</span>
+                          </td>
+                          <td>
+                            {sum.next ? (
+                              <>
+                                <span className="body-sm text-primary">{sum.next.title.split(' · ')[0]}</span>
+                                <br />
+                                <span className="body-xs text-tertiary" style={{ whiteSpace: 'nowrap' }}>
+                                  {sum.next.meta.split(' · ')[1]?.replace(/^Due /, '') ?? ''}
+                                </span>
+                              </>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td className={s.right}>
+                            <Button size="sm" onClick={() => go('course', { course: c.id })}>
+                              Details
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
             </div>
             <GoalToday max={3} />
           </div>
@@ -226,7 +238,10 @@ export function MyProgress() {
                       <td className="body-sm text-primary">{studentCourses.find((c) => c.id === h.courseId)?.code}</td>
                       <td className="body-sm text-primary">Unit {h.unit}</td>
                       <td className="body-sm text-primary tabular">
-                        <strong>{Math.round((h.score / h.n) * 100)}%</strong> <span className="body-xs text-tertiary">{h.score}/{h.n}</span>
+                        <strong>{Math.round((h.score / h.n) * 100)}%</strong>{' '}
+                        <span className="body-xs text-tertiary">
+                          {h.score}/{h.n}
+                        </span>
                       </td>
                       <td className="body-sm text-primary">{h.when}</td>
                     </tr>
@@ -267,7 +282,19 @@ function expectFor(grades: { id: string; weight: number; status: string }[], run
   return { grade: gradeFor(projected).g, low: gradeFor(at(run - 10)).g, high: gradeFor(at(run + 8)).g, need };
 }
 
-function ByCourse({ courseId, rows, setCourse, practise, resumeAt }: { courseId: string; rows: Row[]; setCourse: (id: string) => void; practise: (k: string) => void; resumeAt: (c: string, s: string, f?: number) => number | undefined }) {
+function ByCourse({
+  courseId,
+  rows,
+  setCourse,
+  practise,
+  resumeAt,
+}: {
+  courseId: string;
+  rows: Row[];
+  setCourse: (id: string) => void;
+  practise: (k: string) => void;
+  resumeAt: (c: string, s: string, f?: number) => number | undefined;
+}) {
   const row = rows.find((r) => r.c.id === courseId) ?? rows[0];
   const { c, sum } = row;
   const released = sum.grades.filter((g) => g.status === 'released' && g.mine !== undefined);
@@ -290,7 +317,12 @@ function ByCourse({ courseId, rows, setCourse, practise, resumeAt }: { courseId:
       <div className={s.stats}>
         <StatCard icon="check" value={`${sum.learningPct}%`} label="Learning progress" meta={`${sum.done} sessions completed`} />
         <StatCard icon="chart" value={sum.assessed ? `${round1(sum.runningPct)}%` : '—'} label="Running total" meta={`Weighted by assessment weight · ${sum.assessed}% of 100% assessed`} />
-        <StatCard icon="sparkles" value={expect ? `${expect.grade} likely` : '—'} label="What to expect" meta={expect ? `KAI estimate, not your official grade · range ${expect.low} to ${expect.high} · ${expect.need}` : 'KAI needs at least one released result to estimate'} />
+        <StatCard
+          icon="sparkles"
+          value={expect ? `${expect.grade} likely` : '—'}
+          label="What to expect"
+          meta={expect ? `KAI estimate, not your official grade · range ${expect.low} to ${expect.high} · ${expect.need}` : 'KAI needs at least one released result to estimate'}
+        />
         <StatCard icon="check" value={String(sum.released.length)} label="Results released" meta={`Released by ${c.faculty}`} />
       </div>
       <Card aria-label="What your results say">
@@ -356,7 +388,15 @@ function ByCourse({ courseId, rows, setCourse, practise, resumeAt }: { courseId:
                   <td className="body-sm text-primary">{g.type}</td>
                   <td className="body-sm text-primary tabular">{g.weight}%</td>
                   <td className="body-sm text-primary">{g.due}</td>
-                  <td className="body-sm text-primary tabular">{g.status === 'released' && g.mine !== undefined ? <><strong>{g.mine}</strong> / {g.of}</> : '—'}</td>
+                  <td className="body-sm text-primary tabular">
+                    {g.status === 'released' && g.mine !== undefined ? (
+                      <>
+                        <strong>{g.mine}</strong> / {g.of}
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
                   <td>
                     <Badge tone={g.status === 'released' ? 'success' : g.status === 'open' ? 'info' : 'neutral'}>{g.status === 'released' ? 'Released' : g.status === 'open' ? 'Open' : 'Upcoming'}</Badge>
                   </td>
@@ -369,4 +409,3 @@ function ByCourse({ courseId, rows, setCourse, practise, resumeAt }: { courseId:
     </>
   );
 }
-
