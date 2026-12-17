@@ -195,7 +195,7 @@ const SchedulingRules = page(() => import('@/screens/admin/examScheduler/Rules')
 const AddRulePage = page(() => import('@/screens/admin/examScheduler/Rules'), 'AddRulePage');
 const SlotTemplates = page(() => import('@/screens/admin/examScheduler/Templates'), 'SlotTemplates');
 const TemplateForm = page(() => import('@/screens/admin/examScheduler/Templates'), 'TemplateForm');
-const SchedulingReports = page(() => import('@/screens/admin/examScheduler/ComingNext'), 'SchedulingReports');
+const SchedulingReports = page(() => import('@/screens/admin/examScheduler/SchedulingReports'), 'SchedulingReports');
 const StudentAskKai = page(() => import('@/screens/student/ask/StudentAskKai'), 'StudentAskKai');
 const FacultyProfile = page(() => import('@/screens/shared/profile/MyProfile'), 'FacultyProfile');
 const StudentProfile = page(() => import('@/screens/shared/profile/MyProfile'), 'StudentProfile');

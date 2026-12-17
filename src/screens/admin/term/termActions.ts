@@ -26,7 +26,7 @@ export function calendarRows(next: Term, current: Term): CalRow[] {
 
 export const TASK_OWNERS = ['Dr. Suresh Rao', 'Dr. Meenakshi Iyer', 'Exam cell', 'Timetable coordinator'];
 export const taskName = (r: CalRow) => (r.status === 'Overlap' ? 'Fix exam week overlap' : r.kind === 'deadline' ? `Chase ${r.label.toLowerCase()}` : `Confirm ${r.label.toLowerCase()}`);
-const list = (rows: CalRow[]) => rows.map((r) => `${r.label} (${r.when})`).join('; ');
+const list = (rows: CalRow[]) => rows.map((r) => `${r.label}: ${r.when}`).join('; ');
 const ids = (rows: CalRow[]) => rows.map((r) => r.id).join(',');
 export const rowIdsOf = (it: ActionItem) => (it.key.split(':')[1] ?? '').split(',').filter(Boolean);
 
@@ -80,6 +80,7 @@ export function calendarActions(rows: CalRow[], c: Ctx): ActionItem[] {
       title: 'Notify faculty of a date change',
       audience: 'faculty',
       recipients: fac(c.faculty, dates[0].when),
+      segment: `${c.faculty.length} Psychology faculty`,
       progHead: 'Role',
       col: 'Date',
       fields: ['name'],
@@ -95,6 +96,7 @@ export function calendarActions(rows: CalRow[], c: Ctx): ActionItem[] {
         progHead: c.role === 'dept' ? 'Role' : 'Department',
         col: 'Status',
         due: 'Mon 30 Nov',
+        segment: c.role === 'dept' ? `${c.faculty.length} Psychology faculty` : `${DEPT_OFFICES.length} department offices`,
         fields: ['name', 'due date'],
         template: `Dear {name}, please confirm your department's dates for ${c.next.name} (${list(dates)}) by {due date}. Tell us about any clash with your own events so we can fix it before the calendar is published.`,
       }),
@@ -110,6 +112,7 @@ export function calendarActions(rows: CalRow[], c: Ctx): ActionItem[] {
       recipients: rows.map((r, i) => ({ id: i, name: taskName(r), prog: r.term, val: r.when, last: '—' })),
       progHead: 'Term',
       col: 'Date',
+      segment: `${rows.length} ${rows.length === 1 ? 'task' : 'tasks'}`,
       ownerOptions: TASK_OWNERS,
       owner: TASK_OWNERS[0],
       fields: ['name'],
