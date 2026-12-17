@@ -73,6 +73,7 @@ export function RowActions({
           )}
         </>
       )}
+      {actions.length === 0 && <span className={k.iconBtn} aria-hidden="true" style={{ visibility: 'hidden' }} />}
     </span>
   );
 }

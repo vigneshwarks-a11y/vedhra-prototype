@@ -54,7 +54,7 @@ const CLOSE = {
 const late = (t: Ticket) => ['risk', 'overdue'].includes(sla(t).k);
 const req = (t: Ticket, i: number): Recipient => ({ id: i, name: t.req.name, prog: t.team.name, val: t.id, last: '—' });
 const lead = (t: Ticket, i: number): Recipient => ({ id: i, name: ownerName(t), prog: t.id, val: t.team.name, last: '—' });
-const seg = (n: number) => `${n} ${n === 1 ? 'request' : 'requests'}`;
+const seg = (n: number) => (n === 1 ? 'Selected request' : 'Selected requests');
 
 /** What can be done to these requests. Primary first. */
 export function deskActions(tickets: Ticket[]): ActionItem[] {
@@ -62,7 +62,7 @@ export function deskActions(tickets: Ticket[]): ActionItem[] {
   const out: ActionItem[] = [];
   if (open.length) out.push(forRecipients(ASSIGN, open.map(req), seg(open.length)));
   const lateOnes = open.filter(late);
-  if (lateOnes.length) out.push(forRecipients(ESCALATE, lateOnes.map(lead), `${seg(lateOnes.length)} past SLA`));
+  if (lateOnes.length) out.push(forRecipients(ESCALATE, lateOnes.map(lead), 'Past SLA'));
   const repliable = open.filter((t) => !t.meta.restricted);
   if (repliable.length) {
     const one = repliable.length === 1 ? suggestion(repliable[0]) : null;
@@ -72,7 +72,7 @@ export function deskActions(tickets: Ticket[]): ActionItem[] {
   return out;
 }
 /** The assign action aimed at a list of requests and a head count, for the Overview "past SLA" button */
-export const assignPastSla = (people: Recipient[]) => forRecipients(ASSIGN, people, `${seg(people.length)} past SLA`);
+export const assignPastSla = (people: Recipient[]) => forRecipients(ASSIGN, people, 'Past SLA, no owner');
 
 /** Change the real requests behind a sent action. Returns an Undo. */
 export function applyDesk(it: ActionItem, r: SendResult): (() => void) | void {

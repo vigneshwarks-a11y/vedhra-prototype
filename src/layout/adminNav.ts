@@ -72,6 +72,11 @@ export const adminNav: NavGroup[] = [
       { label: 'OD rules', to: '/admin/campus/od-rules', icon: 'file' },
     ],
   },
+  {
+    label: 'Settings',
+    icon: 'settings',
+    items: [{ label: 'Connectors', to: '/admin/settings/connectors', icon: 'link' }],
+  },
 ];
 export const allAdminNavItems = adminNav.flatMap((g) => g.items);
 export const isAdminPath = (p: string) => p === '/admin' || p.startsWith('/admin/');

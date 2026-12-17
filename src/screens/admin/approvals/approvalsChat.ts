@@ -7,7 +7,7 @@ import type { KaiTask, TaskAction, TaskQuestion } from '@/data/kaiTasks.sample';
 import { AP_KIND, HOD_SIGN } from '@/data/admin/approvals.sample';
 import { approvalsSnapshot, approve, askInfo, daysLeft, dueText, failed, mine, type Approval } from './store';
 
-const first = (a: Approval) => a.who.name.replace(/^(Dr\.|Prof\.)\s+/, '').split(' ')[0];
+const first = (a: Approval) => a.who.name.replace(/^(Dr\.|Prof\.|Ms\.|Mr\.|Mrs\.)\s+/, '').split(' ')[0];
 /** A check the requester can fix by sending or paying something */
 const fixable = (a: Approval) => failed(a).filter((c) => /not (uploaded|paid|attached)/i.test(c.text));
 /** Lower-case the first letter only (keeps “14 Aug”, “₹500”) */
@@ -45,7 +45,10 @@ export function approvalsChat(): KaiTask {
       draft: {
         title: 'Messages to send',
         body: missing
-          .map((a) => `${a.id} → ${a.who.name}\nHi ${first(a)},\n\nYour request “${a.title}” is nearly ready. One thing is missing: ${lc(fixable(a)[0].text).replace(/ not (uploaded|paid|attached)$/i, '')}. Please send it {by} so I can decide in time.\n\n${HOD_SIGN}`)
+          .map(
+            (a) =>
+              `${a.id} → ${a.who.name}\nHi ${first(a)},\n\nYour request “${a.title}” is nearly ready. One thing is missing: ${lc(fixable(a)[0].text).replace(/ not (uploaded|paid|attached)$/i, '')}. Please send it {by} so I can decide in time.\n\n${HOD_SIGN}`,
+          )
           .join('\n\n———\n\n'),
       },
       done: `${missing.length} ${missing.length === 1 ? 'message' : 'messages'} sent · the requests move to Waiting`,
@@ -70,7 +73,13 @@ export function approvalsChat(): KaiTask {
       draft: {
         title: 'Note from the HOD',
         body: `Hello,\n\nThese Psychology requests need your approval after mine:\n\n${approvers
-          .map((ap) => `${ap}\n${onward.filter((a) => a.approver === ap).map((a) => `• ${a.title} (${a.who.name}), ${dueText(a).toLowerCase()}${failed(a).length ? `: ${lc(failed(a)[0].text)}` : ''}`).join('\n')}`)
+          .map(
+            (ap) =>
+              `${ap}\n${onward
+                .filter((a) => a.approver === ap)
+                .map((a) => `• ${a.title} (${a.who.name}), ${dueText(a).toLowerCase()}${failed(a).length ? `: ${lc(failed(a)[0].text)}` : ''}`)
+                .join('\n')}`,
+          )
           .join('\n\n')}\n\n{ask}\n\n${HOD_SIGN}`,
       },
       done: 'Sent to {who}',

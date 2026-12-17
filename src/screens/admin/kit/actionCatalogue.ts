@@ -92,7 +92,7 @@ export const CATALOGUE: Record<ActionType, TypeDef> = {
     outcome: 'Accepted',
     template: 'Hi {name}, {mentor} has been assigned to you for {title}. Please book a short catch-up this week.',
     fields: ['name', 'mentor'],
-    audit: '{who} assigned "{title}" for {count} {noun}',
+    audit: '{who} assigned {count} {noun}: "{title}"',
     message: true,
   },
   approve: { verbs: ['Approve', 'Reject'], sent: 'Approved', icon: 'check', outcome: 'Paid out', template: '', fields: [], audit: '{who} {verb} "{title}" for {count} {noun}', message: false },
@@ -136,7 +136,27 @@ export const channelsFor = (_audience: Audience | 'student' | 'faculty'): Channe
 export const audienceOf = (it: ActionItem): Audience => it.audience ?? (it.kind === 'faculty' ? 'faculty' : 'students');
 export const typeOf = (it: ActionItem): ActionType | undefined => it.type ?? (it.batch ? 'approve' : undefined);
 
-const SINGULAR: Record<string, string> = { students: 'student', parents: 'parent', batches: 'batch', courses: 'course', refunds: 'refund', classes: 'class', papers: 'paper', items: 'item', requests: 'request' };
+const SINGULAR: Record<string, string> = {
+  students: 'student',
+  parents: 'parent',
+  batches: 'batch',
+  courses: 'course',
+  refunds: 'refund',
+  classes: 'class',
+  papers: 'paper',
+  items: 'item',
+  requests: 'request',
+  claims: 'claim',
+  tasks: 'task',
+  offices: 'office',
+  evaluators: 'evaluator',
+  owners: 'owner',
+  'course owners': 'course owner',
+  'criterion owners': 'criterion owner',
+  'timetable owners': 'timetable owner',
+  'exam cell members': 'exam cell member',
+  'setters and moderators': 'setter or moderator',
+};
 /** Singular noun for a count of 1 ("1 student", not "1 students"). */
 export const nounFor = (noun: string, n: number) => (n === 1 ? (SINGULAR[noun] ?? noun) : noun);
 
@@ -229,7 +249,13 @@ export function defineAction(d: ActionDefinition): ActionItem {
 
 /** The same action aimed at a chosen set of people (bulk bar or one row) */
 export function forRecipients(it: ActionItem, people: Recipient[], segment?: string): ActionItem {
-  return { ...it, people, count: people.length, affected: `${people.length.toLocaleString('en-IN')} ${nounFor(it.noun, people.length)}`, segment: segment ?? `${people.length.toLocaleString('en-IN')} ${nounFor(it.noun, people.length)} selected` };
+  return {
+    ...it,
+    people,
+    count: people.length,
+    affected: `${people.length.toLocaleString('en-IN')} ${nounFor(it.noun, people.length)}`,
+    segment: segment ?? `${people.length.toLocaleString('en-IN')} ${nounFor(it.noun, people.length)} selected`,
+  };
 }
 
 /* ───────── deterministic sample people (when a screen gives only a count) ───────── */

@@ -177,7 +177,7 @@ export function odActions(pairs: Pair[], credit = credited): ActionItem[] {
   if (dis.length)
     out.push(
       forRecipients(
-        ESCALATE,
+        { ...ESCALATE, noun: dis.length === 1 ? 'claim' : 'claims' },
         dis.map((x) => rec(x.p, x.why!)),
         `${dis.length} disputed ${dis.length === 1 ? 'claim' : 'claims'}`,
       ),

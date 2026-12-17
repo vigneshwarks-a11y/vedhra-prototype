@@ -4,6 +4,7 @@ import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/primitives';
 import { Card } from '@/components/composites';
 import { Dialog, PageHeader, SelectField, Switch, Toast } from '@/components/controls';
+import { ConnectedAccountsLink } from '@/screens/shared/connectors/SettingsLink';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { useKaiLauncher } from '@/layout/KaiContext';
 import { EXAM_TODAY, setKaiStatus, useKaiStatus } from '@/layout/askKai/kaiStatus';
@@ -58,6 +59,7 @@ export function StudentKaiSettings() {
   return (
     <div className={s.page}>
       <PageHeader title="KAI settings" subtitle="Choose what KAI can use to help you. You can change this at any time." />
+      <ConnectedAccountsLink portal="student" />
       <div className={s.columns}>
         <div className={s.col}>
           <Card>

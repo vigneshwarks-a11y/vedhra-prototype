@@ -261,7 +261,7 @@ function Detail({ a, onDone }: { a: Approval; onDone: (a: Approval, msg: string)
   const [mode, setMode] = useState<null | 'info' | 'decline'>(null);
   const [text, setText] = useState('');
   const [reason, setReason] = useState(DECLINE_REASONS[0]);
-  const first = a.who.name.replace(/^(Dr\.|Prof\.)\s+/, '').split(' ')[0];
+  const first = a.who.name.replace(/^(Dr\.|Prof\.|Ms\.|Mr\.|Mrs\.)\s+/, '').split(' ')[0];
   const miss = failed(a);
   const role = useAdminRole();
   const gate = gateFor(role, a);

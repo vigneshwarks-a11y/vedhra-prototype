@@ -70,7 +70,7 @@ function Register({ areas, from }: { areas?: string[]; from?: { to: string; labe
       title: r.view.title,
       impact: impactLabel(r.rec, impactValue(r.rec, r.view, d?.params ?? defaultParams(r.rec))),
       status: d?.status ?? 'open',
-      sentTo: d?.sentTo ? roleById(d.sentTo).level : undefined,
+      sentTo: d?.sentTo ? roleById(d.sentTo).title.split(',')[0].split('·')[0].trim() : undefined,
       at: d?.at,
       mine: true,
     });

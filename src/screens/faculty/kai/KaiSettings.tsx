@@ -6,19 +6,11 @@ import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
 import { Card } from '@/components/composites';
 import { Dialog, PageHeader, SegmentedControl, Switch, Tabs, Toast } from '@/components/controls';
+import { ConnectedAccountsLink } from '@/screens/shared/connectors/SettingsLink';
 import { ConnectorsTab, LogTab, UsageTab, WhereTab } from './AiSettingsTabs';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { useKaiLauncher } from '@/layout/KaiContext';
-import {
-  kaiCanUse,
-  neverShared,
-  permissions,
-  personalise as personaliseCopy,
-  writingStyles,
-  type Memory,
-  type Permission,
-  type WritingStyle,
-} from '@/data/kaiSettings.sample';
+import { kaiCanUse, neverShared, permissions, personalise as personaliseCopy, writingStyles, type Memory, type Permission, type WritingStyle } from '@/data/kaiSettings.sample';
 import { useKaiSettings, type KaiSettingsState } from './kaiSettingsStore';
 import s from './KaiSettings.module.css';
 
@@ -29,7 +21,7 @@ type ToastState = { message: string; tone?: 'neutral' | 'success'; undo?: () => 
 type SettingsTab = 'kai' | 'connectors' | 'where' | 'log' | 'usage';
 const TABS: { id: SettingsTab; label: string }[] = [
   { id: 'kai', label: 'Your KAI' },
-  { id: 'connectors', label: 'Connectors' },
+  { id: 'connectors', label: 'AI models' },
   { id: 'where', label: 'Where AI appears' },
   { id: 'log', label: 'KAI activity log' },
   { id: 'usage', label: 'Usage & policy' },
@@ -90,11 +82,7 @@ export function KaiSettings() {
     if (p.locked) return;
     const before = settings.permissions;
     update((st) => ({ permissions: { ...st.permissions, [p.id]: on } }));
-    setToast(
-      on
-        ? { message: PERMISSION_ON[p.id], tone: 'success' }
-        : { message: PERMISSION_OFF[p.id], undo: restore({ permissions: before }) },
-    );
+    setToast(on ? { message: PERMISSION_ON[p.id], tone: 'success' } : { message: PERMISSION_OFF[p.id], undo: restore({ permissions: before }) });
   };
 
   const forget = (m: Memory) => {
@@ -123,99 +111,72 @@ export function KaiSettings() {
   return (
     <div className={s.page}>
       <div className={s.header}>
-        <PageHeader
-          title="KAI settings"
-          subtitle="What KAI can use, and where"
-        />
+        <PageHeader title="KAI settings" subtitle="What KAI can use, and where" />
         <Tabs items={TABS} value={tab} onChange={setTab} label="AI settings sections" />
       </div>
 
+      {tab === 'kai' && <ConnectedAccountsLink portal="faculty" />}
       {tab === 'where' && <WhereTab onToast={setToast} onOpenLog={() => setTab('log')} />}
       {tab === 'connectors' && <ConnectorsTab />}
       {tab === 'log' && <LogTab />}
       {tab === 'usage' && <UsageTab onToast={setToast} />}
 
       {tab === 'kai' && (
-      <div className={s.grid}>
-        <div className={s.column}>
-          <PersonaliseCard on={settings.personalise} onChange={togglePersonalise} />
+        <div className={s.grid}>
+          <div className={s.column}>
+            <PersonaliseCard on={settings.personalise} onChange={togglePersonalise} />
 
-          <WatchingCard onToast={setToast} />
+            <WatchingCard onToast={setToast} />
 
-          <Card className={s.card} aria-labelledby="kai-permissions">
-            <h2 id="kai-permissions" className="heading-sm text-primary">
-              Permissions
-            </h2>
-            {permissions.map((p) => (
-              <PermissionRow
-                key={p.id}
-                permission={p}
-                on={p.locked ? false : settings.permissions[p.id]}
-                onChange={(v) => togglePermission(p, v)}
-              />
-            ))}
-          </Card>
-        </div>
+            <Card className={s.card} aria-labelledby="kai-permissions">
+              <h2 id="kai-permissions" className="heading-sm text-primary">
+                Permissions
+              </h2>
+              {permissions.map((p) => (
+                <PermissionRow key={p.id} permission={p} on={p.locked ? false : settings.permissions[p.id]} onChange={(v) => togglePermission(p, v)} />
+              ))}
+            </Card>
+          </div>
 
-        <div className={s.column}>
-          <Card className={s.card} aria-labelledby="kai-memory">
-            <h2 id="kai-memory" className="heading-sm text-primary">
-              What KAI remembers
-            </h2>
-            {settings.memories.length > 0 ? (
-              <ul className={s.memoryList}>
-                {settings.memories.map((m) => (
-                  <li key={m.id} className={s.memoryItem}>
-                    <span className={cx('body-sm text-primary', s.memoryText)}>{m.text}</span>
-                    <button
-                      type="button"
-                      className={s.forget}
-                      aria-label={`Forget “${m.text}”`}
-                      title="Forget this"
-                      onClick={() => forget(m)}
-                    >
-                      <Icon name="close" size={14} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className={cx('body-sm text-secondary', s.memoryEmpty)}>
-                KAI doesn’t remember anything about you yet. It learns from the drafts you edit.
-              </p>
-            )}
-            <div className={s.memoryFooter}>
-              <Button
-                size="sm"
-                onClick={() => setConfirmClear(true)}
-                disabled={settings.memories.length === 0}
-                aria-describedby={settings.memories.length === 0 ? 'kai-memory-empty' : undefined}
-              >
-                Clear all memory
-              </Button>
-              {settings.memories.length === 0 && (
-                <span id="kai-memory-empty" className="body-xs text-tertiary">
-                  Nothing to clear
-                </span>
+          <div className={s.column}>
+            <Card className={s.card} aria-labelledby="kai-memory">
+              <h2 id="kai-memory" className="heading-sm text-primary">
+                What KAI remembers
+              </h2>
+              {settings.memories.length > 0 ? (
+                <ul className={s.memoryList}>
+                  {settings.memories.map((m) => (
+                    <li key={m.id} className={s.memoryItem}>
+                      <span className={cx('body-sm text-primary', s.memoryText)}>{m.text}</span>
+                      <button type="button" className={s.forget} aria-label={`Forget “${m.text}”`} title="Forget this" onClick={() => forget(m)}>
+                        <Icon name="close" size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={cx('body-sm text-secondary', s.memoryEmpty)}>KAI doesn’t remember anything about you yet. It learns from the drafts you edit.</p>
               )}
-            </div>
-          </Card>
+              <div className={s.memoryFooter}>
+                <Button size="sm" onClick={() => setConfirmClear(true)} disabled={settings.memories.length === 0} aria-describedby={settings.memories.length === 0 ? 'kai-memory-empty' : undefined}>
+                  Clear all memory
+                </Button>
+                {settings.memories.length === 0 && (
+                  <span id="kai-memory-empty" className="body-xs text-tertiary">
+                    Nothing to clear
+                  </span>
+                )}
+              </div>
+            </Card>
 
-          <Card className={s.card} aria-labelledby="kai-style">
-            <h2 id="kai-style" className="heading-sm text-primary">
-              Writing style for drafts
-            </h2>
-            <SegmentedControl
-              label="Writing style for drafts"
-              className={s.styleSeg}
-              items={writingStyles}
-              value={settings.writingStyle}
-              onChange={pickStyle}
-            />
-          </Card>
+            <Card className={s.card} aria-labelledby="kai-style">
+              <h2 id="kai-style" className="heading-sm text-primary">
+                Writing style for drafts
+              </h2>
+              <SegmentedControl label="Writing style for drafts" className={s.styleSeg} items={writingStyles} value={settings.writingStyle} onChange={pickStyle} />
+            </Card>
+          </div>
         </div>
-      </div>
-
       )}
 
       <Dialog
@@ -233,14 +194,7 @@ export function KaiSettings() {
         }
       />
 
-      {toast && (
-        <Toast
-          message={toast.message}
-          tone={toast.tone}
-          onClose={closeToast}
-          action={toast.undo ? { label: 'Undo', onClick: toast.undo } : undefined}
-        />
-      )}
+      {toast && <Toast message={toast.message} tone={toast.tone} onClose={closeToast} action={toast.undo ? { label: 'Undo', onClick: toast.undo } : undefined} />}
     </div>
   );
 }
@@ -271,11 +225,7 @@ function PersonaliseCard({ on, onChange }: { on: boolean; onChange: (v: boolean)
               </li>
             ))}
           </ul>
-          {!on && (
-            <p className={cx('body-xs text-secondary', s.offNote)}>
-              Off. KAI does not use any of this until you turn personalisation back on.
-            </p>
-          )}
+          {!on && <p className={cx('body-xs text-secondary', s.offNote)}>Off. KAI does not use any of this until you turn personalisation back on.</p>}
         </div>
         <div className={s.listBox}>
           <h3 className="label-md text-primary">Never shared with KAI</h3>

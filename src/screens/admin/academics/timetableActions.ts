@@ -13,7 +13,18 @@ export const FIX_OWNERS = ['Dr. Suresh Rao', 'Dr. Meenakshi Iyer', 'Timetable co
 const noun = { noun: 'classes' } as const;
 
 const FIX = {
-  ...defineAction({ id: 'tt-fix', type: 'assign', title: 'Assign clash fix', audience: 'faculty', progHead: 'Slot', col: 'Issue', ownerOptions: FIX_OWNERS, owner: FIX_OWNERS[0], template: 'Hi {name}, you have been asked to fix a timetable clash for {course}. Please resolve it by {due date}.', fields: ['name', 'course', 'due date'] }),
+  ...defineAction({
+    id: 'tt-fix',
+    type: 'assign',
+    title: 'Assign clash fix',
+    audience: 'faculty',
+    progHead: 'Slot',
+    col: 'Issue',
+    ownerOptions: FIX_OWNERS,
+    owner: FIX_OWNERS[0],
+    template: 'Hi {name}, you have been asked to fix a timetable clash for {course}. Please resolve it by {due date}.',
+    fields: ['name', 'course', 'due date'],
+  }),
   ...noun,
   sentLabel: 'Fix assigned',
 };
@@ -28,7 +39,7 @@ const NOTIFY_FAC = {
     fields: ['name', 'course'],
     template: 'Dear {name}, there is a change to your timetable for {course}. Please check Timetable in the portal for the new slot and room.',
   }),
-  ...noun,
+  noun: 'faculty',
   sentLabel: 'Notice sent',
 };
 const NOTIFY_STU = defineAction({
@@ -51,7 +62,7 @@ const SWAP = {
     col: 'Issue',
     ownerOptions: ['Estate office', 'Exam cell'],
     due: '19 Dec',
-    template: 'Dear {name}, please swap the room for {title}: we need a free room for the slot. Reply by {due date}.',
+    template: 'Dear {name}, one of our classes needs a different room. Please arrange a swap and reply by {due date}.',
   }),
   ...noun,
   sentLabel: 'Room swap requested',

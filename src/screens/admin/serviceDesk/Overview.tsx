@@ -58,7 +58,7 @@ const INSTITUTIONS = [
 /** Change vs the previous 30 days, in % (sample) */
 const DELTA = { raised: 6, kai: 3, staff: -4, open: -9, late: -12, esc: 15 };
 
-const dl = (v: number, goodWhen: 'up' | 'down') => ({ meta: `${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}% vs prior 30d`, metaTone: v >= 0 === (goodWhen === 'up') ? ('success' as const) : ('danger' as const) });
+const dl = (v: number, goodWhen: 'up' | 'down') => ({ meta: `${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}% vs prior`, metaTone: v >= 0 === (goodWhen === 'up') ? ('success' as const) : ('danger' as const) });
 
 export function Overview({ onAll }: { onAll: () => void }) {
   const role = useAdminRole();
@@ -75,7 +75,7 @@ export function Overview({ onAll }: { onAll: () => void }) {
   const kpis: Kpi[] = [
     { label: 'Raised', icon: 'support', value: fmtN(sup.raised), ...dl(DELTA.raised, 'up'), metaTone: undefined },
     { label: 'Answered by KAI', icon: 'sparkles', value: fmtN(sup.answered), ring: kaiPct, ...dl(DELTA.kai, 'up') },
-    { label: 'Resolved by staff', icon: 'check', value: fmtN(staffDone), ...dl(DELTA.staff, 'up'), metaTone: undefined },
+    { label: 'Staff resolved', icon: 'check', value: fmtN(staffDone), ...dl(DELTA.staff, 'up'), metaTone: undefined },
     { label: 'Still open', icon: 'clock', value: fmtN(sup.pending), tone: 'warning', ...dl(DELTA.open, 'down') },
     { label: 'Past SLA', icon: 'alert', value: fmtN(sup.pastSla), tone: 'danger', ...dl(DELTA.late, 'down') },
     { label: 'Escalated today', icon: 'flash', value: fmtN(sup.escalated), ...dl(DELTA.esc, 'down') },

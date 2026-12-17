@@ -6,15 +6,7 @@ import { Card, StatStrip } from '@/components/composites';
 import { Dialog, EmptyState, Switch, Tabs } from '@/components/controls';
 import { sampleAssessments } from '@/data/courseAssessments.sample';
 import { setActivityKaiOff, setStudentAi, studentAiAllowed, useAiControls } from './aiControls';
-import {
-  FEATURES,
-  FEATURE_COURSES,
-  featureOn,
-  setFeature,
-  setKaiStatus,
-  useKaiStatus,
-  type PolicyId,
-} from '@/layout/askKai/kaiStatus';
+import { FEATURES, FEATURE_COURSES, featureOn, setFeature, setKaiStatus, useKaiStatus, type PolicyId } from '@/layout/askKai/kaiStatus';
 import t from '@/components/table.module.css';
 import s from './KaiSettings.module.css';
 
@@ -22,7 +14,7 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ')
 
 type Toast = (m: { message: string; tone?: 'success'; undo?: () => void }) => void;
 
-/** Shown on the tabs a site administrator manages (Connectors, Usage & policy). */
+/** Shown on the tabs a site administrator manages (AI models, Usage & policy). */
 export function ReadOnlyNote() {
   return (
     <div className={s.readOnly} role="note">
@@ -30,8 +22,8 @@ export function ReadOnlyNote() {
       <div className={s.rowText}>
         <p className="label-md text-primary">Read-only for faculty</p>
         <p className="body-sm text-secondary">
-          Connectors, provider keys, usage limits and institution policy are managed by your site administrator. Course data stays in India (Mumbai region), student
-          names and roll numbers are hidden from AI, and nothing is used to train models. Switch to Where AI appears to turn KAI features on or off for your own courses.
+          AI models, provider keys, usage limits and institution policy are managed by your site administrator. Course data stays in India (Mumbai region), student names and roll numbers are hidden from AI, and nothing
+          is used to train models. Switch to Where AI appears to turn KAI features on or off for your own courses.
         </p>
       </div>
     </div>
@@ -62,7 +54,7 @@ export function ConnectorsTab() {
         <div className={s.cardHeadRow}>
           <div className={s.rowText}>
             <h2 id="conn-title" className="heading-sm text-primary">
-              Connectors
+              AI models
             </h2>
             <p className="body-xs text-secondary">
               {on} of {CONNECTORS.length} connectors on · requests go to the first one and fall back down the list when it is unavailable or rate-limited
@@ -96,8 +88,8 @@ export function ConnectorsTab() {
           ))}
         </ul>
         <p className="body-xs text-tertiary">
-          Vedhra supplies the connection; the university supplies the key and pays the provider directly. Community connectors · OpenRouter, Mistral, Sarvam AI, Open
-          WebUI, RAGFlow, Pollinations · install from the plugins directory.
+          Vedhra supplies the connection; the university supplies the key and pays the provider directly. Community connectors · OpenRouter, Mistral, Sarvam AI, Open WebUI, RAGFlow, Pollinations · install from the
+          plugins directory.
         </p>
       </Card>
       <Dialog
@@ -174,13 +166,16 @@ export function WhereTab({ onToast, onOpenLog }: { onToast: Toast; onOpenLog: ()
               You can change these for your courses
             </h2>
             <p className="body-xs text-secondary">
-              Turning a feature off hides its KAI actions in your courses straight away (for example Plan Course and Prepare Session with KAI, Create Quiz with KAI, Create
-              Assignment with KAI, Evaluate with KAI). Everything else keeps working.
+              Turning a feature off hides its KAI actions in your courses straight away (for example Plan Course and Prepare Session with KAI, Create Quiz with KAI, Create Assignment with KAI, Evaluate with KAI).
+              Everything else keeps working.
             </p>
           </div>
           <Tabs label="Course" items={FEATURE_COURSES.map((x) => ({ id: x.id, label: x.code }))} value={course} onChange={setCourse} />
           <p className="label-md text-primary">
-            KAI features in {c.code} <span className="body-xs text-tertiary">· {c.title} · {offCount ? `${offCount} ${offCount === 1 ? 'feature' : 'features'} off` : 'all features on'}</span>
+            KAI features in {c.code}{' '}
+            <span className="body-xs text-tertiary">
+              · {c.title} · {offCount ? `${offCount} ${offCount === 1 ? 'feature' : 'features'} off` : 'all features on'}
+            </span>
           </p>
           <ul className={s.featureList}>
             {FEATURES.map((f) => {
@@ -230,9 +225,7 @@ export function WhereTab({ onToast, onOpenLog }: { onToast: Toast; onOpenLog: ()
           <div className={s.row}>
             <div className={s.rowText}>
               <p className="label-md text-primary">KAI is temporarily unavailable</p>
-              <p className="body-xs text-secondary">
-                Shows the banner across Vedhra and pauses every KAI button. Teaching, attendance, grading and publishing keep working.
-              </p>
+              <p className="body-xs text-secondary">Shows the banner across Vedhra and pauses every KAI button. Teaching, attendance, grading and publishing keep working.</p>
             </div>
             <Switch
               checked={st.unavailable}
@@ -284,7 +277,9 @@ function ActivityOffCard({ course, code, onToast }: { course: string; code: stri
               <li key={a.id} className={cx(s.row, s.permRow)}>
                 <div className={s.rowText}>
                   <p className="label-md text-primary">KAI off · {name}</p>
-                  <p className="body-xs text-secondary">{a.kind === 'quiz' ? 'Quiz' : 'Assignment'} · {isOff ? 'KAI is off for this activity' : 'KAI features on'}</p>
+                  <p className="body-xs text-secondary">
+                    {a.kind === 'quiz' ? 'Quiz' : 'Assignment'} · {isOff ? 'KAI is off for this activity' : 'KAI features on'}
+                  </p>
                 </div>
                 <Switch
                   checked={isOff}
@@ -347,9 +342,7 @@ function PlacementsCard() {
         <h2 id="placements" className="heading-sm text-primary">
           Placements
         </h2>
-        <p className="body-xs text-secondary">
-          Each placement is a place in Vedhra where AI shows up. Site administrators manage these; switching one off removes it for everyone.
-        </p>
+        <p className="body-xs text-secondary">Each placement is a place in Vedhra where AI shows up. Site administrators manage these; switching one off removes it for everyone.</p>
       </div>
       <ul className={s.featureList}>
         {PLACEMENTS.map((p) => (
@@ -381,9 +374,7 @@ export function LogTab() {
         <h2 id="log-title" className="heading-sm text-primary">
           KAI activity log · {st.log.length}
         </h2>
-        <p className="body-xs text-secondary">
-          Every KAI action with its source, who confirmed it and where. Prompts are not stored, and neither are KAI’s replies. Sample data.
-        </p>
+        <p className="body-xs text-secondary">Every KAI action with its source, who confirmed it and where. Prompts are not stored, and neither are KAI’s replies. Sample data.</p>
       </div>
       <div className={cx(t.wrap, s.logWrap)}>
         <table className={t.table}>
@@ -503,8 +494,7 @@ export function UsageTab({ onToast }: { onToast: Toast }) {
               What Vedhra logs
             </h2>
             <p className="body-sm text-secondary">
-              Who used KAI, where, what kind of request and when, plus every action you confirmed. Prompts and responses are not stored. Course data stays in India and is
-              never used to train models.
+              Who used KAI, where, what kind of request and when, plus every action you confirmed. Prompts and responses are not stored. Course data stays in India and is never used to train models.
             </p>
           </Card>
         </div>

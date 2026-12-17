@@ -66,11 +66,11 @@
 .names { margin: 0; font: var(--type-body-md); color: var(--text-primary); line-height: 24px; }
 .inline { color: var(--text-primary); text-decoration: none; }
 
-/* Category pills: Event sky, Club yellow (as on the student Events page), Sport teal */
+/* Category pills: brand tints (Event Cloud blue, Club Warm White, Sport Teal), Deep Field label */
 .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font: var(--type-label-sm); white-space: nowrap; }
-.pill_event { background: #d6ecfb; color: #0b4a6f; }
-.pill_club { background: #fde68a; color: #713f12; }
-.pill_sport { background: #c8f2ea; color: #115e59; }
+.pill_event { background: var(--cat-blue-bg); color: var(--cat-ink); }
+.pill_club { background: var(--cat-warm-bg); color: var(--cat-ink); }
+.pill_sport { background: var(--cat-teal-bg); color: var(--cat-ink); }
 
 .foot { display: flex; gap: var(--space-8); align-items: flex-start; margin: 0; font: var(--type-body-xs); color: var(--text-tertiary); }
 .foot svg { flex-shrink: 0; margin-top: 2px; }

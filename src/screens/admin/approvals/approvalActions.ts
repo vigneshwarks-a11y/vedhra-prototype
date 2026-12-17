@@ -49,7 +49,7 @@ const rec = (a: Approval, i: number): Recipient => ({ id: i, name: a.who.name, p
 const lakh = (n: number) => (n >= 1 ? `₹${+n.toFixed(2)} lakh` : `₹${Math.round(n * 1e5).toLocaleString('en-IN')}`);
 const seg = (xs: Approval[]) => {
   const sum = xs.reduce((t, a) => t + a.impactLakh, 0);
-  return `${xs.length} ${xs.length === 1 ? 'request' : 'requests'}${sum > 0 ? ` · ${lakh(sum)}` : ''}`;
+  return sum > 0 ? `${lakh(sum)} in total` : 'Selected';
 };
 
 /** What this role can do to these approvals. Primary first: Approve when something is within the limit, otherwise Forward. */

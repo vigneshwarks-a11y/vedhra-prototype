@@ -201,6 +201,10 @@ const FacultyProfile = page(() => import('@/screens/shared/profile/MyProfile'), 
 const StudentProfile = page(() => import('@/screens/shared/profile/MyProfile'), 'StudentProfile');
 const FacultyTuneBrief = page(() => import('@/screens/faculty/brief/FacultyTuneBrief'), 'FacultyTuneBrief');
 const StudentTuneBrief = page(() => import('@/screens/student/brief/StudentTuneBrief'), 'StudentTuneBrief');
+const AdminConnectors = page(() => import('@/screens/admin/settings/Connectors'), 'Connectors');
+const AdminGoogleSetup = page(() => import('@/screens/admin/settings/GoogleSetup'), 'GoogleSetup');
+const ConnectedAccounts = page(() => import('@/screens/shared/connectors/ConnectedAccounts'), 'ConnectedAccounts');
+const ConnectConsent = page(() => import('@/screens/shared/connectors/ConnectedAccounts'), 'ConnectConsent');
 const StudentKaiSettings = page(() => import('@/screens/student/settings/StudentKaiSettings'), 'StudentKaiSettings');
 const StudentHome = page(() => import('@/screens/student/home/StudentHome'), 'StudentHome');
 import { HOD_PORTAL_VISIBLE } from '@/config/portals';
@@ -309,6 +313,8 @@ const router = createHashRouter([
       { path: 'question-bank/variants', element: page(() => import('@/screens/faculty/questionBank/QbAgentPage'), 'QbVariantsPage')({}) },
       { path: 'question-bank/:courseId', element: page(() => import('@/screens/faculty/questionBank/QuestionBank'), 'QuestionBank')({}) },
       { path: 'settings/kai', element: <KaiSettings /> },
+      { path: 'settings/connectors', element: <ConnectedAccounts portal="faculty" /> },
+      { path: 'settings/connectors/google', element: <ConnectConsent portal="faculty" /> },
       { path: 'brief/tune', element: <FacultyTuneBrief /> },
       { path: 'profile', element: <FacultyProfile /> },
       { path: 'foundations', element: <Foundations /> },
@@ -360,6 +366,8 @@ const router = createHashRouter([
       { path: 'student/ask', element: <StudentAskKai /> },
       { path: 'student/brief/tune', element: <StudentTuneBrief /> },
       { path: 'student/settings/kai', element: <StudentKaiSettings /> },
+      { path: 'student/settings/connectors', element: <ConnectedAccounts portal="student" /> },
+      { path: 'student/settings/connectors/google', element: <ConnectConsent portal="student" /> },
       { path: 'student/notifications', element: <NotificationsStudent /> },
       { path: 'student/profile', element: <StudentProfile /> },
       { path: 'student/enrolment', element: <CourseEnrolment /> },
@@ -378,6 +386,9 @@ const router = createHashRouter([
       { path: 'admin', element: HOD_PORTAL_VISIBLE ? <AdminBrief /> : <Navigate to="/" replace /> },
       { path: 'admin/decisions', element: HOD_PORTAL_VISIBLE ? <AdminDecisions /> : <Navigate to="/" replace /> },
       { path: 'admin/decisions/:recId', element: HOD_PORTAL_VISIBLE ? <AdminDecisions /> : <Navigate to="/" replace /> },
+      { path: 'admin/settings/connectors', element: HOD_PORTAL_VISIBLE ? <AdminConnectors /> : <Navigate to="/" replace /> },
+      { path: 'admin/settings/connectors/google', element: HOD_PORTAL_VISIBLE ? <AdminGoogleSetup /> : <Navigate to="/" replace /> },
+      { path: 'admin/settings/connectors/mailbox', element: HOD_PORTAL_VISIBLE ? <ConnectConsent portal="admin" /> : <Navigate to="/" replace /> },
       { path: 'admin/settings/brief', element: HOD_PORTAL_VISIBLE ? <TuneBrief /> : <Navigate to="/" replace /> },
       { path: 'admin/intel/academic', element: HOD_PORTAL_VISIBLE ? <AcademicIntel /> : <Navigate to="/" replace /> },
       { path: 'admin/intel/exams', element: HOD_PORTAL_VISIBLE ? <ExamIntel /> : <Navigate to="/" replace /> },
