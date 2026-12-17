@@ -159,4 +159,17 @@
 .search {
   min-width: 240px;
 }
-.page { display: flex; flex-direction: column; gap: var(--space-16); }
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.kpis5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+@media (max-width: 1100px) {
+  .kpis5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}

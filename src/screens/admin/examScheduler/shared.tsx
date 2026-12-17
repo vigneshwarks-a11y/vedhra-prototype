@@ -8,9 +8,10 @@ export function LevelTile({ level }: { level: Level }) {
   return <span className={`${s.tile} ${level === 'PG' ? s.tilePG : s.tileUG}`}>{level}</span>;
 }
 
-export function PartBadge({ state, version }: { state: PartState; version: number }) {
-  if (state === 'published') return <Badge tone="success">{`Published · v${version}`}</Badge>;
-  if (state === 'draft') return <Badge tone="warning">{`Draft · v${version}`}</Badge>;
+export function PartBadge({ state, version, part }: { state: PartState; version: number; part?: string }) {
+  const pre = part ? `${part} · ` : '';
+  if (state === 'published') return <Badge tone="success">{`${pre}Published · v${version}`}</Badge>;
+  if (state === 'draft') return <Badge tone="warning">{`${pre}Draft · v${version}`}</Badge>;
   return <Badge tone="neutral">Not scheduled</Badge>;
 }
 

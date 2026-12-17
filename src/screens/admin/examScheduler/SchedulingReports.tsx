@@ -108,7 +108,7 @@ export function SchedulingReports() {
           { id: 'UG', label: 'UG' },
         ]}
       />
-      {hasDraft && built.map((p, i) => <PartBadge key={i} state={p.state} version={p.version} />)}
+      {hasDraft && parts.map((lv, i) => (stateOf[i].state !== 'none' ? <PartBadge key={lv} part={lv} state={stateOf[i].state} version={stateOf[i].version} /> : null))}
     </div>
   );
 
@@ -127,10 +127,10 @@ export function SchedulingReports() {
   const { stats } = rep;
   const seatUse = pct(rep.seated, rep.booked);
   const kpis: Kpi[] = [
-    { label: 'Exams scheduled', icon: 'exam', value: `${stats.scheduled}/${stats.inScope}`, meta: 'in scope', ring: pct(stats.scheduled, stats.inScope) },
+    { label: 'Scheduled', icon: 'exam', value: `${stats.scheduled}/${stats.inScope}`, meta: 'in scope', ring: pct(stats.scheduled, stats.inScope) },
     { label: 'Backlog', icon: 'clock', value: String(stats.backlog), tone: stats.backlog ? 'warning' : undefined, meta: stats.backlog ? 'need a slot' : 'none', metaTone: stats.backlog ? 'warning' : 'success' },
     { label: 'Conflicts', icon: 'alert', value: String(stats.conflicts), tone: stats.conflicts ? 'danger' : undefined, meta: stats.conflicts ? 'to resolve' : 'none', metaTone: stats.conflicts ? 'danger' : 'success' },
-    { label: 'Seat use', icon: 'users', value: `${seatUse}%`, meta: `${rep.seated.toLocaleString()} of ${rep.booked.toLocaleString()} seats`, ring: seatUse },
+    { label: 'Seat use', icon: 'users', value: `${seatUse}%`, meta: 'of booked seats', ring: seatUse },
     { label: 'Invigilator duties', icon: 'user', value: String(stats.duties), meta: `${plural(rep.faculty.length, 'faculty member')}` },
   ];
 
@@ -166,7 +166,7 @@ export function SchedulingReports() {
     <div className={s.page}>
       {header}
       {filters}
-      <KpiCards label="Scheduling overview" items={kpis} />
+      <KpiCards label="Scheduling overview" items={kpis} className={s.kpis5} />
 
       <Section icon="calendar" title="Timetable" info="Exams per day and slot. The bar is the share of all seats in the campus booked in that slot; slots are capped at 90%.">
         <table className={tb.table} aria-label="Timetable by day and slot">
@@ -212,15 +212,15 @@ export function SchedulingReports() {
           <thead>
             <tr>
               <th scope="col">Cohort</th>
-              <th scope="col" className={tb.num}>
+              <th scope="col" className={s.num}>
                 Students
               </th>
-              <th scope="col" className={tb.num}>
+              <th scope="col" className={s.num}>
                 Scheduled
               </th>
               <th scope="col">First exam</th>
               <th scope="col">Last exam</th>
-              <th scope="col" className={tb.num}>
+              <th scope="col" className={s.num}>
                 Backlog
               </th>
             </tr>
@@ -259,10 +259,10 @@ export function SchedulingReports() {
               <th scope="col">Course</th>
               <th scope="col">Cohort</th>
               <th scope="col">When</th>
-              <th scope="col" className={tb.num}>
+              <th scope="col" className={s.num}>
                 Students
               </th>
-              <th scope="col" className={tb.num}>
+              <th scope="col" className={s.num}>
                 Rooms
               </th>
               <th scope="col" aria-label="Open" />
@@ -353,19 +353,19 @@ export function SchedulingReports() {
           <thead>
             <tr>
               <th scope="col">Day</th>
-              <th scope="col" className={tb.num}>
+              <th scope="col" className={s.num}>
                 Exams
               </th>
-              <th scope="col" className={tb.num}>
+              <th scope="col" className={s.num}>
                 Rooms
               </th>
-              <th scope="col" className={tb.num}>
+              <th scope="col" className={s.num}>
                 Students
               </th>
-              <th scope="col" className={tb.num}>
+              <th scope="col" className={s.num}>
                 Seats
               </th>
-              <th scope="col" className={tb.num}>
+              <th scope="col" className={s.num}>
                 Fill
               </th>
             </tr>

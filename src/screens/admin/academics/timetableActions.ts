@@ -13,7 +13,7 @@ export const FIX_OWNERS = ['Dr. Suresh Rao', 'Dr. Meenakshi Iyer', 'Timetable co
 const noun = { noun: 'classes' } as const;
 
 const FIX = {
-  ...defineAction({ id: 'tt-fix', type: 'assign', title: 'Assign clash fix', audience: 'faculty', progHead: 'Slot', col: 'Issue', ownerOptions: FIX_OWNERS, owner: FIX_OWNERS[0] }),
+  ...defineAction({ id: 'tt-fix', type: 'assign', title: 'Assign clash fix', audience: 'faculty', progHead: 'Slot', col: 'Issue', ownerOptions: FIX_OWNERS, owner: FIX_OWNERS[0], template: 'Hi {name}, you have been asked to fix a timetable clash for {course}. Please resolve it by {due date}.', fields: ['name', 'course', 'due date'] }),
   ...noun,
   sentLabel: 'Fix assigned',
 };

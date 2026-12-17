@@ -159,7 +159,7 @@ export function TuneBrief() {
           </div>
           <div className={s.param}>
             <span className="label-md">Channel</span>
-            <SegmentedControl label="Channel" value={p.channel} onChange={(v) => patch({ channel: v })} items={(['In app', 'Email', 'WhatsApp'] as const).map((x) => ({ id: x, label: x }))} />
+            <SegmentedControl label="Channel" value={p.channel} onChange={(v) => patch({ channel: v })} items={(['In app', 'Email'] as const).map((x) => ({ id: x, label: x }))} />
           </div>
           <div className={s.param}>
             <span className="label-md">Time</span>
