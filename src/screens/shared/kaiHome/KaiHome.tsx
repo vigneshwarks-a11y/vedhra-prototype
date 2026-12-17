@@ -11,7 +11,6 @@ import { prefsOf, useBrief } from '@/screens/admin/brief/briefStore';
 import { GOAL_SUGGESTIONS } from '@/data/admin/goals.sample';
 import { greetingFor, type HomeModel } from './kaiHomeData';
 import { WeeklyBrief } from './WeeklyBrief';
-import { openKaiTask } from '@/screens/shared/kaiTask/kaiTaskPopupBus';
 import { ConnectSources } from './ConnectSources';
 import s from './kaiHome.module.css';
 
@@ -26,7 +25,16 @@ const loadMode = (): HomeMode => {
 };
 
 /** Home with a “KAI home | Overview” toggle: KAI home by default, the existing dashboard as Overview. */
-export function HomeSwitch({ kai, overview }: { kai: React.ReactNode | ((openOverview: () => void) => React.ReactNode); overview: React.ReactNode }) {
+export function HomeSwitch({
+  kai,
+  overview,
+  overviewLabel = 'Overview',
+}: {
+  kai: React.ReactNode | ((openOverview: () => void) => React.ReactNode);
+  overview: React.ReactNode;
+  /** Label for the dashboard view; student and faculty call it Explore (meeting, 17 Dec 2026) */
+  overviewLabel?: string;
+}) {
   const [mode, setMode] = useState<HomeMode>(loadMode);
   const change = (m: HomeMode) => {
     setMode(m);
@@ -45,7 +53,7 @@ export function HomeSwitch({ kai, overview }: { kai: React.ReactNode | ((openOve
           onChange={change}
           items={[
             { id: 'kai', label: 'KAI home' },
-            { id: 'overview', label: 'Overview' },
+            { id: 'overview', label: overviewLabel },
           ]}
         />
       </div>
@@ -155,12 +163,6 @@ function GoalsCard({ onOpen }: { onOpen?: () => void }) {
 
 /** One “For you” card: tinted icon tile, title, one data line, full-width secondary button (a link, or a click handler). */
 export function HomeCard({ tone, icon, title, line, cta, to, onClick }: { tone: string; icon: IconName; title: string; line: string; cta: string; to?: string; onClick?: () => void }) {
-  // Faculty "… with KAI" cards (/kai/…) open the task as a pop-up over Home, not a separate KAI page
-  if (to?.startsWith('/kai/') && !onClick) {
-    const id = to.slice('/kai/'.length).split('?')[0];
-    onClick = () => openKaiTask(id);
-    to = undefined;
-  }
   return (
     <article className={s.card}>
       <span className={s.tile} data-tone={tone} aria-hidden="true">
