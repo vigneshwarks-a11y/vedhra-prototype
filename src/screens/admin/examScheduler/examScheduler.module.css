@@ -40,16 +40,16 @@
 /* Week grid */
 .weekNav { display: flex; align-items: center; gap: var(--space-8); }
 .weekLabel { font: var(--type-label-md); color: var(--text-primary); min-width: 150px; text-align: center; }
-.grid { display: grid; grid-template-columns: 96px repeat(var(--cols), minmax(0, 1fr)); gap: var(--space-8); padding: var(--space-16); }
-.dayHead { font: var(--type-label-md); color: var(--text-primary); padding: var(--space-4) var(--space-4); }
-.slotHead { display: flex; flex-direction: column; justify-content: center; font: var(--type-label-md); color: var(--text-primary); }
+.grid { display: grid; grid-template-columns: 96px repeat(var(--cols), minmax(0, 1fr)); gap: 0; margin: var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg-surface); }
+.dayHead { font: var(--type-caption-overline, 600 13px/1.4 var(--font-sans)); text-transform: uppercase; letter-spacing: 0.06em; text-align: center; color: var(--text-secondary); padding: var(--space-8) var(--space-4); border-left: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-default); }
+.slotHead { display: flex; flex-direction: column; justify-content: center; font: var(--type-label-md); color: var(--text-primary); padding: var(--space-8); border-top: 1px solid var(--border-subtle); }
 .slotHead span { font: var(--type-body-sm); color: var(--text-tertiary); }
-.cell { min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: var(--space-6, 6px); min-height: 120px; padding: var(--space-8); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface); }
+.cell { min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: var(--space-2); min-height: 120px; padding: var(--space-6); border-top: 1px solid var(--border-subtle); border-left: 1px solid var(--border-subtle); background: var(--bg-surface); }
 .cellEmpty { background: var(--bg-subtle); }
-.cellHot { border-color: var(--border-strong); background: var(--bg-warning); }
+.cellHot { box-shadow: inset 3px 0 0 var(--status-warning); }
 .cellHead { font: var(--type-body-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.chip { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-6, 6px); padding: 4px var(--space-8); border-radius: var(--radius-sm); background: var(--bg-subtle); border: 1px solid var(--border-subtle); font: var(--type-body-sm); color: var(--text-primary); text-decoration: none; font-variant-numeric: tabular-nums; }
-.chip:hover { background: var(--bg-info); }
+.chip { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-6, 6px); padding: 1px var(--space-6); border: 0; border-left: 3px solid var(--status-info); border-radius: 0; background: var(--bg-surface); font: var(--type-body-sm); color: var(--text-primary); text-decoration: none; font-variant-numeric: tabular-nums; }
+.chip:hover { background: var(--bg-subtle); }
 .chip:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
 .chipCode { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .chip > span:last-child { flex: none; }

@@ -43,6 +43,10 @@ import {
   WEEKDAYS_SHORT,
   weekTitle,
 } from './schedule';
+import { CalendarLegend } from '@/components/calendar/CalendarLegend';
+import { MonthGrid } from '@/components/calendar/MonthGrid';
+import type { CalTone } from '@/components/calendar/EventLine';
+import { CAT_LEGEND, CAT_TONE } from './parts';
 import s from './Timetable.module.css';
 
 const TODAY = new Date(SAMPLE_NOW.getFullYear(), SAMPLE_NOW.getMonth(), SAMPLE_NOW.getDate());
@@ -683,11 +687,7 @@ function MonthView({ date, stateKey, onOpen, onToast }: ViewProps) {
   const navigate = useNavigate();
   const first = new Date(date.getFullYear(), date.getMonth(), 1);
   const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-  const gridStart = startOfWeek(first);
-  const weeks = Math.ceil((((first.getDay() + 6) % 7) + daysInMonth) / 7);
-  const cells = Array.from({ length: weeks * 7 }, (_, i) => addDays(gridStart, i));
   const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
-  const [expanded, setExpanded] = useState<string[]>([]);
   const [plan, setPlan] = useState<Record<string, PlanState>>({});
   /** Plan grading blocks runs as a KAI chat; suggested blocks show dashed in the grid while it is open */
   const [planChat, setPlanChat] = useState(false);
@@ -756,7 +756,6 @@ function MonthView({ date, stateKey, onOpen, onToast }: ViewProps) {
     });
   };
 
-  const toggle = (k: string) => setExpanded((x) => (x.includes(k) ? x.filter((y) => y !== k) : [...x, k]));
   const openDay = (d: Date) =>
     navigate({
       pathname: '/timetable/day',
@@ -766,56 +765,21 @@ function MonthView({ date, stateKey, onOpen, onToast }: ViewProps) {
   return (
     <div className={s.columns}>
       <div className={s.monthMain}>
-        <section className={s.month} aria-label={monthTitle(date)}>
-          <div className={s.monthHead} aria-hidden="true">
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((w) => (
-              <span key={w} className="caption-overline text-tertiary">
-                {w}
-              </span>
-            ))}
-          </div>
-          <div className={s.monthGrid} role="list">
-            {cells.map((d) => {
-              const k = iso(d);
-              const inMonth = d.getMonth() === date.getMonth();
-              const today = sameDay(d, TODAY);
-              const evs = eventsOn(d, stateKey);
-              const sugg = suggestedByDate.filter((e) => e.date === k);
-              const open = expanded.includes(k);
-              const visible = open ? evs : evs.slice(0, 2);
-              const more = evs.length - visible.length;
-              return (
-                <div key={k} role="listitem" className={cx(s.cell, !inMonth && s.cellOut, today && s.cellToday)}>
-                  <div className={s.cellHead}>
-                    <button type="button" className={cx('label-md tabular', s.cellDate, !inMonth && 'text-tertiary', today && 'text-brand')} aria-label={`Open ${dayTitle(d)} in day view`} onClick={() => openDay(d)}>
-                      {d.getDate()}
-                    </button>
-                    {today && <Badge tone="info">Today</Badge>}
-                  </div>
-                  {visible.map((e) => (
-                    <button key={e.id} type="button" className={s.line} onClick={() => onOpen(e)} title={`${e.start} ${e.title}`}>
-                      <span className={cx(s.dot, s[`dot_${e.tone}`])} aria-hidden="true" />
-                      <span className="body-xs text-secondary tabular">{e.start}</span>
-                      <span className={cx('label-sm text-primary', s.lineTitle)}>{e.title}</span>
-                    </button>
-                  ))}
-                  {sugg.map((e) => (
-                    <span key={e.id} className={cx(s.line, s.lineSuggested)}>
-                      <Icon name="sparkles" size={12} />
-                      <span className="body-xs text-secondary tabular">{e.start}</span>
-                      <span className={cx('label-sm text-ai', s.lineTitle)}>Grading (suggested)</span>
-                    </span>
-                  ))}
-                  {(more > 0 || open) && evs.length > 2 && (
-                    <button type="button" className={cx('label-sm', s.more)} aria-expanded={open} onClick={() => toggle(k)}>
-                      {open ? 'Show less' : `+${more} more`}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        <MonthGrid
+          year={date.getFullYear()}
+          month={date.getMonth()}
+          today={iso(TODAY)}
+          ariaLabel={monthTitle(date)}
+          onPick={(k) => openDay(parseIso(k)!)}
+          onMore={(k) => openDay(parseIso(k)!)}
+          dateLabel={(k) => `Open ${dayTitle(parseIso(k)!)} in day view`}
+          linesOn={(k) => {
+            const d = parseIso(k)!;
+            const evs = eventsOn(d, stateKey).map((e) => ({ id: e.id, title: e.title, tone: CAT_TONE[e.category], tooltip: `${e.start} ${e.title}`, onClick: () => onOpen(e) }));
+            const sugg = suggestedByDate.filter((e) => e.date === k).map((e) => ({ id: e.id, title: 'Grading (suggested)', tone: 'ai' as CalTone, tooltip: `${e.start} Grading (suggested)`, dashed: true }));
+            return [...evs, ...sugg];
+          }}
+        />
 
         {!hidden.includes(monthKey) && planState === 'idle' && (
           <KaiInsight
@@ -902,6 +866,7 @@ function MonthView({ date, stateKey, onOpen, onToast }: ViewProps) {
         )}
       </div>
       <aside className={s.right}>
+        <CalendarLegend items={CAT_LEGEND.map((c) => ({ ...c, count: monthEvents.reduce((n, m) => n + m.events.filter((e) => e.category === c.id).length, 0) }))} />
         <TeachingTasks today={iso(TODAY)} onToast={onToast} />
       </aside>
     </div>

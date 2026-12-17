@@ -1,0 +1,46 @@
+/* Shared calendar language (reference: student Timetable month view). Thin grid lines, straight 3px bars, no rounded coloured boxes. */
+.line { display: block; width: 100%; min-width: 0; padding: 1px var(--space-6); border: 0; border-left: 3px solid var(--bar, var(--status-info)); border-radius: 0; background: var(--bg-surface); color: var(--text-primary); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: inherit; }
+.lineBtn { cursor: pointer; }
+.lineBtn:hover { background: var(--bg-subtle); }
+.lineWrap { white-space: normal; overflow: visible; padding: var(--space-4) var(--space-8); }
+.lineDashed { border-left-style: dashed; }
+
+.month { display: flex; flex-direction: column; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); overflow: hidden; min-width: 0; }
+.monthHead, .monthRow { display: grid; grid-template-columns: 36px repeat(7, minmax(0, 1fr)); }
+.noWeek .monthHead, .noWeek .monthRow { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.monthHead { padding: var(--space-8) 0; border-bottom: 1px solid var(--border-default); text-align: center; }
+.monthRow + .monthRow { border-top: 1px solid var(--border-subtle); }
+.weekCol { display: flex; align-items: flex-start; justify-content: center; padding-top: var(--space-8); }
+.cell { display: flex; flex-direction: column; gap: var(--space-2); min-height: 104px; min-width: 0; padding: var(--space-4) var(--space-6) var(--space-6); border-left: 1px solid var(--border-subtle); }
+.cellOut { background: var(--bg-subtle); }
+.cellToday { background: var(--bg-info); }
+.cellPicked { box-shadow: inset 0 0 0 2px var(--border-focus, var(--status-info)); }
+.cellDate { display: flex; align-items: center; justify-content: space-between; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.num { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: var(--radius-full); }
+.cellToday .num { background: var(--bg-brand); color: var(--text-inverse); }
+.more { align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer; }
+.fit .monthRow { flex: 1; min-height: 0; }
+.fit .cell { min-height: 0; overflow: hidden; }
+@media (max-width: 767px) { .cell { min-height: 64px; } .month .line { display: none; } }
+
+/* Week / day columns in the same language */
+.weekWrap { display: grid; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); overflow: hidden; min-width: 0; }
+.weekCol2 { display: flex; flex-direction: column; min-width: 0; border-left: 1px solid var(--border-subtle); }
+.weekCol2:first-child { border-left: 0; }
+.weekColHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-8) var(--space-12); border-bottom: 1px solid var(--border-default); }
+.weekColToday { background: var(--bg-info); }
+.weekColToday .weekNum { background: var(--bg-brand); color: var(--text-inverse); }
+.weekNum { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: var(--radius-full); }
+.weekColBody { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-6); min-height: 120px; flex: 1; }
+
+/* Legend card */
+.legend { display: flex; flex-direction: column; gap: var(--space-12); }
+.legend h2 { margin: 0; }
+.legendHead { display: flex; justify-content: space-between; align-items: center; gap: var(--space-8); }
+.legendList { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.legendItem { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: var(--space-8); cursor: pointer; }
+.legendStatic { grid-template-columns: auto 1fr auto; cursor: default; }
+.dot { width: 10px; height: 10px; border-radius: var(--radius-full); flex-shrink: 0; }
+.linkBtn { padding: 0; border: 0; background: none; cursor: pointer; color: var(--text-link); white-space: nowrap; }
+.linkBtn:disabled { color: var(--text-tertiary); cursor: default; }
+.linkBtn:not(:disabled):hover { text-decoration: underline; }

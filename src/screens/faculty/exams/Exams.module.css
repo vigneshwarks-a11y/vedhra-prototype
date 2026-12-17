@@ -366,12 +366,3 @@ section.grades {
 .needText > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .paperRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-10, 10px) 0; }
 .monthNav { display: inline-flex; align-items: center; gap: var(--space-4); margin-left: auto; }
-.monthGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--border-subtle); border-left: 1px solid var(--border-subtle); }
-.monthDow { padding: var(--space-6) var(--space-8); border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); background: var(--bg-subtle); text-align: center; }
-.monthCell { display: flex; flex-direction: column; gap: var(--space-4); min-height: 88px; padding: var(--space-6); border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); min-width: 0; }
-.monthBlank { background: var(--bg-subtle); }
-.monthToday { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--bg-brand); color: var(--text-on-brand, #fff); }
-.monthChip { display: block; padding: 1px var(--space-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chipExam { background: var(--bg-info-subtle, #eef2fb); color: var(--text-info, #173b9b); }
-.chipDuty { background: var(--bg-warning-subtle, #fdf3e2); color: var(--text-warning, #8a5a00); }
-.chipEval { background: var(--bg-success-subtle, #e8f5ee); color: var(--text-success, #1b6b3a); }
