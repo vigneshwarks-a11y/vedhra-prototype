@@ -96,8 +96,7 @@ export function TopBar({ breadcrumb }: { breadcrumb: string }) {
             <Icon name="calendar" size={20} />
           </Link>
           <Notifications />
-          <span className={s.topDivider} aria-hidden="true" />
-          <DemoSettings />
+          {/* No gear here: admin Settings lives in the sidebar */}
         </div>
       </header>
     );
