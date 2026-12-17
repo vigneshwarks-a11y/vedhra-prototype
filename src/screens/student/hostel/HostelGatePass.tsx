@@ -107,7 +107,7 @@ export function HostelGatePass() {
             <span className={`body-xs text-tertiary ${s.cardTitle}`}>
               {needsGuardian ? 'Guardian OK needed' : 'No guardian OK needed'}
               <InfoTip label="About guardian approval" size={14}>
-                Night outs and home leave go to your guardian by SMS first. The warden approves after they reply. Day outpasses go straight to the warden.
+                Night outs and home leave go to your guardian by email first. The warden approves after they reply. Day outpasses go straight to the warden.
               </InfoTip>
             </span>
             <div className={s.formActions}>

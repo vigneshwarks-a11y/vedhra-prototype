@@ -4,7 +4,8 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
 import { Alert, Card, KaiInsight, KaiNote, StatStrip } from '@/components/composites';
-import { Dialog, Input, KaiPromptBar, PageHeader, SegmentedControl, SelectField, Toast } from '@/components/controls';
+import { Input, KaiPromptBar, PageHeader, SegmentedControl, SelectField, Toast } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import {
   claimCategories,
@@ -85,9 +86,7 @@ export function Payroll() {
   /* ── Tax ── */
   const paidThrough = (i: number) => payslips.slice(0, i + 1).reduce((a, p) => a + tds(p), 0);
   const paidLatest = paidThrough(payslips.length - 1);
-  const remainingLatest = proof
-    ? taxOutlook.monthlyWithProof * taxOutlook.monthsLeftAfterNov - taxOutlook.refundWithProof
-    : taxOutlook.monthlyNow * taxOutlook.monthsLeftAfterNov;
+  const remainingLatest = proof ? taxOutlook.monthlyWithProof * taxOutlook.monthsLeftAfterNov - taxOutlook.refundWithProof : taxOutlook.monthlyNow * taxOutlook.monthsLeftAfterNov;
   const estimate = paidLatest + remainingLatest;
   const paid = paidThrough(monthIdx);
   const remaining = estimate - paid;
@@ -165,20 +164,23 @@ export function Payroll() {
       <PageHeader
         title="Payroll"
         subtitle="Payslips, tax, reimbursements"
-        actions={<>
-<>
-            <SelectField
-              id="payroll-month"
-              label="Payslip month"
-              value={slip.id}
-              onChange={(id) => pickMonth(payslips.findIndex((p) => p.id === id))}
-              options={[...payslips].reverse().map((p) => ({ value: p.id, label: p.label }))}
-            />
-            <Button variant="primary" icon="download" onClick={downloadPayslip}>
-              Download payslip
-            </Button>
+        actions={
+          <>
+            <>
+              <SelectField
+                id="payroll-month"
+                label="Payslip month"
+                value={slip.id}
+                onChange={(id) => pickMonth(payslips.findIndex((p) => p.id === id))}
+                options={[...payslips].reverse().map((p) => ({ value: p.id, label: p.label }))}
+              />
+              <Button variant="primary" icon="download" onClick={downloadPayslip}>
+                Download payslip
+              </Button>
+            </>
+            <KaiTaskButton task="pay" />
           </>
-<KaiTaskButton task="pay" /></>}
+        }
       />
 
       <KaiPromptBar prompts={payrollPrompts} onAsk={ask} topic="Payroll" />
@@ -315,10 +317,7 @@ export function Payroll() {
                       onClick={() => pickMonth(idx)}
                     >
                       <span className="label-sm tabular">{(v / 1000).toFixed(1)}</span>
-                      <span
-                        className={`${s.barFill} ${down && selected ? s.barDown : ''}`}
-                        style={{ height: Math.max(4, ((v - BAR_BASE) / 1000) * PX_PER_THOUSAND) }}
-                      />
+                      <span className={`${s.barFill} ${down && selected ? s.barDown : ''}`} style={{ height: Math.max(4, ((v - BAR_BASE) / 1000) * PX_PER_THOUSAND) }} />
                       <span className={`body-xs ${s.barMonth}`}>{p.short}</span>
                     </button>
                   </li>
@@ -402,14 +401,7 @@ export function Payroll() {
                         {busy ? 'Generating sample certificate…' : d.meta}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      className={s.iconAction}
-                      aria-label={`Download ${d.title} (sample file)`}
-                      title="Download sample file"
-                      disabled={busy}
-                      onClick={() => downloadDoc(d)}
-                    >
+                    <button type="button" className={s.iconAction} aria-label={`Download ${d.title} (sample file)`} title="Download sample file" disabled={busy} onClick={() => downloadDoc(d)}>
                       {busy ? <span className={s.spinner} aria-hidden="true" /> : <Icon name="download" size={16} />}
                     </button>
                   </li>
@@ -432,14 +424,7 @@ export function Payroll() {
       <PayrollProofDialog open={proofOpen} onClose={() => setProofOpen(false)} onSubmit={onProofSubmitted} />
       <ClaimDialog open={claimOpen} onClose={() => setClaimOpen(false)} onSubmit={addClaim} />
 
-      {toast && (
-        <Toast
-          message={toast.message}
-          tone={toast.tone}
-          onClose={closeToast}
-          action={toast.undo ? { label: 'Undo', onClick: toast.undo } : undefined}
-        />
-      )}
+      {toast && <Toast message={toast.message} tone={toast.tone} onClose={closeToast} action={toast.undo ? { label: 'Undo', onClick: toast.undo } : undefined} />}
     </>
   );
 }
@@ -466,14 +451,7 @@ function SlipBox({ title, lines, totalLabel, total }: { title: string; lines: Pa
 function TaxBar({ paid, total }: { paid: number; total: number }) {
   const pct = Math.round((paid / total) * 100);
   return (
-    <div
-      role="progressbar"
-      aria-label={`Tax paid: ${pct}% of the estimated ${rupees(total)} for the year`}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={pct}
-      className={s.taxTrack}
-    >
+    <div role="progressbar" aria-label={`Tax paid: ${pct}% of the estimated ${rupees(total)} for the year`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className={s.taxTrack}>
       <div className={s.taxFill} style={{ width: `${pct}%` }} />
     </div>
   );
@@ -482,7 +460,7 @@ function TaxBar({ paid, total }: { paid: number; total: number }) {
 function DeclarationsDialog({ open, onClose, proof, onUpload }: { open: boolean; onClose: () => void; proof: string | null; onUpload: () => void }) {
   const missing = declarations.some((d) => d.status === 'missing') && !proof;
   return (
-    <Dialog
+    <InlinePanel
       open={open}
       onClose={onClose}
       title="Tax declarations · FY 2026-27"
@@ -501,12 +479,7 @@ function DeclarationsDialog({ open, onClose, proof, onUpload }: { open: boolean;
     >
       <ul className={s.list}>
         {declarations.map((d) => {
-          const status =
-            d.status === 'accepted'
-              ? { label: 'Accepted', tone: 'success' as const }
-              : proof
-                ? { label: 'HR verifying', tone: 'info' as const }
-                : { label: 'Proof missing', tone: 'danger' as const };
+          const status = d.status === 'accepted' ? { label: 'Accepted', tone: 'success' as const } : proof ? { label: 'HR verifying', tone: 'info' as const } : { label: 'Proof missing', tone: 'danger' as const };
           return (
             <li key={d.id} className={s.declRow}>
               <div className={s.rowText}>
@@ -522,7 +495,7 @@ function DeclarationsDialog({ open, onClose, proof, onUpload }: { open: boolean;
           );
         })}
       </ul>
-    </Dialog>
+    </InlinePanel>
   );
 }
 
@@ -553,7 +526,7 @@ function ClaimDialog({ open, onClose, onSubmit }: { open: boolean; onClose: () =
   };
 
   return (
-    <Dialog
+    <InlinePanel
       open={open}
       onClose={close}
       title="New reimbursement claim"
@@ -581,34 +554,19 @@ function ClaimDialog({ open, onClose, onSubmit }: { open: boolean; onClose: () =
           </Alert>
         )}
         <div className={s.field}>
-          <span className="label-md text-primary">
-            Category
-          </span>
+          <span className="label-md text-primary">Category</span>
           <SelectField label="Category" value={category} onChange={setCategory} options={claimCategories.map((c) => ({ value: c, label: c }))} />
         </div>
         <div className={s.field}>
           <span className="label-md text-primary">What is it for?</span>
-          <Input
-            aria-label="What is it for?"
-            placeholder="For example, IIT Bombay train fare"
-            value={detail}
-            onChange={(e) => setDetail(e.target.value)}
-            className={tried && errors.detail ? s.invalid : undefined}
-          />
+          <Input aria-label="What is it for?" placeholder="For example, IIT Bombay train fare" value={detail} onChange={(e) => setDetail(e.target.value)} className={tried && errors.detail ? s.invalid : undefined} />
         </div>
         <div className={s.field}>
           <span className="label-md text-primary">Amount (₹)</span>
-          <Input
-            aria-label="Amount in rupees"
-            inputMode="numeric"
-            placeholder="0"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className={tried && errors.amount ? s.invalid : undefined}
-          />
+          <Input aria-label="Amount in rupees" inputMode="numeric" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} className={tried && errors.amount ? s.invalid : undefined} />
           {value > 0 && <span className="body-xs text-tertiary">{rupees(value)}</span>}
         </div>
       </form>
-    </Dialog>
+    </InlinePanel>
   );
 }

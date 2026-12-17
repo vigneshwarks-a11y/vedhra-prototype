@@ -17,6 +17,8 @@ import { useLearn } from '@/screens/student/learn/store';
 import { dayLabel } from '@/data/student/learn.sample';
 import { useStudyDrafts } from '@/screens/student/learn/plan/studyGuide.store';
 import s from './exams.module.css';
+import t from '@/screens/student/timetable/timetable.module.css';
+import { CAL_TODAY, dateOf, monthWeeks, weekNo } from '@/screens/student/timetable/calendarEvents';
 
 type View = 'list' | 'planner' | 'calendar' | 'prepare';
 type ToastState = { message: string; undo?: () => void } | null;
@@ -473,46 +475,56 @@ function HallTicketTab({ onDownload }: { onDownload: () => void }) {
   );
 }
 
-/** December 2026: 8 Dec is a Tuesday. */
+/** December 2026, drawn with the Timetable month styles so every calendar looks the same. */
+const MONTH_ISO = '2026-12';
 function MonthGrid({ selected, onPick }: { selected: string; onPick: (id: string) => void }) {
-  const cells: (number | null)[] = [null, ...Array.from({ length: 31 }, (_, i) => i + 1)];
-  while (cells.length % 7) cells.push(null);
+  const weeks = monthWeeks(2026, 11);
   return (
-    <div>
-      <div className={s.weekdays} aria-hidden="true">
+    <div className={t.month} role="grid" aria-label="December 2026">
+      <div className={t.monthHead} role="row">
+        <span className={t.weekCol} aria-hidden="true" />
         {WEEKDAYS.map((d) => (
-          <span key={d} className="caption-overline text-tertiary" style={{ paddingBottom: 8 }}>
+          <span key={d} role="columnheader" className={`caption-overline ${d === 'Sat' || d === 'Sun' ? 'text-tertiary' : 'text-secondary'}`}>
             {d}
           </span>
         ))}
       </div>
-      <div className={s.month} role="grid" aria-label="December 2026">
-        {cells.map((d, i) => {
-          if (d === null) return <span key={`b${i}`} className={`${s.cell} ${s.blank}`} />;
-          const p = examPapers.find((x) => x.day === d);
-          if (!p)
-            return (
-              <span key={d} className={s.cell} role="gridcell">
-                <span className="body-xs text-secondary">{d}</span>
-              </span>
-            );
-          return (
-            <button
-              key={d}
-              type="button"
-              role="gridcell"
-              aria-selected={p.id === selected}
-              aria-label={`${p.date}: ${p.title} ${p.type}, ${p.time}`}
-              className={`${s.cell} ${p.type === 'Lab exam' ? s.lab : s.mid} ${p.id === selected ? s.on : ''}`}
-              onClick={() => onPick(p.id)}
-            >
-              <span className="body-xs text-secondary">{d}</span>
-              <span className={`label-sm ${s.trunc}`}>{p.short}</span>
-              <span className="body-xs text-tertiary">{p.code}</span>
-            </button>
-          );
-        })}
-      </div>
+      {weeks.map((w, i) => {
+        const firstIso = w.find(Boolean) as string;
+        return (
+          <div key={i} className={t.monthRow} role="row">
+            <span className={`caption-overline text-tertiary ${t.weekCol}`}>W{weekNo(firstIso)}</span>
+            {w.map((iso, j) => {
+              if (!iso) return <span key={j} className={`${t.monthCell} ${t.monthCellOut}`} role="gridcell" />;
+              const d = dateOf(iso).getDate();
+              const today = iso === CAL_TODAY;
+              const ps = examPapers.filter((x) => x.day === d && iso.startsWith(MONTH_ISO));
+              const on = ps.some((x) => x.id === selected);
+              return (
+                <div key={iso} role="gridcell" className={`${t.monthCell} ${today ? t.monthToday : ''} ${ps.length && !today ? s.examCell : ''} ${on && !today ? s.pickedCell : ''}`}>
+                  <span className={`label-sm tabular ${t.monthDate}`}>
+                    <span className={t.monthNum}>{d}</span>
+                    {ps.length > 0 && <span className="body-xs text-tertiary tabular">{ps.length}</span>}
+                  </span>
+                  {ps.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={p.id === selected}
+                      aria-label={`${p.date}: ${p.title} ${p.type}, ${p.time}`}
+                      className={`body-xs ${t.monthEvent} ${t.catExam}`}
+                      onClick={() => onPick(p.id)}
+                      title={`${p.time} ${p.title}`}
+                    >
+                      {p.short} · {p.code}
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
     </div>
   );
 }

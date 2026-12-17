@@ -38,7 +38,7 @@ export type TeachingTask = {
 export const TEACHING_TASKS: TeachingTask[] = [
   { id: 't1', type: 'evaluation', title: 'Evaluate Assignment 1 submissions (5 left)', courseCode: 'PSY-301', due: '2026-11-20', latest: '2026-11-27', to: '/courses/psy-301/assignment', linkLabel: 'Open grading' },
   { id: 't2', type: 'materials', title: 'Prepare materials: Working memory recap and practice', courseCode: 'PSY-301', due: '2026-11-23', classAt: 'class Wed 25 Nov, 09:00', latest: '2026-11-24', to: '/courses/psy-301/lesson-planning/15', linkLabel: 'Open linked session' },
-  { id: 't3', type: 'attendance', title: 'Mark attendance: Environmental Psychology · Session 13', courseCode: 'PSY-512', due: '2026-11-23', latest: '2026-11-25', to: '/attendance', linkLabel: 'Open attendance' },
+  { id: 't3', type: 'attendance', title: 'Mark attendance: Environmental Psychology · Session 13', courseCode: 'PSY-512', due: '2026-11-23', latest: '2026-11-25', to: '/attendance/mark?course=psy512', linkLabel: 'Mark attendance' },
   { id: 't4', type: 'materials', title: 'Prepare materials: Sampling methods', courseCode: 'PSY-503', due: '2026-11-24', classAt: 'class Thu 26 Nov, 10:00', latest: '2026-11-25', to: '/courses/psy-503/lesson-planning', linkLabel: 'Open linked session' },
   { id: 't5', type: 'materials', title: 'Prepare materials: Long-term memory: encoding', courseCode: 'PSY-301', due: '2026-11-25', classAt: 'class Fri 27 Nov, 11:00', latest: '2026-11-26', to: '/courses/psy-301/lesson-planning/16', linkLabel: 'Open linked session' },
   { id: 't6', type: 'quiz', title: 'Review Quiz 3 questions before it opens', courseCode: 'PSY-301', due: '2026-11-27', latest: '2026-11-29', to: '/courses/psy-301/quiz', linkLabel: 'Open quiz' },

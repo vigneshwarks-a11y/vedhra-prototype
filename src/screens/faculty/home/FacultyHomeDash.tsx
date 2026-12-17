@@ -27,7 +27,7 @@ export function FacultyHomeDash() {
 
       <DashCard icon="task" title="Next actions" meta="3 open">
         <DashList>
-          <DashRow title="Mark PSY-512 session" sub="Due today" badge={{ label: 'Urgent', tone: 'danger' }} to="/attendance/mark" />
+          <DashRow title="Mark PSY-512 session" sub="Due today" badge={{ label: 'Urgent', tone: 'danger' }} to="/attendance/mark?course=psy512" />
           <DashRow title="Review 12 rubric scores" sub="Fri 27 Nov" badge={{ label: 'High', tone: 'warning' }} to="/courses/psy-301/assessments/a1/evaluate" />
           <DashRow title="Check in with 6 students" sub="Below 75%" badge={{ label: 'High', tone: 'warning' }} to="/students" />
         </DashList>

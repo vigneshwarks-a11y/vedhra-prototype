@@ -6,9 +6,8 @@ import { BreadcrumbProvider, useBreadcrumbOverride } from './BreadcrumbContext';
 import { KaiProvider } from './KaiContext';
 import { PortalProvider, usePortal } from './PortalContext';
 import { allNavItems, facultyNav } from './nav';
-import { allStudentNavItems, isStudentPath, studentNav } from './studentNav';
+import { isStudentPath, studentCrumbFor, studentNav } from './studentNav';
 import { KaiLauncher } from './KaiLauncher';
-import { KaiTaskPopup } from '@/screens/shared/kaiTask/KaiTaskPopup';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { adminNav, allAdminNavItems, isAdminPath } from './adminNav';
 import { Sidebar } from './Sidebar';
@@ -33,8 +32,7 @@ function useBreadcrumb() {
   if (isStudentPath(pathname)) {
     if (pathname.startsWith('/student/settings')) return 'KAI settings';
     if (pathname.startsWith('/student/ask')) return 'Ask KAI';
-    const m = allStudentNavItems.filter((n) => n.to !== '/student' && pathname.startsWith(n.to)).sort((a, b) => b.to.length - a.to.length)[0];
-    return m?.label ?? 'Page not found';
+    return studentCrumbFor(pathname) ?? 'Page not found';
   }
   if (isAdminPath(pathname)) {
     if (pathname === '/admin/kai/quality') return 'Reply quality / Improve KAI’s replies with KAI';
@@ -125,7 +123,7 @@ function ShellFrame() {
       <div className={s.canvasFrame} aria-hidden="true" />
       <div className={s.main}>
         <TopBar breadcrumb={breadcrumb} />
-        <main className={s.content} id="main" data-portal={admin ? "admin" : student ? "student" : "faculty"}>
+        <main className={s.content} id="main" data-portal={admin ? 'admin' : student ? 'student' : 'faculty'}>
           {student ? (
             <StudentStateLayer>
               <Outlet />
@@ -142,7 +140,6 @@ function ShellFrame() {
           <KaiLauncher />
           <AskKaiPanel />
           <GlobalRaise />
-          {!student && <KaiTaskPopup />}
         </>
       )}
     </div>

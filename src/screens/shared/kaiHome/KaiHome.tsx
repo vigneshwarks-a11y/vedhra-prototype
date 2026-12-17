@@ -209,6 +209,13 @@ export function RecentChats({ chats, onPick, onAll }: { chats: Chat[]; onPick: (
   );
 }
 
+/** Suggested questions under the Ask box, one row per portal */
+const STARTERS: Record<HomeModel['portal'], string[]> = {
+  student: ['What should I do first today?', 'Plan my week around the mid-sems', 'How do I get Operating Systems above 75%?', 'What fees are due?'],
+  faculty: ['What should I do first today?', 'Which students need attention this week?', 'Which course should I evaluate first?', 'What is pending in my approvals?'],
+  admin: ['What needs my decision today?', 'Which requests are past SLA?', 'What is overdue in fees?', 'How is attendance this week?'],
+};
+
 export function KaiHome({ model, onOpenBrief }: { model: HomeModel; onOpenBrief?: () => void }) {
   const { ask, openPanel } = useKai();
   const launcher = useMemo(() => ({ context: 'Home', suggestions: model.suggestions, hidden: true }), [model.suggestions]);
@@ -227,6 +234,14 @@ export function KaiHome({ model, onOpenBrief }: { model: HomeModel; onOpenBrief?
 
       <div className={s.ask}>
         <Composer placeholder="Ask anything" label="Ask KAI" onSend={(q) => ask(q)} />
+        {/* Starter questions: one tap sends the question to KAI */}
+        <div className={s.starters} role="group" aria-label="Suggested questions">
+          {STARTERS[model.portal].map((q) => (
+            <button key={q} type="button" className={`label-sm ${s.starter}`} onClick={() => ask(q)}>
+              {q}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Student: the brief's day and delivery are set once in Tune my brief, so no weekly setup card here */}

@@ -19,8 +19,10 @@ export const studentLearnRoutes: RouteObject[] = [
   { path: 'student/courses/:courseId/quizzes/:quizId/attempt', element: lazyPage(() => import('../courses/QuizAttempt'), 'QuizAttempt') },
   { path: 'student/courses/:courseId/assignments/:assignmentId', element: lazyPage(() => import('../courses/AssignmentDetail'), 'AssignmentDetail') },
   { path: 'student/progress', element: lazyPage(() => import('../progress/MyProgress'), 'MyProgress') },
-  { path: 'student/progress/goals/new', element: lazyPage(() => import('../goals/GoalGuide'), 'GoalGuide') },
-  { path: 'student/progress/goals/:goalId', element: lazyPage(() => import('../goals/GoalDetail'), 'GoalDetail') },
+  { path: 'student/goals', element: lazyPage(() => import('../goals/GradeGoals'), 'GradeGoals') },
+  { path: 'student/goals/new', element: lazyPage(() => import('../goals/GoalGuide'), 'GoalGuide') },
+  { path: 'student/goals/:goalId', element: lazyPage(() => import('../goals/GoalDetail'), 'GoalDetail') },
+  { path: 'student/progress/goals/*', element: lazyPage(() => import('../goals/GradeGoals'), 'OldGoalRedirect') },
   { path: 'student/study-plan', element: lazyPage(() => import('./StudyPlan'), 'StudyPlan') },
   { path: 'student/study-plan/new', element: lazyPage(() => import('./plan/StudyPlanGuide'), 'StudyPlanGuide') },
 ];

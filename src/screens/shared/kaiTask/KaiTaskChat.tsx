@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { openKaiTask } from './kaiTaskPopupBus';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { DateField } from '@/components/DateField';
 import { EmptyState, Input } from '@/components/controls';
 import { useKaiPace } from '@/components/kai/AgentWorkspace';
@@ -99,22 +98,10 @@ export function KaiTaskChat() {
   const t = useMemo(() => (portal === 'admin' ? adminChat(id) : findKaiTask(portal, id)), [portal, id]);
   usePageBreadcrumb(t ? `${t.from.label} / ${t.title}` : 'KAI');
   if (!t) return <EmptyState icon="search" title="This KAI chat isn’t available" body="Open it again from the screen’s “with KAI” button." />;
-  // Faculty: no separate KAI page. Go to the screen the chat belongs to and open the side chat with the ask pre-filled.
-  if (portal === 'faculty') return <ToPopup to={t.from.to} id={t.id} />;
   return <Chat key={`${portal}-${t.id}`} t={t} />;
 }
 
-function ToPopup({ to, id }: { to: string; id: string }) {
-  const navigate = useNavigate();
-  useEffect(() => {
-    // Faculty: no separate KAI page. Show the screen the task belongs to, with the task open over it as a pop-up.
-    navigate(to, { replace: true });
-    openKaiTask(id);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return null;
-}
-
-/** The task chat itself, also shown in the faculty “… with KAI” pop-up (KaiTaskPopup). */
+/** The task chat itself: a full page for faculty, student and admin “… with KAI” tasks. */
 export function Chat({ t }: { t: KaiTask }) {
   const adminRole = useAdminRole();
   const pace = useKaiPace(650);

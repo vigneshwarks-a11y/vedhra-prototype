@@ -12,6 +12,9 @@ import { useExamsStore } from './examsStore';
 import { ExamsTabs, openMarkCourses } from './ExamsTabs';
 import { cx, useToastState } from './parts';
 import s from './Exams.module.css';
+import t from '@/screens/student/timetable/timetable.module.css';
+import e from '@/screens/student/exams/exams.module.css';
+import { dateOf, monthWeeks, weekNo } from '@/screens/student/timetable/calendarEvents';
 
 const LAUNCHER = { context: 'About Exams', suggestions: ['What is due from me this week?', 'Do any invigilation duties clash with my classes?'] as [string, string] };
 
@@ -186,14 +189,11 @@ const ALL_DAYS = [...sampleExamWeek, ...sampleExamLater];
 const TODAY_ISO = '2026-11-24';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+const kindOf = (title: string): 'exam' | 'duty' | 'eval' | 'paper' => (/invigilation/i.test(title) ? 'duty' : /evaluate/i.test(title) ? 'eval' : /due|review/i.test(title) ? 'paper' : 'exam');
+const CAT = { exam: t.catExam, duty: t.catQuiz, eval: t.catAssignment, paper: '' };
+
 function MonthSchedule() {
   const [ym, setYm] = useState({ y: 2026, m: 10 });
-  const first = new Date(ym.y, ym.m, 1);
-  const lead = (first.getDay() + 6) % 7;
-  const days = new Date(ym.y, ym.m + 1, 0).getDate();
-  const cells: (number | null)[] = [...Array.from({ length: lead }, () => null), ...Array.from({ length: days }, (_, i) => i + 1)];
-  while (cells.length % 7) cells.push(null);
-  const iso = (d: number) => `${ym.y}-${String(ym.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const shift = (n: number) => setYm(({ y, m }) => ({ y: m + n < 0 ? y - 1 : m + n > 11 ? y + 1 : y, m: (m + n + 12) % 12 }));
 
   return (
@@ -210,31 +210,45 @@ function MonthSchedule() {
           <IconButton icon="chevron-right" iconSize={16} aria-label="Next month" onClick={() => shift(1)} />
         </span>
       </div>
-      <div className={s.monthGrid} role="grid" aria-label={`${MONTHS[ym.m]} ${ym.y}`}>
-        {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-          <span key={d} className={cx('caption-overline text-tertiary', s.monthDow)}>
-            {d}
-          </span>
-        ))}
-        {cells.map((d, i) => {
-          if (d === null) return <span key={`b${i}`} className={cx(s.monthCell, s.monthBlank)} />;
-          const items = ALL_DAYS.find((x) => x.iso === iso(d))?.items ?? [];
-          const today = iso(d) === TODAY_ISO;
-          return (
-            <div key={d} role="gridcell" className={s.monthCell} aria-label={`${d} ${MONTHS[ym.m]}${items.length ? `, ${items.length} item${items.length > 1 ? 's' : ''}` : ''}`}>
-              <span className={cx('label-sm tabular', today ? s.monthToday : 'text-secondary')}>{d}</span>
-              {items.map((it) => (
-                <span
-                  key={it.title}
-                  className={cx('body-xs', s.monthChip, /invigilation/i.test(it.title) ? s.chipDuty : /evaluate/i.test(it.title) ? s.chipEval : s.chipExam)}
-                  title={`${it.start} · ${it.title} · ${it.place}`}
+      <div className={t.month} role="grid" aria-label={`${MONTHS[ym.m]} ${ym.y}`}>
+        <div className={t.monthHead} role="row">
+          <span className={t.weekCol} aria-hidden="true" />
+          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
+            <span key={d} role="columnheader" className={`caption-overline ${d === 'Sat' || d === 'Sun' ? 'text-tertiary' : 'text-secondary'}`}>
+              {d}
+            </span>
+          ))}
+        </div>
+        {monthWeeks(ym.y, ym.m).map((w, i) => (
+          <div key={i} className={t.monthRow} role="row">
+            <span className={`caption-overline text-tertiary ${t.weekCol}`}>W{weekNo(w.find(Boolean) as string)}</span>
+            {w.map((dIso, j) => {
+              if (!dIso) return <span key={j} className={`${t.monthCell} ${t.monthCellOut}`} role="gridcell" />;
+              const d = dateOf(dIso).getDate();
+              const items = ALL_DAYS.find((x) => x.iso === dIso)?.items ?? [];
+              const today = dIso === TODAY_ISO;
+              const hot = items.some((it) => kindOf(it.title) === 'exam' || kindOf(it.title) === 'duty');
+              return (
+                <div
+                  key={dIso}
+                  role="gridcell"
+                  className={`${t.monthCell} ${today ? t.monthToday : ''} ${hot && !today ? e.examCell : ''}`}
+                  aria-label={`${d} ${MONTHS[ym.m]}${items.length ? `, ${items.length} item${items.length > 1 ? 's' : ''}` : ''}`}
                 >
-                  {it.start} {shortTitle(it.title)}
-                </span>
-              ))}
-            </div>
-          );
-        })}
+                  <span className={`label-sm tabular ${t.monthDate}`}>
+                    <span className={t.monthNum}>{d}</span>
+                    {items.length > 1 && <span className="body-xs text-tertiary tabular">{items.length}</span>}
+                  </span>
+                  {items.map((it) => (
+                    <span key={it.title} className={`body-xs ${t.monthEvent} ${CAT[kindOf(it.title)]}`} title={`${it.start} · ${it.title} · ${it.place}`}>
+                      {it.start} {shortTitle(it.title)}
+                    </span>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
     </Card>
   );

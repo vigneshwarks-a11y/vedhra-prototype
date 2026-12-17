@@ -4,7 +4,8 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Avatar, Badge } from '@/components/primitives';
 import { Card, CardHeader } from '@/components/composites';
-import { Dialog, Input, KaiPromptBar, PageHeader, RadioGroup, Tabs, TextArea, Toast } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
+import { Input, KaiPromptBar, PageHeader, RadioGroup, Tabs, TextArea, Toast } from '@/components/controls';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { activity as baseActivity, announcements, careerEvents, feed, mentors, mockQuestions, notifications, resumes as baseResumes, type CareerRow, type FeedPost } from '@/data/student/career.sample';
@@ -92,7 +93,15 @@ function CareerHub() {
           <button type="button" className={`label-sm text-link ${s.textBtn}`} onClick={() => postAction(p)} disabled={isReg}>
             {isReg ? 'Registered' : p.link.label}
           </button>
-          <button type="button" className={`label-sm text-secondary ${s.textBtn} ${s.iconBtn}`} onClick={() => { setCommenting(commenting === p.id ? null : p.id); setComment(''); }} aria-expanded={commenting === p.id}>
+          <button
+            type="button"
+            className={`label-sm text-secondary ${s.textBtn} ${s.iconBtn}`}
+            onClick={() => {
+              setCommenting(commenting === p.id ? null : p.id);
+              setComment('');
+            }}
+            aria-expanded={commenting === p.id}
+          >
             <Icon name="message" size={16} />
             Comment
           </button>
@@ -124,6 +133,8 @@ function CareerHub() {
   const newCount = notifications.filter((n) => n.isNew && !read[n.id]).length;
   const slotTime = SLOTS[slot];
 
+  if (tailorFor) return <ResumeTailor open variant="page" jobId={tailorFor !== 'any' ? tailorFor : undefined} onClose={() => setTailorFor(null)} onSaved={(msg) => setToast({ msg })} />;
+
   return (
     <div className={s.page}>
       <PageHeader
@@ -141,11 +152,7 @@ function CareerHub() {
           </>
         }
       />
-      <KaiPromptBar
-        topic="your career"
-        onAsk={onAsk}
-        prompts={['Which roles fit my courses and projects?', 'What should I do before internship season?', { label: MOCK_DRAFT, kind: 'draft' }]}
-      />
+      <KaiPromptBar topic="your career" onAsk={onAsk} prompts={['Which roles fit my courses and projects?', 'What should I do before internship season?', { label: MOCK_DRAFT, kind: 'draft' }]} />
       <Tabs<Tab>
         label="Career Prep sections"
         value={tab}
@@ -218,9 +225,7 @@ function CareerHub() {
                         <Icon name={n.icon} size={16} />
                       </span>
                       <span className={s.grow}>
-                        <span className={`label-md ${unread ? 'text-primary' : 'text-secondary'}`}>
-                          {n.title}
-                        </span>
+                        <span className={`label-md ${unread ? 'text-primary' : 'text-secondary'}`}>{n.title}</span>
                         <span className="body-xs text-tertiary">{n.meta}</span>
                       </span>
                       <span className={s.notifAction}>
@@ -328,7 +333,6 @@ function CareerHub() {
               ))}
             </ul>
           </Card>
-
         </div>
       </div>
 
@@ -338,11 +342,7 @@ function CareerHub() {
         context="Career Prep · uses career events, your résumé and timetable"
         command="Get me ready for mock interview day."
         resultIcon="users"
-        steps={[
-          { text: 'Found Mock interview day · Thu 3 Dec, 14:00 to 17:00' },
-          { text: 'You’re free from 14:00 (no class)' },
-          { text: 'Picked 5 questions for backend roles from your résumé' },
-        ]}
+        steps={[{ text: 'Found Mock interview day · Thu 3 Dec, 14:00 to 17:00' }, { text: 'You’re free from 14:00 (no class)' }, { text: 'Picked 5 questions for backend roles from your résumé' }]}
         resultTitle="Mock interview day"
         rows={[
           { label: 'Register', value: `Thu 3 Dec · ${slotTime} slot · Career Studio` },
@@ -374,7 +374,7 @@ function CareerHub() {
         }}
       />
 
-      <Dialog
+      <InlinePanel
         open={mentorOpen}
         onClose={() => setMentorOpen(false)}
         title="Choose a mentor"
@@ -395,13 +395,13 @@ function CareerHub() {
         }
       >
         <RadioGroup label="Mentor" value={mentor} onChange={setMentor} options={mentors.map((m) => ({ value: m.id, label: m.name, description: `${m.role} · ${m.next}` }))} />
-      </Dialog>
+      </InlinePanel>
 
-      <Dialog
+      <InlinePanel
         open={newResume !== null}
         onClose={() => setNewResume(null)}
         title="Create a new résumé"
-                footer={
+        footer={
           <>
             <Button onClick={() => setNewResume(null)}>Cancel</Button>
             <Button
@@ -421,10 +421,26 @@ function CareerHub() {
         }
       >
         <Input aria-label="Role for this résumé" placeholder="Role, e.g. Backend Engineer" value={newResume ?? ''} onChange={(e) => setNewResume(e.target.value)} autoFocus />
-      </Dialog>
+      </InlinePanel>
 
-      <ResumeTailor open={!!tailorFor} jobId={tailorFor && tailorFor !== 'any' ? tailorFor : undefined} onClose={() => setTailorFor(null)} onSaved={(msg) => setToast({ msg })} />
-      {toast && <Toast tone="success" message={toast.msg} action={toast.undo ? { label: 'Undo', onClick: () => { toast.undo?.(); setToast(null); } } : undefined} onClose={closeToast} />}
+      {toast && (
+        <Toast
+          tone="success"
+          message={toast.msg}
+          action={
+            toast.undo
+              ? {
+                  label: 'Undo',
+                  onClick: () => {
+                    toast.undo?.();
+                    setToast(null);
+                  },
+                }
+              : undefined
+          }
+          onClose={closeToast}
+        />
+      )}
     </div>
   );
 }

@@ -251,7 +251,7 @@ export function StudentTuneBrief() {
                 <div className={s.sub}>
                   <span className="label-md text-secondary">Channel</span>
                   <div className={s.pills} role="group" aria-label="Channel">
-                    {['In app', 'Email', 'WhatsApp'].map((c) => (
+                    {['In app', 'Email'].map((c) => (
                       <button key={c} type="button" className={`${s.pill} label-md`} aria-pressed={p.channels.includes(c)} onClick={() => set({ channels: toggle(p.channels, c) })}>
                         {c}
                       </button>

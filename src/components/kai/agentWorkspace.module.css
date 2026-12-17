@@ -942,3 +942,6 @@
 .overlay.popup .wsPage { padding: var(--space-20) var(--space-24) 0; min-height: 0; }
 .overlay.popup .wsMain { min-height: 0; }
 .overlay.popup .wsFeed { max-width: none; }
+
+/* Auto-scroll keeps the newest step clear of the pinned composer */
+.wsFeed > :last-child { scroll-margin-bottom: 140px; }

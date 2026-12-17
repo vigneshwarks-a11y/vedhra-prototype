@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Alert } from '@/components/composites';
-import { Dialog, Input } from '@/components/controls';
+import { Input } from '@/components/controls';
+import { InlinePanel } from '@/components/InlinePanel';
 import { proofCertificate } from '@/data/payroll.sample';
 import { rupees } from './PayrollFiles';
 import d from './dialogs.module.css';
@@ -14,15 +15,7 @@ const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).jo
  * Drop zone or browse, KAI reads the interest amount from the certificate (simulated), the faculty member checks it,
  * then "Upload and submit". Nothing is sent to HR before that click. Sample, in-browser only.
  */
-export function PayrollProofDialog({
-  open,
-  onClose,
-  onSubmit,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onSubmit: (fileName: string, amount: number) => void;
-}) {
+export function PayrollProofDialog({ open, onClose, onSubmit }: { open: boolean; onClose: () => void; onSubmit: (fileName: string, amount: number) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<string | null>(null);
   const [over, setOver] = useState(false);
@@ -72,7 +65,7 @@ export function PayrollProofDialog({
   };
 
   return (
-    <Dialog
+    <InlinePanel
       open={open}
       onClose={close}
       width={520}
@@ -170,6 +163,6 @@ export function PayrollProofDialog({
           </p>
         </div>
       </form>
-    </Dialog>
+    </InlinePanel>
   );
 }

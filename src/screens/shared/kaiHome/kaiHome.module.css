@@ -21,6 +21,39 @@
   position: static;
   max-width: none;
 }
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+/* Suggested questions: one horizontal row of chips; scrolls sideways on narrow screens instead of wrapping */
+.starters {
+  display: flex;
+  gap: var(--space-8);
+  justify-content: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.starter {
+  flex: none;
+  padding: 6px var(--space-12);
+  border: 1px solid var(--neutral-200);
+  border-radius: 999px;
+  background: var(--neutral-0);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.starter:hover {
+  background: var(--neutral-50);
+  border-color: var(--neutral-300);
+  color: var(--text-primary);
+}
+.starter:focus-visible {
+  outline: 2px solid var(--border-focus, var(--brand-500));
+  outline-offset: 2px;
+}
 
 .stack {
   position: relative;

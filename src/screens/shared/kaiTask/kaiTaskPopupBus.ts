@@ -9,9 +9,9 @@ export const kaiTaskPopup = {
     return () => subs.delete(f);
   },
 };
+/** Opens the task as a full page (#/kai/<id>), like the home brief chat, not a pop-up over the screen. */
 export function openKaiTask(id: string) {
-  current = id;
-  subs.forEach((f) => f());
+  window.location.hash = `#/kai/${id}`;
 }
 export function closeKaiTask() {
   current = null;

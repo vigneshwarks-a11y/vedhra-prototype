@@ -20,7 +20,7 @@ export function GoalToday({ max = 4 }: { max?: number }) {
 
   const { today, next, nameOf } = useMemo(() => {
     const names = new Map<string, { title: string; to: string }>();
-    myGoals.forEach((g) => names.set(g.id, { title: g.title, to: `/student/progress/goals/${g.id}?step=track` }));
+    myGoals.forEach((g) => names.set(g.id, { title: g.title, to: `/student/goals/${g.id}?step=track` }));
     planGoals.forEach((g) => names.set(g.id, { title: g.title, to: '/student/study-plan' }));
     const forGoal = tasks.filter((t) => t.goalId && names.has(t.goalId));
     const todayT = forGoal.filter((t) => t.iso === TODAY_ISO).sort((a, b) => a.time.localeCompare(b.time));
@@ -34,7 +34,7 @@ export function GoalToday({ max = 4 }: { max?: number }) {
   return (
     <Card aria-labelledby="tt-goal-today">
       <div className={s.stack}>
-        <CardHeader id="tt-goal-today" title="Today for your goals" link={{ label: 'My goals', to: '/student/progress?tab=goals' }} />
+        <CardHeader id="tt-goal-today" title="Today for your goals" link={{ label: 'My goals', to: '/student/goals' }} />
         {today.length > 0 ? (
           <>
             <div className={s.goalSum}>
@@ -84,7 +84,7 @@ export function GoalToday({ max = 4 }: { max?: number }) {
                 Next: <span className="label-sm text-primary">{next.title}</span> · {dayLabel(next.iso)}, {next.time}
               </p>
             )}
-            <Button size="sm" to="/student/progress?tab=goals">Plan goal tasks</Button>
+            <Button size="sm" to="/student/goals">Plan goal tasks</Button>
           </>
         )}
       </div>

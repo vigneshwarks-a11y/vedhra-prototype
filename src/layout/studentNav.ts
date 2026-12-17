@@ -36,7 +36,7 @@ const studentAcademics: NavGroup[] = [
     label: 'Plan & Goals',
     icon: 'target',
     items: [
-      { label: 'Grade goals', to: '/student/progress?tab=goals', icon: 'target' },
+      { label: 'Grade goals', to: '/student/goals', icon: 'target' },
       { label: 'Study planner', to: '/student/study-plan', icon: 'calendar' },
     ],
   },
@@ -173,7 +173,7 @@ const studentAll: NavGroup[] = [
     label: 'Plan & Goals',
     icon: 'target',
     items: [
-      { label: 'Grade goals', to: '/student/progress?tab=goals', icon: 'target' },
+      { label: 'Grade goals', to: '/student/goals', icon: 'target' },
       { label: 'Study planner', to: '/student/study-plan', icon: 'calendar' },
       { label: 'Electives', to: '/student/electives', icon: 'layers' },
     ],

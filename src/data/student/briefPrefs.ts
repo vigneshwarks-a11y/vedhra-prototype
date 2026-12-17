@@ -32,10 +32,42 @@ export const TOGGLE_OF: Record<Category, ToggleId> = {
 /** The student's goal for the term (17 Dec review): picking one re-orders the brief around it. */
 export type GoalId = 'grades' | 'placements' | 'activities' | 'skills';
 export const GOALS: { id: GoalId; label: string; desc: string; first: Category[]; focus: FocusMode; numbers: string[]; on: ToggleId[] }[] = [
-  { id: 'grades', label: 'Top grades', desc: 'Exams, marks and CGPA first', first: ['Exams & results', 'Assignments & deadlines', 'Goals & study plan', 'Attendance'], focus: 'Mid-sem prep', numbers: ['CGPA', 'Next exam', 'Due this week', 'Goal progress'], on: ['goals'] },
-  { id: 'placements', label: 'Get placed', desc: 'Drives, resume and interviews first', first: ['Placements & career', 'Assignments & deadlines', 'Exams & results'], focus: 'Placement season', numbers: ['CGPA', 'Due this week', 'Next exam', 'Attendance %'], on: ['placements'] },
-  { id: 'activities', label: 'Clubs & sports', desc: 'Events and teams, without missing classes', first: ['Events & clubs', 'Assignments & deadlines', 'Attendance'], focus: 'Regular term', numbers: ['Attendance %', 'Due this week', 'Free hours today', 'Next exam'], on: ['events'] },
-  { id: 'skills', label: 'Extra courses', desc: 'Certifications and self-study hours', first: ['Goals & study plan', 'Assignments & deadlines', 'Exams & results'], focus: 'Regular term', numbers: ['Study hours this week', 'Goal progress', 'Due this week', 'Next exam'], on: ['goals'] },
+  {
+    id: 'grades',
+    label: 'Top grades',
+    desc: 'Exams, marks and CGPA first',
+    first: ['Exams & results', 'Assignments & deadlines', 'Goals & study plan', 'Attendance'],
+    focus: 'Mid-sem prep',
+    numbers: ['CGPA', 'Next exam', 'Due this week', 'Goal progress'],
+    on: ['goals'],
+  },
+  {
+    id: 'placements',
+    label: 'Get placed',
+    desc: 'Drives, resume and interviews first',
+    first: ['Placements & career', 'Assignments & deadlines', 'Exams & results'],
+    focus: 'Placement season',
+    numbers: ['CGPA', 'Due this week', 'Next exam', 'Attendance %'],
+    on: ['placements'],
+  },
+  {
+    id: 'activities',
+    label: 'Clubs & sports',
+    desc: 'Events and teams, without missing classes',
+    first: ['Events & clubs', 'Assignments & deadlines', 'Attendance'],
+    focus: 'Regular term',
+    numbers: ['Attendance %', 'Due this week', 'Free hours today', 'Next exam'],
+    on: ['events'],
+  },
+  {
+    id: 'skills',
+    label: 'Extra courses',
+    desc: 'Certifications and self-study hours',
+    first: ['Goals & study plan', 'Assignments & deadlines', 'Exams & results'],
+    focus: 'Regular term',
+    numbers: ['Study hours this week', 'Goal progress', 'Due this week', 'Next exam'],
+    on: ['goals'],
+  },
 ];
 export const CGPA_TARGETS = ['7.0', '7.5', '8.0', '8.5', '9.0', '9.5'];
 
@@ -127,12 +159,25 @@ export function applyBriefPrefs(cards: HomeCard[], prefs: BriefPrefs): HomeCard[
     const course = c.course && prefs.focusCourses.includes(c.course) ? 15 : 0;
     return c.urgency + (8 - idx) * 6 + course + boost(cat);
   };
-  return passingCards(cards, prefs)
+  const ranked = passingCards(cards, prefs)
     .map((c) => [c, score(c)] as const)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 6)
     .map(([c]) => c);
+  // The brief always covers grades, placements and clubs when there is something for them (meeting, 17 Dec 2026).
+  // The top 6 stay; missing areas are added after them, and the last row is filled so the grid of 3 stays even.
+  const top = ranked.slice(0, 6);
+  for (const cat of ALWAYS_SHOWN) {
+    const pick = ranked.find((c) => c.category === cat);
+    if (pick && !top.some((c) => c.category === cat)) top.push(pick);
+  }
+  for (const c of ranked) {
+    if (top.length % 3 === 0) break;
+    if (!top.includes(c)) top.push(c);
+  }
+  return ranked.filter((c) => top.includes(c));
 }
+
+const ALWAYS_SHOWN: Category[] = ['Goals & study plan', 'Placements & career', 'Events & clubs'];
 
 /** Apply a goal: its categories move to the top (in its order), and focus, numbers and toggles follow. */
 export function withGoal(p: BriefPrefs, goal: GoalId): BriefPrefs {
