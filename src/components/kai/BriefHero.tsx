@@ -23,6 +23,7 @@ export function BriefHero({
   actions = [],
   aside,
   tasks = [],
+  tune,
 }: {
   label?: string;
   text: string;
@@ -31,6 +32,8 @@ export function BriefHero({
   actions?: BriefAction[];
   aside?: ReactNode;
   tasks?: BriefTask[];
+  /** A small link beside the label to the page that sets what this brief shows */
+  tune?: BriefAction;
 }) {
   return (
     <section id="day-brief" tabIndex={-1} className={`${s.brief} ${aside || tasks.length ? s.briefDark : ''} ${tasks.length ? s.briefTasks : ''}`} aria-labelledby="brief-hero-title">
@@ -42,6 +45,12 @@ export function BriefHero({
           <InfoTip label="Where KAI got this" size={14} className={s.tip}>
             {source}
           </InfoTip>
+          {tune && (
+            <Link to={tune.to} className={`label-sm ${s.tune}`}>
+              <Icon name="settings" size={14} />
+              {tune.label}
+            </Link>
+          )}
         </div>
         <p className={s.text}>{text}</p>
         {points.length > 0 && (

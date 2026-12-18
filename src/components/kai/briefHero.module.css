@@ -91,3 +91,7 @@ a.tile:focus-visible { outline: 2px solid var(--neutral-0); outline-offset: 2px;
 /* Task titles may wrap to two lines rather than cut off */
 .taskTitle { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 @media (max-width: 1279px) { .tiles { width: 100%; } .tile { flex: 1; max-width: none; } }
+
+/* Tune link, pushed to the right of the label row */
+.tune { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-4); padding: 2px var(--space-8); border-radius: var(--radius-sm, 6px); color: var(--brand-200); text-decoration: none; }
+.tune:hover, .tune:focus-visible { color: var(--neutral-0); background: rgb(255 255 255 / 0.14); }

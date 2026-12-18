@@ -11,6 +11,7 @@ import { CH_LABEL, type Channel } from '@/screens/admin/kit/actionCatalogue';
 import { RECIPIENT_LIMIT } from '@/screens/admin/kit/approval';
 import { ROUTINE_KINDS, resetRoutinePrefs, setRoutinePrefs, useRoutinePrefs } from './routineStore';
 import { catLabel, passesPrefs, prefsOf, rankedFor, resetPrefs, setPrefs, undoLowered, useBrief, type Prefs } from './briefStore';
+import { attentionFeed } from '@/screens/admin/chair/cockpitFeed';
 import { cx, Panel } from './parts';
 import s from './brief.module.css';
 
@@ -25,6 +26,10 @@ export function TuneBrief() {
 
   const all = rankedFor(st, role.id);
   const reach = all.filter((r) => passesPrefs(r, p)).length;
+  // The Chairman has no separate morning brief: these settings shape the KAI brief on his cockpit (Garima, 18 Dec), so
+  // delivery, numbers and routine notices, which do nothing there, are left out
+  const chair = role.key === 'super';
+  const home = chair ? { to: '/admin/chair/cockpit', label: 'Chairman’s Cockpit' } : { to: '/admin', label: 'Home' };
 
   // Priorities: drag a row by its grip (or focus the grip and press ↑ / ↓) to change the order, as on the faculty and student pages
   const [dragging, setDragging] = useState<number | null>(null);
@@ -48,17 +53,17 @@ export function TuneBrief() {
 
   return (
     <div className={s.page}>
-      <BackLink to="/admin">Home</BackLink>
+      <BackLink to={home.to}>{home.label}</BackLink>
       <PageHeader
-        title="Tune my brief"
-        subtitle={`${role.level} · ${role.scopeShort}`}
+        title={chair ? 'Tune KAI brief' : 'Tune my brief'}
+        subtitle={chair ? 'What KAI puts in your cockpit: the brief, Focus today and What requires your attention' : `${role.level} · ${role.scopeShort}`}
         kaiLine={false}
         actions={
           <>
             <Button variant="secondary" onClick={() => (resetPrefs(role.id), resetRoutinePrefs(role.id))}>
               Reset
             </Button>
-            <Button variant="primary" to="/admin">
+            <Button variant="primary" to={home.to}>
               Done
             </Button>
           </>
@@ -124,7 +129,7 @@ export function TuneBrief() {
             title={
               <>
                 Priority order
-                <InfoTip label="About priorities">Drag to reorder. Higher areas rank first in What matters today. Switch an area off to leave it out of your brief. Risk and compliance is always delivered.</InfoTip>
+                <InfoTip label="About priorities">Drag to reorder. Higher areas rank first in {chair ? 'What requires your attention on your cockpit' : 'What matters today'}. Switch an area off to leave it out of your brief. Risk and compliance is always delivered.</InfoTip>
               </>
             }
             icon="layers"
@@ -183,6 +188,7 @@ export function TuneBrief() {
             </ol>
           </Panel>
 
+          {!chair && (
           <Panel
             title={
               <>
@@ -227,7 +233,7 @@ export function TuneBrief() {
                 </span>
               </div>
               {ADMIN_ROLES.map((r) => (
-                <div key={r.id} className={s.catRow}>
+                <div key={r.key} className={s.catRow}>
                   <span className={r.id === role.id ? 'label-md' : 'body-md text-secondary'}>
                     {r.level}
                     {r.id === role.id && ' (you)'}
@@ -237,17 +243,19 @@ export function TuneBrief() {
               ))}
             </div>
           </Panel>
+          )}
         </div>
 
         <aside className={s.tuneSide}>
           <div className={s.reachCard} aria-live="polite">
             <span className="numeric-lg tabular text-primary">
-              {reach}
-              <span className="body-md text-tertiary"> / {all.length}</span>
+              {chair ? attentionFeed().length : reach}
+              {!chair && <span className="body-md text-tertiary"> / {all.length}</span>}
             </span>
-            <span className="body-sm text-secondary">recommendations reach your brief with these settings</span>
+            <span className="body-sm text-secondary">{chair ? 'items reach What requires your attention with these settings' : 'recommendations reach your brief with these settings'}</span>
           </div>
 
+          {!chair && (
           <Panel title="Delivery" icon="mail">
             <div className={s.sideFields}>
               <div className={s.param}>
@@ -264,7 +272,9 @@ export function TuneBrief() {
               </div>
             </div>
           </Panel>
+          )}
 
+          {!chair && (
           <Panel
             title={
               <>
@@ -284,6 +294,7 @@ export function TuneBrief() {
               ))}
             </div>
           </Panel>
+          )}
 
           <Panel title="Only tell me when" icon="bell">
             <div className={s.sideSlider}>
@@ -300,63 +311,8 @@ export function TuneBrief() {
             </div>
           </Panel>
 
-          <Panel
-            title={
-              <>
-                Routine notices
-                <InfoTip label="About routine notices">
-                  These are settings only. KAI never sends anything without a person confirming. Switched-on notice types can be grouped under Do all routine ones on your brief, where you see the list, untick any and press
-                  Send yourself. Notices that need approval are never grouped.
-                </InfoTip>
-              </>
-            }
-            icon="send"
-          >
-            <div>
-              {ROUTINE_KINDS.map((c) => (
-                <div key={c.key} className={s.catRow}>
-                  <span className={s.catName}>
-                    <span className="label-md">{c.label}</span>
-                    <InfoTip label={c.label}>{c.hint}</InfoTip>
-                    {!c.live && <Badge>Not on brief yet</Badge>}
-                  </span>
-                  <Switch label={c.label} checked={rp.on[c.key]} onChange={(v) => setRoutinePrefs(role.id, { on: { ...rp.on, [c.key]: v } })} />
-                </div>
-              ))}
-            </div>
-            <div className={s.fields}>
-              <div className={s.param}>
-                <span className="label-md">Default channel</span>
-                <SegmentedControl<Channel>
-                  label="Default channel"
-                  value={rp.channel}
-                  onChange={(v) => setRoutinePrefs(role.id, { channel: v })}
-                  items={(['email', 'inapp', 'both'] as Channel[]).map((id) => ({ id, label: CH_LABEL[id] }))}
-                />
-              </div>
-            </div>
-            <div>
-              <div className={s.catRow}>
-                <span className={s.catName}>
-                  <span className="label-md">Approval limit by role</span>
-                  <InfoTip label="About approval limits">Set by the university and shown for reference. Anything above the limit, or to more than {RECIPIENT_LIMIT} people, goes to the next approver.</InfoTip>
-                  <Icon name="lock" size={14} />
-                </span>
-              </div>
-              {ADMIN_ROLES.map((r) => (
-                <div key={r.id} className={s.catRow}>
-                  <span className={r.id === role.id ? 'label-md' : 'body-md text-secondary'}>
-                    {r.level}
-                    {r.id === role.id && ' (you)'}
-                  </span>
-                  <span className="body-md tabular">{Number.isFinite(r.approveLimitLakh) ? `₹${r.approveLimitLakh} lakh` : 'No limit'}</span>
-                </div>
-              ))}
-            </div>
-          </Panel>
-
           <p className="body-xs text-tertiary">
-            {role.level} · {role.title} · {role.scope}. Approves up to {Number.isFinite(role.approveLimitLakh) ? `₹${role.approveLimitLakh} lakh` : 'any amount'}.
+            {role.title === role.level ? role.level : `${role.level} · ${role.title}`} · {role.scope}. Approves up to {Number.isFinite(role.approveLimitLakh) ? `₹${role.approveLimitLakh} lakh` : 'any amount'}.
           </p>
         </aside>
       </div>

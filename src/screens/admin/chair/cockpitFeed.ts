@@ -1,6 +1,7 @@
 import { CATEGORIES } from '@/data/admin/brief.sample';
 import { SPEND_ALERTS, DEPTS } from '@/data/admin/budget.sample';
-import { awaitingMe, briefFor, getBriefState, impactLabel, recById, viewFor, type DStatus } from '@/screens/admin/brief/briefStore';
+import { awaitingMe, briefFor, getBriefState, impactLabel, prefsOf, recById, viewFor, type DStatus } from '@/screens/admin/brief/briefStore';
+import type { Category } from '@/data/admin/brief.sample';
 import { budgetNow, statusOf as planStatus } from '@/screens/admin/intel/budget/budgetStore';
 import { assignmentsNow, dueLabel, personName, whereLabel } from '@/screens/admin/assign/assignStore';
 import { fmtTarget, targetsNow, TARGETS, actionFor, timeOf, type TargetId } from '@/screens/admin/targets/targetStore';
@@ -72,14 +73,20 @@ export function decisionsFeed(): DecItem[] {
 
 /** Target items sit with the brief's own categories and areas */
 const TCAT: Record<TargetId, string> = { intake: 'Admissions', collection: 'Fees and Collections', retention: 'Student success', pass: 'Student success', ranking: 'Ranking and Accreditation' };
+/** The Tune KAI brief area each target follows: switched off there, it leaves the cockpit too */
+const TCATID: Record<TargetId, Category> = { intake: 'student', collection: 'fees', retention: 'student', pass: 'student', ranking: 'rankings' };
 const TAREA: Record<TargetId, string> = { intake: 'Admissions', collection: 'Fees', retention: 'Academic', pass: 'Academic', ranking: 'Rankings' };
 
 export function attentionFeed(): AttItem[] {
   const st = getBriefState();
+  // The Chairman's Tune KAI brief settings: areas switched on, minimum impact and how sure KAI is (in briefFor), and
+  // the priority order, which sets the order of this list
+  const prefs = prefsOf(st, 'super');
+  const order = new Map<string, number>();
   const pending = new Set(awaitingMe(st, 'super').map((d) => d.recId));
   const recs: AttItem[] = briefFor(st, 'super')
     .filter((r) => !(['approved', 'dismissed', 'deferred'] as DStatus[]).includes(r.status))
-    .map((r) => ({
+    .map((r) => (order.set(r.rec.id, prefs.priorities.indexOf(r.rec.category)), {
       id: r.rec.id,
       cat: catLabel(r.rec.category),
       area: r.rec.area,
@@ -96,7 +103,8 @@ export function attentionFeed(): AttItem[] {
       decision: pending.has(r.rec.id) ? `/admin/decisions/${r.rec.id}` : undefined,
     }));
   const tst = targetsNow();
-  const targets: AttItem[] = TARGETS.filter((t) => t.now() < tst[t.id].value * 0.97).map((t) => {
+  const targets: AttItem[] = TARGETS.filter((t) => t.now() < tst[t.id].value * 0.97 && prefs.categories[TCATID[t.id]]).map((t) => {
+    order.set(`target-${t.id}`, prefs.priorities.indexOf(TCATID[t.id]));
     const v = tst[t.id].value;
     const now = t.now();
     return {
@@ -138,7 +146,9 @@ export function attentionFeed(): AttItem[] {
         },
       ]
     : [];
-  return [...recs, ...targets, ...alerts].sort((a, b) => a.urgency - b.urgency);
+  // The Chairman's priority order first, then urgency; the Finance summary last
+  const rank = (a: AttItem) => order.get(a.id) ?? 99;
+  return [...recs, ...targets, ...alerts].sort((a, b) => rank(a) - rank(b) || a.urgency - b.urgency);
 }
 
 export function motionFeed(): MotionItem[] {

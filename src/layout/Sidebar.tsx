@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { adminRoleNow } from '@/screens/admin/adminRole';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
@@ -120,7 +121,9 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
   const { pathname: rawPath, search } = useLocation();
   // An admin KAI chat or a page folded into another (Approvals → Support & Request) lights its owner
   // Student Clubs live under Events & Clubs
-  const currentPath = isAdminPath(rawPath) ? adminNavPath(rawPath) : /^\/student\/clubs(\/|$)/.test(rawPath) ? '/student/events' : rawPath;
+  // The Chairman tunes the KAI brief of his cockpit, so that page lights the cockpit
+  const chairTune = rawPath === '/admin/settings/brief' && adminRoleNow().key === 'super';
+  const currentPath = chairTune ? '/admin/chair/cockpit' : isAdminPath(rawPath) ? adminNavPath(rawPath) : /^\/student\/clubs(\/|$)/.test(rawPath) ? '/student/events' : rawPath;
   const navigate = useNavigate();
   // Items may carry a query (Payment history = /student/fees?tab=history): those match only with that query
   const matches = (to: string) => {

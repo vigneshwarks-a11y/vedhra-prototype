@@ -30,6 +30,7 @@ const sampleStudent = { name: 'Arjun R', initials: 'AR', role: 'Semester 6 · B.
 function useBreadcrumb() {
   const { pathname } = useLocation();
   const override = useBreadcrumbOverride();
+  const adminRole = useAdminRole();
   if (override) return override;
   if (pathname === '/' || pathname === '/student') return 'Home';
   if (isStudentPath(pathname)) {
@@ -52,7 +53,7 @@ function useBreadcrumb() {
     if (pathname.startsWith('/admin/act/')) return 'Take action';
     if (pathname === '/admin/kai/accreditation') return 'Ranking and Accreditation / Ask KAI';
     if (pathname === '/admin/people/students/import') return 'Students / Import students';
-    if (pathname === '/admin/settings/brief') return 'Home / Tune my brief';
+    if (pathname === '/admin/settings/brief') return adminRole.key === 'super' ? 'Chairman’s Cockpit / Tune KAI brief' : 'Home / Tune my brief';
     const SECTION_PAGE: [string, string][] = [
       ['/admin/academics/attendance', 'Academic / Attendance'],
       ['/admin/academics/timetable', 'Academic / Timetable'],

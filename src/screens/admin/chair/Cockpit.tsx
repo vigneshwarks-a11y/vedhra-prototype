@@ -166,6 +166,7 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
           points={b.lines.slice(0, 2)}
           source={`${P.REPORT_DATE.label} · ${P.REPORT_DATE.term} · ${P.REPORT_DATE.asOf}. From the institution scorecard, finance ledger, fee module and decision log (demonstration data).`}
           tasks={focus}
+          tune={{ label: 'Tune KAI brief', to: '/admin/settings/brief' }}
         />
 
         <KpiCards items={kpis} label="Group performance" className={s.kpis} wrap />

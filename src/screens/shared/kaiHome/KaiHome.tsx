@@ -134,10 +134,10 @@ function GoalsCard({ onOpen }: { onOpen?: () => void }) {
         </span>
         <div className={s.briefTitle}>
           <h2 className="heading-sm text-primary">{picked.length ? 'Your goals this year' : 'Goals KAI suggests for you'}</h2>
-          <p className="body-sm text-secondary">Your 08:00 brief ranks what moves these first.</p>
+          <p className="body-sm text-secondary">{role.key === 'super' ? 'The KAI brief on your cockpit ranks what moves these first.' : 'Your 08:00 brief ranks what moves these first.'}</p>
         </div>
         <Button variant="secondary" size="sm" icon="settings" to="/admin/settings/brief">
-          Tune your brief
+          {role.key === 'super' ? 'Tune KAI brief' : 'Tune your brief'}
         </Button>
         <Button variant="secondary" size="sm" icon={null} onClick={onOpen}>
           Open full brief
