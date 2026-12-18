@@ -32,6 +32,7 @@ import {
 import { ProactiveAlerts } from '@/screens/admin/proactive/ProactiveAlerts';
 import { openCount, useProactive } from '@/screens/admin/proactive/proactiveStore';
 import { TASK_PANELS, panelReplaces } from './taskPanels';
+import { sendLines, type ScenarioKey } from '@/screens/admin/journeys/budget/fy28';
 import { WorkCard } from './ForYouWork';
 import { ChainOverview } from '@/screens/admin/journeys/retention/ChainOverview';
 import { OverdueChip } from '@/screens/admin/proactive/RoleInsights';
@@ -164,7 +165,11 @@ function Task({ id }: { id: string }) {
   const from = assignerOf(a);
   const fromLabel = from === 'super' ? 'the Chairman' : shortName(from);
   // A department head replies; everyone above can also assign it to the departments and offices it concerns
-  const canAssign = mine && role.key !== 'dept';
+  // FY 2027-28 budget: the Finance Head sends each department its own lines from the draft (not a plain copy), so the
+  // HOD proposes line by line and the tracker moves (Rubina 6.1)
+  const fy = (a.data as { fy28?: string; chosen?: ScenarioKey; sent?: boolean } | undefined) ?? {};
+  const fyDraft = mine && fy.fy28 === 'draft';
+  const canAssign = mine && role.key !== 'dept' && !fyDraft;
   const already = new Set(kids.map((k) => k.holder));
   const suggested = suggestedUnits(a.itemId, a.area).filter((u) => u !== role.key && !already.has(u));
   const openAssign = () => {
@@ -240,6 +245,18 @@ function Task({ id }: { id: string }) {
         )}
         {mine && a.kind !== 'approval' && (
           <span className={s.acts}>
+            {fyDraft && !fy.sent && (
+              <Button
+                variant="primary"
+                icon="send"
+                onClick={() => {
+                  sendLines(a.id, fy.chosen ?? 'base', role.key);
+                  setToast('Sent each department its lines from the draft. Dr. Suresh Rao has the School of Computing’s lines in his Tasks.');
+                }}
+              >
+                Send each department its lines
+              </Button>
+            )}
             {canAssign && (
               <Button variant={kids.length ? 'secondary' : 'primary'} icon="users" onClick={openAssign}>
                 {kids.length ? 'Assign to more departments' : 'Assign to departments'}
