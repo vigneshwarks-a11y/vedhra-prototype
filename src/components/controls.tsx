@@ -276,6 +276,10 @@ export function Stepper({ steps, current }: { steps: string[]; current: number }
  * restore focus on close. Sets `data-overlay` on <body> so the KAI Launcher hides (DESIGN §7).
  */
 function useOverlay(open: boolean, onClose: () => void, ref: RefObject<HTMLDivElement>) {
+  // Latest onClose without re-running the effect: callers often pass a new arrow each render, and a re-run would move
+  // focus back to the first button (out of a text box being typed in)
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
@@ -285,7 +289,7 @@ function useOverlay(open: boolean, onClose: () => void, ref: RefObject<HTMLDivEl
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        closeRef.current();
       }
       if (e.key === 'Tab') {
         const els = focusables();
@@ -311,7 +315,7 @@ function useOverlay(open: boolean, onClose: () => void, ref: RefObject<HTMLDivEl
       else delete document.body.dataset.overlay;
       prev?.focus?.();
     };
-  }, [open, onClose, ref]);
+  }, [open, ref]);
 }
 
 /* ── Side panel ── now rendered as the KAI floating window above the Ask KAI pill (no scrim, page stays usable).

@@ -1,7 +1,7 @@
-import { useState, type ComponentType } from 'react';
+import { useCallback, useState, type ComponentType } from 'react';
 import { Card } from '@/components/composites';
 import { Button } from '@/components/Button';
-import { PageHeader, Tabs, Toast } from '@/components/controls';
+import { Dialog, PageHeader, Tabs, Toast } from '@/components/controls';
 import { Icon } from '@/components/Icon';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { Badge, Progress, type BadgeTone } from '@/components/primitives';
@@ -10,7 +10,7 @@ import s from './cockpit.module.css';
 
 /**
  * Strategic Goals, compact (Garima, 17 Dec 2026: gap on the right, too much scroll). Rubina's goals and logic, laid out
- * as KPI cards and one table with a tab per pillar. Setting a new objective opens only when asked; a goal's detail
+ * as KPI cards and one table with a tab per pillar. New objective with KAI opens a pop-up; a goal's detail
  * opens in her drawer.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -45,6 +45,13 @@ export function Goals({ parts: P }: { parts: Parts }) {
     metaTone: summary[l] && l === 'Off track' ? 'danger' : summary[l] && l === 'At risk' ? 'warning' : undefined,
   }));
 
+  const [fresh, setFresh] = useState<string | null>(null);
+  // Stable: the dialog re-runs its focus handling whenever onClose changes, which would pull focus out of the text box
+  const close = useCallback(() => {
+    setAdding(false);
+    setProp(null);
+    setText('');
+  }, []);
   const prepare = (x: string) => {
     setText(x);
     if (x.trim()) setProp({ text: x, p: P.proposeObjective(x) });
@@ -57,10 +64,11 @@ export function Goals({ parts: P }: { parts: Parts }) {
     P.setST((x: any) => ({
       initiatives: [{ id: 'in-' + ng.id, title: p.title, owner: p.owner, from: 'Approved today', due: p.deadline, progress: 0, status: 'Assigned', tone: 'info', metric: `Baseline ${p.baseline} → target ${p.target} ${p.unit}`, sub: p.stakeholders.map(([w, y]: [string, string]) => [w, y, 'Assigned']) }, ...x.initiatives],
     }));
-    setProp(null);
-    setText('');
-    setAdding(false);
-    setToast('Objective approved and assigned (prototype: stakeholders are not notified).');
+    close();
+    // Show it where it landed: all objectives, the new one highlighted
+    setPillar('all');
+    setFresh(ng.id);
+    setToast(`Objective approved and assigned: ${p.title} (prototype: stakeholders are not notified).`);
   };
 
   const ObjectiveProposal = P.ObjectiveProposal as ComponentType<any>;
@@ -74,59 +82,13 @@ export function Goals({ parts: P }: { parts: Parts }) {
           title="Strategic Goals"
           subtitle="The objectives you have set for the group, their trajectory and who is accountable."
           actions={
-            <Button variant="ai" onClick={() => setAdding((v) => !v)}>
+            <Button variant="ai" onClick={() => setAdding(true)}>
               New objective with KAI
             </Button>
           }
         />
 
         <KpiCards items={kpis} label="Objectives by status" className={s.kpis} />
-
-        {adding && (
-          <Card className={s.flush}>
-            <div className={s.head}>
-              <div>
-                <h2 className="heading-sm">Set a new strategic objective</h2>
-                <p className="body-sm text-secondary">Describe it in your words. KAI prepares the objective, milestones, owners and measures for your approval.</p>
-              </div>
-              <button type="button" className={s.link} onClick={() => setAdding(false)}>
-                Close
-              </button>
-            </div>
-            <div className={s.panel}>
-              <form
-                className="chx-askbar flat"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  prepare(text);
-                }}
-              >
-                <Icon name="target" size={16} />
-                <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Place 92% of graduating students." aria-label="New objective" />
-                <Button variant="ai" size="sm" type="submit">
-                  Prepare with KAI
-                </Button>
-              </form>
-              {!prop && (
-                <div className={s.chips}>
-                  {EXAMPLES.map((x) => (
-                    <button key={x} type="button" className="chx-chip" onClick={() => prepare(x)}>
-                      {x}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {prop && (
-                <ObjectiveProposal
-                  prop={prop}
-                  onApprove={approve}
-                  onDelegate={() => P.createTask(`Prepare a measurable improvement plan: ${prop.p.title}`, go, prop.p.pillar === 'research' ? { kind: 'ranking', params: { targetRank: +(prop.text.match(/top\s*(\d+)/i) || [0, 100])[1] } } : { kind: 'analysis' })}
-                  onClose={() => setProp(null)}
-                />
-              )}
-            </div>
-          </Card>
-        )}
 
         <Card className={s.flush}>
           <div className={s.tabsHead}>
@@ -151,7 +113,7 @@ export function Goals({ parts: P }: { parts: Parts }) {
               {shown.map((g) => {
                 const x = P.goalStatus(g);
                 return (
-                  <tr key={g.id} className={t.clickable} onClick={() => setSel(g.id)}>
+                  <tr key={g.id} className={`${t.clickable} ${g.id === fresh ? t.selected : ''}`} onClick={() => setSel(g.id)}>
                     <td>
                       <button type="button" className={s.goalBtn} onClick={() => setSel(g.id)}>
                         <span className="label-md">{g.title}</span>
@@ -176,6 +138,47 @@ export function Goals({ parts: P }: { parts: Parts }) {
           </table>
         </Card>
       </div>
+      {/* Her "New objective with KAI", as a pop-up: describe it, KAI proposes, the Chairman approves */}
+      <Dialog
+        open={adding}
+        onClose={close}
+        width={prop ? 860 : 640}
+        title="Set a new strategic objective"
+        description="Describe it in your words. KAI prepares the objective, milestones, accountable stakeholders and measures for your approval."
+      >
+        <div className={`chx ${s.inner} ${s.dialogBody}`}>
+          <form
+            className="chx-askbar flat"
+            onSubmit={(e) => {
+              e.preventDefault();
+              prepare(text);
+            }}
+          >
+            <Icon name="target" size={16} />
+            <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Make improving our NIRF ranking from 18 to the top 10 a strategic institutional objective." aria-label="New objective" />
+            <Button variant="ai" size="sm" type="submit" disabled={!text.trim()}>
+              Prepare with KAI
+            </Button>
+          </form>
+          {!prop && (
+            <div className={s.chips}>
+              {EXAMPLES.map((x) => (
+                <button key={x} type="button" className="chx-chip" onClick={() => prepare(x)}>
+                  {x}
+                </button>
+              ))}
+            </div>
+          )}
+          {prop && (
+            <ObjectiveProposal
+              prop={prop}
+              onApprove={approve}
+              onDelegate={() => P.createTask(`Prepare a measurable improvement plan: ${prop.p.title}`, go, prop.p.pillar === 'research' ? { kind: 'ranking', params: { targetRank: +(prop.text.match(/top\s*(\d+)/i) || [0, 100])[1] } } : { kind: 'analysis' })}
+              onClose={() => setProp(null)}
+            />
+          )}
+        </div>
+      </Dialog>
       <Drawer open={!!goal} onClose={() => setSel(null)} title={goal ? goal.title : ''} sub={goal ? `${pillarName[goal.pillar]} · accountable: ${goal.owner}` : ''}>
         {goal && <GoalDetail g={goal} go={go} />}
       </Drawer>

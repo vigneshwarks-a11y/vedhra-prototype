@@ -321,7 +321,7 @@ function kpis() {
         target: `budget ${fmt.cr(f.surplusBudget, 1)}`,
         change: `${fmt.crs(f.surplusVar, 2)} vs budget`,
         tone: f.surplusVar >= 0 ? "success" : "danger",
-        drill: "/admin/budget",
+        drill: "/admin/chair/finance",
         metric: "surplus",
         source: "Finance ledger (Tally, illustrative)",
         contrib: INST.map((i) => {
@@ -976,8 +976,8 @@ function brief(state) {
     `${pend.length} decision${pend.length === 1 ? "" : "s"} await${pend.length === 1 ? "s" : ""} you, ${pend.filter((d) => d.urgency <= 2).length} this week \u2014 including the \u20B92.40 Cr budget reallocation and the research investment the NIRF plan needs.`
   ];
   const focus = [
-    { n: 1, title: "Stabilise Ken42 Online", text: `Collections ${fmt.pct(onl.collRate)}, retention ${fmt.pct(onl.retention)}, surplus ${fmt.crs(finance("onl").surplusVar)} vs budget.`, to: "/admin/intel/fees", cta: "Review the recovery programme" },
-    { n: 2, title: "Decide the NIRF research investment", text: `KU is ${r1(INSTX.ku.nirf.goal - INSTX.ku.nirf.today)} points from the top-100 cut-off; the data window closes in January.`, to: "/admin/rankings", cta: "See the NIRF plan" },
+    { n: 1, title: "Stabilise Ken42 Online", text: `Collections ${fmt.pct(onl.collRate)}, retention ${fmt.pct(onl.retention)}, surplus ${fmt.crs(finance("onl").surplusVar)} vs budget.`, to: "/admin/chair/decisions/d-onl", cta: "Review the recovery programme" },
+    { n: 2, title: "Decide the NIRF research investment", text: `KU is ${r1(INSTX.ku.nirf.goal - INSTX.ku.nirf.today)} points from the top-100 cut-off; the data window closes in January.`, to: "/admin/chair/decisions/d-research", cta: "Open the decision" },
     { n: 3, title: "Protect 2027 admissions", text: `Offer acceptance ${fmt.pct(ADM_FUNNEL.offerAcceptance)} vs ${fmt.pct(ADM_FUNNEL.offerAcceptancePrev)} last year; MBA and B.Des 20+ points behind.`, to: "/admin/intel/admissions", cta: "See admissions" }
   ];
   return { lines, focus, pending: pend.length, urgent: pend.filter((d) => d.urgency <= 2).length };
@@ -1216,7 +1216,7 @@ function askKai(q, ctx = {}, state = {}) {
       table: { cols: ["Institution", "Signals missed", "Collections", "Retention", "Surplus vs budget"], rows: rows.map((r) => [r.i.name, `${r.miss} of 5`, fmt.pct(r.a.collRate), fmt.pct(r.a.retention), fmt.crs(r.f.surplusVar)]) },
       interpretation: "Signals are equally weighted and listed so you can see the basis; this is not a composite health score.",
       limitations: "Five signals only; qualitative factors (leadership, regulatory) are not included.",
-      actions: [{ kind: "nav", label: "Review the Online recovery decision", to: "/admin/intel/fees" }, { kind: "task", label: "Delegate: leadership intervention plan", text: "Identify which institutions require leadership intervention." }],
+      actions: [{ kind: "nav", label: "Review the Online recovery decision", to: "/admin/chair/decisions/d-onl" }, { kind: "task", label: "Delegate: leadership intervention plan", text: "Identify which institutions require leadership intervention." }],
       followUps: ["Why are collections below target at Ken42 Online?", "Which institutions have the weakest student retention?"]
     });
   }
@@ -1291,7 +1291,7 @@ function askKai(q, ctx = {}, state = {}) {
       chart: { type: "bars", title: "Surplus vs budget by institution (\u20B9 Cr)", data: INST.map((i) => ({ label: i.short, v: finance(i.id).surplusVar, tone: finance(i.id).surplusVar >= 0 ? "success" : "danger" })), signed: true, unit: " Cr" },
       interpretation: "Ken42 University and School of Design are ahead of budget; Ken42 Online revenue shortfall drives the variance.",
       limitations: "Finance ledger figures are illustrative Tally records, separate from the Ken42 fee module.",
-      actions: [{ kind: "nav", label: "Open financial intelligence", to: "/admin/budget" }, { kind: "task", label: "Create the FY 2027\u201328 budget", text: "Create the budget for FY 2027\u201328. Assume student intake grows by 15%, faculty salaries increase by 7%, and we introduce two new programmes." }],
+      actions: [{ kind: "nav", label: "Open financial intelligence", to: "/admin/chair/finance" }, { kind: "task", label: "Create the FY 2027\u201328 budget", text: "Create the budget for FY 2027\u201328. Assume student intake grows by 15%, faculty salaries increase by 7%, and we introduce two new programmes." }],
       followUps: ["Why are collections below target at one campus?"]
     });
   }
@@ -1531,13 +1531,14 @@ function findingsFor(t) {
   return [analysisFor(t).summary];
 }
 /** Pages of the edition this app does not keep open where the same thing lives here (Garima, 17 Dec 2026). */
-const KEPT = ["cockpit", "goals", "finance", "tasks"];
-const DECISION_HOME = { "d-realloc": "/admin/budget", "d-research": "/admin/rankings", "d-onl": "/admin/intel/fees", "d-intake": "/admin/intel/admissions", "d-overdue": "/admin/intel/fees", "d-centre": "/admin/rankings" };
+const KEPT = ["cockpit", "goals", "finance", "tasks", "decisions"];
 function routeTo(to) {
   const m = String(to).match(/^\/admin\/chair\/([^/?]+)(?:\/([^/?]+))?/);
-  if (!m || KEPT.includes(m[1])) return to;
-  if (m[1] === "decisions") return DECISION_HOME[m[2]] || "/admin/chair/cockpit";
-  if (m[1] === "performance") return "/admin/intel/academic";
+  if (!m) return to;
+  // The budget reallocation is approved in Budgeting (KAI's reallocation plan), so it is not approved twice
+  if (m[1] === "decisions" && m[2] === "d-realloc") return "/admin/budget";
+  if (KEPT.includes(m[1])) return to;
+  if (m[1] === "performance") return "/admin/chair/cockpit";
   return "/admin/chair/cockpit";
 }
 function useGo() {
@@ -1792,7 +1793,7 @@ const KPI_EVIDENCE = {
   surplus: () => ({ title: "Operating surplus against budget", def: "Revenue less operating cost, shared services, depreciation and finance cost. Capital spending is excluded from the surplus and shown in cash flow.", source: "Finance ledger (Tally, illustrative) \u2014 separate from the Ken42 fee module", table: { cols: ["Institution", "Revenue (fc)", "Operating cost (fc)", "Surplus (fc)", "Budget", "Variance"], rows: INST.map((i) => {
     const f = finance(i.id);
     return [i.name, fmt.cr(f.revForecast), fmt.cr(f.opexForecast), fmt.cr(f.surplusForecast), fmt.cr(f.surplusBudget), fmt.crs(f.surplusVar)];
-  }), num: [1, 2, 3, 4, 5] }, chart: { data: INST.map((i) => ({ label: i.short, v: finance(i.id).surplusVar, tone: finance(i.id).surplusVar >= 0 ? "success" : "danger" })), signed: true, unit: " Cr", dec: 2 }, link: "/admin/budget", linkLabel: "Open financial intelligence" }),
+  }), num: [1, 2, 3, 4, 5] }, chart: { data: INST.map((i) => ({ label: i.short, v: finance(i.id).surplusVar, tone: finance(i.id).surplusVar >= 0 ? "success" : "danger" })), signed: true, unit: " Cr", dec: 2 }, link: "/admin/chair/finance", linkLabel: "Open financial intelligence" }),
   collections: () => ({ title: "Fee collections against amounts due", def: "Collected \xF7 amounts that have fallen due (collected + overdue). Amounts not yet due are excluded. This is student-fee data from the Ken42 fee module, not accounting revenue.", source: "Ken42 fee module \xB7 gateway settlements", table: { cols: ["Campus", "Net collectible", "Collected", "Overdue", "Collected / due", "Last year"], rows: CAMPUS.map((c) => {
     const a = agg(c.id);
     return [c.full, fmt.cr(a.net), fmt.cr(a.collected), fmt.cr(a.overdue), fmt.pct(a.collRate), fmt.pct(a.collPrev)];
@@ -2100,6 +2101,29 @@ function Performance() {
       )
     ),
     tab === "drill" && h("div", { className: "chx-drills chx-mt16" }, [["Admissions", "/admin/intel/admissions", "student", `${ADM_FUNNEL.accepted} of ${ADM_FUNNEL.seats} seats filled for 2027`], ["Academic", "/admin/intel/academic", "book", `Retention ${fmt.pct(agg("group").retention)} \xB7 attendance ${fmt.pct(agg("group").attendance)}`], ["Examination", "/admin/intel/exams", "exam", `Pass rate ${fmt.pct(agg("group").pass)}`], ["Fees and Collections", "/admin/intel/fees", "wallet", `${fmt.pct(agg("group").collRate)} of amounts due`], ["Budget", "/admin/budget", "chart", `${fmt.cr(agg("group").forecast)} forecast of ${fmt.cr(agg("group").budget)}`], ["Ranking and Accreditation", "/admin/rankings", "trophy", `KU NIRF ${INSTX.ku.nirf.today} (estimate)`]].map(([l, to, ic, s]) => h("button", { key: to, className: "chx-drill", onClick: () => go(to) }, h(Icon, { name: ic, size: 20 }), h("b", null, l), h("span", null, s), h("em", null, "Open the detailed workspace \u2192"))))
+  );
+}
+// Her "Can our campuses support more students?" (Institutional Performance > Capacity and resources), on its own
+function CapacityPanel() {
+  const go = useGo(), [cap, setCap] = useState({ growth: 20, extraHours: 0 });
+  const cp = capacityPlan(cap);
+  return h(
+        "div",
+        { className: "chx-cap" },
+        h("div", { className: "chx-ctrls" }, h(Slider, { label: "Intake increase", unit: "%", min: 0, max: 40, step: 5, value: cap.growth, onChange: (v) => setCap({ ...cap, growth: v }) }), h(Slider, { label: "Extra teaching hours a week", unit: " h", min: 0, max: 12, step: 2, value: cap.extraHours, onChange: (v) => setCap({ ...cap, extraHours: v }) })),
+        h("p", { className: "chx-verdict" }, h(Icon, { name: cp.campuses.every((c) => c.ok) ? "check" : "alert", size: 16 }), " ", cp.verdict, `. ${cp.facultyNeed} additional faculty needed (\u2248 ${fmt.cr(cp.facultyCost)} a year).`),
+        h(
+          "div",
+          { className: "chx-grid2 eq" },
+          h("div", null, h("p", { className: "label-md chx-mb8" }, "Room and lab use (90% is the planning ceiling)"), h(DataTable, { cols: ["Campus", "Rooms now", "After", "Labs now", "After"], rows: cp.campuses.map((c) => [c.name, `${c.util}%`, h("span", { className: c.newUtil > 90 ? "chx-bad" : "" }, `${c.newUtil.toFixed(0)}%`), `${c.labUtil}%`, h("span", { className: c.newLab > 92 ? "chx-bad" : "" }, `${c.newLab.toFixed(0)}%`)]), num: [1, 2, 3, 4], compact: true })),
+          h("div", null, h("p", { className: "label-md chx-mb8" }, "Faculty capacity by school (1:20 norm)"), h(DataTable, { cols: ["School", "Faculty", "Ratio after", "Load now", "Need"], rows: cp.schools.map((s) => [s.name, s.faculty, `1:${s.ratio.toFixed(1)}`, `${s.loadPct}%`, s.need ? h("b", { className: "chx-bad" }, `+${s.need}`) : "\u2014"]), num: [1, 2, 3, 4], compact: true }))
+        ),
+        h("div", { className: "chx-row chx-mt16" }, h(Btn, { variant: "primary", icon: "user", onClick: () => {
+          const t = createTask(`Prepare a detailed resource plan for a ${cap.growth}% intake increase${cap.extraHours ? ` with ${cap.extraHours} extra teaching hours a week` : ""}.`, null, { kind: "capacity", params: cap });
+          setST((s) => ({ initiatives: [{ id: "in-cap-" + t.id, title: `Resource plan for +${cap.growth}% intake`, owner: "Prof. Lakshmi Rao, Dean of Academics, with the Registrar", from: "Delegated today", due: "15 Jan 2027", progress: 0, status: "Delegated", tone: "info", metric: cp.verdict, sub: [] }, ...s.initiatives] }));
+          toast("Delegated to the Dean and Registrar (local prototype action).");
+          go(`/admin/chair/tasks/${t.id}`);
+        } }, "Delegate the detailed plan to the Dean and Registrar"), h(Btn, { variant: "secondary", onClick: () => go("/admin/academics/timetable") }, "Open the timetable workspace"))
   );
 }
 function Slider({ label, unit = "", min, max, step = 1, value, onChange, fmtv }) {
@@ -2804,6 +2828,7 @@ function Route() {
   if (page === "goals") return h(Goals);
   if (page === "finance") return h(Finance);
   if (page === "tasks") return h(Tasks, { id });
+  if (page === "decisions") return h(Decisions, { id });
   return h("div", { className: "chx-na" }, "Page not found");
 }
 function nav() {
@@ -2830,7 +2855,7 @@ function title(t) {
 }
 startTicker();
 // Data and pieces the compact cockpit (Cockpit.tsx) builds on
-const parts = { useGo, goalStatus, fmtGoal, PILLARS, GoalDetail, Drawer, ObjectiveProposal, proposeObjective, setST, logAct, finance, BUDGET_HEADS, INST, Bars, DataTable, useST, INSTM, kpis, brief, changes, attention, ATT_CATS, PAST_DECISIONS, scoreInsights, STATUS, REPORT_DATE, agg, fmt, Frame, AttentionItem, Scorecard, EvidenceDrawer, openAsk, createTask, resetDemo, toast };
+const parts = { CapacityPanel, AskDrawer, Toaster, useGo, goalStatus, fmtGoal, PILLARS, GoalDetail, Drawer, ObjectiveProposal, proposeObjective, setST, logAct, finance, BUDGET_HEADS, INST, Bars, DataTable, useST, INSTM, kpis, brief, changes, attention, ATT_CATS, PAST_DECISIONS, scoreInsights, STATUS, REPORT_DATE, agg, fmt, Frame, AttentionItem, Scorecard, EvidenceDrawer, openAsk, createTask, resetDemo, toast };
 const CH_EXPORTS = { Home, Route, nav, title, parts, _state: () => ST, _reset: resetDemo };
 
 return CH_EXPORTS;}

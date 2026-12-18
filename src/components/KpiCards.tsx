@@ -38,10 +38,11 @@ function Ring({ value }: { value: number }) {
   );
 }
 
-export function KpiCards({ items, label, className }: { items: Kpi[]; label: string; className?: string }) {
+/** `wrap`: long labels and detail lines wrap instead of being cut off. */
+export function KpiCards({ items, label, className, wrap }: { items: Kpi[]; label: string; className?: string; wrap?: boolean }) {
   const canOpen = useLinkGuard();
   return (
-    <ul className={`${s.grid} ${className ?? ''}`} aria-label={label}>
+    <ul className={`${s.grid} ${wrap ? s.wrap : ''} ${className ?? ''}`} aria-label={label}>
       {items.map((k) => {
         const body = (
           <>

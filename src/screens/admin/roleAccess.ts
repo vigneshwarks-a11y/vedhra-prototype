@@ -136,6 +136,7 @@ export const NAV_MODULE: Record<string, AdminModule> = {
   '/admin/chair/cockpit': 'chair',
   '/admin/chair/goals': 'chair',
   '/admin/chair/finance': 'chair',
+  '/admin/chair/decisions': 'chair',
   '/admin/chair/tasks': 'chair',
 };
 

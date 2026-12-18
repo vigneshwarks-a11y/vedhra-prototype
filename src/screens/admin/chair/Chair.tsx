@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Placeholder } from '@/screens/Placeholder';
 import { Button } from '@/components/Button';
 import { Tabs } from '@/components/controls';
@@ -24,12 +24,14 @@ export function ChairCockpit() {
   return <Cockpit parts={chair().parts} />;
 }
 
-const PAGES = ['goals', 'finance', 'tasks'];
+const PAGES = ['goals', 'finance', 'decisions', 'tasks'];
 /** /admin/chair/:page(/:id): the cockpit, or one of its three pages (Rubina's, as she built them). */
 export function ChairPage() {
   const { pathname } = useLocation();
   const page = pathname.split('/')[3];
   if (page === 'cockpit') return <ChairCockpit />;
+  // The budget reallocation is approved in Budgeting (KAI's reallocation plan), not here as well
+  if (pathname === '/admin/chair/decisions/d-realloc') return <Navigate to="/admin/budget" replace />;
   if (!PAGES.includes(page)) return <Placeholder title="Page not found" />;
   if (page === 'goals') return <Goals parts={chair().parts} />;
   if (page === 'finance') return <Finance parts={chair().parts} />;

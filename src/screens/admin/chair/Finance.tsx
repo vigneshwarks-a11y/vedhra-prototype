@@ -77,11 +77,11 @@ export function Finance({ parts: P }: { parts: Parts }) {
       <div className={s.page}>
         <PageHeader
           title="Financial Intelligence"
-          subtitle="Group financial position against budget, by institution. FY 2026-27 forecast as of 16 Dec; forecasts are not actuals."
+          subtitle="Group financial position against budget, by institution — kept separate from student-fee collections. Finance ledger: Tally (illustrative records) · FY 2026-27 forecast as of 16 Dec · Forecasts are not actuals."
           actions={
             <>
               <Button variant="secondary" onClick={() => navigate('/admin/budget')}>
-                Budgeting
+                Budget 2026-27 workspace
               </Button>
               <Button variant="ai" onClick={() => P.createTask('Create the budget for FY 2027–28. Assume student intake grows by 15%, faculty salaries increase by 7%, and we introduce two new programmes.', go)}>
                 Create FY 2027–28 budget with KAI
@@ -170,6 +170,12 @@ export function Finance({ parts: P }: { parts: Parts }) {
               />
             </div>
             <div className={s.panel}>
+              <div>
+                <h3 className="label-md">{{ surplus: 'Surplus against budget by institution', cash: 'Cash outlook to 31 March', heads: 'Budget heads · 2026-27' }[right]}</h3>
+                <p className="body-xs text-tertiary">
+                  {{ surplus: 'Forecast variance · ₹ Cr', cash: 'Forecast · fee collections projected by the fee module; outflows from the ledger run-rate', heads: 'From the Budget workspace · forecast against budget' }[right]}
+                </p>
+              </div>
               {right === 'surplus' && (
                 <>
                   <Bars data={INST.map((i: any) => ({ label: i.short, v: P.finance(i.id).surplusVar, tone: P.finance(i.id).surplusVar >= 0 ? 'success' : 'danger' }))} signed dec={2} unit=" Cr" />

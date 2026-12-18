@@ -15,6 +15,7 @@ export const adminNav: NavGroup[] = [
       { label: 'Chairman’s Cockpit', to: '/admin/chair/cockpit', icon: 'grid' },
       { label: 'Strategic Goals', to: '/admin/chair/goals', icon: 'target' },
       { label: 'Financial Intelligence', to: '/admin/chair/finance', icon: 'bank' },
+      { label: 'Decisions & Approvals', to: '/admin/chair/decisions', icon: 'check' },
       { label: 'Agentic Tasks', to: '/admin/chair/tasks', icon: 'sparkles' },
     ],
   },

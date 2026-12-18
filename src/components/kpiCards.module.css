@@ -10,6 +10,7 @@
 .label { display: flex; align-items: center; gap: var(--space-8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--bg-info); color: var(--icon-brand); }
 .value { color: var(--text-primary); }
+.wrap .label, .wrap .meta { white-space: normal; }
 .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ring { flex-shrink: 0; }
 .ringTrack { fill: none; stroke: var(--bg-muted); stroke-width: 5; }

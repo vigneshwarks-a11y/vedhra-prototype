@@ -59,3 +59,5 @@
 .totalRow td { font-weight: 600; background: var(--bg-subtle); }
 .cardFoot { padding: var(--space-8) var(--space-16) var(--space-12); border-top: 1px solid var(--border-subtle); }
 .finCols table th, .finCols table td { padding-left: var(--space-10, 10px); padding-right: var(--space-10, 10px); white-space: nowrap; }
+.dialogBody { display: flex; flex-direction: column; gap: var(--space-12); }
+.dialogBody .chips { padding: 0; }

@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Card } from '@/components/composites';
 import { Button } from '@/components/Button';
 import { SelectField, Tabs, Toast } from '@/components/controls';
@@ -16,26 +16,29 @@ import s from './cockpit.module.css';
  * cards, and tabbed cards instead of six stacked sections. Only the cockpit is kept (Garima: "stick to what she said"),
  * so every link opens one of this app's modules. Her scorecard table and evidence drawer are reused. Trimmed again
  * (Garima: "too much content"): no side tiles, three decisions; her other sections (indicators, changes since
- * the board review, delegated to KAI, past decisions) sit in the bottom tabs so nothing of hers is lost.
+ * the board review, delegated to KAI, capacity) sit in the bottom tabs; her decision log lives on Decisions & Approvals.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Parts = Record<string, any>;
 
-type Low = 'scorecard' | 'insights' | 'indicators' | 'changes' | 'delegated' | 'motion' | 'past';
+type Low = 'scorecard' | 'insights' | 'indicators' | 'changes' | 'delegated' | 'motion' | 'capacity';
 const FOCUS_ICON = ['wallet', 'trophy', 'student'] as const;
-/** Where each decision is handled in this app */
-const DEC_LINK: Record<string, string> = {
-  'd-realloc': '/admin/budget',
-  'd-research': '/admin/rankings',
-  'd-onl': '/admin/intel/fees',
-  'd-intake': '/admin/intel/admissions',
-  'd-overdue': '/admin/intel/fees',
-  'd-centre': '/admin/rankings',
+/** Each decision opens in Decisions & Approvals; the budget reallocation is approved in Budgeting (KAI's plan), not twice */
+const decLink = (id: string) => (id === 'd-realloc' ? '/admin/budget' : `/admin/chair/decisions/${id}`);
+/** Her section titles, shown above each tab's content (tab labels are short so the row fits) */
+const LOW_TITLE: Record<Low, [string, string]> = {
+  scorecard: ['Institution scorecard', 'Against target · arrows show change on the same point last year · no composite score'],
+  insights: ['KAI insights', 'Where to intervene and what to replicate'],
+  indicators: ['Group performance', 'Each strategic indicator by institution, and the supporting indicators'],
+  changes: ['Since the 20 Nov board review', 'What moved, better or worse'],
+  delegated: ['Delegated to KAI', 'Tasks that need you or are running'],
+  motion: ['Decisions in motion', 'Approved initiatives delegated to leaders · progress against the outcome metric'],
+  capacity: ['Can our campuses support more students?', 'Strategic view from room, lab and faculty-load records · detailed timetables stay with the Dean and Registrar'],
 };
 
 export function Cockpit({ parts: P }: { parts: Parts }) {
   const st = P.useST();
-  const navigate = useNavigate();
+  const go = P.useGo();
   const [ev, setEv] = useState<string | null>(null);
   const [cat, setCat] = useState('all');
   const [allAtt, setAllAtt] = useState(false);
@@ -56,9 +59,9 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
   const hr = new Date().getHours();
   const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
 
-  const SHORT: Record<string, string> = { enrolment: 'Enrolment vs target', financial: 'Operating surplus', collections: 'Fee collections', reputation: 'NIRF score · KU' };
+  // Her labels, word for word
   const kpis: Kpi[] = k.strategic.map((x: any) => ({
-    label: SHORT[x.id] ?? x.label,
+    label: x.label,
     icon: ({ enrolment: 'student', financial: 'wallet', collections: 'bank', reputation: 'trophy' } as const)[x.id as 'enrolment'] ?? 'chart',
     value: String(x.value),
     meta: x.change,
@@ -86,7 +89,7 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
           tasks={b.focus.map((f: any, i: number) => ({ title: f.title, icon: FOCUS_ICON[i] ?? 'idea', action: { label: f.cta, to: f.to } }))}
         />
 
-        <KpiCards items={kpis} label="Group performance" className={s.kpis} />
+        <KpiCards items={kpis} label="Group performance" className={s.kpis} wrap />
 
         <div className={s.cols}>
           <Card className={s.flush}>
@@ -135,12 +138,23 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
                         </dl>
                         <p className="body-xs text-secondary">Suggested owner: {a.owner}</p>
                         <span className={s.attActs}>
-                          <Button size="sm" variant="primary" icon="arrow-right" onClick={() => navigate(a.decision && DEC_LINK[a.decision] ? DEC_LINK[a.decision] : a.link)}>
-                            Open the evidence
+                          {isDecision(a) && (
+                            <Button size="sm" variant="primary" onClick={() => go(decLink(a.decision))}>
+                              Review proposal
+                            </Button>
+                          )}
+                          <Button size="sm" variant="ai" onClick={() => P.openAsk(`Tell me more about ${String(a.title).toLowerCase()}`)}>
+                            Investigate with KAI
+                          </Button>
+                          <Button size="sm" variant="secondary" icon="task" onClick={() => P.createTask(`Prepare an action plan: ${a.title}`, go, { kind: 'analysis' })}>
+                            Request an action plan
                           </Button>
                           <Button size="sm" variant="secondary" icon="user" onClick={() => setToast(`Assigned to the Vice-Chancellor: ${a.title}`)}>
-                            Assign to the Vice-Chancellor
+                            Assign to Vice-Chancellor
                           </Button>
+                          <button type="button" className={`label-sm ${s.link}`} onClick={() => go(a.link)}>
+                            Evidence →
+                          </button>
                         </span>
                       </div>
                     )}
@@ -159,14 +173,17 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
           <Card className={s.flush}>
             <div className={s.head}>
               <div>
-                <h2 className="heading-sm">Decisions waiting for you</h2>
-                <p className="body-sm text-secondary">{`${pend.length} pending · ${pend.filter((d) => d.urgency <= 2).length} due this week · each opens where it is handled`}</p>
+                <h2 className="heading-sm">Decisions awaiting you</h2>
+                <p className="body-sm text-secondary">{`${pend.length} pending · ${pend.filter((d) => d.urgency <= 2).length} due this week`}</p>
               </div>
+              <Link to="/admin/chair/decisions" className={`label-sm ${s.link}`}>
+                All decisions
+              </Link>
             </div>
             <ul className={s.rows}>
               {(allDec ? pend : pend.slice(0, 3)).map((d) => (
                 <li key={d.id}>
-                  <Link to={DEC_LINK[d.id] ?? '/admin'} className={s.row}>
+                  <Link to={decLink(d.id)} className={s.row}>
                     <span className={`${s.urg} ${d.urgency <= 1 ? s.u1 : d.urgency <= 2 ? s.u2 : s.u3}`} aria-hidden />
                     <span className={s.rowMain}>
                       <span className="label-md">{d.title}</span>
@@ -199,18 +216,22 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
                 { id: 'changes', label: 'Since 20 Nov' },
                 { id: 'delegated', label: `Delegated to KAI (${tasksLive.length})` },
                 { id: 'motion', label: `Decisions in motion (${st.initiatives.length})` },
-                { id: 'past', label: 'Past decisions' },
+                { id: 'capacity', label: 'Capacity' },
               ]}
             />
           </div>
           <div className={s.panel}>
+            <div>
+              <h3 className="label-md">{LOW_TITLE[low][0]}</h3>
+              <p className="body-xs text-tertiary">{LOW_TITLE[low][1]}</p>
+            </div>
+            {low === 'capacity' && <P.CapacityPanel />}
             {low === 'scorecard' && (
               <>
                 <div className={`chx ${s.inner}`}>
                   <Scorecard level="inst" compact />
                 </div>
                 <p className={`body-xs text-tertiary ${s.foot}`}>
-                  Against target · arrows show change on the same point last year · no composite score ·{' '}
                   <Link to="/admin/intel/academic" className={s.link}>
                     Compare institutions
                   </Link>
@@ -245,7 +266,7 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
                   <tbody>
                     {k.strategic.map((x: any) => (
                       <tr key={x.id}>
-                        <td className="label-md">{x.id === 'reputation' ? 'NIRF score · NAAC grade' : (SHORT[x.id] ?? x.label)}</td>
+                        <td className="label-md">{x.label}</td>
                         {x.contrib.map((c: any) => (
                           <td key={c.id} className={c.good === null ? undefined : c.good ? 'text-success' : 'text-danger'}>
                             {c.label}
@@ -290,10 +311,10 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
                   {tasksLive.length === 0 && <li className="body-sm text-secondary">Nothing is running or waiting for you.</li>}
                 </ul>
                 <span className={s.attActs}>
-                  <Button size="sm" variant="ai" onClick={() => navigate('/admin/chair/tasks')}>
+                  <Button size="sm" variant="ai" onClick={() => go('/admin/chair/tasks')}>
                     Delegate to KAI
                   </Button>
-                  <Button size="sm" variant="secondary" onClick={() => navigate('/admin/chair/tasks')}>
+                  <Button size="sm" variant="secondary" onClick={() => go('/admin/chair/tasks')}>
                     All agentic tasks
                   </Button>
                 </span>
@@ -314,20 +335,6 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
                 ))}
               </ul>
             )}
-            {low === 'past' && (
-              <ul className={s.grid2}>
-                {P.PAST_DECISIONS.map((d: any) => (
-                  <li key={d.title} className={s.init}>
-                    <span className={s.initTop}>
-                      <span className="label-md">{d.title}</span>
-                      <Badge tone={d.tone as BadgeTone}>{d.status}</Badge>
-                    </span>
-                    <span className="body-xs text-secondary">{`Expected: ${d.expected}`}</span>
-                    <span className="body-xs text-secondary">{`Observed: ${d.outcome}`}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
         </Card>
 
@@ -336,6 +343,9 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
         </p>
       </div>
       <EvidenceDrawer metric={ev} onClose={() => setEv(null)} />
+      {/* Her Ask KAI panel and notices, for "Investigate with KAI" (the floating button stays hidden) */}
+      <P.AskDrawer />
+      <P.Toaster />
       {toast && <Toast message={toast} tone="success" onClose={() => setToast(null)} />}
     </div>
   );
