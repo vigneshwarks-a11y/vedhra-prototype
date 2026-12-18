@@ -134,10 +134,6 @@ export const NAV_MODULE: Record<string, AdminModule> = {
   '/admin/people/faculty': 'faculty',
   '/admin/campus/events': 'events',
   '/admin/chair/cockpit': 'chair',
-  '/admin/chair/goals': 'chair',
-  '/admin/chair/finance': 'chair',
-  '/admin/chair/decisions': 'chair',
-  '/admin/chair/tasks': 'chair',
 };
 
 export const hasModule = (roleKey: string, m: AdminModule) => accessOf(roleKey).modules.includes(m);

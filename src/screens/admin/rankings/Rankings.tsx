@@ -1,4 +1,5 @@
 import { allowedTabs, tabAllowed } from '@/screens/admin/roleAccess';
+import { TargetStrip } from '@/screens/admin/targets/TargetStrip';
 import { useCallback, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/Button';
@@ -88,7 +89,12 @@ export function Rankings() {
           { id: 'reports' as const, label: 'Reports' },
         ])}
       />
-      {tab === 'overview' && <Overview go={go} />}
+      {tab === 'overview' && (
+        <>
+          <TargetStrip ids={['ranking']} />
+          <Overview go={go} />
+        </>
+      )}
       {tab === 'data' && (
         <Tabs<'nirf' | 'data'>
           label="Ranking views"

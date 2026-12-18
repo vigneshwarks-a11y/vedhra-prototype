@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { ADMIN_ROLES, type AdminRole, type AdminRoleId } from '@/screens/admin/adminRole';
+import { assign } from '@/screens/admin/assign/assignStore';
 import { CATEGORIES, DEFAULT_INDICATORS, INDICATORS, RECS, ROLE_SCALE, SUPPORT_ADMIN, QUESTION_TYPES_ADMIN, type Category, type Param, type Rec, type RoleView } from '@/data/admin/brief.sample';
 
 /* ───────── formatting ───────── */
@@ -255,6 +256,19 @@ export function approveRec(approver: AdminRole, d: Decision) {
   const dec: Decision = { ...d, status: 'approved', finalParams: d.params ?? defaultParams(rec), approvedBy: approver.name, sentTo: d.sentTo, at: Date.now() };
   const view = viewFor(rec, d.owner)!;
   commit({ ...state, decisions: { ...state.decisions, [key]: dec }, history: [log({ recId: rec.id, title: view.title, who: approver.name, whoRole: approver.id, action: 'Approved' }), ...state.history] });
+  // Approving hands it back to whoever sent it up, as a task they carry out (and can assign to departments)
+  const sender = senderOf(d.recId);
+  if (sender && sender !== approver.key)
+    assign(
+      { itemId: `dec-${rec.id}`, title: view.title, area: rec.area, approved: true, happened: view.happened, recommend: `${view.recommends} (${describeParams(rec, dec.finalParams ?? {})})`, impact: impactLabel(rec, impactValue(rec, view, dec.finalParams ?? {})), link: `/admin/decisions/${rec.id}` },
+      approver.key,
+      sender,
+    );
+}
+/** The persona who sent a decision up for approval (from the decision log) */
+export function senderOf(recId: string, st = state): string | undefined {
+  const h = st.history.find((x) => x.recId === recId && x.action === 'Sent for approval');
+  return h ? ADMIN_ROLES.find((r) => r.name === h.who)?.key : undefined;
 }
 export function returnRec(approver: AdminRole, d: Decision, reason: string) {
   const rec = recById(d.recId);

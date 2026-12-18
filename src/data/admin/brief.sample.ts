@@ -601,12 +601,12 @@ export const RECS: Rec[] = [
         link: { to: '/admin/intel/fees', label: 'Open fee intelligence' },
       },
       super: {
-        title: 'Ken42 University holds 82% of ₹20.7 Cr overdue beyond 90 days',
+        title: 'Ken42 University holds 82% of ₹16.98 Cr overdue beyond 90 days',
         why: 'Group-wide older dues are growing; one institution drives it.',
-        impactBase: 2070,
-        happened: 'Of ₹20.7 Cr beyond 90 days, ₹16.98 Cr sits at Ken42 University.',
+        impactBase: 1698,
+        happened: 'Of ₹16.98 Cr beyond 90 days, ₹13.92 Cr sits at Ken42 University.',
         evidence: [
-          { label: 'Beyond 90 days', value: '₹20.7 Cr' },
+          { label: 'Beyond 90 days', value: '₹16.98 Cr' },
           { label: 'Ken42 University', value: '82%' },
           { label: 'School of Design', value: '11%' },
           { label: 'Ken42 Online', value: '7%' },
@@ -860,7 +860,7 @@ export const INTEL: Record<RoleKey, IntelTile[]> = {
   super: [
     { id: 'academic', label: 'Academic', status: 'Watch', a: { label: 'Average attendance', value: '81.4%' }, b: { label: 'Students needing attention', value: '1,126' }, to: '/admin/intel/academic', icon: 'attendance' },
     { id: 'exams', label: 'Examination', status: 'At risk', a: { label: 'Question papers approved', value: '241 of 353' }, b: { label: 'Seating shortfalls', value: '3' }, to: '/admin/intel/exams', icon: 'exam' },
-    { id: 'fees', label: 'Fees and Collections', status: 'Watch', a: { label: 'Overdue', value: '₹10.01 Cr' }, b: { label: 'Collection due to date', value: '87.2%' }, to: '/admin/intel/fees', icon: 'wallet' },
+    { id: 'fees', label: 'Fees and Collections', status: 'Watch', a: { label: 'Overdue', value: '₹8.21 Cr' }, b: { label: 'Collection due to date', value: '89.0%' }, to: '/admin/intel/fees', icon: 'wallet' },
   ],
   dept: [
     {
@@ -889,7 +889,7 @@ export const CHANGES: Record<RoleKey, Change[]> = {
   super: [
     { metric: 'Average attendance', value: '81.4%', delta: '0.4 pts', dir: 'up', good: true, note: 'All three institutions' },
     { metric: 'Question papers approved', value: '241', delta: '17', dir: 'up', good: true, note: '112 still open' },
-    { metric: 'Overdue fees', value: '₹10.01 Cr', delta: '₹0.41 Cr', dir: 'up', good: false, note: 'Mostly University' },
+    { metric: 'Overdue fees', value: '₹8.21 Cr', delta: '₹0.41 Cr', dir: 'up', good: false, note: 'Mostly University' },
     { metric: 'Escalated to admin', value: '69', delta: '8', dir: 'down', good: true, note: 'Across the group' },
   ],
   dept: [

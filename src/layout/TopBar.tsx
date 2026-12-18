@@ -6,7 +6,7 @@ import { useKai } from './KaiContext';
 import { CommandPalette } from './topbar/CommandPalette';
 import { useLocation } from 'react-router-dom';
 import { isStudentPath } from './studentNav';
-import { isAdminPath } from './adminNav';
+import { allAdminNavItems, isAdminPath } from './adminNav';
 import { Notifications } from './topbar/Notifications';
 import { AdminRoleSwitch } from '@/screens/admin/AdminRoleSwitch';
 import s from './Shell.module.css';
@@ -72,6 +72,12 @@ function KaiCommandBar() {
   );
 }
 
+/** Where an admin breadcrumb part goes: the sidebar item with that label, or a page that is not in the sidebar. */
+const ADMIN_CRUMB: Record<string, string> = { Home: '/admin', Decisions: '/admin/decisions', Tasks: '/admin/assigned', Approvals: '/admin/approvals', 'Reply quality': '/admin/quality' };
+function adminCrumbTo(label: string, _trail: string[]): string | undefined {
+  return ADMIN_CRUMB[label] ?? allAdminNavItems.find((n) => n.label === label)?.to;
+}
+
 /** Top Bar: breadcrumb trail on the left; search, calendar, Ask KAI, notifications and portal switch on the right. */
 export function TopBar({ breadcrumb }: { breadcrumb: string }) {
   const { pathname } = useLocation();
@@ -84,7 +90,13 @@ export function TopBar({ breadcrumb }: { breadcrumb: string }) {
           {breadcrumb.split(' / ').map((part, i, all) => (
             <span key={i} className={s.crumb} aria-current={i === all.length - 1 ? 'page' : undefined}>
               {i > 0 && <Icon name="chevron-right" size={14} />}
-              <span className={i === all.length - 1 ? 'text-primary' : 'text-tertiary'}>{part}</span>
+              {i < all.length - 1 && adminCrumbTo(part, all.slice(0, i + 1)) ? (
+                <Link to={adminCrumbTo(part, all.slice(0, i + 1))!} className={`text-tertiary ${s.crumbLink}`}>
+                  {part}
+                </Link>
+              ) : (
+                <span className={i === all.length - 1 ? 'text-primary' : 'text-tertiary'}>{part}</span>
+              )}
             </span>
           ))}
         </nav>

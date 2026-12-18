@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TargetStrip } from '@/screens/admin/targets/TargetStrip';
 import { PageHeader, Toast } from '@/components/controls';
 import { Button } from '@/components/Button';
 import { Card, CardHeader } from '@/components/composites';
@@ -109,6 +110,7 @@ export function AdmissionsIntel() {
       {tab === 'overview' && (
         <>
           <KpiCards items={kpis} label="Admissions key figures" className={`${s.kpis} ${s.kpiHi}`} />
+          <TargetStrip ids={['intake']} />
           <KaiBrief items={brief} note="From the admissions CRM, application forms and last year’s intake" />
           <div className={s.mini}>
             <Card>

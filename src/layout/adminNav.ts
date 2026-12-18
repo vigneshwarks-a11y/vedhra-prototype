@@ -13,12 +13,10 @@ export const adminNav: NavGroup[] = [
   {
     items: [
       { label: 'Chairman’s Cockpit', to: '/admin/chair/cockpit', icon: 'grid' },
-      { label: 'Strategic Goals', to: '/admin/chair/goals', icon: 'target' },
-      { label: 'Financial Intelligence', to: '/admin/chair/finance', icon: 'bank' },
-      { label: 'Decisions & Approvals', to: '/admin/chair/decisions', icon: 'check' },
-      { label: 'Agentic Tasks', to: '/admin/chair/tasks', icon: 'sparkles' },
     ],
   },
+  // Work assigned from the cockpit, for everyone it reaches
+  { items: [{ label: 'Tasks', to: '/admin/assigned', icon: 'task' }] },
   {
     label: 'Intelligence',
     icon: 'chart',
@@ -84,7 +82,7 @@ const OWNED_BY: [string, string][] = [
   ['/admin/academics', '/admin/intel/academic'],
   ['/admin/term', '/admin/intel/academic'],
   ['/admin/exams', '/admin/intel/exams'],
-  ['/admin/decisions', '/admin'],
+  ['/admin/decisions', '/admin/assigned'],
   ['/admin/intel/budget', '/admin/budget'],
 ];
 export function adminNavPath(p: string): string {

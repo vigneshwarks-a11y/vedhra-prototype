@@ -5,6 +5,8 @@ import type { AdminRole } from '@/screens/admin/adminRole';
 import { approvesForOthers, briefFocus, inFocus } from '@/screens/admin/roleAccess';
 import { actorFor, budgetNow, canAct, statusOf } from '@/screens/admin/intel/budget/budgetStore';
 import { scopeDepts, scopedAlerts } from '@/screens/admin/intel/budget/budgetKit';
+import { fmtTarget, targetsNow, waitingFor } from '@/screens/admin/targets/targetStore';
+import { assignmentsNow, dueLabel, heldBy, shortName } from '@/screens/admin/assign/assignStore';
 import { GOALS, applyBriefPrefs, loadBriefPrefs } from '@/data/student/briefPrefs';
 import { applyBriefPrefs as applyFacultyBriefPrefs, loadFacultyBriefPrefs } from '@/data/faculty/briefPrefs';
 
@@ -222,7 +224,7 @@ const REC_CARD: Record<string, { icon: IconName; tone: CardTone; title: string; 
 /** Cards only one persona gets (role-based brief, 17 Dec 2026). The shared recommendations are filtered by roleAccess focus. */
 const PERSONA_CARDS: Record<string, HomeCard[]> = {
   super: [
-    { id: 'ch-collect', icon: 'wallet', tone: 'danger', title: 'Group collections at 81%, goal 95%', line: '₹10.01 Cr overdue · mostly Ken42 University', cta: 'Open fees', to: '/admin/intel/fees', urgency: 99 },
+    { id: 'ch-collect', icon: 'wallet', tone: 'danger', title: 'Group collections at 89.0%, goal 95%', line: '₹8.21 Cr overdue · mostly Ken42 University', cta: 'Open fees', to: '/admin/intel/fees', urgency: 99 },
     { id: 'ch-budget', icon: 'chart', tone: 'warning', title: '3 budget heads will overrun by ₹2.40 Cr', line: 'KAI’s reallocation and an order hold cover it; needs your approval', cta: 'Open Budgeting', to: '/admin/budget', urgency: 97 },
     { id: 'ch-nirf', icon: 'trophy', tone: 'info', title: 'Two institutions near the NIRF top 100', line: 'Within 6 points of the cut-off', cta: 'Open ranking', to: '/admin/rankings', urgency: 94 },
   ],
@@ -263,7 +265,7 @@ const PERSONA_CARDS: Record<string, HomeCard[]> = {
   ],
 };
 const PERSONA_LINE: Record<string, string> = {
-  super: '3 institutions · ₹10.01 Cr overdue · NIRF data closes in 9 days',
+  super: '3 institutions · ₹8.21 Cr overdue · NIRF data closes in 9 days',
   vc: 'NIRF data closes in 9 days · 69% of 2027 seats filled',
   dept: 'School of Computing · 126 students need attention · 11 courses without marks',
   dean: 'All schools · classes start 6 Jan · 699 students need attention',
@@ -312,6 +314,8 @@ export function adminHome(role: AdminRole): HomeModel {
   if (bc) cards.push(bc);
   const ac = alertCard(role.key);
   if (ac) cards.push(ac);
+  targetCards(role.key).forEach((c) => cards.push(c));
+  assignCards(role.key).forEach((c) => cards.push(c));
   briefFor(st, role.id).filter((r) => inFocus(role.key, r.rec.category)).forEach((r, i) => {
     if (approvals.some((d) => d.recId === r.rec.id)) return;
     const m = REC_CARD[r.rec.id] ?? { icon: 'idea' as IconName, tone: 'info' as CardTone, title: 'Review recommendation', cta: 'Open' };
@@ -343,6 +347,39 @@ function alertCard(roleKey: string): HomeCard | null {
   return roleKey === 'finance'
     ? { id: 'budget-alerts', icon: 'alert', tone: 'warning', title: `KAI flagged ${n} to check`, line: ((x) => x.charAt(0).toUpperCase() + x.slice(1))(open.map((a) => a.kind.toLowerCase()).filter((x, i, xs) => xs.indexOf(x) === i).join(', ')), cta: 'Check them', to: '/admin/budget?tab=actuals', urgency: 92 }
     : { id: 'budget-alerts', icon: 'alert', tone: 'warning', title: `Finance may ask about ${n} in your departments`, line: open.map((a) => a.title).slice(0, 1).join(''), cta: 'Answer', to: '/admin/budget?tab=actuals', urgency: 88 };
+}
+
+/** Work the Chairman assigned that is with this person now; for the Chairman, replies that came back. */
+function assignCards(roleKey: string): HomeCard[] {
+  if (roleKey === 'super') {
+    const week = Date.now() - 7 * 86400000;
+    return Object.values(assignmentsNow())
+      .filter((a) => !a.parentId && a.status === 'done' && a.steps[a.steps.length - 1].at > week)
+      .map((a) => {
+        const last = a.steps[a.steps.length - 1];
+        return { id: `assign-${a.id}`, icon: 'check', tone: 'success', title: `Done: ${a.title}`, line: `${shortName(last.by)}: ${last.note ?? ''}`, cta: 'See the reply', to: `/admin/assigned/${a.id}`, urgency: 98 };
+      });
+  }
+  return heldBy(roleKey).map((a) => {
+    const last = a.steps[a.steps.length - 1];
+    const from = a.steps[0].by === 'super' ? 'the Chairman' : shortName(a.steps[0].by);
+    return { id: `assign-${a.id}`, icon: 'user', tone: 'warning', title: a.approved ? `Approved by ${from}, over to you: ${a.title}` : `From ${from}: ${a.title}`, line: `${last.note ? `“${last.note}” · ` : ''}reply to the Chairman by ${dueLabel(a.due)}`, cta: 'Open', to: `/admin/assigned/${a.id}`, urgency: 97 };
+  });
+}
+
+/** A 2027-28 target waiting for this role: the VC reviews, the Chairman approves, the owner revises one sent back. */
+function targetCards(roleKey: string): HomeCard[] {
+  const st = targetsNow();
+  return waitingFor(roleKey, st).map((d) => {
+    const e = st[d.id];
+    const v = fmtTarget(d.id, e.proposed ?? e.value);
+    const from = d.ownerName.split(',')[0];
+    return roleKey === 'super'
+      ? { id: `target-${d.id}`, icon: 'target', tone: 'warning', title: `Approve the 2027-28 target: ${d.label.toLowerCase()}`, line: `${v} · from ${from}${e.status === 'withChairman' && d.owner !== 'vc' ? ', reviewed by the Vice-Chancellor' : ''}`, cta: 'Review', to: d.module, urgency: 91 }
+      : roleKey === 'vc'
+        ? { id: `target-${d.id}`, icon: 'target', tone: 'info', title: `Review the 2027-28 target: ${d.label.toLowerCase()}`, line: `${v} proposed by ${from}`, cta: 'Review', to: d.module, urgency: 89 }
+        : { id: `target-${d.id}`, icon: 'target', tone: 'danger', title: `Your 2027-28 target was sent back`, line: `${d.label}: ${e.note ?? 'see the note'}`, cta: 'Revise', to: d.module, urgency: 93 };
+  });
 }
 
 /** The 2027-28 budget step waiting for this role, counted live from the budget cycle (none for the Chairman: his own card covers it). */

@@ -49,12 +49,17 @@ export function Decisions() {
   return recId ? <DecisionRecord recId={recId} /> : <Register />;
 }
 
+/** Every decision for this role, as the Decisions tab of Tasks (Garima, 18 Dec: decisions live inside Tasks). */
+export function DecisionsInTasks() {
+  return <Register embedded from={{ to: '/admin/assigned?tab=decisions', label: 'Tasks' }} />;
+}
+
 /** Decisions for one or more areas, shown as a tab inside an intelligence or support page. */
 export function DecisionsPanel({ areas, from }: { areas: string[]; from: { to: string; label: string } }) {
   return <Register areas={areas} from={from} />;
 }
 
-function Register({ areas, from }: { areas?: string[]; from?: { to: string; label: string } } = {}) {
+function Register({ areas, from, embedded }: { areas?: string[]; from?: { to: string; label: string }; embedded?: boolean } = {}) {
   const role = useAdminRole();
   const st = useBrief();
   const nav = useNavigate();
@@ -86,8 +91,8 @@ function Register({ areas, from }: { areas?: string[]; from?: { to: string; labe
   const history = st.history.filter((h) => inArea(recById(h.recId)?.area ?? ''));
 
   return (
-    <div className={cx(!areas && s.page, areas && s.embedded)}>
-      {!areas && (
+    <div className={cx(!areas && !embedded && s.page, (areas || embedded) && s.embedded)}>
+      {!areas && !embedded && (
         <PageHeader
           title="Decisions"
           subtitle={
@@ -98,9 +103,10 @@ function Register({ areas, from }: { areas?: string[]; from?: { to: string; labe
           kaiLine={false}
         />
       )}
-      {GROUPS.map((g) => {
+      {/* In Tasks, what waits for this person's approval comes first */}
+      {(embedded ? [...GROUPS.filter((g) => g.id === 'pending'), ...GROUPS.filter((g) => g.id !== 'pending')] : GROUPS).map((g) => {
         const items = rows.filter(g.match);
-        if (areas && items.length === 0 && g.id !== 'open') return null;
+        if ((areas || embedded) && items.length === 0 && g.id !== 'open') return null;
         return (
           <Panel
             key={g.id}
@@ -194,7 +200,7 @@ function Register({ areas, from }: { areas?: string[]; from?: { to: string; labe
 type Tab = 'rec' | 'adjust' | 'decide' | 'history';
 
 function DecisionRecord({ recId }: { recId: string }) {
-  const back = (useLocation().state as { back?: { to: string; label: string } } | null)?.back ?? { to: '/admin/decisions', label: 'Decisions' };
+  const back = (useLocation().state as { back?: { to: string; label: string } } | null)?.back ?? { to: '/admin/assigned?tab=decisions', label: 'Tasks' };
   const role = useAdminRole();
   const st = useBrief();
   const [tab, setTab] = useState<Tab>('rec');

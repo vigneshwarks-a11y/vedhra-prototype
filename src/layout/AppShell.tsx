@@ -62,7 +62,8 @@ function useBreadcrumb() {
       ['/admin/exams/eligibility', 'Examination / Eligibility'],
       ['/admin/exams/results', 'Examination / Results'],
     ];
-    if (pathname.startsWith('/admin/decisions')) return 'Home / Decisions';
+    if (pathname.startsWith('/admin/decisions')) return 'Tasks / Decision';
+    if (pathname.startsWith('/admin/assigned/')) return 'Tasks / Task';
     const sp = SECTION_PAGE.find(([p]) => pathname === p || pathname.startsWith(p + '/'));
     if (sp) return sp[1];
     const a = allAdminNavItems.filter((n) => pathname === n.to || (n.to !== '/admin' && pathname.startsWith(n.to + '/'))).sort((x, y) => y.to.length - x.to.length)[0];

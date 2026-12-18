@@ -211,7 +211,8 @@ const StudentSupport = page(() => import('@/screens/student/support/StudentSuppo
 const RequestCenter = page(() => import('@/screens/admin/serviceDesk/RequestCenter'), 'RequestCenter');
 const ReplyQuality = page(() => import('@/screens/admin/serviceDesk/ReplyQuality'), 'ReplyQuality');
 const AdminBrief = page(() => import('@/screens/admin/brief/AdminBrief'), 'AdminBrief');
-const ChairPage = page(() => import('@/screens/admin/chair/Chair'), 'ChairPage');
+const ChairCockpit = page(() => import('@/screens/admin/chair/Chair'), 'ChairCockpit');
+const Assigned = page(() => import('@/screens/admin/assign/Assigned'), 'Assigned');
 const AdminDecisions = page(() => import('@/screens/admin/brief/Decisions'), 'Decisions');
 const TuneBrief = page(() => import('@/screens/admin/brief/TuneBrief'), 'TuneBrief');
 const AcademicIntel = page(() => import('@/screens/admin/intel/IntelCentre'), 'AcademicIntel');
@@ -448,10 +449,12 @@ const router = createHashRouter([
       { path: 'student/*', element: <Placeholder title="This student page is being built" /> },
       // Admin · Service desk: requests from both portals that KAI handed to a person
       { path: 'admin', element: HOD_PORTAL_VISIBLE ? <AdminBrief /> : <Navigate to="/" replace /> },
-      // Rubina's Chairman cockpit (17 Dec 2026) with Strategic Goals, Financial Intelligence and Agentic Tasks
-      { path: 'admin/chair/:page', element: HOD_PORTAL_VISIBLE ? <ChairPage /> : <Navigate to="/" replace /> },
-      { path: 'admin/chair/:page/:id', element: HOD_PORTAL_VISIBLE ? <ChairPage /> : <Navigate to="/" replace /> },
-      { path: 'admin/decisions', element: HOD_PORTAL_VISIBLE ? <AdminDecisions /> : <Navigate to="/" replace /> },
+      // Rubina's Chairman cockpit (17 Dec 2026); only the cockpit is taken from her file
+      { path: 'admin/chair/cockpit', element: HOD_PORTAL_VISIBLE ? <ChairCockpit /> : <Navigate to="/" replace /> },
+      { path: 'admin/assigned', element: HOD_PORTAL_VISIBLE ? <Assigned /> : <Navigate to="/" replace /> },
+      { path: 'admin/assigned/:id', element: HOD_PORTAL_VISIBLE ? <Assigned /> : <Navigate to="/" replace /> },
+      // Decisions live inside Tasks; the old list address opens that tab
+      { path: 'admin/decisions', element: HOD_PORTAL_VISIBLE ? <Navigate to="/admin/assigned?tab=decisions" replace /> : <Navigate to="/" replace /> },
       { path: 'admin/decisions/:recId', element: HOD_PORTAL_VISIBLE ? <AdminDecisions /> : <Navigate to="/" replace /> },
       { path: 'admin/settings/connectors', element: HOD_PORTAL_VISIBLE ? <AdminConnectors /> : <Navigate to="/" replace /> },
       { path: 'admin/settings/connectors/google', element: HOD_PORTAL_VISIBLE ? <AdminGoogleSetup /> : <Navigate to="/" replace /> },

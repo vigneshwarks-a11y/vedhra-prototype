@@ -1,4 +1,5 @@
 import { allowedTabs } from '@/screens/admin/roleAccess';
+import { TargetStrip } from '@/screens/admin/targets/TargetStrip';
 import { useState } from 'react';
 import { PageHeader, InfoTip, SegmentedControl } from '@/components/controls';
 import { Card, CardHeader, StatStrip } from '@/components/composites';
@@ -134,6 +135,7 @@ export function FeeIntel() {
       {tab === 'command' && (
         <>
           <KpiCards items={kpis.filter((x) => ['Net collectible', 'Collected', 'Overdue', 'Projected by 31 Mar'].includes(x.label))} label="Fee key figures" className={`${s.kpis} ${s.kpiHi}`} />
+          <TargetStrip ids={['collection']} />
           <KaiBrief items={brief} drawer={drawer} note="From fee demand, gateway settlements and payment history" />
           {top}
         </>

@@ -7,6 +7,7 @@ import { allowedTabs } from '@/screens/admin/roleAccess';
 import { HEADS } from '@/data/admin/budget.sample';
 import { PlanningTab } from './budget/PlanningTab';
 import { ForecastTab } from './budget/ForecastTab';
+import { IncomeCard } from './budget/IncomeCard';
 import { ActualsTab, BvaTab } from './budget/SpendTabs';
 import { scopedHeads, scopeDepts, scopeLabel, scopeLines } from './budget/budgetKit';
 import { actorFor, canAct, statusOf, useBudget } from './budget/budgetStore';
@@ -93,6 +94,7 @@ export function BudgetIntel() {
       {tab === 'forecast' && (
         <>
       <ForecastTab />
+      {['super', 'vc', 'finance'].includes(role.key) && <IncomeCard />}
       <ActionPlan
         drawer={drawer}
         basis={`Forecast ${cr(forecast)} against ${cr(total)}: ${forecast > total ? 'these steps bring 2026-27 back within budget' : 'these steps keep 2026-27 within budget'} and keep 2027-28 on time.`}

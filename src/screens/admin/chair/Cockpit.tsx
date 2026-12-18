@@ -1,13 +1,18 @@
-import { useState, type ComponentType } from 'react';
+import { useCallback, useState, type ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/composites';
 import { Button } from '@/components/Button';
-import { SelectField, Tabs, Toast } from '@/components/controls';
+import { Dialog, SelectField, Tabs, TextArea, Toast } from '@/components/controls';
 import { Icon } from '@/components/Icon';
 import { BriefHero } from '@/components/kai/BriefHero';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
-import { Badge, Progress, type BadgeTone } from '@/components/primitives';
+import { Badge, Progress } from '@/components/primitives';
 import tb from '@/components/table.module.css';
+import { useBrief } from '@/screens/admin/brief/briefStore';
+import { useBudget } from '@/screens/admin/intel/budget/budgetStore';
+import { useTargets, type TargetId } from '@/screens/admin/targets/targetStore';
+import { attentionFeed, decisionsFeed, motionFeed, type AttItem, type DecItem } from './cockpitFeed';
+import { assign, forItem, useAssignments, whereLabel } from '@/screens/admin/assign/assignStore';
 import s from './cockpit.module.css';
 
 /**
@@ -16,46 +21,62 @@ import s from './cockpit.module.css';
  * cards, and tabbed cards instead of six stacked sections. Only the cockpit is kept (Garima: "stick to what she said"),
  * so every link opens one of this app's modules. Her scorecard table and evidence drawer are reused. Trimmed again
  * (Garima: "too much content"): no side tiles, three decisions; her other sections (indicators, changes since
- * the board review, delegated to KAI, capacity) sit in the bottom tabs; her decision log lives on Decisions & Approvals.
+ * the board review, decisions in motion, past decisions) sit in the bottom tabs. Only the cockpit is taken from her file
+ * (Rubina: "pick the vice chairperson's cockpit"), so her links to her other pages open this app's modules.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Parts = Record<string, any>;
 
-type Low = 'scorecard' | 'insights' | 'indicators' | 'changes' | 'delegated' | 'motion' | 'capacity';
-const FOCUS_ICON = ['wallet', 'trophy', 'student'] as const;
-/** Each decision opens in Decisions & Approvals; the budget reallocation is approved in Budgeting (KAI's plan), not twice */
-const decLink = (id: string) => (id === 'd-realloc' ? '/admin/budget' : `/admin/chair/decisions/${id}`);
+type Low = 'scorecard' | 'insights' | 'motion';
+
 /** Her section titles, shown above each tab's content (tab labels are short so the row fits) */
 const LOW_TITLE: Record<Low, [string, string]> = {
-  scorecard: ['Institution scorecard', 'Against target · arrows show change on the same point last year · no composite score'],
+  scorecard: ['Institution scorecard', 'Against approved targets · red behind, amber within 5% · ▲▼ change on the same point last year'],
   insights: ['KAI insights', 'Where to intervene and what to replicate'],
-  indicators: ['Group performance', 'Each strategic indicator by institution, and the supporting indicators'],
-  changes: ['Since the 20 Nov board review', 'What moved, better or worse'],
-  delegated: ['Delegated to KAI', 'Tasks that need you or are running'],
   motion: ['Decisions in motion', 'Approved initiatives delegated to leaders · progress against the outcome metric'],
-  capacity: ['Can our campuses support more students?', 'Strategic view from room, lab and faculty-load records · detailed timetables stay with the Dean and Registrar'],
 };
 
 export function Cockpit({ parts: P }: { parts: Parts }) {
   const st = P.useST();
   const go = P.useGo();
+  // Live sources: re-render when a decision, target or budget step moves anywhere in the app
+  useBrief();
+  useTargets();
+  useBudget();
   const [ev, setEv] = useState<string | null>(null);
   const [cat, setCat] = useState('all');
   const [allAtt, setAllAtt] = useState(false);
   const [allDec, setAllDec] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  // Assign to the Vice-Chancellor: a real hand-off the VC sees on KAI home and can pass to anyone else
+  const [assigning, setAssigning] = useState<AttItem | null>(null);
+  const [aNote, setANote] = useState('');
+  const closeAssign = useCallback(() => {
+    setAssigning(null);
+    setANote('');
+  }, []);
+  const ast = useAssignments();
+  const closeAllAtt = useCallback(() => setAllAtt(false), []);
+  const closeItem = useCallback(() => setOpen(null), []);
+  const closeAllDec = useCallback(() => setAllDec(false), []);
   const [toast, setToast] = useState<string | null>(null);
   const [low, setLow] = useState<Low>('scorecard');
 
   const k = P.kpis();
   const b = P.brief(st);
-  const att: any[] = P.attention();
-  const pend: any[] = st.decisions.filter((d: any) => d.status === 'pending').sort((a: any, c: any) => a.urgency - c.urgency);
-  const isDecision = (a: any) => a.decision && st.decisions.find((d: any) => d.id === a.decision)?.status === 'pending';
-  const cats: [string, string][] = P.ATT_CATS;
+  // From the app's flows (cockpitFeed), not typed for the cockpit
+  const att: AttItem[] = attentionFeed();
+  const pend: DecItem[] = decisionsFeed();
+  const motion = motionFeed();
+  // Focus today: the decisions waiting for him first, then the most urgent attention items
+  const focus = [
+    ...pend.slice(0, 2).map((d) => ({ title: d.title, icon: 'check' as const, action: { label: 'Review and decide', to: d.link } })),
+    ...att.filter((a) => !a.decision).map((a) => ({ title: a.title, icon: 'alert' as const, action: { label: `Open ${a.area}`, to: a.link } })),
+  ].slice(0, 3);
+  const isDecision = (a: AttItem) => !!a.decision;
+  const cats: [string, string][] = [...new Set(att.map((a) => a.cat))].map((c) => [c, c]);
   const count = (id: string) => (id === 'all' ? att.length : id === 'decisions' ? att.filter(isDecision).length : att.filter((a) => a.cat === id).length);
-  const items = (cat === 'all' ? att : cat === 'decisions' ? att.filter(isDecision) : att.filter((a) => a.cat === cat)).slice().sort((a, c) => a.urgency - c.urgency);
-  const shown = allAtt ? items : items.slice(0, 3);
+  const items = cat === 'all' ? att : cat === 'decisions' ? att.filter(isDecision) : att.filter((a) => a.cat === cat);
   const hr = new Date().getHours();
   const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
 
@@ -69,24 +90,82 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
     onClick: () => setEv(x.metric),
   }));
 
-  // Supporting indicators, and each strategic KPI by institution (her "Group performance" section)
-  const support: Kpi[] = k.supporting.map((x: any) => ({ label: x.label, icon: 'chart', value: x.value, meta: `${x.change} · ${x.target}`, metaTone: x.good ? 'success' : 'danger', onClick: () => setEv(x.metric) }));
-  const tasksLive: any[] = st.tasks.filter((x: any) => ['running', 'clarify', 'review', 'intervention'].includes(x.status));
-  const ch: any[] = P.changes();
 
-  const Scorecard = P.Scorecard as ComponentType<any>;
   const EvidenceDrawer = P.EvidenceDrawer as ComponentType<any>;
+
+  // Each item opens in a pop-up (Garima, 18 Dec); the list stays a list
+  const attRow = (a: AttItem, i: number) => (
+    <li key={a.id}>
+      <button type="button" className={`${s.row} ${s.attHead}`} aria-haspopup="dialog" onClick={() => (setAllAtt(false), setOpen(a.id))}>
+        <span className={s.num} aria-hidden>
+          {i + 1}
+        </span>
+        <span className={s.rowMain}>
+          <span className="label-md">{a.title}</span>
+          <span className="body-xs text-tertiary">{`${a.area} · ${a.urgencyLabel}`}</span>
+        </span>
+        <Icon name="chevron-right" size={16} className={s.rowEnd} />
+      </button>
+    </li>
+  );
+  const openItem = att.find((a) => a.id === open) ?? null;
+  const itemActions = (a: AttItem) => {
+    const as = forItem(a.id, ast);
+    // Not for the VC's own items, items already with an owner, or a proposal waiting for him
+    const canAssign = !as && !(a.decision || a.id === 'alerts' || /Vice-Chancellor/.test(a.owner));
+    return (
+      <>
+        <button type="button" className={`label-sm ${s.link} ${s.footLeft}`} onClick={() => go(a.link)}>
+          Evidence →
+        </button>
+        {as && (
+          <>
+            <Button variant="secondary" icon="task" onClick={() => go(`/admin/assigned/${as.id}`)}>
+              Open task
+            </Button>
+          </>
+        )}
+        {canAssign && (
+          <Button variant="secondary" icon="user" onClick={() => (setOpen(null), setAssigning(a))}>
+            Assign to Vice-Chancellor
+          </Button>
+        )}
+        <Button variant={a.decision ? 'secondary' : 'ai'} onClick={() => (setOpen(null), P.openAsk(`Tell me more about ${String(a.title).toLowerCase()}`))}>
+          Investigate with KAI
+        </Button>
+        {a.decision && (
+          <Button variant="primary" onClick={() => go(a.decision!)}>
+            Review proposal
+          </Button>
+        )}
+      </>
+    );
+  };
+  const decRow = (d: DecItem, i: number) => (
+                <li key={d.id}>
+                  <Link to={d.link} className={s.row}>
+                    <span className={s.num} aria-hidden>
+                      {i + 1}
+                    </span>
+                    <span className={s.rowMain}>
+                      <span className="label-md">{d.title}</span>
+                      <span className="body-xs text-tertiary">{`${d.kind} · from ${d.from}`}</span>
+                    </span>
+                    <span className={`body-xs text-tertiary ${s.when}`}>{d.when}</span>
+                    <Icon name="chevron-right" size={16} className={s.rowEnd} />
+                  </Link>
+                </li>
+  );
 
   return (
     <div className={`chx ${s.inner}`}>
       <div className={s.page}>
         <BriefHero
           label="KAI executive brief"
-          text={`${greet}, Dr. Raghav. ${b.pending} decisions wait for you, ${b.urgent} this week.`}
+          text={`${greet}, Dr. Raghav. ${pend.length} decisions wait for you, ${pend.filter((d) => d.urgency <= 2).length} this week.`}
           points={b.lines.slice(0, 2)}
-          actions={[{ label: 'Delegate to KAI', to: '/admin/chair/tasks' }]}
           source={`${P.REPORT_DATE.label} · ${P.REPORT_DATE.term} · ${P.REPORT_DATE.asOf}. From the institution scorecard, finance ledger, fee module and decision log (demonstration data).`}
-          tasks={b.focus.map((f: any, i: number) => ({ title: f.title, icon: FOCUS_ICON[i] ?? 'idea', action: { label: f.cta, to: f.to } }))}
+          tasks={focus}
         />
 
         <KpiCards items={kpis} label="Group performance" className={s.kpis} wrap />
@@ -95,111 +174,35 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
           <Card className={s.flush}>
             <div className={s.head}>
               <div>
-                <h2 className="heading-sm">What requires your attention</h2>
+                <h2 className={`heading-sm ${s.secTitle}`}>What requires your attention</h2>
                 <p className="body-sm text-secondary">Prioritised by KAI · department-level exceptions stay with operational teams</p>
               </div>
+              {att.length > 3 && (
+                <button type="button" className={`label-sm ${s.viewAll}`} onClick={() => setAllAtt(true)}>
+                  {`View all ${att.length}`}
+                </button>
+              )}
             </div>
-            <div className={s.chips}>
-              <SelectField
-                size="sm"
-                label="Show"
-                value={cat}
-                onChange={(v) => (setCat(v), setAllAtt(false))}
-                active={cat !== 'all'}
-                options={[['all', 'All'] as [string, string], ...cats].map(([id, l]) => ({ value: id, label: `${l} (${count(id)})` }))}
-              />
-            </div>
-            <ul className={s.attList}>
-              {shown.map((a) => {
-                const isOpen = open === a.id;
-                return (
-                  <li key={a.id} className={`${s.attItem} ${a.urgency <= 1 ? s.attU1 : a.urgency <= 2 ? s.attU2 : s.attU3}`}>
-                    <button type="button" className={s.attHead} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : a.id)}>
-                      <span className={s.rowMain}>
-                        <span className="body-xs text-tertiary">{`${(Object.fromEntries(cats) as Record<string, string>)[a.cat] ?? 'Decision'} · ${a.inst === 'group' ? 'Group' : P.INSTM[a.inst]?.short ?? ''} · ${a.urgencyLabel}`}</span>
-                        <span className="label-md">{a.title}</span>
-                      </span>
-                      <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={16} />
-                    </button>
-                    {isOpen && (
-                      <div className={s.attBody}>
-                        <dl className={s.facts}>
-                          {[
-                            ['What happened', a.happened],
-                            ['Why it matters', a.why],
-                            ['Impact', a.impact],
-                            ['KAI recommends', a.recommend],
-                          ].map(([l, v]) => (
-                            <div key={l}>
-                              <dt className="body-xs text-tertiary">{l}</dt>
-                              <dd className="body-sm">{v}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                        <p className="body-xs text-secondary">Suggested owner: {a.owner}</p>
-                        <span className={s.attActs}>
-                          {isDecision(a) && (
-                            <Button size="sm" variant="primary" onClick={() => go(decLink(a.decision))}>
-                              Review proposal
-                            </Button>
-                          )}
-                          <Button size="sm" variant="ai" onClick={() => P.openAsk(`Tell me more about ${String(a.title).toLowerCase()}`)}>
-                            Investigate with KAI
-                          </Button>
-                          <Button size="sm" variant="secondary" icon="task" onClick={() => P.createTask(`Prepare an action plan: ${a.title}`, go, { kind: 'analysis' })}>
-                            Request an action plan
-                          </Button>
-                          <Button size="sm" variant="secondary" icon="user" onClick={() => setToast(`Assigned to the Vice-Chancellor: ${a.title}`)}>
-                            Assign to Vice-Chancellor
-                          </Button>
-                          <button type="button" className={`label-sm ${s.link}`} onClick={() => go(a.link)}>
-                            Evidence →
-                          </button>
-                        </span>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
+            <ul className={s.rows}>
+              {att.slice(0, 3).map(attRow)}
             </ul>
-            {items.length > 3 && (
-              <button type="button" className={`label-sm ${s.more}`} onClick={() => setAllAtt((v) => !v)}>
-                {allAtt ? 'Show fewer' : `Show all ${items.length}`}
-                <Icon name={allAtt ? 'chevron-up' : 'chevron-down'} size={14} />
-              </button>
-            )}
           </Card>
 
           <Card className={s.flush}>
             <div className={s.head}>
               <div>
-                <h2 className="heading-sm">Decisions awaiting you</h2>
+                <h2 className={`heading-sm ${s.secTitle}`}>Decisions awaiting you</h2>
                 <p className="body-sm text-secondary">{`${pend.length} pending · ${pend.filter((d) => d.urgency <= 2).length} due this week`}</p>
               </div>
-              <Link to="/admin/chair/decisions" className={`label-sm ${s.link}`}>
-                All decisions
-              </Link>
+              {pend.length > 3 && (
+                <button type="button" className={`label-sm ${s.viewAll}`} onClick={() => setAllDec(true)}>
+                  {`View all ${pend.length}`}
+                </button>
+              )}
             </div>
             <ul className={s.rows}>
-              {(allDec ? pend : pend.slice(0, 3)).map((d) => (
-                <li key={d.id}>
-                  <Link to={decLink(d.id)} className={s.row}>
-                    <span className={`${s.urg} ${d.urgency <= 1 ? s.u1 : d.urgency <= 2 ? s.u2 : s.u3}`} aria-hidden />
-                    <span className={s.rowMain}>
-                      <span className="label-md">{d.title}</span>
-                      <span className="body-xs text-tertiary">{`${d.kind} · ${P.fmt.cr(d.amount)} · from ${String(d.from).split(',')[0]}`}</span>
-                    </span>
-                    <Badge tone={d.urgency <= 2 ? 'warning' : 'neutral'}>{d.deadline}</Badge>
-                  </Link>
-                </li>
-              ))}
+              {pend.slice(0, 3).map(decRow)}
             </ul>
-            {pend.length > 3 && (
-              <button type="button" className={`label-sm ${s.more}`} onClick={() => setAllDec((v) => !v)}>
-                {allDec ? 'Show fewer' : `Show all ${pend.length}`}
-                <Icon name={allDec ? 'chevron-up' : 'chevron-down'} size={14} />
-              </button>
-            )}
           </Card>
         </div>
 
@@ -210,34 +213,15 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
               value={low}
               onChange={setLow}
               items={[
-                { id: 'scorecard', label: 'Institution scorecard' },
+                { id: 'scorecard', label: 'Institutions' },
                 { id: 'insights', label: `KAI insights (${P.scoreInsights().length})` },
-                { id: 'indicators', label: 'Group indicators' },
-                { id: 'changes', label: 'Since 20 Nov' },
-                { id: 'delegated', label: `Delegated to KAI (${tasksLive.length})` },
-                { id: 'motion', label: `Decisions in motion (${st.initiatives.length})` },
-                { id: 'capacity', label: 'Capacity' },
+                { id: 'motion', label: `Decisions in motion (${motion.length})` },
               ]}
             />
           </div>
           <div className={s.panel}>
-            <div>
-              <h3 className="label-md">{LOW_TITLE[low][0]}</h3>
-              <p className="body-xs text-tertiary">{LOW_TITLE[low][1]}</p>
-            </div>
-            {low === 'capacity' && <P.CapacityPanel />}
-            {low === 'scorecard' && (
-              <>
-                <div className={`chx ${s.inner}`}>
-                  <Scorecard level="inst" compact />
-                </div>
-                <p className={`body-xs text-tertiary ${s.foot}`}>
-                  <Link to="/admin/intel/academic" className={s.link}>
-                    Compare institutions
-                  </Link>
-                </p>
-              </>
-            )}
+            <p className="body-xs text-tertiary">{LOW_TITLE[low][1]}</p>
+            {low === 'scorecard' && <InstitutionTable P={P} />}
             {low === 'insights' && (
               <>
                 <ul className={s.insights}>
@@ -252,87 +236,26 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
                 </ul>
               </>
             )}
-            {low === 'indicators' && (
-              <>
-                <table className={`${tb.table} ${tb.dense}`} aria-label="Strategic indicators by institution">
-                  <thead>
-                    <tr>
-                      <th>Indicator</th>
-                      {k.strategic[0].contrib.map((c: any) => (
-                        <th key={c.id}>{c.name}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {k.strategic.map((x: any) => (
-                      <tr key={x.id}>
-                        <td className="label-md">{x.label}</td>
-                        {x.contrib.map((c: any) => (
-                          <td key={c.id} className={c.good === null ? undefined : c.good ? 'text-success' : 'text-danger'}>
-                            {c.label}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <KpiCards items={support} label="Supporting indicators" className={s.kpis3} />
-              </>
-            )}
-            {low === 'changes' && (
-              <ul className={s.grid2}>
-                {ch.map((c: any) => (
-                  <li key={c.text} className={s.init}>
-                    <span className={s.initTop}>
-                      <span className="body-sm">{c.text}</span>
-                      <Badge tone={c.bad ? 'danger' : 'success'}>{c.bad ? 'Worse' : 'Better'}</Badge>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {low === 'delegated' && (
-              <>
-                <ul className={s.rows}>
-                  {tasksLive.slice(0, 5).map((x) => (
-                    <li key={x.id}>
-                      <Link to={`/admin/chair/tasks/${x.id}`} className={s.row}>
-                        <span className={s.taskIcon}>
-                          <Icon name={x.status === 'running' ? 'sparkles' : x.status === 'review' ? 'file' : x.status === 'clarify' ? 'message' : 'alert'} size={14} />
-                        </span>
-                        <span className={s.rowMain}>
-                          <span className="label-md">{x.text}</span>
-                          <span className="body-xs text-tertiary">{`${P.STATUS[x.status]} · ${x.agent}`}</span>
-                        </span>
-                        <Icon name="chevron-right" size={16} />
-                      </Link>
-                    </li>
-                  ))}
-                  {tasksLive.length === 0 && <li className="body-sm text-secondary">Nothing is running or waiting for you.</li>}
-                </ul>
-                <span className={s.attActs}>
-                  <Button size="sm" variant="ai" onClick={() => go('/admin/chair/tasks')}>
-                    Delegate to KAI
-                  </Button>
-                  <Button size="sm" variant="secondary" onClick={() => go('/admin/chair/tasks')}>
-                    All agentic tasks
-                  </Button>
-                </span>
-              </>
-            )}
             {low === 'motion' && (
               <ul className={s.grid2}>
-                {st.initiatives.slice(0, 6).map((i: any) => (
+                {motion.map((i) => (
                   <li key={i.id} className={s.init}>
                     <span className={s.initTop}>
-                      <span className="label-md">{i.title}</span>
-                      <Badge tone={(i.tone as BadgeTone) ?? 'neutral'}>{i.status}</Badge>
+                      {i.link ? (
+                        <Link to={i.link} className="label-md">
+                          {i.title}
+                        </Link>
+                      ) : (
+                        <span className="label-md">{i.title}</span>
+                      )}
+                      <Badge tone={i.tone}>{i.status}</Badge>
                     </span>
-                    <span className="body-xs text-tertiary">{`${i.owner} · ${i.from} · due ${i.due}`}</span>
-                    <Progress value={i.progress} tone={i.tone === 'danger' ? 'danger' : i.tone === 'success' ? 'success' : 'neutral'} label={`${i.title} progress`} />
-                    <span className="body-xs">{i.metric}</span>
+                    <span className="body-xs text-tertiary">{i.owner}</span>
+                    {i.progress != null && <Progress value={i.progress} tone={i.tone === 'warning' ? 'danger' : i.tone === 'success' ? 'success' : 'neutral'} label={`${i.title} progress`} />}
+                    <span className="body-xs">{i.detail}</span>
                   </li>
                 ))}
+                {motion.length === 0 && <li className="body-sm text-secondary">Nothing approved yet this term.</li>}
               </ul>
             )}
           </div>
@@ -344,9 +267,197 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
       </div>
       <EvidenceDrawer metric={ev} onClose={() => setEv(null)} />
       {/* Her Ask KAI panel and notices, for "Investigate with KAI" (the floating button stays hidden) */}
+      <Dialog
+        open={!!openItem}
+        onClose={closeItem}
+        title={openItem?.title ?? ''}
+        description={openItem ? `${openItem.cat} · ${openItem.area} · ${openItem.urgencyLabel} · ${openItem.source}` : undefined}
+        width={640}
+        showClose
+        footer={openItem ? itemActions(openItem) : undefined}
+      >
+        {openItem && (
+          <div className={s.attBody}>
+            <dl className={s.facts}>
+              {[
+                ['What happened', openItem.happened],
+                ['Why it matters', openItem.why],
+                ['Impact', openItem.impact],
+                ['KAI recommends', openItem.recommend],
+              ].map(([l, v]) => (
+                <div key={l}>
+                  <dt className="body-xs text-tertiary">{l}</dt>
+                  <dd className="body-sm">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {openItem.owner && !/Chairman/.test(openItem.owner) && <p className="body-xs text-secondary">Suggested owner: {openItem.owner}</p>}
+            {(() => {
+              const as = forItem(openItem.id, ast);
+              return as ? (
+                <p className={`body-sm ${s.assignedLine}`}>
+                  <Icon name="user" size={16} />
+                  {`Assigned to the Vice-Chancellor · ${whereLabel(as, ast)}`}
+                </p>
+              ) : null;
+            })()}
+          </div>
+        )}
+      </Dialog>
+      <Dialog open={allAtt} onClose={closeAllAtt} title="What requires your attention" description="Prioritised by KAI · department-level exceptions stay with operational teams" width={760}>
+        <div className={s.popBody}>
+          <SelectField
+            size="sm"
+            label="Show"
+            value={cat}
+            onChange={setCat}
+            active={cat !== 'all'}
+            options={[['all', 'All'] as [string, string], ...cats].map(([id, l]) => ({ value: id, label: `${l} (${count(id)})` }))}
+          />
+          <ul className={`${s.rows} ${s.popRows}`}>{items.map(attRow)}</ul>
+        </div>
+      </Dialog>
+      <Dialog open={allDec} onClose={closeAllDec} title="Decisions awaiting you" description={`${pend.length} pending · ${pend.filter((d) => d.urgency <= 2).length} due this week`} width={640}>
+        <ul className={s.rows}>{pend.map(decRow)}</ul>
+      </Dialog>
+      <Dialog
+        open={!!assigning}
+        onClose={closeAssign}
+        title="Assign to the Vice-Chancellor"
+        description={assigning ? `${assigning.title}. Prof. Anil Deshpande sees it on KAI home, can pass it to anyone else, and replies to you here.` : undefined}
+        width={520}
+        footer={
+          <>
+            <Button onClick={closeAssign}>Cancel</Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                const x = assigning!;
+                assign({ itemId: x.id, title: x.title, area: x.area, happened: x.happened, recommend: x.recommend, impact: x.impact, link: x.link }, 'super', 'vc', aNote);
+                setToast('Assigned to the Vice-Chancellor. You can follow it here and in Decisions in motion.');
+                closeAssign();
+              }}
+            >
+              Assign
+            </Button>
+          </>
+        }
+      >
+        <label className={s.dialogBody}>
+          <span className="label-sm">Note to the Vice-Chancellor (optional)</span>
+          <TextArea aria-label="Note to the Vice-Chancellor" rows={3} value={aNote} onChange={(e) => setANote(e.target.value)} />
+        </label>
+      </Dialog>
       <P.AskDrawer />
       <P.Toaster />
       {toast && <Toast message={toast} tone="success" onClose={() => setToast(null)} />}
+    </div>
+  );
+}
+
+/** Short column names; the full name is the column's tooltip */
+const SHORT: Record<string, string> = { intake: 'Intake', seat: 'Seats used', coll: 'Collections', surplus: 'Surplus', retention: 'Retention', pass: 'Pass rate', placement: 'Placed', research: 'Papers', nirf: 'NIRF' };
+
+/** Approved targets (target flow) override the defaults in Rubina's scorecard */
+const LIVE_TARGET: Record<string, TargetId> = { coll: 'collection', retention: 'retention', pass: 'pass' };
+
+/**
+ * The institution scorecard: one row per institution (more institutions are more rows), the group total last, each
+ * measure against its target. Green at or above target, amber within 5%, red further behind.
+ */
+function InstitutionTable({ P }: { P: Parts }) {
+  const tst = useTargets();
+  const ms: any[] = P.SC_METRICS.filter((m: any) => m.id !== 'students');
+  const targetOf = (m: any): number | undefined => (LIVE_TARGET[m.id] ? tst[LIVE_TARGET[m.id]].value : m.target);
+  const toneOf = (m: any, v: number | null) => {
+    const tg = targetOf(m);
+    if (v == null || tg == null) return '';
+    if (m.id === 'surplus') return v >= 0 ? '' : 'text-danger';
+    // Only what misses its target is coloured, so the table reads calmly
+    return v >= tg ? '' : v >= tg * 0.95 ? 'text-warning' : 'text-danger';
+  };
+  const tLabel = (m: any) => {
+    const tg = targetOf(m);
+    if (tg == null) return '';
+    if (m.id === 'surplus') return 'budget';
+    if (m.id === 'intake') return 'plan';
+    return m.f(tg).replace(/\.0%$/, '%');
+  };
+  const g = P.agg('group');
+  const groupCells: Record<string, { v: number | null; d: number | null }> = {};
+  ms.forEach((m) => {
+    const v = m.id === 'surplus' ? P.finance('group').surplusVar : m.id === 'research' ? P.research('group').pubs : m.id === 'nirf' ? null : m.get(g, 'group');
+    const pv = m.id === 'research' ? P.research('group').pubsPrev : m.instOnly ? null : m.prev(g, 'group');
+    groupCells[m.id] = { v, d: v != null && pv != null ? v - pv : null };
+  });
+  const rows: { id: string; name: string; sub: string; cells: Record<string, { v: number | null; d: number | null }>; link: string }[] = [
+    ...P.scoreRows('inst').map((r: any) => ({ id: r.id, name: r.name, sub: P.fmt.n(P.agg(r.id).students), cells: r.cells, link: r.inst === 'onl' ? '/admin/intel/fees' : '/admin/intel/academic' })),
+    { id: 'group', name: 'Ken42 Group', sub: P.fmt.n(g.students), cells: groupCells, link: '/admin/intel/academic' },
+  ];
+  const metOf = (r: (typeof rows)[number]) => {
+    const scored = ms.filter((m) => targetOf(m) != null && r.cells[m.id]?.v != null);
+    return { met: scored.filter((m) => (m.id === 'surplus' ? r.cells[m.id].v! >= 0 : r.cells[m.id].v! >= targetOf(m)!)).length, of: scored.length };
+  };
+  return (
+    <div className={s.scWrap}>
+      <table className={`${tb.table} ${tb.dense} ${s.sc}`} aria-label="Institution scorecard">
+        <thead>
+          <tr>
+            <th scope="col">Institution</th>
+            <th scope="col" className={tb.num}>
+              Students
+              <span className={s.scTarget}>active</span>
+            </th>
+            {ms.map((m) => (
+              <th key={m.id} scope="col" className={tb.num} title={m.label}>
+                {SHORT[m.id] ?? m.label}
+                <span className={s.scTarget}>{m.id === 'surplus' ? 'vs budget' : m.id === 'intake' ? 'vs plan' : tLabel(m) ? `target ${tLabel(m)}` : '\u00a0'}</span>
+              </th>
+            ))}
+            <th scope="col" className={tb.num} title="Targets met">
+              Met
+              <span className={s.scTarget}>targets</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const { met, of } = metOf(r);
+            return (
+              <tr key={r.id} className={r.id === 'group' ? s.scTotal : undefined}>
+                <th scope="row">
+                  <Link to={r.link} className={`label-md ${s.scName}`}>
+                    {r.name}
+                  </Link>
+                </th>
+                <td className={tb.num}>{r.sub}</td>
+                {ms.map((m) => {
+                  const c = r.cells[m.id];
+                  return (
+                    <td key={m.id} className={tb.num}>
+                      {!c || c.v == null ? (
+                        <span className="text-tertiary">—</span>
+                      ) : (
+                        <>
+                          <span className={`label-md ${toneOf(m, c.v)}`}>{m.f(c.v)}</span>
+                          {c.d != null && Math.abs(c.d) > 0.05 && (
+                            <span className={s.arr} aria-label={c.d >= 0 ? 'up on last year' : 'down on last year'}>
+                              {c.d >= 0 ? ' ▲' : ' ▼'}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </td>
+                  );
+                })}
+                <td className={tb.num}>
+                  <span className="label-md">{`${met} of ${of}`}</span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

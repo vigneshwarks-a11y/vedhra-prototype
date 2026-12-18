@@ -7,6 +7,8 @@ import { IconButton } from '@/components/primitives';
 import { markAllNotificationsRead, markNotificationRead, setNotifications, useNotifications } from './notificationStore';
 import { notificationSettingsRoute, studentNotificationSettingsRoute, type NotificationSample } from '@/data/notifications.sample';
 import { isStudentPath } from '../studentNav';
+import { isAdminPath } from '../adminNav';
+import { useAdminNotifications } from './adminNotifications';
 import s from './topbar.module.css';
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ');
@@ -20,10 +22,14 @@ export function Notifications() {
   // Each portal has its own notifications (student routes live under /student)
   const student = isStudentPath(useLocation().pathname);
   const portal = student ? 'student' : 'faculty';
-  const items = useNotifications(portal);
+  const admin = isAdminPath(useLocation().pathname);
+  const portalItems = useNotifications(portal);
+  // The admin portal has its own, per role, from the app's flows (tasks, targets, approvals)
+  const adm = useAdminNotifications();
+  const items = admin ? adm.items : portalItems;
   const [open, setOpen] = useState(false);
   const [showRead, setShowRead] = useState(false);
-  const [toast, setToast] = useState<{ message: string; undo?: NotificationSample[] } | null>(null);
+  const [toast, setToast] = useState<{ message: string; undo?: NotificationSample[]; undoRead?: string[] } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -83,12 +89,19 @@ export function Notifications() {
     }
   };
 
-  const markRead = (id: string) => markNotificationRead(portal, id);
+  const markRead = (id: string) => (admin ? adm.markRead(id) : markNotificationRead(portal, id));
 
   const markAllRead = () => {
-    const before = items;
-    markAllNotificationsRead(portal);
-    setToast({ message: `Marked ${unread} ${unread === 1 ? 'notification' : 'notifications'} as read`, undo: before });
+    const message = `Marked ${unread} ${unread === 1 ? 'notification' : 'notifications'} as read`;
+    if (admin) {
+      const before = adm.readIds();
+      adm.markAll();
+      setToast({ message, undoRead: before });
+    } else {
+      const before = items;
+      markAllNotificationsRead(portal);
+      setToast({ message, undo: before });
+    }
     requestAnimationFrame(() => menuRef.current?.querySelector<HTMLElement>('[data-nav]:not(:disabled)')?.focus());
   };
 
@@ -174,14 +187,14 @@ export function Notifications() {
             </ul>
           )}
 
-          <div className={s.notifFooter}>
+          {!admin && <div className={s.notifFooter}>
             <Link to={student ? '/student/notifications' : '/notifications'} className={cx('label-sm', s.footerLink)} data-nav onClick={() => close(false)}>
               View all
             </Link>
             <Link to={student ? studentNotificationSettingsRoute : notificationSettingsRoute} className={cx('label-sm', s.footerLink)} data-nav onClick={() => close(false)}>
               Notification settings
             </Link>
-          </div>
+          </div>}
         </div>
       )}
 
@@ -191,11 +204,12 @@ export function Notifications() {
           message={toast.message}
           onClose={closeToast}
           action={
-            toast.undo
+            toast.undo || toast.undoRead
               ? {
                   label: 'Undo',
                   onClick: () => {
-                    setNotifications(portal, toast.undo!);
+                    if (toast.undoRead) adm.restore(toast.undoRead);
+                    else setNotifications(portal, toast.undo!);
                     setToast(null);
                   },
                 }

@@ -1,0 +1,11 @@
+/* Target strip: one compact row per target, on the module that owns it */
+.strip { display: flex; flex-direction: column; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 200px auto; align-items: center; gap: var(--space-16); padding: var(--space-12) var(--space-16); }
+.row + .row { border-top: 1px solid var(--border-subtle); }
+.main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.now { display: flex; flex-direction: column; gap: 4px; }
+.side { display: flex; align-items: center; gap: var(--space-8); justify-content: flex-end; flex-wrap: wrap; }
+.form { display: flex; flex-direction: column; gap: var(--space-12); }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.log { list-style: none; margin: 0; padding: var(--space-8) 0 0; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 900px) { .row { grid-template-columns: minmax(0, 1fr); } .side { justify-content: flex-start; } }

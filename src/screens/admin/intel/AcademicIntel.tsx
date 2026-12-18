@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TargetStrip } from '@/screens/admin/targets/TargetStrip';
 import { Dialog, InfoTip, PageHeader, Toast } from '@/components/controls';
 import { Card, CardHeader } from '@/components/composites';
 import { Button } from '@/components/Button';
@@ -82,6 +83,7 @@ function Overview() {
     <>
       <PageHeader title="Academic overview" subtitle={`${role.scopeShort} · week 21 of 26`} kaiLine={false} />
       <KpiCards items={kpis} label="Academic key figures" className={`${s.kpis} ${s.kpiHi}`} />
+      <TargetStrip ids={['retention', 'pass']} />
       <KaiBrief items={brief} drawer={drawer} note="What needs you this week, from attendance, marks and timetable records" />
       <div className={s.mini}>
         <Card>
