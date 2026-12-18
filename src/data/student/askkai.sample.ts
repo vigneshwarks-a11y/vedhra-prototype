@@ -17,7 +17,7 @@ export const thinkingSteps = ['Reading your records for this question', 'Checkin
 const OS: Answer = {
   kind: 'answer',
   paragraphs: [
-    'Operating Systems would drop from 71.4% to 69.0% (20 of 29). To get back to 75% you’d then need 7 classes in a row, and only 4 are left before mid-sems start on 9 Dec.',
+    'Operating Systems would drop from 71.4% to 69.0% (20 of 29). To get back to 75% you’d then need 7 classes in a row, and only 4 are left before end-sems start on 27 Jan.',
     'If the debate is a university event, duty leave would count Friday as present. You already have a request open for it (SR-3097).',
   ],
   sources: ['Your attendance record', 'Attendance policy 2026 · 3.2'],
@@ -34,23 +34,23 @@ export const answers: { match: RegExp; reply: Reply }[] = [
       kind: 'cant',
       text: 'I can’t see the question paper, and I won’t guess what’s on it. Here’s what I can do instead.',
       options: [
-        { title: 'Show what’s covered', meta: 'Units 1 to 4 · from the published syllabus', icon: 'file', ask: 'What units are covered in the Operating Systems mid-sem?' },
+        { title: 'Show what’s covered', meta: 'Units 1 to 4 · from the published syllabus', icon: 'file', ask: 'What units are covered in the Operating Systems end-sem?' },
         { title: 'Make a practice paper', meta: 'From Quizzes 1 to 3 and Week 1 to 7 notes', icon: 'quiz', ask: 'Make a practice paper for Operating Systems' },
         { title: 'Ask Prof. Desai', meta: 'Book office hours on Fri 4 Dec at 12:00', icon: 'message', to: '/student/faculty' },
       ],
       sources: ['Exam schedule', 'Operating Systems syllabus'],
-      used: ['Exam schedule · Mid-sems Dec 2026', 'Operating Systems syllabus'],
+      used: ['Exam schedule · End-sems Dec 2026', 'Operating Systems syllabus'],
     },
   },
   {
     match: /focus on this week/i,
     reply: {
       kind: 'answer',
-      paragraphs: ['Three things: submit the Data Structures assignment tonight (closes 23:59), attend every Operating Systems class (you’re at 71.4%), and start Computer Networks unit 3, which has the most unread material before mid-sems.'],
+      paragraphs: ['Three things: submit the Data Structures assignment tonight (closes 23:59), attend every Operating Systems class (you’re at 71.4%), and start Computer Networks unit 3, which has the most unread material before end-sems.'],
       sources: ['Your timetable', 'Course deadlines', 'Attendance record'],
       used: ['Timetable · Semester 6', 'Deadlines across 6 courses', 'Attendance record'],
       actions: [{ label: 'Open timetable', to: '/student/timetable' }],
-      followUps: ['Make a 12-day mid-sem plan', 'What’s due next week?'],
+      followUps: ['Make a 12-day end-sem plan', 'What’s due next week?'],
     },
   },
   {
@@ -89,4 +89,4 @@ export const genericAnswer = (q: string): Answer => ({
   sources: ['Course material'],
   used: ['Your courses · Semester 6'],
 });
-export const knownGeneric = /avl|normalisation|flashcards|duty leave|due next week|mid-sem plan|also miss monday|remind me/i;
+export const knownGeneric = /avl|normalisation|flashcards|duty leave|due next week|end-sem plan|also miss monday|remind me/i;

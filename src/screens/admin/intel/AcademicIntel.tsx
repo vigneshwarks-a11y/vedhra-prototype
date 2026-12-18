@@ -109,8 +109,8 @@ function Overview() {
 }
 
 /* ── Faculty feedback (Rubina, 17 Dec: a faculty member whose feedback is very poor is a pain point to act on) ── */
-type FeedbackRow = { id: string; name: string; course: string; score: number; prev: number; responses: number; themes: string[]; hod: string };
-const LOW_FEEDBACK: FeedbackRow[] = [
+export type FeedbackRow = { id: string; name: string; course: string; score: number; prev: number; responses: number; themes: string[]; hod: string };
+export const LOW_FEEDBACK: FeedbackRow[] = [
   { id: 'f1', name: 'Dr. N. Kulkarni', course: 'ME302 Thermodynamics', score: 2.6, prev: 3.4, responses: 118, themes: ['Pace too fast', 'Few worked examples', 'Slides read aloud'], hod: 'Dr. S. Patil (HoD, Mechanical)' },
   { id: 'f2', name: 'Mr. R. Shetty', course: 'CS204 Data Structures', score: 2.9, prev: 3.1, responses: 142, themes: ['Lab help hard to get', 'Late marks'], hod: 'Dr. Suresh Rao (Head, Computing)' },
   { id: 'f3', name: 'Ms. A. Verma', course: 'BA201 Microeconomics', score: 3.0, prev: 3.6, responses: 76, themes: ['Unclear assignments', 'No doubt sessions'], hod: 'Dr. L. Menon (HoD, Economics)' },

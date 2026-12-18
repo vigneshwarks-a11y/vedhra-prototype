@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { DEPTS, LINES, type PlanStatus } from '@/data/admin/budget.sample';
+import { approvedLine, isApproved, submittedLine } from '@/screens/admin/journeys/budget/fy28';
 
 /**
  * 2027-28 budget cycle (prototype; saved in this browser). Each department's proposal moves:
@@ -11,7 +12,9 @@ export type Note = { who: string; at: number; text: string };
 export type IncomeEntry = { value: number; who: string; at: number };
 /** What someone did about a KAI spend alert. */
 export type AlertState = { state: 'held' | 'asked' | 'cleared' | 'replied'; who: string; at: number; text?: string };
-type State = { income: Record<string, IncomeEntry>; status: Record<string, PlanStatus>; proposed: Record<string, number>; approved: Record<string, number>; notes: Record<string, Note[]>; alerts: Record<string, AlertState> };
+/** The institutional budget the Chairman approved from the Budget Creation Agent: the spending envelope departments plan within */
+export type Envelope = { growth: number; at: number; by: string; note: string };
+type State = { envelope?: Envelope; income: Record<string, IncomeEntry>; status: Record<string, PlanStatus>; proposed: Record<string, number>; approved: Record<string, number>; notes: Record<string, Note[]>; alerts: Record<string, AlertState> };
 
 const KEY = 'vedhra.admin.budget.v1';
 const DAY = 86400000;
@@ -55,12 +58,13 @@ export const useBudget = () =>
   );
 
 const deptOf = (id: string) => DEPTS.find((d) => d.id === id)!;
-export const statusOf = (st: State, deptId: string): PlanStatus => st.status[deptId] ?? deptOf(deptId).status;
-export const proposedOf = (st: State, key: string) => st.proposed[key] ?? LINES.find((l) => l.key === key)!.proposed27;
+// Once the Chairman approves the FY 2027-28 budget (journey 2), Budget Planning shows the HODs' submitted and the approved figures
+export const statusOf = (st: State, deptId: string): PlanStatus => (isApproved() ? 'Approved' : (st.status[deptId] ?? deptOf(deptId).status));
+export const proposedOf = (st: State, key: string) => submittedLine(key) ?? st.proposed[key] ?? LINES.find((l) => l.key === key)!.proposed27;
 /** Finance's figure. Before Finance has set one, none. */
 export const approvedOf = (st: State, key: string): number | undefined => {
   const l = LINES.find((x) => x.key === key)!;
-  return st.approved[key] ?? l.approved27;
+  return approvedLine(key) ?? st.approved[key] ?? l.approved27;
 };
 export const notesOf = (st: State, deptId: string) => st.notes[deptId] ?? [];
 
@@ -79,6 +83,10 @@ export function move(deptId: string, to: PlanStatus, who: string, text: string) 
   if (to === 'With Finance')
     for (const l of LINES.filter((x) => x.deptId === deptId)) if (state.approved[l.key] === undefined && l.approved27 === undefined) extra[l.key] = proposedOf(state, l.key);
   save({ ...state, status: { ...state.status, [deptId]: to }, approved: { ...state.approved, ...extra }, notes: note(deptId, who, text) });
+}
+/** Chairman approved the institutional budget (Agentic Tasks): proposals are now checked against its envelope */
+export function setEnvelope(e: Envelope) {
+  save({ ...state, envelope: e });
 }
 /** Finance Head: income forecast for one institution; the operating surplus is worked out from it. */
 export function setIncome(instId: string, e: IncomeEntry) {

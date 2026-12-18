@@ -2,6 +2,7 @@ import { resetHomeMode } from '@/screens/shared/kaiHome/KaiHome';
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
+import { resetDemonstration } from './demoReset';
 import { ADMIN_ROLES, setAdminRole, useAdminRole } from './adminRole';
 import s from './AdminRoleSwitch.module.css';
 
@@ -70,6 +71,15 @@ export function AdminRoleSwitch() {
               {r.key === role.key && <span className={s.tick}><Icon name="check" size={16} /></span>}
             </button>
           ))}
+          <button type="button" role="menuitem" tabIndex={-1} className={s.opt} onClick={() => window.confirm('Reset the demonstration? Every task, plan, approval and journey step goes back to the start.') && resetDemonstration()}>
+            <span className={s.ava} aria-hidden="true">
+              <Icon name="refresh" size={14} />
+            </span>
+            <span className={s.optText}>
+              <span className={s.name}>Reset demonstration</span>
+              <span className={s.sub}>Clears every journey for every role</span>
+            </span>
+          </button>
         </div>
       )}
     </div>

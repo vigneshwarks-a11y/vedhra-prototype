@@ -1,15 +1,18 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { Checkbox } from '@/components/Checkbox';
 import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
-import { InfoTip, SegmentedControl, Toast } from '@/components/controls';
+import { Dialog, InfoTip, SegmentedControl, Toast } from '@/components/controls';
+import t from '@/components/table.module.css';
+import f from './forYou.module.css';
 import type { AdminRole, AdminRoleId } from '@/screens/admin/adminRole';
 import { ActionPanel, type SendResult } from '@/screens/admin/kit/ActionPanel';
 import { CATALOGUE, CH_LABEL, defineAction, typeOf, type ActionItem, type Channel } from '@/screens/admin/kit/actionCatalogue';
 import { approvalFor } from '@/screens/admin/kit/approval';
 import { routinePrefs } from './routineStore';
+import { InsightParts } from '@/screens/admin/proactive/InsightCard';
 import { recordSend, recordUndo } from '@/screens/admin/kit/useActionHost';
 import k from '@/screens/admin/kit/kit.module.css';
 import h from '@/screens/shared/kaiHome/kaiHome.module.css';
@@ -177,7 +180,7 @@ export function RoutinePanel({ items, role, ba, onClose }: { items: ActionItem[]
         ))}
       </ul>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
-        <SegmentedControl<Channel> label="Channel" items={(['email', 'inapp', 'both'] as Channel[]).map((id) => ({ id, label: CH_LABEL[id] }))} value={channel} onChange={setChannel} />
+        <SegmentedControl<Channel> label="Channel" items={(['email', 'inapp', 'both', 'whatsapp'] as Channel[]).map((id) => ({ id, label: CH_LABEL[id] }))} value={channel} onChange={setChannel} />
         <span style={{ flex: 1 }} />
         <Button onClick={onClose}>Cancel</Button>
         <Button variant="primary" icon="send" disabled={!chosen.length} onClick={() => ba.doneMany(chosen, channel)}>
@@ -212,65 +215,162 @@ export function RecInlineAction({ recId, role, ba }: { recId: string; role: Admi
 const SHORT: Record<string, string> = { 'brief-r-attn': 'Notify', 'brief-r-faculty': 'Nudge', 'brief-r-papers': 'Remind', 'brief-r-overdue90': 'Remind' };
 const labelOf = (it: ActionItem) => (SHORT[it.key] ? `${SHORT[it.key]} ${it.count.toLocaleString('en-IN')} ${it.noun}` : it.item);
 
-type CardIn = { id: string; icon: Parameters<typeof Icon>[0]['name']; tone: string; title: string; line: string; cta: string; to: string };
+type CardIn = { id: string; icon: Parameters<typeof Icon>[0]['name']; tone: string; title: string; line: string; cta: string; to: string; insight?: Parameters<typeof InsightParts>[0]['p'] & { short?: string } };
 
-/** Admin "For you today" section: each card keeps its Open link and gains its top action inline */
-export function AdminForYou({ cards, role }: { cards: CardIn[]; role: AdminRole }) {
+/**
+ * Admin "For you today": one compact row per item (Garima, 18 Dec: too many stacked cards). The title opens the item;
+ * a KAI insight row shows its evidence and impact on the sub-line, its owner and escalation in their columns, and opens
+ * all five parts in a pop-up. One action per row; its panel opens under the row. `bare` drops the heading (Home tabs).
+ */
+export function AdminForYou({ cards, role, bare = false }: { cards: CardIn[]; role: AdminRole; bare?: boolean }) {
   const ba = useBriefActions(role);
+  const [pop, setPop] = useState<CardIn | null>(null);
   const items = cards.map((c) => ({ c, it: briefActionFor(c.id, role) }));
   const routine = items.filter((x) => x.it && isRoutine(x.it, role) && routinePrefs(role.id).on[x.it.key] !== false && !ba.sent[x.it.key]).map((x) => x.it as ActionItem);
   const openRoutine = ba.open === 'routine';
+  const routineBtn = routine.length > 1 && (
+    <Button variant="secondary" size="sm" icon="send" aria-expanded={openRoutine} onClick={() => ba.setOpen(openRoutine ? null : 'routine')}>
+      Do all routine ones ({routine.length})
+    </Button>
+  );
+  const body = (
+    <>
+      {bare && routineBtn && <div className={f.bareHead}>{routineBtn}</div>}
+      {openRoutine && <RoutinePanel items={routine} role={role} ba={ba} onClose={() => ba.setOpen(null)} />}
+      {items.length ? (
+        <div className={t.wrap}>
+          <table className={`${t.table} ${f.table}`} aria-label="For you today">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th className={f.who}>Responsible</th>
+                <th className={f.esc}>Escalation</th>
+                <th className={f.act}>
+                  <span className="visually-hidden">Action</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map(({ c, it }) => {
+                const isOpen = !!it && ba.open === it.key;
+                const sub = c.insight ? `${c.insight.evidence} · Impact ${c.insight.impact}` : c.line;
+                return (
+                  <Fragment key={c.id}>
+                    <tr>
+                      <td>
+                        <div className={f.item}>
+                          <span className={`${h.tile} ${f.tile}`} data-tone={c.tone} aria-hidden="true">
+                            <Icon name={c.icon} size={16} />
+                          </span>
+                          <div className={f.text}>
+                            {c.insight ? (
+                              <button type="button" className={`label-md text-primary ${f.titleBtn}`} aria-haspopup="dialog" onClick={() => setPop(c)}>
+                                {c.title}
+                              </button>
+                            ) : (
+                              <Link to={c.to} className={`label-md text-primary ${f.one}`}>
+                                {c.title}
+                              </Link>
+                            )}
+                            <span className={`body-xs text-secondary ${f.one}`} title={sub}>
+                              {c.insight && <span className="visually-hidden">Evidence: </span>}
+                              {sub}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className={f.who}>
+                        <span className={`body-sm ${f.one}`} title={c.insight?.responsible}>
+                          {c.insight ? c.insight.responsible.split(',')[0] : '—'}
+                        </span>
+                      </td>
+                      <td className={f.esc}>
+                        <span className={`body-xs text-secondary ${f.one}`} title={c.insight?.escalation}>
+                          {c.insight ? (c.insight.short ?? c.insight.escalation) : '—'}
+                        </span>
+                      </td>
+                      <td className={f.act}>
+                        {it ? (
+                          ba.sent[it.key] ? (
+                            <Badge tone="success">{ba.sent[it.key]}</Badge>
+                          ) : (
+                            <Button size="sm" variant="secondary" icon={CATALOGUE[typeOf(it) ?? 'notify'].icon} aria-expanded={isOpen} onClick={() => ba.setOpen(isOpen ? null : it.key)}>
+                              {labelOf(it)}
+                            </Button>
+                          )
+                        ) : (
+                          <Button size="sm" variant="secondary" to={c.to}>
+                            {c.cta}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                    {isOpen && it && (
+                      <tr>
+                        <td colSpan={4}>
+                          <ActionPanel item={it} role={role} onCancel={() => ba.setOpen(null)} onSend={(r) => ba.done(it, r)} />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="body-sm text-tertiary">Nothing for today.</p>
+      )}
+      <Dialog
+        open={!!pop}
+        onClose={() => setPop(null)}
+        title={pop?.title ?? ''}
+        description={pop?.line}
+        width={640}
+        footer={
+          pop && (
+            <Button variant="primary" to={pop.to} onClick={() => setPop(null)}>
+              {pop.cta}
+            </Button>
+          )
+        }
+      >
+        {pop?.insight && (
+          <dl className={f.facts}>
+            <div>
+              <dt>Evidence</dt>
+              <dd>
+                {pop.insight.evidence} <span className="text-tertiary">({pop.insight.source})</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Predicted impact</dt>
+              <dd>{pop.insight.impact}</dd>
+            </div>
+            <div>
+              <dt>Responsible</dt>
+              <dd>{pop.insight.responsible}</dd>
+            </div>
+            <div>
+              <dt>Escalation</dt>
+              <dd>{pop.insight.escalation}</dd>
+            </div>
+          </dl>
+        )}
+      </Dialog>
+      {ba.toastEl}
+    </>
+  );
+  if (bare) return body;
   return (
     <section className={h.section} aria-label="For you today">
       <div className={h.sectionHead}>
         <h2 className="heading-sm text-primary">For you today</h2>
         <InfoTip label="How these are ordered">Overdue, unmarked and below-75% items come first. Taken from your own records.</InfoTip>
         <span className={h.spacer} />
-        {routine.length > 1 && (
-          <Button variant="secondary" size="sm" icon="send" aria-expanded={openRoutine} onClick={() => ba.setOpen(openRoutine ? null : 'routine')}>
-            Do all routine ones ({routine.length})
-          </Button>
-        )}
+        {routineBtn}
       </div>
-      {openRoutine && <RoutinePanel items={routine} role={role} ba={ba} onClose={() => ba.setOpen(null)} />}
-      <div className={h.grid}>
-        {items.map(({ c, it }) => {
-          const isOpen = !!it && ba.open === it.key;
-          return (
-            <article key={c.id} className={h.card} style={isOpen ? { gridColumn: '1 / -1' } : undefined}>
-              <div style={{ display: 'flex', gap: 'var(--space-12)', alignItems: 'flex-start' }}>
-                <span className={h.tile} data-tone={c.tone} aria-hidden="true">
-                  <Icon name={c.icon} size={20} />
-                </span>
-                <div className={h.cardText}>
-                  <h3 className="label-lg text-primary">{c.title}</h3>
-                  <p className="body-sm text-secondary">{c.line}</p>
-                </div>
-              </div>
-              {it ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)' }}>
-                  {ba.sent[it.key] ? (
-                    <Badge tone="success">{ba.sent[it.key]}</Badge>
-                  ) : (
-                    <Button variant="secondary" icon={CATALOGUE[typeOf(it) ?? 'notify'].icon} className={h.cardBtn} style={{ flex: '1 1 0', minWidth: 0, width: 'auto' }} aria-expanded={isOpen} onClick={() => ba.setOpen(isOpen ? null : it.key)}>
-                      {labelOf(it)}
-                    </Button>
-                  )}
-                  <Link to={c.to} className="label-md" style={{ color: 'var(--text-link)', whiteSpace: 'nowrap' }}>
-                    {c.cta}
-                  </Link>
-                </div>
-              ) : (
-                <Button variant="secondary" to={c.to} className={h.cardBtn}>
-                  {c.cta}
-                </Button>
-              )}
-              {isOpen && it && <ActionPanel item={it} role={role} onCancel={() => ba.setOpen(null)} onSend={(r) => ba.done(it, r)} />}
-            </article>
-          );
-        })}
-      </div>
-      {ba.toastEl}
+      {body}
     </section>
   );
 }

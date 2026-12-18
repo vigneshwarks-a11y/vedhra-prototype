@@ -19,7 +19,7 @@ const booklets = sampleBundles.reduce((n, b) => n + b.booklets.length, 0);
 
 const STUDENT: Record<string, Ans> = {
   'am i on track this term?': {
-    t: 'Mostly. Your CGPA is 8.80 and every course except Operating Systems is above 75% attendance. Operating Systems is at 71.4% (20 of 28) and its quiz was 6/10. 3 things are due this week, and mid-sems start Wed 9 Dec.',
+    t: 'Mostly. Your CGPA is 8.80 and every course except Operating Systems is above 75% attendance. Operating Systems is at 71.4% (20 of 28) and its quiz was 6/10. 3 things are due this week, and end-sems start Wed 27 Jan.',
     src: 'Your attendance, results and courses',
     fu: ['What’s due this week?', 'When do I get back above 75%?'],
   },
@@ -44,9 +44,9 @@ const STUDENT: Record<string, Ans> = {
     fu: ['Raise a request', 'When do I get back above 75%?'],
   },
   'which exams am i not registered for?': {
-    t: 'None. You are registered for all 6 papers and 2 lab exams in the mid-sems (Wed 9 to Fri 18 Dec), and your hall tickets are out from Fri 4 Dec.',
+    t: 'None. You are registered for all 6 papers and 2 lab exams in the end-sems (Wed 27 Jan to Fri 5 Feb), and your hall tickets are out from Fri 4 Dec.',
     src: 'Exam registration · Exam cell notices',
-    fu: ['Is my hall ticket ready?', 'Make a study plan for mid-sems'],
+    fu: ['Is my hall ticket ready?', 'Make a study plan for end-sems'],
   },
   'why did my sgpa change?': {
     t: 'Your SGPA went from 9.25 in Semester 5 to a projected 9.0 for Semester 6. Only quizzes are graded so far (Operating Systems 6/10, the other five 8/10), and the mid-sem, Assignment 2 and end-sem are still to come, so it will move again.',

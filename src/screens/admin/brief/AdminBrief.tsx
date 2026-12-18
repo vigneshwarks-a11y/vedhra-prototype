@@ -1,5 +1,7 @@
 import { approvesForOthers, hasModule, inFocus, type AdminModule } from '@/screens/admin/roleAccess';
 const CHANGE_MODULE: Record<string, AdminModule> = { 'Average attendance': 'academic', 'Question papers approved': 'exams', 'Overdue fees': 'fees', 'Escalated to admin': 'support' };
+import { PlacementHome } from '@/screens/admin/roles/PlacementPages';
+import { ResearchHome } from '@/screens/admin/roles/ResearchPages';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/Button';
@@ -141,6 +143,9 @@ export function AdminBrief() {
   const navigate = useNavigate();
   useBrief();
   // Chairman (Garima, 18 Dec 2026): Home is KAI home only; his cockpit is its own menu item, so no second view here
+  // Roles added for the overall user flow have their own Home
+  if (role.key === 'placement') return <PlacementHome />;
+  if (role.key === 'research') return <ResearchHome />;
   if (hasModule(role.key, 'chair')) return <KaiHome key={role.key} model={adminHome(role)} onOpenBrief={() => navigate('/admin/chair/cockpit')} />;
   return <HomeSwitch key={role.key} kai={(open) => <KaiHome model={adminHome(role)} onOpenBrief={open} />} overview={<AdminBriefOverview />} />;
 }

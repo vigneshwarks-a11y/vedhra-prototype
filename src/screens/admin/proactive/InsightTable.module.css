@@ -1,0 +1,25 @@
+/* KAI insights as a compact table: one row per insight, detail in a pop-up */
+.wrap { overflow-x: auto; }
+.table { table-layout: fixed; }
+.table th, .table td { padding-top: var(--space-8) !important; padding-bottom: var(--space-8) !important; vertical-align: middle; }
+.main { min-width: 0; }
+.titleBtn { display: block; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titleBtn:hover { text-decoration: underline; }
+.titleBtn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 2px; }
+.sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+.one { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who { width: 160px; }
+.esc { width: 150px; color: var(--text-secondary); }
+.status { width: 190px; }
+.status > span:first-child { max-width: 100%; }
+.status .one { margin-top: 2px; }
+.act { width: 180px; text-align: right !important; }
+.focusRow > * { background: var(--bg-ai-subtle); }
+.pop { display: flex; flex-direction: column; gap: var(--space-12); }
+.popTop { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.kai { display: inline-flex; align-items: center; gap: 4px; color: var(--text-ai); }
+.facts { margin: 0; display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--space-8) var(--space-16); }
+.facts > div { display: contents; }
+.facts dt { font: var(--type-body-sm); color: var(--text-tertiary); }
+.facts dd { margin: 0; font: var(--type-body-sm); color: var(--text-primary); }
+.act a, .act button { max-width: 100%; }

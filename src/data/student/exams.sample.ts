@@ -1,30 +1,41 @@
 /**
  * SAMPLE DATA · Student Exams (S06 177:3172 · S06.1 Study planner 177:3566 · S06.2 Practice paper 190:12085 · S06.3 Calendar 196:20112).
- * Mid-sems 9–18 Dec 2026; today is Wed 2 Dec 2026 (DESIGN §13).
+ * End-semester exams END-ODD-26 from Wed 27 Jan 2027 (the one exam calendar, `EXAM_FACTS`); today is Fri 18 Dec 2026.
  */
+import { EXAM_FACTS } from '@/data/admin/examFacts';
+
 export type ExamPaper = {
   id: string;
-  day: number; // December 2026
+  /** yyyy-mm-dd */
+  iso: string;
   date: string;
   time: string;
   title: string;
   short: string;
   code: string;
-  type: 'Mid-sem' | 'Lab exam';
+  type: 'End-sem' | 'Lab exam';
   venue: string;
   minutes: number;
 };
 
+/** Today in the exam screens (the shared sample date), and the dates every exam line uses */
+export const EXAM_TODAY = '2026-12-18';
+export const EXAMS_START = EXAM_FACTS.start; // '27 Jan'
+export const HALL_TICKETS_OUT = EXAM_FACTS.hallTickets; // '15 Jan'
+export const daysUntil = (iso: string, from = EXAM_TODAY) => Math.round((Date.parse(iso) - Date.parse(from)) / 86400000);
+
 export const examPapers: ExamPaper[] = [
-  { id: 'ds', day: 9, date: 'Wed 9 Dec', time: '10:00–11:30', title: 'Data Structures', short: 'Data Structures', code: 'CS-601', type: 'Mid-sem', venue: 'Exam Hall A · CS Block', minutes: 90 },
-  { id: 'os', day: 10, date: 'Thu 10 Dec', time: '10:00–11:30', title: 'Operating Systems', short: 'Operating Systems', code: 'CS-602', type: 'Mid-sem', venue: 'Exam Hall A · CS Block', minutes: 90 },
-  { id: 'dbms', day: 11, date: 'Fri 11 Dec', time: '14:00–15:30', title: 'Database Management', short: 'DBMS', code: 'CS-603', type: 'Mid-sem', venue: 'Exam Hall A · CS Block', minutes: 90 },
-  { id: 'cn', day: 12, date: 'Sat 12 Dec', time: '10:00–11:15', title: 'Computer Networks', short: 'Computer Networks', code: 'CS-604', type: 'Mid-sem', venue: 'Exam Hall A · CS Block', minutes: 75 },
-  { id: 'se', day: 14, date: 'Mon 14 Dec', time: '14:00–15:15', title: 'Software Engineering', short: 'Software Engineering', code: 'CS-605', type: 'Mid-sem', venue: 'Exam Hall A · CS Block', minutes: 75 },
-  { id: 'dm', day: 15, date: 'Tue 15 Dec', time: '10:00–11:30', title: 'Discrete Mathematics', short: 'Discrete Mathematics', code: 'MA-601', type: 'Mid-sem', venue: 'Exam Hall A · CS Block', minutes: 90 },
-  { id: 'ds-lab', day: 17, date: 'Thu 17 Dec', time: '14:00–16:00', title: 'Data Structures', short: 'DS lab', code: 'CS-601', type: 'Lab exam', venue: 'Exam Hall A · CS Block', minutes: 120 },
-  { id: 'dbms-lab', day: 18, date: 'Fri 18 Dec', time: '14:00–16:00', title: 'Database Management', short: 'DBMS lab', code: 'CS-603', type: 'Lab exam', venue: 'Exam Hall A · CS Block', minutes: 120 },
+  { id: 'ds', iso: '2027-01-27', date: 'Wed 27 Jan', time: '09:30–12:30', title: 'Data Structures', short: 'Data Structures', code: 'CS-601', type: 'End-sem', venue: 'Exam Hall A · CS Block', minutes: 180 },
+  { id: 'os', iso: '2027-01-28', date: 'Thu 28 Jan', time: '09:30–12:30', title: 'Operating Systems', short: 'Operating Systems', code: 'CS-602', type: 'End-sem', venue: 'Exam Hall A · CS Block', minutes: 180 },
+  { id: 'dbms', iso: '2027-01-29', date: 'Fri 29 Jan', time: '14:00–17:00', title: 'Database Management', short: 'DBMS', code: 'CS-603', type: 'End-sem', venue: 'Exam Hall A · CS Block', minutes: 180 },
+  { id: 'cn', iso: '2027-02-01', date: 'Mon 1 Feb', time: '09:30–12:30', title: 'Computer Networks', short: 'Computer Networks', code: 'CS-604', type: 'End-sem', venue: 'Exam Hall A · CS Block', minutes: 180 },
+  { id: 'se', iso: '2027-02-02', date: 'Tue 2 Feb', time: '14:00–17:00', title: 'Software Engineering', short: 'Software Engineering', code: 'CS-605', type: 'End-sem', venue: 'Exam Hall A · CS Block', minutes: 180 },
+  { id: 'dm', iso: '2027-02-03', date: 'Wed 3 Feb', time: '09:30–12:30', title: 'Discrete Mathematics', short: 'Discrete Mathematics', code: 'MA-601', type: 'End-sem', venue: 'Exam Hall A · CS Block', minutes: 180 },
+  { id: 'ds-lab', iso: '2027-02-04', date: 'Thu 4 Feb', time: '14:00–16:00', title: 'Data Structures', short: 'DS lab', code: 'CS-601', type: 'Lab exam', venue: 'Exam Hall A · CS Block', minutes: 120 },
+  { id: 'dbms-lab', iso: '2027-02-05', date: 'Fri 5 Feb', time: '14:00–16:00', title: 'Database Management', short: 'DBMS lab', code: 'CS-603', type: 'Lab exam', venue: 'Exam Hall A · CS Block', minutes: 120 },
 ];
+/** The exam window as shown everywhere in the student portal */
+export const EXAM_WINDOW = `${examPapers[0].date.replace(/^\w+ /, '')} to ${examPapers[examPapers.length - 1].date.replace(/^\w+ /, '')}`;
 
 export const totalExamMinutes = examPapers.reduce((n, p) => n + p.minutes, 0);
 
@@ -42,16 +53,16 @@ export const coverage: Record<string, { units: [string, string]; format: string;
 
 export type StudyBlock = { time: string; title: string; meta: string; free?: boolean };
 export const studyWeek: { day: string; blocks: StudyBlock[] }[] = [
-  { day: 'Wed 2 Dec', blocks: [{ time: '12:00–14:00', title: 'Operating Systems · deadlocks and banker’s algorithm', meta: 'Notes Week 6 · 18 flashcards' }] },
+  { day: 'Fri 18 Dec', blocks: [{ time: '16:00–18:00', title: 'Operating Systems · deadlocks and banker’s algorithm', meta: 'Notes Week 6 · 18 flashcards' }] },
   {
-    day: 'Thu 3 Dec',
+    day: 'Sat 19 Dec',
     blocks: [
-      { time: '11:00–12:30', title: 'Discrete Mathematics · graph theory basics', meta: 'Lecture 11 slides · practice set' },
-      { time: '12:30–13:30', title: 'Computer Networks · unit 3 flashcards', meta: '12 cards · quiz on Friday' },
+      { time: '10:00–11:30', title: 'Discrete Mathematics · graph theory basics', meta: 'Lecture 11 slides · practice set' },
+      { time: '12:00–13:00', title: 'Computer Networks · unit 3 flashcards', meta: '12 cards' },
     ],
   },
-  { day: 'Fri 4 Dec', blocks: [{ time: '11:00–13:00', title: 'Data Structures · B-trees', meta: 'Your weakest topic · practice set' }] },
-  { day: 'Sat 5 Dec', blocks: [{ time: 'Free evening', title: 'Kept free on purpose', meta: '', free: true }] },
+  { day: 'Sun 20 Dec', blocks: [{ time: 'Free day', title: 'Kept free on purpose', meta: '', free: true }] },
+  { day: 'Mon 21 Dec', blocks: [{ time: '16:00–18:00', title: 'Data Structures · B-trees', meta: 'Your weakest topic · practice set' }] },
 ];
 
 /** Readiness = material opened plus quiz scores. A guide for planning, not a prediction. */

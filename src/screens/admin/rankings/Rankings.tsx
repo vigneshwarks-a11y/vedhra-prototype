@@ -19,11 +19,13 @@ import { useNirfPlan } from './nirfPlanState';
 import { ActionPlansTab } from './ActionPlansTab';
 import { ReportsTab } from './ReportsTab';
 import { DecisionsPanel } from '@/screens/admin/brief/Decisions';
+import { RankingFrameworksTab } from '@/screens/admin/journeys/ranking/RankingProgramme';
+import { NIRF_NOW } from './nirfNow';
 import s from './rankings.module.css';
 
-type Tab = 'overview' | 'nirf' | 'data' | 'naac' | 'gaps' | 'actions' | 'decisions' | 'plans' | 'reports';
+type Tab = 'overview' | 'nirf' | 'data' | 'naac' | 'gaps' | 'actions' | 'decisions' | 'plans' | 'reports' | 'frameworks';
 /** Tabs on the bar. NIRF data, the action queue and decisions open from inside these, so the bar stays short. */
-const BAR_OF: Record<Tab, 'overview' | 'nirf' | 'naac' | 'gaps' | 'plans' | 'reports'> = { overview: 'overview', nirf: 'nirf', data: 'nirf', naac: 'naac', gaps: 'gaps', actions: 'gaps', decisions: 'overview', plans: 'plans', reports: 'reports' };
+const BAR_OF: Record<Tab, 'overview' | 'nirf' | 'naac' | 'gaps' | 'plans' | 'reports' | 'frameworks'> = { overview: 'overview', nirf: 'nirf', data: 'nirf', naac: 'naac', gaps: 'gaps', actions: 'gaps', decisions: 'overview', plans: 'plans', reports: 'reports', frameworks: 'frameworks' };
 
 /**
  * Admin · Rankings and accreditation (/admin/rankings?tab=nirf|naac|gaps). NIRF journey and plans, NAAC criteria and milestones,
@@ -33,7 +35,7 @@ export function Rankings() {
   const role = useAdminRole();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const raw = (['overview', 'nirf', 'data', 'naac', 'gaps', 'actions', 'decisions', 'plans', 'reports'].includes(params.get('tab') ?? '') ? params.get('tab') : 'overview') as Tab;
+  const raw = (['overview', 'nirf', 'data', 'naac', 'gaps', 'actions', 'decisions', 'plans', 'reports', 'frameworks'].includes(params.get('tab') ?? '') ? params.get('tab') : 'overview') as Tab;
   // Role-based tabs: a persona without the NIRF tab lands on the overview
   const tab = (tabAllowed(role.key, 'rankings', BAR_OF[raw]) ? raw : 'overview') as Tab;
   const planParam = params.get('plan');
@@ -66,7 +68,7 @@ export function Rankings() {
 
   return (
     <div className={s.page}>
-      <PageHeader title="Ranking and Accreditation" subtitle={`${subtitle} · NIRF ranking and NAAC accreditation, and what to do to improve both`} kaiLine={false}
+      <PageHeader title="Ranking and Accreditation" subtitle={`${subtitle} · NIRF, NAAC, NBA, QS and THE, and what to do to improve each`} kaiLine={false}
         actions={
           <Button variant="ai" onClick={() => navigate('/admin/kai/accreditation')}>
             Ask KAI about ranking and accreditation
@@ -76,7 +78,7 @@ export function Rankings() {
       <KaiNote source={<>Built from faculty, research, placement and evidence records in the portal. Rank bands come from last year's published NIRF and the 2021 NAAC result.</>}>
         KAI estimate, not an official score
       </KaiNote>
-      <Tabs<'overview' | 'nirf' | 'naac' | 'gaps' | 'plans' | 'reports'>
+      <Tabs<'overview' | 'nirf' | 'naac' | 'gaps' | 'plans' | 'reports' | 'frameworks'>
         label="Ranking and Accreditation views"
         value={BAR_OF[tab]}
         onChange={go}
@@ -84,6 +86,7 @@ export function Rankings() {
           { id: 'overview' as const, label: 'Overview' },
           { id: 'nirf' as const, label: 'Ranking (NIRF)', count: pendingUpdates || undefined },
           { id: 'naac' as const, label: 'Accreditation (NAAC)' },
+          { id: 'frameworks' as const, label: 'Programme and all frameworks' },
           { id: 'plans' as const, label: 'Action plans' },
           { id: 'gaps' as const, label: 'Evidence', count: queue.todo || undefined },
           { id: 'reports' as const, label: 'Reports' },
@@ -111,6 +114,7 @@ export function Rankings() {
       {tab === 'naac' && <NaacTab role={role} goal={naacGoal} setGoal={setNaacGoal} gaps={gaps} />}
       {tab === 'gaps' && <GapsTab role={role} gaps={gaps} setGaps={setGaps} notify={(message, action) => setToast({ message, action })} />}
       {(tab === 'gaps' || tab === 'actions') && <ActionQueueCard queue={queue} subject="IQAC and the rankings office" />}
+      {tab === 'frameworks' && <RankingFrameworksTab />}
       {tab === 'plans' && <ActionPlansTab role={role} notify={(message) => setToast({ message })} />}
       {tab === 'reports' && <ReportsTab role={role} notify={(message) => setToast({ message })} />}
       {tab === 'decisions' && <DecisionsPanel areas={['Rankings']} from={{ to: '/admin/rankings?tab=decisions', label: 'Ranking and Accreditation' }} />}
@@ -149,8 +153,8 @@ function Overview({ go }: { go: (t: Tab) => void }) {
         <button type="button" className={s.ovCard} onClick={() => go('nirf')}>
           <span className="caption-overline text-tertiary">Ranking · NIRF {inst.category}</span>
           <span className={s.ovBig}>
-            <span className="numeric-xl tabular text-primary">#129–133</span>
-            <span className="body-sm text-secondary">predicted · was #138</span>
+            <span className="numeric-xl tabular text-primary">{NIRF_NOW.rank}</span>
+            <span className="body-sm text-secondary">predicted · was #{NIRF_NOW.prevRank}</span>
           </span>
           <span className={s.ovBar} aria-hidden>
             <span style={{ width: `${(inst.today / (inst.goal ?? 50)) * 100}%` }} />
@@ -181,7 +185,7 @@ function Overview({ go }: { go: (t: Tab) => void }) {
         drawer={drawer}
         basis={`${openGaps.length} pieces of evidence are still missing. These three move both scores the most.`}
         steps={[
-          { title: 'Link 38 Scopus papers to author IDs', detail: 'Lifts NIRF Research (+0.9) and NAAC Criterion 3. KAI emails each author with their unlinked papers.', owner: 'Dr. Meera Nair', due: '15 Jan', impact: '+0.9 NIRF score', cta: 'Request evidence', action: A('rkScopus') },
+          { title: 'Link 38 Scopus papers to author IDs', detail: 'Lifts NIRF Research (+0.9) and NAAC Criterion 3. KAI emails each author with their unlinked papers.', owner: 'Prof. Farhan Qureshi', due: '15 Jan', impact: '+0.9 NIRF score', cta: 'Request evidence', action: A('rkScopus') },
           { title: 'Run the alumni and employer survey', detail: 'Perception is the weakest NIRF area (68% of peers). KAI sends the survey and chases replies.', owner: 'Placement cell', due: '20 Jan', impact: '+0.3 NIRF score', cta: 'Send survey', action: A('rkSurvey') },
           { title: 'Remind NAAC criterion owners of the SSR milestone', detail: 'Each owner gets the metrics still missing proof in their criterion.', owner: 'IQAC', due: '30 Jan', cta: 'Send reminder', action: A('rkNaac') },
         ]}

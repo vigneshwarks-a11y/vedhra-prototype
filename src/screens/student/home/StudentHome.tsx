@@ -12,11 +12,15 @@ import { StudentFirstRun } from './StudentFirstRun';
 import { usePortal } from '@/layout/PortalContext';
 import { HomeSwitch, KaiHome } from '@/screens/shared/kaiHome/KaiHome';
 import { studentHome } from '@/screens/shared/kaiHome/kaiHomeData';
+import { useJourney } from '@/data/shared/retentionJourney';
+import { usePublishedTimetable } from '@/data/shared/publishedTimetable';
+import { useAssignments } from '@/screens/admin/assign/assignStore';
+import { StudentWork } from './StudentWork';
 import s from './StudentHome.module.css';
 
 const LAUNCHER = {
   context: 'Home',
-  suggestions: ['What should I do first today?', 'Plan my week around the mid-sems'] as [string, string],
+  suggestions: ['What should I do first today?', 'Plan my week around the end-sems'] as [string, string],
 };
 
 /** S01 Student Home (Figma 173:917). No prompt bar on Home (DESIGN §2.3); KAI via the Day brief, insight and Ask KAI card. */
@@ -31,7 +35,7 @@ function StudentOverview() {
 
   return (
     <div className={s.page}>
-      <PageHeader overline="Semester 6 · 7 days to mid-sems" title="Good to see you, Arjun." subtitle="Two deadlines today and your streak is at 12 days. Keep the momentum going." icon={false} />
+      <PageHeader overline="Semester 6 · 7 days to end-sems" title="Good to see you, Arjun." subtitle="Two deadlines today and your streak is at 12 days. Keep the momentum going." icon={false} />
       <BriefHero
         text="3 things today, about 20 minutes"
         source="KAI · updated 08:00"
@@ -59,7 +63,7 @@ function StudentOverview() {
         open={planOpen}
         onClose={() => setPlan(false)}
         context="Home · uses your timetable, deadlines and study plan"
-        command="Plan my week around the mid-sems."
+        command="Plan my week around the end-sems."
         steps={[
           { text: 'Read your timetable and 3 deadlines this week' },
           { text: 'Found 9 free hours between Wed and Fri' },
@@ -121,7 +125,11 @@ function StudentOverview() {
 /** S01 Student Home: KAI home by default, with the existing dashboard as Overview. */
 export function StudentHome() {
   const { account } = usePortal();
+  // Cards from other portals (the mentor's support plan, the published timetable) refresh the brief when they change
+  useJourney();
+  usePublishedTimetable();
+  useAssignments();
   // First login: courses exist but nothing else yet, so Home is the setup steps (Rubina, 17 Dec: stages)
   if (account === 'new') return <StudentFirstRun />;
-  return <HomeSwitch kai={<KaiHome model={studentHome()} />} overview={<StudentOverview />} overviewLabel="Explore" />;
+  return <HomeSwitch kai={<KaiHome model={studentHome()} work={<StudentWork />} />} overview={<StudentOverview />} overviewLabel="Explore" />;
 }

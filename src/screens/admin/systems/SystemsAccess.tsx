@@ -42,9 +42,9 @@ const REQUESTS = [
   { rk: 'finance', m: 'admissions' as AdminModule, who: 'Ms. Priya Nair', role: 'Finance Head', wants: 'Admissions', why: 'To forecast next year’s fee income' },
 ];
 const CHECKS = [
-  { field: 'Students enrolled (NIRF)', issue: 'Portal says 11,480; AISHE return says 11,212', owner: 'Registrar office' },
+  { field: 'Students enrolled (NIRF)', issue: 'Portal says 2,265; AISHE return says 2,198', owner: 'Registrar office' },
   { field: 'PhD graduates 2025', issue: '14 records without a thesis date', owner: 'Research office' },
-  { field: 'Placement salaries', issue: '62 offers missing a salary figure', owner: 'Placement cell' },
+  { field: 'Placement salaries', issue: '61 offers missing a salary figure', owner: 'Placement cell' },
 ];
 const TABS = [
   { id: 'access' as const, label: 'Who sees what' },

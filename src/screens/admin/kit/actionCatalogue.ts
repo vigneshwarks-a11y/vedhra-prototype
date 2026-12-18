@@ -2,7 +2,8 @@ import type { IconName } from '@/components/Icon';
 import type { AdminRole } from '@/screens/admin/adminRole';
 
 /* ───────── shared types (the intel Action queue uses these too) ───────── */
-export type Channel = 'email' | 'inapp' | 'both';
+/** 'whatsapp' is a person's own push channel (Tune my brief); notices to students and staff stay email and in-app */
+export type Channel = 'email' | 'inapp' | 'both' | 'whatsapp';
 export type Recipient = { id: number; name: string; prog: string; val: string; last: string };
 export type ActionState = 'todo' | 'sent' | 'done';
 export type ActionType = 'notify' | 'request' | 'assign' | 'approve' | 'escalate' | 'schedule' | 'update' | 'followup';
@@ -129,7 +130,7 @@ export const CATALOGUE: Record<ActionType, TypeDef> = {
   },
 };
 
-export const CH_LABEL: Record<Channel, string> = { email: 'Email', inapp: 'In-app', both: 'Email + in-app' };
+export const CH_LABEL: Record<Channel, string> = { email: 'Email', inapp: 'In-app', both: 'Email + in-app', whatsapp: 'WhatsApp' };
 // Email and in-app only, or both together, for every audience. No SMS / WhatsApp.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const channelsFor = (_audience: Audience | 'student' | 'faculty'): Channel[] => ['email', 'inapp', 'both'];

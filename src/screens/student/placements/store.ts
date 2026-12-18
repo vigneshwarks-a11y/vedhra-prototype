@@ -45,10 +45,25 @@ const initial = (): State => ({
   requirements: seedRequirements.map((r) => ({ ...r })),
 });
 
-let state: State = initial();
+// Saved in this browser so opting in and applying survive a reload (cleared by Reset demonstration)
+const KEY = 'vedhra.student.placements.v1';
+let state: State = (() => {
+  try {
+    const v = localStorage.getItem(KEY);
+    if (v) return { ...initial(), ...JSON.parse(v) } as State;
+  } catch {
+    /* start fresh */
+  }
+  return initial();
+})();
 const subs = new Set<() => void>();
 const set = (fn: (s: State) => State) => {
   state = fn(state);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    /* storage unavailable */
+  }
   subs.forEach((f) => f());
 };
 

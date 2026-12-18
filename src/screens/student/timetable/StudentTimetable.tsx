@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { PublishedWeek } from '@/screens/shared/journey/PublishedWeek';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -103,6 +104,7 @@ export function StudentTimetable() {
       />
       <KaiPromptBar topic="your timetable" onAsk={onAsk} prompts={['When am I free on Thursday?', 'Do I have any clashes this week?', { label: STUDY_DRAFT, kind: 'draft' }]} />
       <AcademicsTabs current="timetable" />
+      <PublishedWeek key={fit ? 'fit' : 'full'} who="student" defaultOpen={!fit} />
       <EventDialog cal={cal} onNavigate={navigate} />
       {(view === 'month' || view === 'agenda') && (
         <div className={`${s.columns} ${s.columnsFit}`}>
@@ -231,7 +233,7 @@ export function StudentTimetable() {
         context="Timetable · uses your study plan, timetable and free time"
         command="Put my study plan into free slots."
         steps={[
-          { text: 'Read your study plan: 3 topics are due before the mid-sems' },
+          { text: 'Read your study plan: 3 topics are due before the end-sems' },
           { text: 'Found free slots between classes on Wed, Thu and Fri' },
           { text: 'Gave Operating Systems the longest block, your least-ready subject' },
         ]}

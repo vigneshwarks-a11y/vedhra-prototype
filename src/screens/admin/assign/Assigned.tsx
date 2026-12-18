@@ -21,9 +21,20 @@ import {
   suggestedUnits,
   timeAgoShort,
   useAssignments,
+  chainOf,
+  decide,
+  levelOf,
+  metricProgress,
+  originChip,
   whereLabel,
   type Assignment,
 } from './assignStore';
+import { ProactiveAlerts } from '@/screens/admin/proactive/ProactiveAlerts';
+import { openCount, useProactive } from '@/screens/admin/proactive/proactiveStore';
+import { TASK_PANELS, panelReplaces } from './taskPanels';
+import { WorkCard } from './ForYouWork';
+import { ChainOverview } from '@/screens/admin/journeys/retention/ChainOverview';
+import { OverdueChip } from '@/screens/admin/proactive/RoleInsights';
 import s from './assign.module.css';
 
 /** Tasks: the list (with me, assigned by me, done), or one task when the route has an id. */
@@ -32,7 +43,7 @@ export function Assigned() {
   return id ? <Task id={id} /> : <TaskList />;
 }
 
-type Group = 'decisions' | 'mine' | 'sent' | 'done';
+type Group = 'decisions' | 'alerts' | 'mine' | 'sent' | 'done';
 
 function TaskList() {
   const st = useAssignments();
@@ -42,10 +53,12 @@ function TaskList() {
   const sent = all.filter((a) => a.status === 'open' && assignerOf(a) === role.key);
   const done = all.filter((a) => a.status === 'done' && (holderIsMe(a.holder, role.key) || assignerOf(a) === role.key));
   const bst = useBrief();
-  const decCount = briefFor(bst, role.id).length + awaitingMe(bst, role.id).length;
+  const approvals = mine.filter((a) => a.kind === 'approval');
+  const decCount = role.lite ? approvals.length : briefFor(bst, role.id).length + awaitingMe(bst, role.id).length + approvals.length;
+  const alertCount = openCount(role.key, useProactive(), st);
   const [params, setParams] = useSearchParams();
   const asked = params.get('tab') as Group | null;
-  const tab: Group = asked ?? (mine.length ? 'mine' : decCount ? 'decisions' : sent.length ? 'sent' : 'mine');
+  const tab: Group = asked ?? (approvals.length ? 'decisions' : mine.length ? 'mine' : decCount ? 'decisions' : sent.length ? 'sent' : 'mine');
   const setTab = (g: Group) => setParams({ tab: g }, { replace: true });
   const rows = tab === 'mine' ? mine : tab === 'sent' ? sent : done;
 
@@ -58,14 +71,38 @@ function TaskList() {
         value={tab}
         onChange={setTab}
         items={[
-          { id: 'decisions', label: `Decisions (${decCount})` },
+          ...(role.lite && !decCount ? [] : [{ id: 'decisions' as const, label: `Decisions (${decCount})` }]),
+          ...(role.lite && !alertCount ? [] : [{ id: 'alerts' as const, label: `KAI alerts (${alertCount})` }]),
           { id: 'mine', label: `With me (${mine.length})` },
           { id: 'sent', label: `Assigned by me (${sent.length})` },
           { id: 'done', label: `Done (${done.length})` },
         ]}
       />
+      {/* Chairman's Tasks (overall flow): where each item sits in the chain; KAI flags anything overdue */}
+      {tab === 'sent' && <ChainOverview me={role.key} />}
       {tab === 'decisions' ? (
-        <DecisionsInTasks />
+        <>
+          {approvals.length > 0 && (
+            <section aria-label="Sent to you for approval" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-8)' }}>
+              <h2 className="label-md">Sent to you for approval</h2>
+              <div className={s.fyGrid}>
+                {approvals.map((a) => (
+                  <WorkCard key={a.id} a={a} me={role.key} />
+                ))}
+              </div>
+            </section>
+          )}
+          {role.key === 'super' && (
+            <p className="body-sm">
+              <Link to="/admin/chair/decisions" className="label-md" style={{ color: 'var(--text-link)' }}>
+                Decisions & Approvals: alternatives, KAI recommendation, workflow →
+              </Link>
+            </p>
+          )}
+          {!role.lite && <DecisionsInTasks />}
+        </>
+      ) : tab === 'alerts' ? (
+        <ProactiveAlerts />
       ) : rows.length === 0 ? (
         <EmptyState
           icon="check"
@@ -81,12 +118,13 @@ function TaskList() {
                   <span className="label-md">{a.title}</span>
                   <span className="body-xs text-tertiary">
                     {tab === 'mine'
-                      ? `From ${shortName(assignerOf(a))} · ${a.area} · reply by ${dueLabel(a.due)}`
+                      ? `${originChip(a, st)} · ${a.area} · reply by ${dueLabel(a.due)}`
                       : tab === 'sent'
                         ? `To ${personName(a.holder)} · ${a.area} · reply by ${dueLabel(a.due)}`
                         : `${a.area} · ${a.steps[a.steps.length - 1].note ?? ''}`}
                   </span>
                 </span>
+                <OverdueChip a={a} />
                 <Badge tone={a.status === 'done' ? 'success' : 'info'}>{whereLabel(a, st)}</Badge>
               </Link>
             </li>
@@ -139,7 +177,7 @@ function Task({ id }: { id: string }) {
   return (
     <div className={s.page}>
       <BackLink to="/admin/assigned">Tasks</BackLink>
-      <PageHeader overline={`${a.approved ? 'Approved' : 'Assigned'} by ${shortName(from)} · ${a.area}`} title={a.title} kaiLine={false} actions={<Badge tone={a.status === 'done' ? 'success' : 'info'}>{whereLabel(a, st)}</Badge>} />
+      <PageHeader overline={`${[...chainOf(a, st), levelOf(a.holder)].join(' → ')} · ${a.kind === 'approval' ? 'Sent up' : a.approved ? 'Approved' : 'Assigned'} by ${shortName(from)} · ${a.area}`} title={a.title} kaiLine={false} actions={<Badge tone={a.status === 'done' ? 'success' : 'info'}>{whereLabel(a, st)}</Badge>} />
 
       <section className={s.card} aria-label="The task">
         <dl className={s.facts}>
@@ -171,19 +209,55 @@ function Task({ id }: { id: string }) {
             See the evidence →
           </Link>
         </span>
-        {mine && (
+        {a.metric && (
+          <p className="body-sm">
+            <strong>{a.metric.label}:</strong> {a.metric.baseline}
+            {a.metric.unit ?? ''} at the start · now {a.metric.current}
+            {a.metric.unit ?? ''} · target {a.metric.target}
+            {a.metric.unit ?? ''} ({Math.round((metricProgress(a) ?? 0) * 100)}% of the way)
+          </p>
+        )}
+        {mine && a.kind === 'approval' && (
+          <label className={s.field}>
+            <span className="label-sm">Note (optional; sent back with your decision)</span>
+            <TextArea aria-label="Decision note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+          </label>
+        )}
+        {mine && a.kind === 'approval' && (
+          <span className={s.acts}>
+            <Button variant="primary" icon="check" onClick={() => decide(a.id, role.key, 'approved', note)}>
+              Approve
+            </Button>
+            <Button variant="secondary" icon="close" onClick={() => decide(a.id, role.key, 'returned', note || 'Please revise and resend.')}>
+              Send back
+            </Button>
+          </span>
+        )}
+        {a.kind === 'approval' && a.decision && (
+          <p className="body-sm">
+            <Badge tone={a.decision === 'approved' ? 'success' : 'warning'}>{whereLabel(a, st)}</Badge>
+          </p>
+        )}
+        {mine && a.kind !== 'approval' && (
           <span className={s.acts}>
             {canAssign && (
               <Button variant={kids.length ? 'secondary' : 'primary'} icon="users" onClick={openAssign}>
                 {kids.length ? 'Assign to more departments' : 'Assign to departments'}
               </Button>
             )}
-            <Button variant={canAssign && !kids.length ? 'secondary' : 'primary'} icon="check" onClick={() => setMode('done')}>
-              Mark done and reply to {fromLabel}
-            </Button>
+            {!panelReplaces(a) && (
+              <Button variant={canAssign && !kids.length ? 'secondary' : 'primary'} icon="check" onClick={() => setMode('done')}>
+                Mark done and reply to {fromLabel}
+              </Button>
+            )}
           </span>
         )}
       </section>
+
+      {/* Retention journey (review 18 Dec, section 7): the VC asks KAI for the plan; the HOD hands the cohort to a mentor */}
+      {TASK_PANELS.filter((x) => x.match(a)).map(({ id: k, Panel }) => (
+        <Panel key={k} a={a} />
+      ))}
 
       {kids.length > 0 && (
         <section className={s.card} aria-label="Departments working on it">
@@ -217,7 +291,7 @@ function Task({ id }: { id: string }) {
               </span>
               <span>
                 <p className="body-sm">
-                  {x.what === 'Done' ? `${personName(x.by)} marked it done` : i === 0 && a.approved ? `${personName(x.by)} approved it and handed it to ${personName(x.to!)}` : `${personName(x.by)} assigned it to ${personName(x.to!)}`}
+                  {x.what === 'Done' ? `${personName(x.by)} marked it done` : x.what === 'Progress' ? `${personName(x.by)} updated progress` : x.what === 'Sent up' ? `${personName(x.by)} sent it to ${personName(x.to!)} for approval` : x.what === 'Approved' ? `${personName(x.by)} approved it` : x.what === 'Returned' ? `${personName(x.by)} sent it back` : i === 0 && a.approved ? `${personName(x.by)} approved it and handed it to ${personName(x.to!)}` : `${personName(x.by)} assigned it to ${personName(x.to!)}`}
                   <span className="text-tertiary"> · {timeAgoShort(x.at)}</span>
                 </p>
                 {x.note && <p className="body-sm text-secondary">“{x.note}”</p>}

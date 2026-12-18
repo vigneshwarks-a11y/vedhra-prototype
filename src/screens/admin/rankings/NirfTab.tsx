@@ -228,7 +228,7 @@ export function NirfTab({
                 ['Parameter scores', params.map((p) => `${p.short} ${f1(paramToday(p.key))}`).join(' · ')],
                 ['Weighted total', `${f1(today)} out of 100`],
                 ['Peers and their gain', `Peers' NIRF 2025 scores, plus an assumed +${(goal?.peerGain ?? 0.5).toFixed(1)} each`],
-                ['Rank band', `${band.label}, a band of 5 places because peer scores are estimates`],
+                ['Predicted rank', `${band.label}, likely #${band.lo}–${band.hi} because peer scores are estimates`],
               ].map(([h, b], i) => (
                 <div key={h} className={n.howStep}>
                   <span className={`label-sm ${n.howNo}`}>{i + 1}</span>

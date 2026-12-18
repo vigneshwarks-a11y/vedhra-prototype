@@ -24,7 +24,7 @@ export type CalEvent = {
 };
 
 export const CAL_TODAY = '2026-12-02';
-/** Classes run until Fri 4 Dec; mid-semester exams start Wed 9 Dec. */
+/** Classes run until Fri 4 Dec; end-semester exams start Wed 27 Jan. */
 const TERM_FROM = '2026-08-03';
 const TERM_TO = '2026-12-04';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -112,8 +112,8 @@ function buildEvents(): CalEvent[] {
   );
   // Mid-semester and lab exams
   examPapers.forEach((p) => {
-    const iso = `2026-12-${String(p.day).padStart(2, '0')}`;
-    out.push({ id: `e-${p.id}`, iso, time: p.time.slice(0, 5), cat: 'Exam', title: `${p.type === 'Mid-sem' ? 'Mid-semester examination' : 'Lab examination'} · ${p.short} (${p.code})`, meta: `${p.code} · ${p.time} · ${p.venue}`, to: '/student/exams', exam: true });
+    const iso = p.iso;
+    out.push({ id: `e-${p.id}`, iso, time: p.time.slice(0, 5), cat: 'Exam', title: `${p.type === 'End-sem' ? 'End-semester examination' : 'Lab examination'} · ${p.short} (${p.code})`, meta: `${p.code} · ${p.time} · ${p.venue}`, to: '/student/exams', exam: true });
   });
   // Meetings
   out.push(

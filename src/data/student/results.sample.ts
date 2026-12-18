@@ -107,7 +107,7 @@ export function feasibility(target: number) {
 export const goalLessons = [
   { title: 'Your best term had a steady rhythm', body: 'Semester 5 (9.25): no assignment submitted late, and you practised before every quiz.' },
   { title: 'Theory answers cost you marks', body: 'In OS this term you lost 4 of 6 marks on “explain the effect” questions. Compiler Design will ask many of these.' },
-  { title: 'Dips follow a heavy first month', body: 'Semester 4 dropped to 8.76 after mid-sem scores fell in 3 courses. The first 6 weeks set the term.' },
+  { title: 'Dips follow a heavy first month', body: 'Semester 4 dropped to 8.76 after end-sem scores fell in 3 courses. The first 6 weeks set the term.' },
 ];
 
 export type GoalPhase = { when: string; title: string; steps: string[]; check: string };
@@ -137,15 +137,15 @@ export function goalPhases(target: number, focus: GoalFocus[]): GoalPhase[] {
     },
     {
       when: 'Weeks 7 to 8',
-      title: 'Mid-semester exams',
+      title: 'End-semester exams',
       steps: ['Start revision 10 days before, one course per day', 'Do one past paper per course under time', `Aim for O-level scores (90%+) in ${o.length ? o.join(', ') : 'your strongest courses'}`],
-      check: '85%+ average across mid-sems',
+      check: '85%+ average across end-sems',
     },
     {
       when: 'Weeks 9 to 14',
       title: 'Keep the gains',
       steps: [
-        'Review mid-sem mistakes with KAI in the first week back',
+        'Review end-sem mistakes with KAI in the first week back',
         'Submit the mini project milestones on time (it carries 4 credits)',
         has('Attendance above 85%') ? 'Keep attendance above 85% in every course' : 'Keep attendance above 75% in every course',
       ],

@@ -6,7 +6,7 @@ const STUDENT: Row[] = [
   { prefix: '/student', exact: true, q: ['What’s due this week?', 'What classes do I have today?', 'Am I on track this term?', 'What do I need for a CGPA of 9?'] },
   { prefix: '/student/courses', q: ['What’s due next in Data Structures?', 'Summarise Unit 4 of Data Structures', 'Which lectures haven’t I watched?', 'Make me a revision plan for Quiz 2'] },
   { prefix: '/student/attendance', q: ['Can I miss Friday’s Operating Systems class?', 'How many classes do I need to reach 75%?', 'Why was I marked absent on 30 Nov?', 'Apply for leave on Mon 7 Dec'] },
-  { prefix: '/student/exams', q: ['When is my next exam?', 'Is my hall ticket ready?', 'Which exams am I not registered for?', 'Make a study plan for mid-sems'] },
+  { prefix: '/student/exams', q: ['When is my next exam?', 'Is my hall ticket ready?', 'Which exams am I not registered for?', 'Make a study plan for end-sems'] },
   { prefix: '/student/results', q: ['Why did my SGPA change?', 'What’s my best subject?', 'What do I need in end-sems for an A in Data Structures?', 'Explain my Data Structures grade'] },
   { prefix: '/student/fees', q: ['How much do I owe and by when?', 'Can I pay in instalments?', 'Download my last receipt', 'Is my scholarship applied?'] },
   { prefix: '/student/support/new', q: ['Bonafide certificate for a bank loan', 'Fan not working in my room', 'Fix my attendance for 12 Nov', 'Pay fees in instalments'] },

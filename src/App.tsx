@@ -131,6 +131,9 @@ const StudentActivities = page(() => import('@/screens/faculty/activities/Studen
 const RosterRedirect = page(() => import('@/screens/faculty/students/MyStudents'), 'RosterRedirect');
 const NewMessage = page(() => import('@/screens/faculty/students/NewMessage'), 'NewMessage');
 const StudentDetail = page(() => import('@/screens/faculty/students/StudentDetail'), 'StudentDetail');
+const Mentoring = page(() => import('@/screens/faculty/students/Mentoring'), 'Mentoring');
+const PortalTasks = page(() => import('@/screens/shared/journey/PortalWork'), 'PortalTasks');
+const SupportPlan = page(() => import('@/screens/student/progress/SupportPlan'), 'SupportPlan');
 const Exams = page(() => import('@/screens/faculty/exams/Exams'), 'Exams');
 const QuestionPapers = page(() => import('@/screens/faculty/exams/QuestionPapers'), 'QuestionPapers');
 const UploadPaper = page(() => import('@/screens/faculty/exams/UploadPaper'), 'UploadPaper');
@@ -211,8 +214,10 @@ const StudentSupport = page(() => import('@/screens/student/support/StudentSuppo
 const RequestCenter = page(() => import('@/screens/admin/serviceDesk/RequestCenter'), 'RequestCenter');
 const ReplyQuality = page(() => import('@/screens/admin/serviceDesk/ReplyQuality'), 'ReplyQuality');
 const AdminBrief = page(() => import('@/screens/admin/brief/AdminBrief'), 'AdminBrief');
-const ChairCockpit = page(() => import('@/screens/admin/chair/Chair'), 'ChairCockpit');
+const ChairPage = page(() => import('@/screens/admin/chair/Chair'), 'ChairPage');
 const Assigned = page(() => import('@/screens/admin/assign/Assigned'), 'Assigned');
+const PlanWithKai = page(() => import('@/screens/admin/journeys/retention/PlanWithKai'), 'PlanWithKai');
+const RetentionHub = page(() => import('@/screens/admin/journeys/retention/RetentionHub'), 'RetentionHub');
 const AdminDecisions = page(() => import('@/screens/admin/brief/Decisions'), 'Decisions');
 const TuneBrief = page(() => import('@/screens/admin/brief/TuneBrief'), 'TuneBrief');
 const AcademicIntel = page(() => import('@/screens/admin/intel/IntelCentre'), 'AcademicIntel');
@@ -243,12 +248,15 @@ const EligibilityRecord = page(() => import('@/screens/admin/exams/EligibilityRe
 const DeptResults = page(() => import('@/screens/admin/exams/DeptResults'), 'DeptResults');
 const ResultRecord = page(() => import('@/screens/admin/exams/ResultRecord'), 'ResultRecord');
 const ExamCycles = page(() => import('@/screens/admin/examScheduler/ExamCycles'), 'ExamCycles');
+const TimetableAgentEntry = page(() => import('@/screens/admin/agents/TimetableAgentEntry'), 'TimetableAgentEntry');
 const ExamScheduleKai = page(() => import('@/screens/admin/examScheduler/ExamScheduleKai'), 'ExamScheduleKai');
 const AccreditationKai = page(() => import('@/screens/admin/rankings/AccreditationKai'), 'AccreditationKai');
 const ActionPage = page(() => import('@/screens/admin/act/ActionPage'), 'ActionPage');
 const PlanCourse = page(() => import('@/screens/faculty/courses/plan/PlanCourse'), 'PlanCourse');
 const TeacherConcernPage = page(() => import('@/screens/admin/serviceDesk/TeacherConcerns'), 'TeacherConcernPage');
 const AdmissionsIntel = page(() => import('@/screens/admin/intel/AdmissionsIntel'), 'AdmissionsIntel');
+const PlacementPages = page(() => import('@/screens/admin/roles/PlacementPages'), 'PlacementPages');
+const ResearchPages = page(() => import('@/screens/admin/roles/ResearchPages'), 'ResearchPages');
 const SystemsAccess = page(() => import('@/screens/admin/systems/SystemsAccess'), 'SystemsAccess');
 const DraftBuilder = page(() => import('@/screens/admin/examScheduler/DraftBuilder'), 'DraftBuilder');
 const ExamRecord = page(() => import('@/screens/admin/examScheduler/ExamRecord'), 'ExamRecord');
@@ -334,6 +342,9 @@ const router = createHashRouter([
       { path: 'activities', element: <StudentActivities /> },
       { path: 'students', element: <MyStudents tab="courses" /> },
       { path: 'students/activity', element: <MyStudents tab="activity" /> },
+      { path: 'students/mentoring', element: <Mentoring /> },
+      { path: 'students/mentoring/:id', element: <Mentoring /> },
+      { path: 'tasks', element: <PortalTasks who="faculty" /> },
       { path: 'students/:courseId', element: <RosterRedirect /> },
       { path: 'students/:courseId/message', element: <NewMessage /> },
       { path: 'students/:courseId/:studentId', element: <StudentDetail /> },
@@ -390,6 +401,8 @@ const router = createHashRouter([
       { path: 'student/attendance', element: <StudentAttendance /> },
       { path: 'student/attendance/leave/:id', element: <StudentLeaveForm /> },
       { path: 'student/timetable', element: <StudentTimetable /> },
+      { path: 'student/support-plan', element: <SupportPlan /> },
+      { path: 'student/tasks', element: <PortalTasks who="student" /> },
       { path: 'student/faculty', element: <StudentFaculty /> },
       { path: 'student/exams', element: <StudentExams /> },
       { path: 'student/results', element: <StudentResults /> },
@@ -449,10 +462,13 @@ const router = createHashRouter([
       { path: 'student/*', element: <Placeholder title="This student page is being built" /> },
       // Admin · Service desk: requests from both portals that KAI handed to a person
       { path: 'admin', element: HOD_PORTAL_VISIBLE ? <AdminBrief /> : <Navigate to="/" replace /> },
-      // Rubina's Chairman cockpit (17 Dec 2026); only the cockpit is taken from her file
-      { path: 'admin/chair/cockpit', element: HOD_PORTAL_VISIBLE ? <ChairCockpit /> : <Navigate to="/" replace /> },
+      // Rubina's Chairman cockpit (17 Dec 2026), with Strategic Goals and Agentic Tasks (18 Dec)
+      { path: 'admin/chair/:page', element: HOD_PORTAL_VISIBLE ? <ChairPage /> : <Navigate to="/" replace /> },
+      { path: 'admin/chair/:page/:id', element: HOD_PORTAL_VISIBLE ? <ChairPage /> : <Navigate to="/" replace /> },
       { path: 'admin/assigned', element: HOD_PORTAL_VISIBLE ? <Assigned /> : <Navigate to="/" replace /> },
       { path: 'admin/assigned/:id', element: HOD_PORTAL_VISIBLE ? <Assigned /> : <Navigate to="/" replace /> },
+      { path: 'admin/plan/:id', element: HOD_PORTAL_VISIBLE ? <PlanWithKai /> : <Navigate to="/" replace /> },
+      { path: 'admin/retention', element: HOD_PORTAL_VISIBLE ? <RetentionHub /> : <Navigate to="/" replace /> },
       // Decisions live inside Tasks; the old list address opens that tab
       { path: 'admin/decisions', element: HOD_PORTAL_VISIBLE ? <Navigate to="/admin/assigned?tab=decisions" replace /> : <Navigate to="/" replace /> },
       { path: 'admin/decisions/:recId', element: HOD_PORTAL_VISIBLE ? <AdminDecisions /> : <Navigate to="/" replace /> },
@@ -506,9 +522,12 @@ const router = createHashRouter([
       { path: 'admin/requests/concern/:id', element: HOD_PORTAL_VISIBLE ? <TeacherConcernPage /> : <Navigate to="/" replace /> },
       { path: 'admin/requests/:requestId', element: HOD_PORTAL_VISIBLE ? <RequestCenter /> : <Navigate to="/" replace /> },
       { path: 'admin/quality', element: HOD_PORTAL_VISIBLE ? <ReplyQuality /> : <Navigate to="/" replace /> },
+      { path: 'admin/kai/timetable', element: HOD_PORTAL_VISIBLE ? <TimetableAgentEntry /> : <Navigate to="/" replace /> },
       { path: 'admin/kai/exam-schedule', element: HOD_PORTAL_VISIBLE ? <ExamScheduleKai /> : <Navigate to="/" replace /> },
       { path: 'admin/kai/accreditation', element: HOD_PORTAL_VISIBLE ? <AccreditationKai /> : <Navigate to="/" replace /> },
       { path: 'admin/intel/admissions', element: HOD_PORTAL_VISIBLE ? <AdmissionsIntel /> : <Navigate to="/" replace /> },
+      { path: 'admin/placement/:page', element: HOD_PORTAL_VISIBLE ? <PlacementPages /> : <Navigate to="/" replace /> },
+      { path: 'admin/research/:page', element: HOD_PORTAL_VISIBLE ? <ResearchPages /> : <Navigate to="/" replace /> },
       { path: 'admin/systems', element: HOD_PORTAL_VISIBLE ? <SystemsAccess /> : <Navigate to="/" replace /> },
       { path: 'admin/act/:key', element: HOD_PORTAL_VISIBLE ? <ActionPage /> : <Navigate to="/" replace /> },
       { path: 'admin/kai/:task', element: HOD_PORTAL_VISIBLE ? <KaiTaskChat /> : <Navigate to="/" replace /> },

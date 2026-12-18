@@ -1,7 +1,7 @@
 /**
  * SAMPLE DATA · Startups & Alumni (Career). Alumni founders who opted in to hear from students, campus startup
  * support, and the ideas KAI can read from Arjun R's own projects. Not real people or companies.
- * Today is Wed 2 Dec 2026; mid-sems run Wed 9 to Fri 18 Dec.
+ * Today is Wed 2 Dec 2026; end-sems run Wed 27 Jan to Fri 5 Feb.
  */
 
 export type Domain = 'Fintech' | 'Edtech' | 'SaaS' | 'Climate' | 'Health' | 'Investor';

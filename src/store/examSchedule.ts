@@ -3,7 +3,7 @@ import { CYCLES, FULL_CYCLE, examById, type Level, type PartState } from '@/data
 import { applyFixTo, buildSchedule, checkMove, rebalanceIn, place, type Placements, type SchedCfg } from '@/screens/admin/examScheduler/engine';
 
 /**
- * AI Exam Scheduler store (kept in memory). One entry per cycle part (PG / UG): none, draft (version n) or published.
+ * AI Exam Scheduler store (saved in this browser). One entry per cycle part (PG / UG): none, draft (version n) or published.
  * Only the December cycle carries real placements; the others carry counts and a status.
  */
 export type Part = {
@@ -24,7 +24,18 @@ const initial = (): State =>
     CYCLES.flatMap((c) => (['PG', 'UG'] as Level[]).map((p) => [partKey(c.id, p), { state: c.initial[p].state, version: c.initial[p].version, placements: {}, cfg: null, off: [], edited: false } as Part])),
   );
 
-let state: State = initial();
+// Saved in this browser (overall user flow: the Dean's draft reaches the Exam Controller, who publishes it; a role
+// switch reloads the page). A vedhra. key, so Reset demonstration clears it.
+const KEY = 'vedhra.exams.schedule.v1';
+let state: State = (() => {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return { ...initial(), ...JSON.parse(raw) };
+  } catch {
+    /* fresh */
+  }
+  return initial();
+})();
 const subs = new Set<() => void>();
 const subscribe = (f: () => void) => {
   subs.add(f);
@@ -34,6 +45,11 @@ const subscribe = (f: () => void) => {
 };
 const set = (next: State) => {
   state = next;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    /* this visit only */
+  }
   subs.forEach((f) => f());
 };
 export const useExamSchedule = () => useSyncExternalStore(subscribe, () => state);

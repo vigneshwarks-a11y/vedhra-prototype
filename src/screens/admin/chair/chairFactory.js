@@ -116,10 +116,10 @@ function research(scope) {
   return { pubs: sum(R, "pubs"), pubsPrev: sum(R, "pubsPrev"), grants: sum(R, "grants"), grantsPrev: sum(R, "grantsPrev"), patents: sum(R, "patents"), mous: sum(R, "mous"), linked: sum(R, "linked") };
 }
 // Targets the roles set and the Chairman approved (targetStore); the rest are not set anywhere yet, so they keep her values
-const TARGET_DEFAULTS = { collection: 95, retention: 95, pass: 88, placement: 90, progression: 85, pubs: 300, grants: 6, surplusMargin: 33 };
+const TARGET_DEFAULTS = { collection: 95, retention: 96, pass: 88, placement: 90, progression: 85, pubs: 300, grants: 6, surplusMargin: 33 };
 const TARGETS = new Proxy(TARGET_DEFAULTS, { get: (o, k) => D.targetValue(k) ?? o[k] });
 function kpis() {
-  const g = agg("group"), f = finance("group"), rs = research("group");
+  const g = agg("group"), f = finance("group"), rs = research("ku");
   const by = (fn) => INST.map((i) => ({ id: i.id, name: i.short, ...fn(agg(i.id), i.id) }));
   return {
     strategic: [
@@ -169,8 +169,8 @@ function kpis() {
         label: "Rankings and accreditation",
         value: `${INSTX.ku.nirf.today}`,
         valueUnit: "NIRF score \xB7 KU",
-        sub: `predicted ${INSTX.ku.nirf.predicted} \xB7 top 100 needs ${INSTX.ku.nirf.goal}`,
-        target: "Top 100 \xB7 NAAC A+",
+        sub: `predicted ${INSTX.ku.nirf.predicted} \xB7 top 10 needs ${INSTX.ku.nirf.goal}`,
+        target: "Top 10 \xB7 NAAC A+",
         change: `${fmt.sgn(INSTX.ku.nirf.today - INSTX.ku.nirf.last)} score vs NIRF 2025`,
         tone: "warning",
         drill: "/admin/rankings",
@@ -184,8 +184,8 @@ function kpis() {
       { id: "retention", label: "Retention (1st\u21922nd year)", value: fmt.pct(g.retention), target: `target ${TARGETS.retention}%`, change: fmt.pts(g.retention - g.retentionPrev), good: g.retention >= g.retentionPrev, drill: "/admin/intel/academic", metric: "retention" },
       { id: "progression", label: "Progression without backlog", value: fmt.pct(g.progression), target: `target ${TARGETS.progression}%`, change: fmt.pts(g.progression - g.progressionPrev), good: g.progression >= g.progressionPrev, drill: "/admin/intel/academic", metric: "progression" },
       { id: "exams", label: "End-semester pass rate", value: fmt.pct(g.pass), target: `target ${TARGETS.pass}%`, change: fmt.pts(g.pass - g.passPrev), good: g.pass >= g.passPrev, drill: "/admin/intel/exams", metric: "pass" },
-      { id: "placement", label: "Final-year placed", value: fmt.pct(g.placement, 0), target: `target ${TARGETS.placement}% by June`, change: fmt.pts(g.placement - g.placementPrev, 0) + " vs same week", good: g.placement >= g.placementPrev, drill: "/admin/intel/academic", metric: "placement" },
-      { id: "research", label: "Scopus publications (12 m)", value: fmt.n(rs.pubs), target: `target ${TARGETS.pubs}`, change: fmt.delta(rs.pubs, rs.pubsPrev) + ` \xB7 grants ${fmt.cr(rs.grants, 1)}`, good: rs.pubs >= rs.pubsPrev, drill: "/admin/rankings", metric: "research" }
+      { id: "placement", label: "Final-year placed", value: fmt.pct(PLACED()), target: `target ${TARGETS.placement}% by June \xB7 Ken42 University`, change: fmt.pts(PLACED() - agg("ku").placementPrev) + " vs same week", good: PLACED() >= agg("ku").placementPrev, drill: "/admin/intel/academic", metric: "placement" },
+      { id: "research", label: "Scopus publications (KU, 12 m)", value: fmt.n(rs.pubs), target: `target ${TARGETS.pubs}`, change: fmt.delta(rs.pubs, rs.pubsPrev) + ` \xB7 grants ${fmt.cr(rs.grants, 1)}`, good: rs.pubs >= rs.pubsPrev, drill: "/admin/rankings", metric: "research" }
     ]
   };
 }
@@ -195,9 +195,9 @@ const SC_METRICS = [
   { id: "seat", label: "Seat utilisation", get: (a) => a.seatUtil, prev: (a) => a.intakePrev / a.sanctioned * 100, f: (v) => fmt.pct(v, 0), target: 90, better: "up", group: "Growth" },
   { id: "coll", label: "Collections vs due", get: (a) => a.collRate, prev: (a) => a.collPrev, f: fmt.pct, target: 95, better: "up", group: "Finance" },
   { id: "surplus", label: "Surplus vs budget", get: (a, s) => finance(s).surplusVar, prev: () => null, f: (v) => fmt.crs(v), target: 0, better: "up", group: "Finance", instOnly: true },
-  { id: "retention", label: "Retention", get: (a) => a.retention, prev: (a) => a.retentionPrev, f: fmt.pct, target: 95, better: "up", group: "Academic" },
+  { id: "retention", label: "Retention", get: (a) => a.retention, prev: (a) => a.retentionPrev, f: fmt.pct, target: 96, better: "up", group: "Academic" },
   { id: "pass", label: "Pass rate", get: (a) => a.pass, prev: (a) => a.passPrev, f: fmt.pct, target: 88, better: "up", group: "Academic" },
-  { id: "placement", label: "Placed (final year)", get: (a) => a.placement, prev: (a) => a.placementPrev, f: (v) => fmt.pct(v, 0), target: 90, better: "up", group: "Outcomes" },
+  { id: "placement", label: "Placed (final year)", get: (a) => a.placement, prev: (a) => a.placementPrev, f: (v) => fmt.pct(v), target: 90, better: "up", group: "Outcomes" },
   { id: "research", label: "Publications", get: (a, s) => research(s).pubs, prev: (a, s) => research(s).pubsPrev, f: fmt.n, better: "up", group: "Research", instOnly: true },
   { id: "nirf", label: "NIRF score", get: (a, s) => INSTX[instIds(s)[0]].nirf.today, prev: (a, s) => INSTX[instIds(s)[0]].nirf.last, f: (v) => v == null ? "\u2014" : v.toFixed(1), better: "up", group: "Reputation", instOnly: true }
 ];
@@ -280,11 +280,11 @@ function attention() {
       urgency: 2,
       urgencyLabel: "Before 8 Jan",
       inst: "ku",
-      title: `Ken42 University is ${r1(INSTX.ku.nirf.goal - INSTX.ku.nirf.today)} points short of the NIRF top-100 cut-off`,
-      happened: `Estimated score ${INSTX.ku.nirf.today} (predicted ${INSTX.ku.nirf.predicted}); top 100 needs ${INSTX.ku.nirf.goal}. Perception fell from 2.5 to 2.3; 38 Scopus papers are not linked to author IDs.`,
+      title: `Ken42 University is ${r1(INSTX.ku.nirf.goal - INSTX.ku.nirf.today)} points short of the NIRF top-10 cut-off`,
+      happened: `Estimated score ${INSTX.ku.nirf.today} (predicted ${INSTX.ku.nirf.predicted}); top 10 needs ${INSTX.ku.nirf.goal}. Perception is 2.9 of 10, 70% of the top-10 average; 38 Scopus papers are not linked to author IDs.`,
       why: "The NIRF data window closes in January; missing evidence alone is worth an estimated +2.6 points across five parameters.",
       impact: "Top-100 entry depends on evidence and a research investment decision",
-      evidence: [["Score today (estimate)", `${INSTX.ku.nirf.today}`], ["Top 100 needs", `${INSTX.ku.nirf.goal}`], ["Unlinked papers", "38 of 212"], ["Perception vs peers", "68%"]],
+      evidence: [["Score today (estimate)", `${INSTX.ku.nirf.today}`], ["Top 10 needs", `${INSTX.ku.nirf.goal}`], ["Unlinked papers", "38 of 212"], ["Perception vs top 10", "70%"]],
       recommend: "Approve the additional research investment in the ranking plan and make the Vice-Chancellor accountable for the evidence deadlines.",
       owner: "Prof. Anil Deshpande, Vice-Chancellor",
       link: "/admin/rankings",
@@ -358,11 +358,11 @@ function attention() {
       urgency: 3,
       urgencyLabel: "Before January drives",
       inst: "group",
-      title: `Placements are ${fmt.pts(g.placement - g.placementPrev, 0)} behind the same week last year`,
-      happened: `${g.placed} of ${g.finalYear} final-year students placed (${fmt.pct(g.placement, 0)}); Ken42 Online at ${fmt.pct(agg("onl").placement, 0)} and Pune at ${fmt.pct(pune.placement, 0)}.`,
+      title: `Placements are ${fmt.pts(PLACED() - agg("ku").placementPrev)} behind the same week last year`,
+      happened: `Ken42 University: ${agg("ku").placed} of ${agg("ku").finalYear} final-year students placed (${fmt.pct(PLACED())}); Ken42 Online at ${fmt.pct(agg("onl").placement, 0)} and Pune at ${fmt.pct(pune.placement, 0)}.`,
       why: "Placement outcomes feed NIRF Graduation Outcomes and next year's admissions; most drives run January to March.",
       impact: `${Math.round(g.finalYear * 0.9 - g.placed)} more placements needed for the 90% goal`,
-      evidence: [["Placed", fmt.pct(g.placement, 0)], ["Same week last year", fmt.pct(g.placementPrev, 0)], ["Median CTC", `\u20B9${g.ctc.toFixed(1)} LPA`], ["Goal", "90%"]],
+      evidence: [["Placed (Ken42 University)", fmt.pct(PLACED())], ["Same week last year", fmt.pct(agg("ku").placementPrev)], ["Median CTC", `\u20B9${g.ctc.toFixed(1)} LPA`], ["Goal", "90%"]],
       recommend: "Delegate a placement outcomes plan to KAI and the placement cell; track weekly to March.",
       owner: "Dean of Academics with the Placement cell",
       link: "/admin/intel/academic"
@@ -385,6 +385,10 @@ function attention() {
   ];
 }
 const ATT_CATS = [["risk", "Strategic risks"], ["growth", "Growth opportunities"], ["financial", "Financial exceptions"], ["decisions", "Decisions awaiting approval"], ["emerging", "Emerging performance issues"]];
+/** Fees overdue beyond 90 days: the fee module's ageing (one source with the Fees workspace), part of total overdue */
+const OVER90 = () => fmt.cr(D.over90Cr ? D.over90Cr() : agg("group").overdue);
+/** Final-year placed: one figure everywhere, Ken42 University from the shared placement data (59.4%) */
+const PLACED = () => D.placementPct ? D.placementPct() : r1(agg("ku").placement);
 function seedDecisions() {
   const onl = agg("onl"), fo = finance("onl");
   return [
@@ -413,18 +417,18 @@ function seedDecisions() {
     {
       id: "d-research",
       kind: "Ranking initiative",
-      title: "Additional \u20B91.85 Cr research investment for the NIRF top-100 plan",
+      title: "Additional \u20B91.85 Cr research investment for the NIRF top-10 plan",
       inst: "ku",
       from: "Prof. Anil Deshpande, Vice-Chancellor",
-      owner: "Dr. Meera Nair, Dean, Research",
+      owner: "Prof. Farhan Qureshi, Dean of Research",
       deadline: "Wed 23 Dec",
       urgency: 2,
       amount: 1.85,
       status: "pending",
-      summary: `Ken42 University's estimated NIRF score is ${INSTX.ku.nirf.today} against ${INSTX.ku.nirf.goal} for the top 100. Evidence fixes add an estimated +2.6 points; the research incentive scheme and PhD faculty hiring are needed to hold the gain over two cycles.`,
+      summary: `Ken42 University's estimated NIRF score is ${INSTX.ku.nirf.today} against ${INSTX.ku.nirf.goal} for the top 10. Evidence fixes add an estimated +2.6 points; the research incentive scheme and PhD faculty hiring are needed to hold the gain over two cycles.`,
       impact: [["Estimated score gain", "+1.4 to +2.4 over 2 cycles"], ["Investment", "\u20B91.85 Cr over 2 years"], ["Parameters", "RPC, TLR"], ["NAAC Criterion 3", "also improves"]],
       evidence: ["NIRF parameter estimates (Ranking workspace)", "174 of 212 papers linked to Scopus", "Peer comparison: research at 90% of peers"],
-      alternatives: [["Evidence fixes only", "Free and fast, but the gain is one-off."], ["Full plan with \u20B91.85 Cr", "Sustained research gain; top-100 likely within 2 cycles."], ["Defer to FY 2027-28", "Misses the 2027 data window."]],
+      alternatives: [["Evidence fixes only", "Free and fast, but the gain is one-off."], ["Full plan with \u20B91.85 Cr", "Sustained research gain; top 10 possible within 2 cycles."], ["Defer to FY 2027-28", "Misses the 2027 data window."]],
       kai: "Approve the full plan and make research publication and grant targets part of the Dean, Research's objectives.",
       confidence: "Medium \u2014 score gains are estimates, not guaranteed rank changes",
       risks: ["Rank depends on other institutions' scores", "Hiring PhD faculty takes 6\u20139 months"],
@@ -479,7 +483,7 @@ function seedDecisions() {
     {
       id: "d-overdue",
       kind: "Escalated approval",
-      title: "Focus follow-up on \u20B916.98 Cr overdue beyond 90 days",
+      title: `Focus follow-up on ${OVER90()} overdue beyond 90 days`,
       inst: "ku",
       from: "Prof. Anil Deshpande, Vice-Chancellor",
       owner: "Dr. Kavitha Iyer, Registrar",
@@ -487,8 +491,8 @@ function seedDecisions() {
       urgency: 2,
       amount: 0.12,
       status: "pending",
-      summary: "Sent up by the Vice-Chancellor because it reaches more than 500 students. Named owners and an instalment offer for students and parents with amounts beyond 90 days.",
-      impact: [["Overdue beyond 90 days", "\u20B916.98 Cr"], ["Students reached", "over 500"], ["Cost", "\u2248 \u20B90.12 Cr (calls and SMS)"], ["Hall-ticket holds avoided", "> 80% (fee model)"]],
+      summary: "Sent up by the Vice-Chancellor because it reaches more than 400 students. Named owners and an instalment offer for students and parents with amounts beyond 90 days.",
+      impact: [["Overdue beyond 90 days", `${OVER90()} of ${fmt.cr(agg("group").overdue)} overdue`], ["Students reached", "over 400"], ["Cost", "\u2248 \u20B90.12 Cr (calls and SMS)"], ["Hall-ticket holds avoided", "> 80% (fee model)"]],
       evidence: ["Fee module overdue ageing", "Fees workspace scenario comparison"],
       alternatives: [["Approve", "Fast; consistent message."], ["Institution-by-institution", "Slower; uneven treatment."]],
       kai: "Approve; it is consistent with the Online recovery programme.",
@@ -503,8 +507,8 @@ function seedDecisions() {
       kind: "New research centre",
       title: "Establish a Centre for Applied AI at Bengaluru",
       inst: "ku",
-      from: "Dr. Meera Nair, Dean, Research",
-      owner: "Dr. Meera Nair, Dean, Research",
+      from: "Prof. Farhan Qureshi, Dean of Research",
+      owner: "Prof. Farhan Qureshi, Dean of Research",
       deadline: "Fri 15 Jan",
       urgency: 4,
       amount: 2.6,
@@ -524,7 +528,7 @@ function seedDecisions() {
 }
 const PAST_DECISIONS = [
   { title: "Pune intake marketing push (\u20B90.45 Cr)", approved: "12 Aug 2026", expected: "Intake 260 at Pune", outcome: "Intake 236 (91% of plan)", status: "Partly delivered", tone: "warning" },
-  { title: "NIRF evidence plan for Ken42 University", approved: "28 Sep 2026", expected: "+2.0 NIRF score by Jan", outcome: "+0.6 so far (46.3 \u2192 46.9); 2 of 5 evidence plans started", status: "In progress", tone: "info" },
+  { title: "NIRF evidence plan for Ken42 University", approved: "28 Sep 2026", expected: "+2.0 NIRF score by Jan", outcome: "+1.1 so far (62.4 \u2192 63.5); 2 of 5 evidence plans started", status: "In progress", tone: "info" },
   { title: "Hostel fee instalment option at School of Design", approved: "7 Oct 2026", expected: "Collections \u2265 92%", outcome: "Collections 93.5% (+0.7 pts YoY)", status: "Delivered", tone: "success" },
   { title: "Online learner re-engagement campaign", approved: "21 Oct 2026", expected: "Retention \u2265 92%", outcome: "Retention 90.3% (\u22120.9 pts YoY)", status: "Not delivered", tone: "danger" }
 ];
@@ -538,12 +542,14 @@ function seedGoals() {
     G({ id: "g-coll", elapsed: 0.75, pillar: "financial", title: "Collect 95% of fees due by 31 March", baseline: 88.2, target: 95, current: g.collRate, unit: "%", history: HISTORY.collectionRate, dir: "up", owner: "Ms. Priya Nair, Finance Head", review: "31 Dec 2026", deadline: "31 Mar 2027", initiatives: ["90-day overdue follow-up", "Online recovery programme"], risks: ["Online at 80.4%"] }),
     G({ id: "g-surplus", elapsed: 0.7, pillar: "financial", title: "Operating surplus margin of 33% in FY 2026-27", baseline: 31, target: 33, current: finance("group").marginForecast, unit: "%", history: [31, 31.6, 32.4, 32.8, finance("group").marginForecast], dir: "up", owner: "Ms. Priya Nair, Finance Head", review: "31 Jan 2027", deadline: "31 Mar 2027", initiatives: ["Budget reallocation", "Capital hold until April"], risks: ["Online revenue \u20B93.60 Cr below budget"] }),
     G({ id: "g-budget", elapsed: 0.7, pillar: "financial", title: "Keep spending within the \u20B975.80 Cr budget", baseline: 100, target: 100, current: g.forecast / g.budget * 100, unit: "% of budget", history: [98.2, 99.1, 99.6, 100.3, g.forecast / g.budget * 100], dir: "down", owner: "Ms. Priya Nair, Finance Head", review: "18 Dec 2026", deadline: "31 Mar 2027", initiatives: ["Budget reallocation"], risks: ["Capital at 107%"] }),
-    G({ id: "g-ret", elapsed: 0.5, pillar: "academic", title: "First-year retention at 95% across the group", baseline: 93, target: 95, current: g.retention, unit: "%", history: [93, 93.4, 93.4, 94, g.retention], dir: "up", owner: "Prof. Lakshmi Rao, Dean of Academics", review: "15 Jan 2027", deadline: "Aug 2027", initiatives: ["Attendance recovery for 1,034 students"], risks: ["Online retention 90.3%"] }),
+    G({ id: "g-ret", elapsed: 0.5, pillar: "academic", title: `First-year retention at ${TARGETS.retention}% across the group`, baseline: 93, target: TARGETS.retention, current: g.retention, unit: "%", history: [93, 93.4, 93.4, 94, g.retention], dir: "up", owner: "Prof. Lakshmi Rao, Dean of Academics", review: "15 Jan 2027", deadline: "Aug 2027", initiatives: ["Attendance recovery for 1,034 students"], risks: ["Online retention 90.3%"] }),
     G({ id: "g-pass", elapsed: 0.5, pillar: "academic", title: "End-semester pass rate of 88%", baseline: 85.9, target: 88, current: g.pass, unit: "%", history: [85.9, 86.2, 86, 86.1, g.pass], dir: "up", owner: "Dr. Meera Kulkarni, Controller of Examinations", review: "20 Jan 2027", deadline: "Jun 2027", initiatives: ["Remedial slots before exams"], risks: ["Pune and Online declining"] }),
-    G({ id: "g-nirf", elapsed: 0.6, pillar: "research", title: "Ken42 University in the NIRF University top 100", baseline: 44.8, target: 49.5, current: INSTX.ku.nirf.today, unit: "score (estimate)", history: HISTORY.nirfKU, dir: "up", owner: "Prof. Anil Deshpande, Vice-Chancellor", review: "8 Jan 2027", deadline: "NIRF 2027", initiatives: ["NIRF evidence plan", "Research incentive scheme (proposed)"], risks: ["Perception at 68% of peers"], estimate: true }),
+    G({ id: "g-nirf", elapsed: 0.6, pillar: "research", title: "Ken42 University in the NIRF University top 10", baseline: 62.4, target: 68, current: INSTX.ku.nirf.today, unit: "score (estimate)", history: HISTORY.nirfKU, dir: "up", owner: "Prof. Anil Deshpande, Vice-Chancellor", review: "8 Jan 2027", deadline: "NIRF 2027", initiatives: ["NIRF evidence plan", "Research incentive scheme (proposed)"], risks: ["Perception at 68% of peers"], estimate: true }),
     G({ id: "g-naac", elapsed: 0.6, pillar: "research", title: "NAAC A+ for School of Design at the 2027 visit", baseline: 3.12, target: 3.26, current: INSTX.sod.naac.today, unit: "CGPA (estimate)", history: [3.12, 3.13, 3.15, 3.16, 3.18], dir: "up", owner: "Prof. Nandita Sharma, Director", review: "30 Jan 2027", deadline: "2027 visit", initiatives: ["SSR evidence completion"], risks: ["Criterion 3 research evidence"], estimate: true }),
-    G({ id: "g-pubs", elapsed: 0.3, pillar: "research", title: "300 Scopus-indexed publications a year", baseline: 217, target: 300, current: research("group").pubs, unit: "papers", history: [217, 226, 231, 240, research("group").pubs], dir: "up", owner: "Dr. Meera Nair, Dean, Research", review: "15 Jan 2027", deadline: "Mar 2028", initiatives: ["Link 38 papers to Scopus IDs"], risks: [] }),
-    G({ id: "g-place", elapsed: 0.5, pillar: "employability", title: "Place 90% of the final-year batch", baseline: 61, target: 90, current: g.placement, lastYearSameWeek: g.placementPrev, unit: "%", history: [41, 61, 0, 21, g.placement], dir: "up", owner: "Dean of Academics with the Placement cell", review: "31 Jan 2027", deadline: "Jun 2027", initiatives: ["Employer outreach for January drives"], risks: [`${fmt.pts(g.placement - g.placementPrev, 0)} vs same week last year`], seasonal: true }),
+    // Ken42 University, the same figure the Dean of Research works from (Research: 212 of 300)
+    G({ id: "g-pubs", elapsed: 0.3, pillar: "research", title: "300 Scopus-indexed publications a year at Ken42 University", baseline: research("ku").pubsPrev, target: 300, current: research("ku").pubs, unit: "papers", history: [164, 171, 179, research("ku").pubsPrev, research("ku").pubs], dir: "up", owner: "Prof. Farhan Qureshi, Dean of Research", review: "15 Jan 2027", deadline: "Mar 2028", initiatives: ["Link 38 papers to Scopus IDs"], risks: [] }),
+    // Ken42 University, the same figure the Placement Head works from (315 of 530, 59.4%)
+    G({ id: "g-place", elapsed: 0.5, pillar: "employability", title: "Place 90% of the Ken42 University final-year batch", baseline: 61, target: 90, current: D.placementPct ? D.placementPct() : agg("ku").placement, lastYearSameWeek: agg("ku").placementPrev, unit: "%", history: [41, 61, 0, 21, agg("ku").placement], dir: "up", owner: "Dean of Academics with the Placement cell", review: "31 Jan 2027", deadline: "Jun 2027", initiatives: ["Employer outreach for January drives"], risks: [`${fmt.pts(g.placement - g.placementPrev, 0)} vs same week last year`], seasonal: true }),
     G({ id: "g-ctc", elapsed: 0.5, pillar: "employability", title: "Median compensation of \u20B98.0 LPA", baseline: 6.8, target: 8, current: g.ctc, unit: "\u20B9 LPA", history: [6.8, 6.9, 7, 7.1, g.ctc], dir: "up", owner: "Dean of Academics with the Placement cell", review: "31 Jan 2027", deadline: "Jun 2027", initiatives: [], risks: ["Online median falling"] })
   ];
 }
@@ -566,6 +572,10 @@ function goalStatus(gl) {
     const behind = (gl.lastYearSameWeek ?? gl.current) - gl.current;
     label = behind > 5 ? "Off track" : behind > 0 ? "At risk" : "On track";
     tone = behind > 5 ? "danger" : behind > 0 ? "warning" : "success";
+  } else if (pct <= 0) {
+    // No movement from the baseline yet: behind, however early it is
+    label = "At risk";
+    tone = "warning";
   } else {
     const gap = pct - el * 100;
     label = gap >= -10 ? "On track" : gap >= -30 ? "At risk" : "Off track";
@@ -581,15 +591,24 @@ function fmtGoal(g, v) {
   if (g.unit.startsWith("score")) return (+v).toFixed(1);
   return fmt.n(v);
 }
+/** A new objective for a measure that already has a goal updates that goal (one objective, one target) */
+const GOAL_MATCH = [["g-ret", /retention|retain/i], ["g-place", /\bplace|placement/i], ["g-coll", /collect/i]];
+function matchGoal(p) {
+  const m = GOAL_MATCH.find(([, re]) => re.test(p.title || ""));
+  return m ? m[0] : null;
+}
+function mergeGoal(old, p) {
+  return { ...old, title: old.id === "g-ret" ? `First-year retention at ${p.target}% across the group` : p.title, target: p.target, baseline: p.baseline ?? old.baseline, owner: p.owner || old.owner, deadline: p.deadline || old.deadline, review: p.review || old.review, milestones: p.milestones, stakeholders: p.stakeholders, measures: p.measures, merged: true, status: "active" };
+}
 function proposeObjective(text) {
   const t = text.toLowerCase();
   const m = t.match(/(\d+)\D+(?:top\s*)?(\d+)/);
   if (/nirf|rank/.test(t)) {
-    const from = m ? +m[1] : 130, to = m ? +m[2] : 100;
+    const from = m ? +m[1] : DATA_RANK, to = m ? +m[2] : 10;
     const need = scoreForRank(to), now = INSTX.ku.nirf.today;
     return {
       pillar: "research",
-      title: `Improve NIRF rank from ${from} to the top ${to}`,
+      title: `Improve NIRF rank from ${from} to ${to}`,
       baseline: now,
       target: r1(need),
       current: now,
@@ -602,16 +621,21 @@ function proposeObjective(text) {
       milestones: [["Jan 2027", "All five evidence gaps closed (+2.6 est.)"], ["Jun 2027", "Research incentive scheme live; 18 PhD faculty hired"], ["NIRF 2027", `Score \u2265 ${r1(now + 2.6)} (estimate)`], ["NIRF 2028", `Score \u2265 ${r1(need)} for the top ${to} (estimate)`]],
       stakeholders: [["Vice-Chancellor", "Accountable for the target"], ["Dean, Research", "Publications and grants"], ["Dean of Academics", "Faculty qualifications, graduation outcomes"], ["Finance Head", "Investment allocation"]],
       measures: ["NIRF score by parameter (quarterly estimate)", "Scopus-linked publications", "PhD faculty share", "Perception survey response rate"],
-      note: from !== 130 && from !== 129 ? `You said rank ${from}; the Ranking workspace predicts #129\u2013133 for Ken42 University. KAI has used the dataset score of ${now}.` : null
+      note: from !== DATA_RANK ? `You said rank ${from}; the Ranking workspace predicts ${INSTX.ku.nirf.predicted} for Ken42 University in the NIRF University list. KAI has used the dataset score of ${now}.` : null
     };
   }
   const pctm = t.match(/(\d+(?:\.\d+)?)\s*%/);
   if (/collect/.test(t)) return { pillar: "financial", title: `Collect ${pctm ? pctm[1] : 95}% of fees due`, baseline: r1(agg("group").collRate), target: pctm ? +pctm[1] : 95, current: agg("group").collRate, unit: "%", dir: "up", owner: "Ms. Priya Nair, Finance Head", deadline: "31 Mar 2028", review: "Monthly", milestones: [["Mar 2027", "95% of fees due"], ["Sep 2027", "Online at 92%"]], stakeholders: [["Finance Head", "Accountable"], ["Online CEO", "Online collections"]], measures: ["Collections vs due by institution"] };
-  if (/place/.test(t)) return { pillar: "employability", title: `Place ${pctm ? pctm[1] : 90}% of graduating students`, baseline: r1(agg("group").placement), target: pctm ? +pctm[1] : 90, current: agg("group").placement, unit: "%", dir: "up", owner: "Dean of Academics with the Placement cell", deadline: "Jun 2028", review: "Monthly", seasonal: true, milestones: [["Mar 2027", "75% placed"], ["Jun 2027", "90% placed"]], stakeholders: [["Dean of Academics", "Accountable"], ["Placement cell", "Employer drives"]], measures: ["Placed % by institution", "Median CTC"] };
-  if (/retention|retain/.test(t)) return { pillar: "academic", title: `Retention of ${pctm ? pctm[1] : 95}% across the group`, baseline: r1(agg("group").retention), target: pctm ? +pctm[1] : 95, current: agg("group").retention, unit: "%", dir: "up", owner: "Prof. Lakshmi Rao, Dean of Academics", deadline: "Aug 2028", review: "Termly", milestones: [["Aug 2027", "Online \u2265 92%"]], stakeholders: [["Dean of Academics", "Accountable"]], measures: ["First-year retention by institution"] };
+  if (/place/.test(t)) {
+    const now = D.placementPct ? D.placementPct() : r1(agg("ku").placement);
+    return { pillar: "employability", title: `Place ${pctm ? pctm[1] : 90}% of graduating students`, baseline: now, target: pctm ? +pctm[1] : 90, current: now, unit: "%", dir: "up", owner: "Prof. Anil Deshpande, Vice-Chancellor", deadline: "Jun 2027", review: "Monthly", seasonal: true, milestones: [["Mar 2027", "Every final-year student readiness-scored and coached"], ["Jun 2027", `${pctm ? pctm[1] : 90}% placed`]], stakeholders: [["Ms. Nandini Shetty, Placement Head", "Placement readiness and career support"], ["Prof. Lakshmi Rao, Dean of Academics", "Department interventions with the HODs"]], measures: ["Final-year placed", "Readiness by programme"] };
+  }
+  if (/retention|retain/.test(t)) return { pillar: "academic", title: `First-year retention at ${pctm ? pctm[1] : TARGETS.retention}% across the group`, baseline: r1(agg("group").retention), target: pctm ? +pctm[1] : TARGETS.retention, current: agg("group").retention, unit: "%", dir: "up", owner: "Prof. Anil Deshpande, Vice-Chancellor", deadline: "Aug 2028", review: "Termly", milestones: [["Mar 2027", "Recovery plan running in every department"], ["Aug 2027", "Online \u2265 92%"]], stakeholders: [["Prof. Lakshmi Rao, Dean of Academics", "Department interventions with the HODs"]], measures: ["First-year retention by institution"] };
   const nm = t.match(/(\d[\d,]*)\s*(students|learners)/);
   return { pillar: "growth", title: text.replace(/^make\s+/i, "").replace(/\s+a strategic.*$/i, "").replace(/^./, (c) => c.toUpperCase()), baseline: agg("group").students, target: nm ? +nm[1].replace(/,/g, "") : 4500, current: agg("group").students, unit: "students", dir: "up", owner: "Prof. Anil Deshpande, Vice-Chancellor", deadline: "Jul 2028", review: "Quarterly", milestones: [["Jul 2027", "Intake at plan on every campus"]], stakeholders: [["Vice-Chancellor", "Accountable"], ["Admissions Head", "Seat fill"]], measures: ["Active students", "Intake vs plan"] };
 }
+/** Ken42 University's NIRF University rank in the data (estimate): Rubina's example, 18 */
+const DATA_RANK = +((String(INSTX.ku.nirf.predicted).match(/\d+/) || [18])[0]);
 function scoreForRank(rank) {
   const c = RANK_CURVE;
   for (let i = 0; i < c.length - 1; i++) {
@@ -629,22 +653,23 @@ function rankForScore(score) {
   return score < c[0][1] ? c[0][0] : 1;
 }
 const RANK_INITIATIVES = [
-  { id: "ri-scopus", name: "Link 38 Scopus-indexed papers to author IDs", param: "RPC", gain: 0.9, cost: 0.02, months: 1, term: "short", owner: "Dr. Meera Nair, Dean, Research", dep: "Faculty author IDs", evidence: true },
+  { id: "ri-scopus", name: "Link 38 Scopus-indexed papers to author IDs", param: "RPC", gain: 0.9, cost: 0.02, months: 1, term: "short", owner: "Prof. Farhan Qureshi, Dean of Research", dep: "Faculty author IDs", evidence: true },
   { id: "ri-phddata", name: "Add PhD faculty data for 2 programmes", param: "TLR", gain: 0.6, cost: 0, months: 1, term: "short", owner: "Registrar office", dep: "HR records", evidence: true },
   { id: "ri-salary", name: "Median salary data from placement records", param: "GO", gain: 0.5, cost: 0, months: 1, term: "short", owner: "Placement cell", dep: "Offer letters", evidence: true },
   { id: "ri-oi", name: "Sustainability and accessibility evidence", param: "OI", gain: 0.3, cost: 0.03, months: 2, term: "short", owner: "IQAC", dep: "Facilities audit", evidence: true },
   { id: "ri-survey", name: "Alumni and employer perception survey", param: "PR", gain: 0.3, cost: 0.05, months: 2, term: "short", owner: "Placement cell", dep: "Alumni database", evidence: true },
-  { id: "ri-incentive", name: "Research incentive and publication support scheme", param: "RPC", gain: 1.4, cost: 0.85, months: 18, term: "long", owner: "Dr. Meera Nair, Dean, Research", dep: "Board approval of policy" },
+  { id: "ri-incentive", name: "Research incentive and publication support scheme", param: "RPC", gain: 1.4, cost: 0.85, months: 18, term: "long", owner: "Prof. Farhan Qureshi, Dean of Research", dep: "Board approval of policy" },
   { id: "ri-phdhire", name: "Hire 18 PhD faculty in Computing and Engineering", param: "TLR", gain: 1.2, cost: 3.2, months: 9, term: "long", owner: "Prof. Lakshmi Rao, Dean of Academics", dep: "Recruitment budget; FY 2027-28 budget" },
-  { id: "ri-consult", name: "Industry-sponsored research and consultancy cell", param: "RPC", gain: 0.7, cost: 0.6, months: 12, term: "long", owner: "Dr. Meera Nair, Dean, Research", dep: "Two industry partners" },
+  { id: "ri-consult", name: "Industry-sponsored research and consultancy cell", param: "RPC", gain: 0.7, cost: 0.6, months: 12, term: "long", owner: "Prof. Farhan Qureshi, Dean of Research", dep: "Two industry partners" },
   { id: "ri-gate", name: "Higher-studies tracking and GATE/NET coaching", param: "GO", gain: 0.6, cost: 0.3, months: 10, term: "long", owner: "Prof. Lakshmi Rao, Dean of Academics", dep: "Alumni tracking" },
   { id: "ri-perception", name: "Academic conclave, peer outreach and active MoUs", param: "PR", gain: 0.8, cost: 0.5, months: 12, term: "long", owner: "Prof. Anil Deshpande, Vice-Chancellor", dep: "MoU activity (NAAC weak area)" },
   { id: "ri-diversity", name: "Out-of-state and women scholarships", param: "OI", gain: 0.4, cost: 0.4, months: 12, term: "long", owner: "Mr. Ravi Kumar, Head of Admissions", dep: "2027 admissions cycle" },
-  { id: "ri-ip", name: "Patents and IP filing support", param: "RPC", gain: 0.4, cost: 0.25, months: 12, term: "long", owner: "Dr. Meera Nair, Dean, Research", dep: "IP policy" }
+  { id: "ri-ip", name: "Patents and IP filing support", param: "RPC", gain: 0.4, cost: 0.25, months: 12, term: "long", owner: "Prof. Farhan Qureshi, Dean of Research", dep: "IP policy" }
 ];
 function rankingPlan(opts = {}) {
-  const target = opts.targetRank ?? 100, horizon = opts.horizon ?? 24, cap = opts.budget ?? 2.5, peerDrift = opts.peerDrift ?? 1;
-  const now = INSTX.ku.nirf.today, cycles = Math.max(1, Math.round(horizon / 12));
+  const target = opts.targetRank ?? 10, horizon = opts.horizon ?? 24, cap = opts.budget ?? 2.5, peerDrift = opts.peerDrift ?? 1;
+  const stated = opts.rankBasis === "The rank I stated" && opts.statedRank ? opts.statedRank : null;
+  const now = stated ? r1(scoreForRank(stated)) : INSTX.ku.nirf.today, cycles = Math.max(1, Math.round(horizon / 12));
   const need = scoreForRank(target) + peerDrift * (cycles - 1);
   const gap = need - now;
   const pool = RANK_INITIATIVES.filter((x) => x.months <= horizon).map((x) => ({ ...x, eff: x.cost === 0 ? 1e9 : x.gain / x.cost }));
@@ -670,12 +695,15 @@ function rankingPlan(opts = {}) {
   const reach = high >= need ? low >= need ? "Likely within the horizon" : "Possible, not assured" : "Unlikely with this budget and horizon";
   const timeline = chosen.map((x) => ({ ...x, start: x.term === "short" ? "Jan 2027" : "Apr 2027", end: x.months <= 2 ? "Feb 2027" : x.months <= 12 ? "Mar 2028" : "Sep 2028" }));
   const missing = ["38 Scopus papers not linked to author IDs", "PhD faculty data for 2 programmes", "Median salary from placement records", "Sustainability and accessibility proof", "Alumni and employer perception survey"];
-  return { target, horizon, cap, now, need: r1(need), gap: r1(gap), chosen, spend: r2(spend), est: r2(est), low: r1(low), high: r1(high), estRankLow: rankForScore(high), estRankHigh: rankForScore(low), reach, byParam, timeline, missing, cycles, peerDrift };
+  return { stated, target, horizon, cap, now, need: r1(need), gap: r1(gap), chosen, spend: r2(spend), est: r2(est), low: r1(low), high: r1(high), estRankLow: rankForScore(high), estRankHigh: rankForScore(low), reach, byParam, timeline, missing, cycles, peerDrift };
 }
 const BUDGET_DEFAULTS = { growth: 15, fee: 6, salary: 7, collection: 94, research: 3.2, programmes: 2, capex: 16 };
 const SCENARIOS = { conservative: { growth: 8, fee: 4, salary: 8, collection: 91, research: 2.6, programmes: 1, capex: 12 }, base: { ...BUDGET_DEFAULTS }, aggressive: { growth: 22, fee: 8, salary: 7, collection: 96, research: 4, programmes: 3, capex: 20 } };
+/** FY 2026-27 research budget: "no reduction in research investment" keeps every scenario at or above it */
+const RESEARCH_NOW = 2.4;
 function budgetModel(p) {
   p = { ...BUDGET_DEFAULTS, ...p };
+  if (p.holdResearch && p.research < RESEARCH_NOW) p = { ...p, research: RESEARCH_NOW, researchRaised: true };
   const insts = INST.map((i) => {
     const a = agg(i.id), X = INSTX[i.id].fin;
     const share = a.students / agg("group").students;
@@ -738,7 +766,7 @@ function budgetModel(p) {
   if (onlI.margin < 25) risks.push(`Ken42 Online margin of ${fmt.pct(onlI.margin)} depends on recovering collections.`);
   if (group.closingCash < group.cashOut / 4) risks.push(`Closing cash covers under three months of outflows.`);
   if (p.capex > 18) risks.push(`Capital plan of ${fmt.cr(p.capex, 1)} is above this year's \u20B919.00 Cr forecast.`);
-  const assumptions = [`Intake grows ${p.growth}% on the AY 2026-27 intake of ${fmt.n(agg("group").intake)}`, `Fees increase ${p.fee}% for all continuing and new students`, `Salary increments of ${p.salary}% plus faculty for added students (1:20)`, `Collection efficiency ${p.collection}% of fees billed`, `Research expenditure ${fmt.cr(p.research, 2)} (2026-27 budget \u20B92.40 Cr)`, `${p.programmes} new programme${p.programmes === 1 ? "" : "s"} of 60 seats at \u20B92.6 L a year`, `Capital investment ${fmt.cr(p.capex, 1)}; loan repayment \u20B94.00 Cr`, "Shared services +5%; scholarships 1.6% of fees", "Opening cash \u20B938.60 Cr (Tally bank balances, illustrative)"];
+  const assumptions = [`Intake grows ${p.growth}% on the AY 2026-27 intake of ${fmt.n(agg("group").intake)}`, `Fees increase ${p.fee}% for all continuing and new students`, `Salary increments of ${p.salary}% plus faculty for added students (1:20)`, `Collection efficiency ${p.collection}% of fees billed`, p.holdResearch ? `Research expenditure ${fmt.cr(p.research, 2)}: no reduction in research investment, so at least the 2026-27 budget of \u20B92.40 Cr in every scenario${p.researchRaised ? " (raised to that floor)" : ""}` : `Research expenditure ${fmt.cr(p.research, 2)} (2026-27 budget \u20B92.40 Cr)`, `${p.programmes} new programme${p.programmes === 1 ? "" : "s"} of 60 seats at \u20B92.6 L a year`, `Capital investment ${fmt.cr(p.capex, 1)}; loan repayment \u20B94.00 Cr`, "Shared services +5%; scholarships 1.6% of fees", "Opening cash \u20B938.60 Cr (Tally bank balances, illustrative)"];
   return { p, insts, group, quarters, depts, risks, assumptions, base: { income: base2627.revForecast, opex: base2627.opexForecast, surplus: base2627.surplusForecast, capex: base2627.capexForecast } };
 }
 const PROGRAMMES = [
@@ -799,7 +827,7 @@ function brief(state) {
   ];
   const focus = [
     { n: 1, title: "Stabilise Ken42 Online", text: `Collections ${fmt.pct(onl.collRate)}, retention ${fmt.pct(onl.retention)}, surplus ${fmt.crs(finance("onl").surplusVar)} vs budget.`, to: "/admin/chair/decisions/d-onl", cta: "Review the recovery programme" },
-    { n: 2, title: "Decide the NIRF research investment", text: `KU is ${r1(INSTX.ku.nirf.goal - INSTX.ku.nirf.today)} points from the top-100 cut-off; the data window closes in January.`, to: "/admin/chair/decisions/d-research", cta: "Open the decision" },
+    { n: 2, title: "Decide the NIRF research investment", text: `KU is ${r1(INSTX.ku.nirf.goal - INSTX.ku.nirf.today)} points from the top-10 cut-off; the data window closes in January.`, to: "/admin/chair/decisions/d-research", cta: "Open the decision" },
     { n: 3, title: "Protect 2027 admissions", text: `Offer acceptance ${fmt.pct(ADM_FUNNEL.offerAcceptance)} vs ${fmt.pct(ADM_FUNNEL.offerAcceptancePrev)} last year; MBA and B.Des 20+ points behind.`, to: "/admin/intel/admissions", cta: "See admissions" }
   ];
   return { lines, focus, pending: pend.length, urgent: pend.filter((d) => d.urgency <= 2).length };
@@ -813,35 +841,35 @@ function seedInitiatives() {
 }
 const AGENTS = {
   budget: {
-    name: "Institutional Budget Agent",
+    name: "Institutional Budget Creation Agent",
     icon: "wallet",
     sources: ["Finance ledger (Tally, illustrative)", "Budget 2026-27 and actuals", "Ken42 fee module: demand and collections", "Admissions CRM: 2027 intake", "HR payroll summary", "Purchase orders and commitments"],
     tools: ["Ledger reader", "Fee demand forecaster", "Intake projector", "Payroll cost model", "Cash-flow simulator", "Budget composer"],
     questions: [{ id: "growth", q: "What student intake growth should the budget assume?", type: "number", unit: "%", def: 15 }, { id: "salary", q: "What salary increment should be planned?", type: "number", unit: "%", def: 7 }, { id: "programmes", q: "How many new programmes start in FY 2027-28?", type: "number", unit: "", def: 2 }, { id: "fee", q: "What fee increase should be assumed?", type: "number", unit: "%", def: 6 }]
   },
   ranking: {
-    name: "Institutional Ranking Strategist",
+    name: "Institutional Ranking and Accreditation Agent",
     icon: "trophy",
     sources: ["NIRF 2025 submitted data", "Ranking and Accreditation workspace", "Faculty and publications records", "Placement records", "Peer benchmarks (published NIRF data)"],
     tools: ["NIRF parameter model", "Evidence-gap finder", "Peer benchmark comparator", "Initiative impact estimator", "Investment optimiser"],
-    questions: [{ id: "rankBasis", q: "Which current position should KAI plan from?", type: "choice", options: ["Dataset estimate: KU #129\u2013133 (score 46.9)", "The rank I stated"], def: "Dataset estimate: KU #129\u2013133 (score 46.9)" }, { id: "targetRank", q: "Target NIRF University rank", type: "number", unit: "", def: 100 }, { id: "horizon", q: "Time horizon (months)", type: "number", unit: "months", def: 24 }, { id: "budget", q: "Investment ceiling", type: "number", unit: "\u20B9 Cr", def: 2.5 }]
+    questions: [{ id: "framework", q: "Which ranking or accreditation should the plan follow?", type: "choice", options: ["NIRF", "NAAC", "NBA", "QS", "THE"], def: "NIRF" }, { id: "rankBasis", q: "Which current position should KAI plan from?", type: "choice", options: [`Dataset estimate: KU ${INSTX.ku.nirf.predicted} (score ${INSTX.ku.nirf.today})`, "The rank I stated"], def: `Dataset estimate: KU ${INSTX.ku.nirf.predicted} (score ${INSTX.ku.nirf.today})` }, { id: "targetRank", q: "Target NIRF University rank", type: "number", unit: "", def: 10 }, { id: "horizon", q: "Time horizon (months)", type: "number", unit: "months", def: 24 }, { id: "budget", q: "Investment ceiling", type: "number", unit: "\u20B9 Cr", def: 2.5 }]
   },
   growth: {
-    name: "Growth and Programme Expansion Agent",
+    name: "New Programme Feasibility Agent",
     icon: "trend-up",
     sources: ["Admissions CRM: enquiries and applications", "Programme conversion history", "Seat utilisation and timetable", "Faculty availability", "Placement outcomes", "Fee structures", "External market data (not connected)"],
     tools: ["Demand estimator", "Capacity checker", "Faculty planner", "Programme P&L model", "Launch sequencer"],
     questions: [{ id: "scenario", q: "Which demand scenario should lead the recommendation?", type: "choice", options: ["low", "base", "high"], def: "base" }, { id: "campus", q: "Prefer delivering new engineering at the under-used Pune campus?", type: "choice", options: ["Yes", "No"], def: "Yes" }]
   },
   board: {
-    name: "Board Reporting Agent",
+    name: "Board Reporting and Strategic Planning Agent",
     icon: "file",
     sources: ["Chairman's cockpit data", "Strategic goals", "Decision log", "Finance ledger (illustrative)", "Institution scorecard"],
     tools: ["Report composer", "Chart builder", "Decision summariser"],
     questions: [{ id: "period", q: "Reporting period", type: "choice", options: ["December 2026", "Q3 FY 2026-27", "AY 2026-27 to date"], def: "December 2026" }]
   },
   capacity: {
-    name: "Resource Optimisation Agent",
+    name: "Resource and Infrastructure Optimisation Agent",
     icon: "building",
     sources: ["Timetable and room bookings", "Faculty workload", "Intake plans", "Lab inventory"],
     tools: ["Room-utilisation model", "Faculty load model", "Timetable feasibility check"],
@@ -849,7 +877,14 @@ const AGENTS = {
   },
   analysis: { name: "Institutional Analyst", icon: "chart", sources: ["Institution scorecard", "Academic and examination records", "Fee module", "Admissions CRM", "Placement records"], tools: ["Driver analysis", "Cohort comparison", "Recommendation builder"], questions: [] }
 };
+// More agents, defined in TypeScript (review 18 Dec: three flagship agents and ten more, each for its stakeholders)
+Object.assign(AGENTS, D.extraAgents || {});
+const XA = (k) => AGENTS[k] && AGENTS[k].extra ? AGENTS[k] : null;
+const whoNow = () => D.whoNow ? D.whoNow() : "Chairman";
+const roleNow = () => D.roleKey ? D.roleKey() : "super";
 function classifyTask(text) {
+  const x = D.classify && D.classify(text, roleNow());
+  if (x) return x;
   const t = text.toLowerCase();
   if (/governing|board (update|report|pack)|board-ready/.test(t)) return "board";
   if (/budget/.test(t)) return "budget";
@@ -866,12 +901,13 @@ function parseTaskParams(kind, text) {
     return m ? +m[1] : void 0;
   };
   if (kind === "budget") {
-    out.growth = num(/(\d+(?:\.\d+)?)\s*%\s*(?:student\s*)?(?:intake|growth|enrol)/) ?? num(/intake[^\d]*(\d+(?:\.\d+)?)\s*%/) ?? num(/grows? by (\d+)/);
-    out.salary = num(/salar[a-z]*[^\d]*(\d+(?:\.\d+)?)\s*%/) ?? num(/(\d+(?:\.\d+)?)\s*%\s*salar/);
+    out.growth = num(/(\d+(?:\.\d+)?)\s*%\s*(?:increase|growth|rise)\s+in\s+(?:student\s+)?(?:intake|enrol)/) ?? num(/(\d+(?:\.\d+)?)\s*%\s*(?:student\s*)?(?:intake|growth|enrol)/) ?? num(/intake[^\d]*(\d+(?:\.\d+)?)\s*%/) ?? num(/grows? by (\d+)/);
+    out.salary = num(/(\d+(?:\.\d+)?)\s*%\s*(?:faculty\s+)?salar/) ?? num(/salar[a-z]*[^\d]*(\d+(?:\.\d+)?)\s*%/);
     const w = { one: 1, two: 2, three: 3, "1": 1, "2": 2, "3": 3 };
     const m = t.match(/(one|two|three|\d)\s+new\s+programmes?/);
     if (m) out.programmes = w[m[1]];
     out.fee = num(/fees?[^\d]*(\d+(?:\.\d+)?)\s*%/);
+    if (/no (reduction|cut|decrease) in research|research[^.]*(not|no|never)[^.]*(reduc|cut)|(protect|maintain|hold) research/.test(t)) out.holdResearch = true;
   }
   if (kind === "ranking") {
     const m = t.match(/from\s*#?(\d+)\s*to\s*(?:the\s*)?(?:top\s*)?#?(\d+)/);
@@ -891,25 +927,25 @@ function parseTaskParams(kind, text) {
   Object.keys(out).forEach((k) => out[k] === void 0 && delete out[k]);
   return out;
 }
-const LIFECYCLE = ["Objective defined", "Context identified", "Clarifications", "Execution plan", "Agents and tools run", "Intermediate findings", "Deliverable produced", "Chairman review", "Revised", "Approved", "Assigned to stakeholders", "Tracking outcomes"];
+const LIFECYCLE = ["Objective defined", "Context identified", "Clarifications", "Execution plan", "Agents and tools run", "Intermediate findings", "Deliverable produced", "Review", "Revised", "Approved", "Assigned to stakeholders", "Tracking outcomes"];
 const STATUS = { running: "Active", clarify: "Awaiting clarification", analysis: "Completed analysis", review: "Draft awaiting review", approved: "Approved initiative", delegated: "Delegated", intervention: "Requires your intervention" };
 function newTask(text, extra = {}) {
   const kind = extra.kind || classifyTask(text);
   const A = AGENTS[kind];
-  const params = { ...Object.fromEntries(A.questions.map((q) => [q.id, q.def])), ...parseTaskParams(kind, text), ...extra.params || {} };
-  if (kind === "ranking" && params.statedRank && params.statedRank !== 129) params.rankBasis = "ask";
-  return { id: "T" + Math.random().toString(36).slice(2, 8).toUpperCase(), text, kind, agent: A.name, created: "Today", status: A.questions.length ? "clarify" : "running", step: A.questions.length ? 2 : 3, params, log: [{ at: "now", who: "Chairman", what: "Defined the objective" }, { at: "now", who: "KAI", what: `Identified context: ${A.sources.slice(0, 3).join(", ")}` }], revisions: [], assigned: [], deliverableVersion: 0, ...extra };
+  const params = { ...Object.fromEntries(A.questions.map((q) => [q.id, q.def])), ...parseTaskParams(kind, text), ...D.parseExtra ? D.parseExtra(kind, text) : {}, ...extra.params || {} };
+  if (kind === "ranking" && params.statedRank && params.statedRank !== DATA_RANK) params.rankBasis = "ask";
+  return { id: "T" + Math.random().toString(36).slice(2, 8).toUpperCase(), text, kind, agent: A.name, created: "Today", status: A.questions.length ? "clarify" : "running", step: A.questions.length ? 2 : 3, params, owner: roleNow(), log: [{ at: "now", who: whoNow(), what: "Defined the objective" }, { at: "now", who: "KAI", what: `Identified context: ${A.sources.slice(0, 3).join(", ")}` }], revisions: [], assigned: [], deliverableVersion: 0, ...extra };
 }
 function seedTasks() {
   const tasks = [
-    newTask("Create the budget for FY 2027\u201328. Assume student intake grows by 15%, faculty salaries increase by 7%, and we introduce two new programmes.", { id: "T-BUDGET", created: "15 Dec", status: "review", step: 7, deliverableVersion: 1 }),
-    newTask("Develop a strategy to improve our university's ranking from 18 to the top 10 over the next two years.", { id: "T-RANK", created: "16 Dec", status: "clarify", step: 2 }),
-    newTask("Evaluate whether we should launch an MSc in Artificial Intelligence, an MBA in Business Analytics and a new undergraduate engineering programme next year.", { id: "T-GROWTH", created: "Today", status: "running", step: 4 }),
-    newTask("Prepare a governing board update for December, covering institutional growth, finances, academic outcomes, rankings and the top strategic decisions.", { id: "T-BOARD", created: "14 Dec", status: "review", step: 7, deliverableVersion: 1 }),
-    newTask("Analyse why student retention is declining at Ken42 Online.", { id: "T-RET", created: "10 Dec", status: "analysis", step: 7, kind: "analysis", deliverableVersion: 1 }),
-    newTask("Can our existing campuses support a 20% increase in student intake?", { id: "T-CAP", created: "9 Dec", status: "analysis", step: 7, deliverableVersion: 1 }),
-    newTask("Prepare an NIRF evidence plan for Ken42 University.", { id: "T-NIRFEV", created: "28 Sep", status: "delegated", step: 12, kind: "analysis", deliverableVersion: 2, assigned: [["Vice-Chancellor", "Accountable for the NIRF score target"], ["Dean, Research", "Link 38 Scopus papers by 15 Jan"], ["Placement cell", "Alumni and employer survey by 20 Jan"]] }),
-    newTask("Identify which institutions require leadership intervention.", { id: "T-INTERV", created: "12 Dec", status: "intervention", step: 5, kind: "analysis", blocker: "The Pune campus timetable feed has not synced since 11 Dec, so room-use figures for Pune are 6 days old. Continue with stale data, or ask the CIO to fix the sync first?" })
+    newTask("Create the FY 2027\u201328 institutional budget. Assume a 15% increase in student intake, a 7% faculty salary increment, two new programmes and no reduction in research investment.", { id: "T-BUDGET", kind: "budget", owner: "super", created: "15 Dec", status: "review", step: 7, deliverableVersion: 1 }),
+    newTask("Develop a strategy to improve our NIRF ranking from 18 to 10 over the next two years.", { id: "T-RANK", kind: "ranking", owner: "super", created: "16 Dec", status: "clarify", step: 2 }),
+    newTask("Evaluate whether we should launch an MSc in Artificial Intelligence, an MBA in Business Analytics and a new undergraduate engineering programme next year.", { id: "T-GROWTH", kind: "growth", owner: "super", created: "Today", status: "running", step: 4 }),
+    newTask("Prepare a governing board update for December, covering institutional growth, finances, academic outcomes, rankings and the top strategic decisions.", { id: "T-BOARD", kind: "board", owner: "super", created: "14 Dec", status: "review", step: 7, deliverableVersion: 1 }),
+    newTask("Analyse why student retention is declining at Ken42 Online.", { id: "T-RET", owner: "super", created: "10 Dec", status: "analysis", step: 7, kind: "analysis", deliverableVersion: 1 }),
+    newTask("Can our existing campuses support a 20% increase in student intake?", { id: "T-CAP", kind: "capacity", owner: "super", created: "9 Dec", status: "analysis", step: 7, deliverableVersion: 1 }),
+    newTask("Prepare an NIRF evidence plan for Ken42 University.", { id: "T-NIRFEV", owner: "super", created: "28 Sep", status: "delegated", step: 12, kind: "analysis", deliverableVersion: 2, assigned: [["Vice-Chancellor", "Accountable for the NIRF score target"], ["Dean, Research", "Link 38 Scopus papers by 15 Jan"], ["Placement cell", "Alumni and employer survey by 20 Jan"]] }),
+    newTask("Identify which institutions require leadership intervention.", { id: "T-INTERV", owner: "super", created: "12 Dec", status: "intervention", step: 5, kind: "analysis", blocker: "The Pune campus timetable feed has not synced since 11 Dec, so room-use figures for Pune are 6 days old. Continue with stale data, or ask the CIO to fix the sync first?" })
   ];
   tasks[0].params = { ...tasks[0].params, growth: 15, salary: 7, programmes: 2 };
   return tasks;
@@ -943,7 +979,7 @@ function analysisFor(task) {
   }
   if (/placement/.test(t)) {
     const rows = CAMPUS.map((c) => [c.full, `${c.placed} / ${c.finalYear}`, fmt.pct(c.placed / c.finalYear * 100, 0), fmt.pct(c.placedPrevPct, 0), `\u20B9${c.ctc.toFixed(1)} LPA`]);
-    return { title: "Opportunities to improve placement outcomes", summary: `${agg("group").placed} of ${agg("group").finalYear} final-year students are placed (${fmt.pct(agg("group").placement, 0)}), ${fmt.pts(agg("group").placement - agg("group").placementPrev, 0)} behind last year. Pune and Ken42 Online account for most of the gap.`, sections: [{ h: "Placement by campus", table: { cols: ["Campus", "Placed", "Rate", "Same week LY", "Median CTC"], rows } }, { h: "Opportunities", bullets: ["Bring 40 employers from Bengaluru drives to Pune by video interview.", "Run a skills sprint for Online learners with employer-set assignments.", "Pull median salary data into NIRF GO (+0.5 est.)."] }], limitations: "Offers recorded by the placement cell only; off-campus offers are under-reported.", assign: [["Dean of Academics", "Placement plan to March"], ["Placement cell", "Employer outreach for January drives"]] };
+    return { title: "Opportunities to improve placement outcomes", summary: `At Ken42 University ${agg("ku").placed} of ${agg("ku").finalYear} final-year students are placed (${fmt.pct(PLACED())}), ${fmt.pts(PLACED() - agg("ku").placementPrev)} behind last year. Pune and Ken42 Online account for most of the gap.`, sections: [{ h: "Placement by campus", table: { cols: ["Campus", "Placed", "Rate", "Same week LY", "Median CTC"], rows } }, { h: "Opportunities", bullets: ["Bring 40 employers from Bengaluru drives to Pune by video interview.", "Run a skills sprint for Online learners with employer-set assignments.", "Pull median salary data into NIRF GO (+0.5 est.)."] }], limitations: "Offers recorded by the placement cell only; off-campus offers are under-reported.", assign: [["Dean of Academics", "Placement plan to March"], ["Placement cell", "Employer outreach for January drives"]] };
   }
   if (/profit/.test(t)) {
     const rows = INST.map((i) => {
@@ -1113,7 +1149,7 @@ function askKai(q, ctx = {}, state = {}) {
       chart: { type: "bars", title: "Surplus vs budget by institution (\u20B9 Cr)", data: INST.map((i) => ({ label: i.short, v: finance(i.id).surplusVar, tone: finance(i.id).surplusVar >= 0 ? "success" : "danger" })), signed: true, unit: " Cr" },
       interpretation: "Ken42 University and School of Design are ahead of budget; Ken42 Online revenue shortfall drives the variance.",
       limitations: "Finance ledger figures are illustrative Tally records, separate from the Ken42 fee module.",
-      actions: [{ kind: "nav", label: "Open financial intelligence", to: "/admin/chair/finance" }, { kind: "task", label: "Create the FY 2027\u201328 budget", text: "Create the budget for FY 2027\u201328. Assume student intake grows by 15%, faculty salaries increase by 7%, and we introduce two new programmes." }],
+      actions: [{ kind: "nav", label: "Open financial intelligence", to: "/admin/chair/finance" }, { kind: "task", label: "Create the FY 2027\u201328 budget", text: "Create the FY 2027\u201328 institutional budget. Assume a 15% increase in student intake, a 7% faculty salary increment, two new programmes and no reduction in research investment." }],
       followUps: ["Why are collections below target at one campus?"]
     });
   }
@@ -1135,7 +1171,7 @@ function askKai(q, ctx = {}, state = {}) {
     return A({
       metric: "placement",
       scopeId: "group",
-      summary: `${agg("group").placed} of ${agg("group").finalYear} final-year students are placed (${fmt.pct(agg("group").placement, 0)}), ${fmt.pts(agg("group").placement - agg("group").placementPrev, 0)} on the same week last year. Bengaluru and School of Design lead; Ken42 Online is lowest.`,
+      summary: `At Ken42 University ${agg("ku").placed} of ${agg("ku").finalYear} final-year students are placed (${fmt.pct(PLACED())}), ${fmt.pts(PLACED() - agg("ku").placementPrev)} on the same week last year. Bengaluru and School of Design lead; Ken42 Online is lowest.`,
       chart: { type: "bars", title: "Final-year placed (%)", data: CAMPUS.map((c) => ({ label: c.full.replace("Ken42 University \xB7 ", "KU ").replace("Ken42 ", ""), v: c.placed / c.finalYear * 100, tone: c.placed / c.finalYear < 0.5 ? "danger" : c.placed / c.finalYear < 0.6 ? "warning" : "success" })), max: 100, refLine: 90, unit: "%" },
       table: { cols: ["Campus", "Placed", "Rate", "Same week LY", "Median CTC"], rows: CAMPUS.map((c) => [c.full, `${c.placed} / ${c.finalYear}`, fmt.pct(c.placed / c.finalYear * 100, 0), fmt.pct(c.placedPrevPct, 0), `\u20B9${c.ctc.toFixed(1)} LPA`]) },
       evidence: [["Median CTC", `\u20B9${agg("group").ctc.toFixed(1)} LPA`], ["Goal", "90% by June"]],
@@ -1167,13 +1203,13 @@ function askKai(q, ctx = {}, state = {}) {
       metric: "ranking",
       scopeId: "ku",
       period: "NIRF 2027 cycle (estimates)",
-      summary: `Ken42 University's estimated score is ${INSTX.ku.nirf.today}; the top 100 needs about ${INSTX.ku.nirf.goal}. The biggest gaps are ${ps[0].name} and ${ps[1].name}; five evidence gaps alone are worth an estimated +2.6.`,
+      summary: `Ken42 University's estimated score is ${INSTX.ku.nirf.today}; the top 10 needs about ${INSTX.ku.nirf.goal}. The biggest gaps are ${ps[0].name} and ${ps[1].name}; five evidence gaps alone are worth an estimated +2.6.`,
       chart: { type: "bars", title: "Gap to KAI target by parameter (points)", data: ps.map((p) => ({ label: p.id, v: p.gap, tone: p.gap > 1.5 ? "danger" : "warning" })), dec: 1 },
       table: { cols: ["Parameter", "Weight", "Today", "KAI target", "Vs peers"], rows: ps.map((p) => [p.name, p.weight, p.today, p.kaiTarget, `${p.peer}%`]) },
       evidence: [["Perception vs peers", "68%"], ["Unlinked papers", "38"], ["NAAC estimate", `${INSTX.ku.naac.today} \xB7 ${INSTX.ku.naac.grade}`]],
       interpretation: "Evidence completeness is the fastest lever; research and perception need sustained investment.",
       limitations: "KAI estimate, not an official score. Rank also depends on other institutions.",
-      actions: [{ kind: "task", label: "Develop a ranking strategy", text: "Develop a strategy to move Ken42 University into the NIRF top 100 over the next two years." }, { kind: "nav", label: "Open rankings", to: "/admin/rankings" }],
+      actions: [{ kind: "task", label: "Develop a ranking strategy", text: "Develop a strategy to improve our NIRF ranking from 18 to 10 over the next two years." }, { kind: "nav", label: "Open rankings", to: "/admin/rankings" }],
       followUps: ["Which departments are delivering the strongest research outcomes?"]
     });
   }
@@ -1212,7 +1248,7 @@ function boardReport(opts, state) {
   const sel = INST.filter((i) => inst.includes(i.id));
   const S = {};
   S.summary = { text: `${opts.period}: the group is ${brief(state).lines[0].replace(/^Your institutions are /, "").replace(/^./, (c) => c)} ${brief(state).lines[1]} Management requests the board's attention on Ken42 Online's recovery, the NIRF research investment and 2027 admissions conversion.` };
-  S.group = { table: { cols: ["Indicator", "Current", "Target", "Change"], rows: [["Active students", fmt.n(g.students), "4,500 by 2028-29", fmt.delta(g.students, g.studentsPrev)], ["Intake vs plan", fmt.pct(g.intake / g.intakeTarget * 100), "100%", `${fmt.n(g.intake)} of ${fmt.n(g.intakeTarget)}`], ["Collections vs due", fmt.pct(g.collRate), "95%", fmt.pts(g.collRate - g.collPrev)], ["Operating surplus (forecast)", fmt.cr(f.surplusForecast), fmt.cr(f.surplusBudget), fmt.crs(f.surplusVar)], ["Retention", fmt.pct(g.retention), "95%", fmt.pts(g.retention - g.retentionPrev)], ["Pass rate", fmt.pct(g.pass), "88%", fmt.pts(g.pass - g.passPrev)], ["Final-year placed", fmt.pct(g.placement, 0), "90% by June", fmt.pts(g.placement - g.placementPrev, 0)]] } };
+  S.group = { table: { cols: ["Indicator", "Current", "Target", "Change"], rows: [["Active students", fmt.n(g.students), "4,500 by 2028-29", fmt.delta(g.students, g.studentsPrev)], ["Intake vs plan", fmt.pct(g.intake / g.intakeTarget * 100), "100%", `${fmt.n(g.intake)} of ${fmt.n(g.intakeTarget)}`], ["Collections vs due", fmt.pct(g.collRate), "95%", fmt.pts(g.collRate - g.collPrev)], ["Operating surplus (forecast)", fmt.cr(f.surplusForecast), fmt.cr(f.surplusBudget), fmt.crs(f.surplusVar)], ["First-year retention", fmt.pct(g.retention), `${TARGETS.retention}%`, fmt.pts(g.retention - g.retentionPrev)], ["Pass rate", fmt.pct(g.pass), "88%", fmt.pts(g.pass - g.passPrev)], ["Final-year placed (Ken42 University)", fmt.pct(PLACED()), `${TARGETS.placement}% by June`, fmt.pts(PLACED() - agg("ku").placementPrev)]] } };
   S.institutions = { table: { cols: ["Institution", "Students", "Intake vs plan", "Collections", "Retention", "Surplus vs budget", "NIRF"], rows: sel.map((i) => {
     const a = agg(i.id), fi = finance(i.id);
     return [i.name, fmt.n(a.students), fmt.pct(a.intake / a.intakeTarget * 100, 0), fmt.pct(a.collRate), fmt.pct(a.retention), fmt.crs(fi.surplusVar), INSTX[i.id].nirf.goal ? `${INSTX[i.id].nirf.today} (est.)` : "\u2014"];
@@ -1225,7 +1261,7 @@ function boardReport(opts, state) {
   S.past = { table: { cols: ["Decision", "Approved", "Observed outcome", "Status"], rows: PAST_DECISIONS.map((d) => [d.title, d.approved, d.outcome, d.status]) } };
   S.recs = { bullets: ["Approve the Ken42 Online recovery programme with a 30-day checkpoint.", "Approve the NIRF research investment and hold the Vice-Chancellor accountable for evidence deadlines.", "Note the \u20B92.40 Cr budget reallocation within the approved total.", "Ask management for a 2027 admissions conversion plan by 15 January."] };
   S.admissions = { table: { cols: ["Programme", "Seats", "Filled", "Last year"], rows: ADMISSIONS.map((p) => [p.prog, p.seats, fmt.pct(p.fill), fmt.pct(p.last)]) } };
-  S.research = { text: `${research("group").pubs} Scopus-indexed papers in 12 months (${fmt.delta(research("group").pubs, research("group").pubsPrev)}), ${fmt.cr(research("group").grants)} in grants and ${research("group").patents} patents filed. 38 KU papers still need author-ID linking for NIRF.` };
+  S.research = { text: `Ken42 University: ${research("ku").pubs} Scopus-indexed papers in 12 months against 300 a year (${fmt.delta(research("ku").pubs, research("ku").pubsPrev)}), ${fmt.cr(research("ku").grants)} in grants and ${research("ku").patents} patents filed; 38 papers still need author-ID linking for NIRF. Owner: Prof. Farhan Qureshi, Dean of Research.` };
   S.people = { table: { cols: ["School", "Faculty", "PhD share", "Load"], rows: SCHOOLS.map((s) => [s.name, s.faculty, fmt.pct(s.phd / s.faculty * 100, 0), `${s.loadPct}%`]) } };
   return S;
 }
@@ -1244,11 +1280,27 @@ function freshState() {
 let ST = (() => {
   try {
     const r = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (r && r.v === 2) return r;
+    if (r && r.v === 2) return migrate(r);
   } catch (e) {
   }
   return freshState();
 })();
+/** Saved states from earlier builds: Rubina's seed tasks belong to the Chairman, whoever opened the page first; the
+ * retention goal follows the approved target (96%); an objective approved twice for the same measure is one goal */
+function migrate(r) {
+  const seeds = Object.fromEntries(seedTasks().map((t) => [t.id, t]));
+  const tasks = (r.tasks || []).map((t) => seeds[t.id] && (t.owner !== "super" || t.kind !== seeds[t.id].kind) ? { ...t, owner: "super", kind: seeds[t.id].kind, agent: seeds[t.id].agent, text: seeds[t.id].text, params: { ...seeds[t.id].params, ...t.params } } : seeds[t.id] && t.text !== seeds[t.id].text && t.status === seeds[t.id].status ? { ...t, text: seeds[t.id].text, params: { ...t.params, ...seeds[t.id].params } } : t);
+  let goals = r.goals || [];
+  const dup = (g) => !GOAL_MATCH.some(([id]) => id === g.id) && GOAL_MATCH.find(([id, re]) => re.test(g.title || ""));
+  goals.filter(dup).forEach((g) => {
+    const [id] = dup(g);
+    goals = goals.map((x) => x.id === id ? mergeGoal(x, g) : x);
+  });
+  goals = goals.filter((g) => !dup(g)).map((g) => g.id === "g-ret" && g.target !== TARGETS.retention && !g.merged ? { ...g, target: TARGETS.retention, title: `First-year retention at ${TARGETS.retention}% across the group` } : g);
+  const seedD = Object.fromEntries(seedDecisions().map((d) => [d.id, d]));
+  const decisions = (r.decisions || []).map((d) => seedD[d.id] ? { ...seedD[d.id], status: d.status, statusLabel: d.statusLabel, note: d.note } : d).map((d) => JSON.parse(JSON.stringify(d).replace(/Dr\. Meera Nair, Dean,? (of )?Research/g, "Prof. Farhan Qureshi, Dean of Research")));
+  return { ...r, tasks, goals, decisions };
+}
 const subs = /* @__PURE__ */ new Set();
 function setST(fn) {
   ST = { ...ST, ...fn(ST) };
@@ -1311,8 +1363,10 @@ function startTicker() {
   }, 650);
 }
 function planFor(t) {
+  if (t.kind === "ranking" && D.rankingFw && t.params.framework && t.params.framework !== "NIRF") return D.rankingFw.plan(t.params);
+  if (XA(t.kind)) return XA(t.kind).plan;
   const P = {
-    budget: ["Read 2026-27 budget, actuals and commitments from the finance ledger", "Project students from the 2027 intake plan and growth assumption", "Forecast fee income and collections by institution", "Model employee costs with increments and added faculty", "Add research, academic, administrative and capital plans", "Compose institution-wise, department-wise and group budgets with cash flow"],
+    budget: ["Analyse historical income and expenditure: 2026-27 budget, actuals and commitments from the finance ledger", "Check budget utilisation by head and department (spent and committed against budget)", "Project students from the 2027 intake plan and growth assumption", "Forecast fee income and collections by institution", "Model employee costs with increments and added faculty", "Model capital and operating spend: research, academic, administrative and capital plans", "Compose institution-wise and department-wise budgets", "Project cash flow and operating surplus by quarter", "Compare conservative, base and aggressive scenarios", "Submit the draft for your review"],
     ranking: ["Load NIRF parameters and the 2025 submission", "Compare with historical scores and peer averages", "Find missing evidence by parameter", "Estimate initiative contributions under stated assumptions", "Optimise the plan within the investment ceiling", "Assign owners, timelines and tracking measures"],
     growth: ["Read enquiries, applications and conversion by programme", "Check seat utilisation, rooms and labs by campus", "Check faculty availability by school", "Model demand scenarios and four-year programme P&L", "Rank programmes and propose a launch sequence"],
     board: ["Collect group and institution indicators", "Summarise goals, risks and opportunities", "Compile decisions and past outcomes", "Compose an editable board report"],
@@ -1322,10 +1376,12 @@ function planFor(t) {
   return P[t.kind];
 }
 function toolLine(t, i) {
+  if (t.kind === "ranking" && D.rankingFw && t.params.framework && t.params.framework !== "NIRF") return D.rankingFw.toolLines(t.params)[i] || "Done";
+  if (XA(t.kind)) return XA(t.kind).toolLines(t.params)[i] || "Done";
   const g = agg("group");
   const L = {
     budget: [`Read 7 budget heads, \u20B951.64 Cr spent and \u20B922.50 Cr committed`, `Fee demand \u20B9116.60 Cr net; collections ${fmt.pct(g.collRate)} of due`, `Intake ${fmt.n(g.intake)} \u2192 ${fmt.n(Math.round(g.intake * (1 + (t.params.growth || 15) / 100)))} students`, `Payroll \u20B946.00 Cr base; +${t.params.salary || 7}% increments`, "Quarterly cash flow from seasonal collection pattern", "Composed group, institution and department budgets"],
-    ranking: ["5 NIRF parameters loaded; score 46.9 (estimate)", "Peer comparison: perception at 68% of peers", "5 evidence gaps worth +2.6 (estimate)", "12 initiatives costed", "Selected the plan within the ceiling", "Owners and milestones attached"],
+    ranking: [`5 NIRF parameters loaded; score ${INSTX.ku.nirf.today} (estimate)`, "Peer comparison: perception at 70% of the top-10 average", "5 evidence gaps worth +2.6 (estimate)", "12 initiatives costed", "Selected the plan within the ceiling", "Owners and milestones attached"],
     growth: ["18,640 enquiries; 1,140 AI-related, 620 analytics, 410 robotics", "Pune rooms 61% used, labs 57%", "Computing faculty load 94%; Engineering 81%", "Four-year P&L under three scenarios", "Ranked by demand, contribution and readiness"],
     board: ["Indicators for 3 institutions", "Goals, risks and opportunities summarised", "Decision log compiled", "Report composed"],
     capacity: ["Room and lab use for 3 campuses", "Faculty load for 6 schools", "Extended-hours capacity"],
@@ -1334,13 +1390,15 @@ function toolLine(t, i) {
   return (L[t.kind] || [])[i] || "Done";
 }
 function findingsFor(t) {
+  if (t.kind === "ranking" && D.rankingFw && t.params.framework && t.params.framework !== "NIRF") return D.rankingFw.findings(t.params);
+  if (XA(t.kind)) return XA(t.kind).findings(t.params);
   if (t.kind === "budget") {
     const m = budgetModel(t.params);
-    return [`Projected income ${fmt.cr(m.group.income)} and operating surplus ${fmt.cr(m.group.surplus)} (${fmt.pct(m.group.margin)}).`, `Employee costs rise to ${fmt.cr(m.group.employee)}; ${m.risks.length} risks flagged.`];
+    return [`2026-27: income forecast ${fmt.cr(m.base.income)}, operating cost ${fmt.cr(m.base.opex)}; budget heads ${fmt.pct(sum(BUDGET_HEADS, "spent") / sum(BUDGET_HEADS, "budget") * 100)} used with 8 of 12 months gone; ${BUDGET_HEADS.filter((x) => x.forecast > x.budget).length} heads heading over.`, `Projected income ${fmt.cr(m.group.income)} and operating surplus ${fmt.cr(m.group.surplus)} (${fmt.pct(m.group.margin)}).`, `Employee costs rise to ${fmt.cr(m.group.employee)}; capital ${fmt.cr(m.group.capex)}; closing cash ${fmt.cr(m.group.closingCash)}; ${m.risks.length} risks flagged.`, `${t.params.holdResearch ? `No reduction in research investment: research is ${["conservative", "base", "aggressive"].map((k) => fmt.cr(budgetModel({ ...SCENARIOS[k], holdResearch: true }).group.research)).join(", ")} in the conservative, base and aggressive scenarios, none below the 2026-27 budget of \u20B92.40 Cr. ` : ""}Scenarios: surplus ${["conservative", "base", "aggressive"].map((k) => `${k} ${fmt.cr(budgetModel({ ...SCENARIOS[k], holdResearch: t.params.holdResearch }).group.surplus)}`).join(", ")}.`];
   }
   if (t.kind === "ranking") {
     const r = rankingPlan(t.params);
-    return [`Top ${r.target} needs about ${r.need} (estimate); gap ${r.gap}.`, `${r.chosen.length} initiatives within ${fmt.cr(r.cap)}: ${r.reach.toLowerCase()}.`];
+    return [`${r.stated ? `From the stated #${r.stated} (about ${r.now}): rank` : "Top"} ${r.target} needs about ${r.need} (estimate); gap ${r.gap}.`, `${r.chosen.length} initiatives within ${fmt.cr(r.cap)}: ${r.reach.toLowerCase()}.`];
   }
   if (t.kind === "growth") {
     const a = programmeAssessment(t.params);
@@ -1353,7 +1411,10 @@ function findingsFor(t) {
   return [analysisFor(t).summary];
 }
 /** Pages of the edition this app does not keep open where the same thing lives here (Garima, 17 Dec 2026). */
-const KEPT = ["cockpit"];
+// Rubina, 18 Dec: bring back agentic tasks (budget, ranking strategy, new programmes, capacity, board report) and
+// strategic objectives
+// Overall user flow (18 Dec): Institutional Performance and Financial Intelligence come back
+const KEPT = ["cockpit", "goals", "tasks", "performance", "finance", "decisions"];
 // Only the cockpit is kept (Rubina: "pick the vice chairperson's cockpit"): links to her other pages open the module
 // where that work is handled in this app
 const DECISION_HOME = { "d-realloc": "/admin/budget", "d-research": "/admin/rankings", "d-onl": "/admin/intel/fees", "d-intake": "/admin/intel/admissions", "d-overdue": "/admin/intel/fees", "d-centre": "/admin/rankings" };
@@ -1366,16 +1427,23 @@ function routeTo(to) {
   return "/admin/chair/cockpit";
 }
 function useGo() {
-  const n = D.useNavigate();
+  const n = D.useNavigate(), me = D.useRole();
   return (to) => {
     if (!to) return;
-    n(routeTo(to));
+    const dest = routeTo(to);
+    // The cockpit is the Chairman's: anyone else follows the work they sent out in Tasks (Garima, 18 Dec)
+    n(me.key !== "super" && /^\/admin\/chair\/cockpit/.test(dest) ? "/admin/assigned?tab=sent" : dest);
     try {
       document.getElementById("main") && document.getElementById("main").scrollTo && document.getElementById("main").scrollTo(0, 0);
       window.scrollTo(0, 0);
     } catch (e) {
     }
   };
+}
+/** The app's own blue KPI tiles (src/components/KpiCards), passed in by the host (Garima, 18 Dec: KPIs in blue everywhere) */
+function Kpis({ items, label }) {
+  if (D.KpiCards) return h(D.KpiCards, { items, label, wrap: true, className: "chx-kpirow" });
+  return h("div", { className: "chx-fin-k" }, items.map((k, i) => h("div", { key: i, className: "chx-fin-c" }, h("span", null, k.label), h("b", { className: "chx-num" }, k.value), h("em", null, k.meta))));
 }
 function Card({ title: title2, sub, actions, children, className, pad = true, id }) {
   return h(
@@ -1475,7 +1543,7 @@ function ScopeLine() {
   return h("p", { className: "chx-scope" }, h(Icon, { name: "building", size: 14 }), " Ken42 Group \xB7 3 institutions \xB7 4 campuses", h("span", { className: "chx-dot" }), REPORT_DATE.term, h("span", { className: "chx-dot" }), REPORT_DATE.asOf, h("span", { className: "chx-dot" }), h(Pill, { tone: "neutral" }, "Demonstration data"));
 }
 function Stakeholder({ who, what, state }) {
-  return h("div", { className: "chx-sh" }, h("span", { className: "chx-av" }, who.split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w) && !/^(Dr|Prof|Mr|Ms)\.?$/.test(w)).slice(0, 2).map((w) => w[0]).join("")), h("div", null, h("b", null, who), h("span", null, what)), state && h(Pill, { tone: state === "Done" ? "success" : state === "Behind" ? "danger" : "info" }, state));
+  return h("div", { className: "chx-sh" }, h("span", { className: "chx-av" }, who.split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w) && !/^(Dr|Prof|Mr|Ms)\.?$/.test(w)).slice(0, 2).map((w) => w[0]).join("")), h("div", null, h("b", null, who), h("span", null, what)), state && h(Pill, { tone: /^Done/.test(state) ? "success" : state === "Behind" ? "danger" : state === "Named only" ? "neutral" : "info" }, state));
 }
 const chatSubs = /* @__PURE__ */ new Set();
 let CHAT = { thread: [], ctx: {} };
@@ -1775,6 +1843,7 @@ function Cockpit() {
     ),
     h("footer", { className: "chx-foot" }, h(ScopeLine), h("div", { className: "chx-row" }, h(Btn, { size: "sm", variant: "ghost", icon: "file", onClick: () => go("/admin/chair/brief") }, "Classic daily brief"), h(Btn, { size: "sm", variant: "ghost", icon: "refresh", onClick: () => {
       resetDemo();
+      if (D.resetAll) return D.resetAll();
       toast("Chairman demonstration reset to its starting state.");
     } }, "Reset demonstration"))),
     h(EvidenceDrawer, { metric: ev, onClose: () => setEv(null) })
@@ -1871,7 +1940,7 @@ function Performance() {
   return h(
     Frame,
     null,
-    h(PageHead, { over: "Chairman \xB7 Ken42 Group", title: "Institutional Performance", sub: "How each institution and campus performs against its targets, over time, and where to intervene or replicate.", actions: h(Btn, { variant: "ai", onClick: () => openAsk("Which institution requires the most leadership attention today?") }, "Ask KAI") }),
+    h(PageHead, { over: "Chairman \xB7 Ken42 Group", title: "Institutional Performance", sub: "Each institution and campus against its targets.", actions: h(Btn, { variant: "ai", onClick: () => openAsk("Which institution requires the most leadership attention today?") }, "Ask KAI") }),
     h(ScopeLine),
     h(D.Tabs, { items: [{ id: "scorecard", label: "Scorecard" }, { id: "compare", label: "Compare" }, { id: "capacity", label: "Capacity and resources" }, { id: "drill", label: "Detailed intelligence" }], value: tab, onChange: setTab, label: "Performance sections" }),
     tab === "scorecard" && h(
@@ -1883,8 +1952,9 @@ function Performance() {
         h("div", { className: "chx-seg sm" }, h("button", { className: level === "inst" ? "on" : "", onClick: () => setLevel("inst") }, "Institutions"), h("button", { className: level === "campus" ? "on" : "", onClick: () => setLevel("campus") }, "Campuses")),
         h("div", { className: "chx-seg sm" }, h("button", { className: year === "now" ? "on" : "", onClick: () => setYear("now") }, "AY 2026-27 to date"), h("button", { className: year === "prev" ? "on" : "", onClick: () => setYear("prev") }, "AY 2025-26 same point"))
       ),
-      h(Card, { title: level === "campus" ? "Campus scorecard" : "Institution scorecard", sub: 'Green: at or above target \xB7 amber: within 5% \xB7 red: further behind \xB7 "Targets met" counts targets only, no weighting', className: "chx-mt16", pad: false }, h(Scorecard, { level, year })),
-      h("div", { className: "chx-insights chx-mt16" }, scoreInsights().map((x, i) => h("div", { key: i, className: cx("chx-ins", x.kind) }, h("span", { className: "chx-ins-k" }, { best: "Best performing", deteriorating: "Deteriorating", behind: "Falling behind", replicate: "Replicate across the group", support: "Needs support or investment" }[x.kind]), h("p", null, x.text), h("button", { className: "chx-link", onClick: () => createTask(`Prepare an action plan: ${x.text}`, go, { kind: "analysis" }) }, "Request a plan \u2192"))))
+      h(Card, { title: level === "campus" ? "Campus scorecard" : "Institution scorecard", sub: "Green at or above target \xB7 amber within 5% \xB7 red further behind", className: "chx-mt16", pad: false }, h(Scorecard, { level, year })),
+      // KAI's reading of the scorecard: one compact table, one action per row (was five cards with coloured top borders)
+      h(Card, { title: "What KAI sees", sub: `${scoreInsights().length} findings`, className: "chx-mt16", pad: false }, h("table", { className: "chx-table chx-instab" }, h("tbody", null, scoreInsights().map((x, i) => h("tr", { key: i }, h("td", { className: "chx-ins-kc" }, h(Pill, { tone: { best: "success", deteriorating: "danger", behind: "warning", replicate: "info", support: "danger" }[x.kind] }, { best: "Best performing", deteriorating: "Deteriorating", behind: "Falling behind", replicate: "Replicate", support: "Needs support" }[x.kind])), h("td", { className: "chx-sm" }, x.text), h("td", { className: "chx-ins-ac" }, h(Btn, { size: "sm", variant: "secondary", onClick: () => createTask(`Prepare an action plan: ${x.text}`, go, { kind: "analysis" }) }, "Request a plan")))))))
     ),
     tab === "compare" && h(
       Frag,
@@ -1899,7 +1969,7 @@ function Performance() {
       h(Card, { title: "Group trend", sub: "Quarterly \xB7 actuals", className: "chx-mt16" }, h(
         "div",
         { className: "chx-trends" },
-        [["Collections vs due (group)", HISTORY.collectionRate, "%", 95], ["Collections vs due (Ken42 Online)", HISTORY.onlineCollectionRate, "%", 95], ["Active students", HISTORY.students, "", null], ["NIRF score estimate (KU)", HISTORY.nirfKU, "", 49.5]].map(([l, d, u, t], i) => h("div", { key: i, className: "chx-trend" }, h("span", { className: "chx-xs chx-muted" }, l), h("b", null, `${d[d.length - 1]}${u}`), h(Spark, { data: d, w: 200, h: 44, target: t }), h("div", { className: "chx-xs chx-muted chx-qs" }, HISTORY.quarters.map((q, j) => h("span", { key: j }, q)))))
+        [["Collections vs due (group)", HISTORY.collectionRate, "%", 95], ["Collections vs due (Ken42 Online)", HISTORY.onlineCollectionRate, "%", 95], ["Active students", HISTORY.students, "", null], ["NIRF score estimate (KU)", HISTORY.nirfKU, "", INSTX.ku.nirf.goal]].map(([l, d, u, t], i) => h("div", { key: i, className: "chx-trend" }, h("span", { className: "chx-xs chx-muted" }, l), h("b", null, `${d[d.length - 1]}${u}`), h(Spark, { data: d, w: 200, h: 44, target: t }), h("div", { className: "chx-xs chx-muted chx-qs" }, HISTORY.quarters.map((q, j) => h("span", { key: j }, q)))))
       ))
     ),
     tab === "capacity" && h(
@@ -1907,7 +1977,7 @@ function Performance() {
       null,
       h(
         Card,
-        { title: "Can our campuses support more students?", sub: "Strategic view from room, lab and faculty-load records \xB7 detailed timetables stay with the Dean and Registrar", className: "chx-mt16" },
+        { title: "Can our campuses support more students?", sub: "From room, lab and faculty-load records", className: "chx-mt16" },
         h("div", { className: "chx-ctrls" }, h(Slider, { label: "Intake increase", unit: "%", min: 0, max: 40, step: 5, value: cap.growth, onChange: (v) => setCap({ ...cap, growth: v }) }), h(Slider, { label: "Extra teaching hours a week", unit: " h", min: 0, max: 12, step: 2, value: cap.extraHours, onChange: (v) => setCap({ ...cap, extraHours: v }) })),
         h("p", { className: "chx-verdict" }, h(Icon, { name: cp.campuses.every((c) => c.ok) ? "check" : "alert", size: 16 }), " ", cp.verdict, `. ${cp.facultyNeed} additional faculty needed (\u2248 ${fmt.cr(cp.facultyCost)} a year).`),
         h(
@@ -1921,10 +1991,10 @@ function Performance() {
           setST((s) => ({ initiatives: [{ id: "in-cap-" + t.id, title: `Resource plan for +${cap.growth}% intake`, owner: "Prof. Lakshmi Rao, Dean of Academics, with the Registrar", from: "Delegated today", due: "15 Jan 2027", progress: 0, status: "Delegated", tone: "info", metric: cp.verdict, sub: [] }, ...s.initiatives] }));
           toast("Delegated to the Dean and Registrar (local prototype action).");
           go(`/admin/chair/tasks/${t.id}`);
-        } }, "Delegate the detailed plan to the Dean and Registrar"), h(Btn, { variant: "secondary", onClick: () => go("/admin/academics/timetable") }, "Open the timetable workspace"))
+        } }, "Delegate the detailed plan to the Dean and Registrar"), h("button", { className: "chx-link", onClick: () => go("/admin/academics/timetable") }, "Open the timetable workspace \u2192"))
       )
     ),
-    tab === "drill" && h("div", { className: "chx-drills chx-mt16" }, [["Admissions", "/admin/intel/admissions", "student", `${ADM_FUNNEL.accepted} of ${ADM_FUNNEL.seats} seats filled for 2027`], ["Academic", "/admin/intel/academic", "book", `Retention ${fmt.pct(agg("group").retention)} \xB7 attendance ${fmt.pct(agg("group").attendance)}`], ["Examination", "/admin/intel/exams", "exam", `Pass rate ${fmt.pct(agg("group").pass)}`], ["Fees and Collections", "/admin/intel/fees", "wallet", `${fmt.pct(agg("group").collRate)} of amounts due`], ["Budget", "/admin/budget", "chart", `${fmt.cr(agg("group").forecast)} forecast of ${fmt.cr(agg("group").budget)}`], ["Ranking and Accreditation", "/admin/rankings", "trophy", `KU NIRF ${INSTX.ku.nirf.today} (estimate)`]].map(([l, to, ic, s]) => h("button", { key: to, className: "chx-drill", onClick: () => go(to) }, h(Icon, { name: ic, size: 20 }), h("b", null, l), h("span", null, s), h("em", null, "Open the detailed workspace \u2192"))))
+    tab === "drill" && h("div", { className: "chx-drills chx-mt16" }, [["Admissions", "/admin/intel/admissions", "student", `${ADM_FUNNEL.accepted} of ${ADM_FUNNEL.seats} seats filled for 2027`], ["Academic", "/admin/intel/academic", "book", `Retention ${fmt.pct(agg("group").retention)} \xB7 attendance ${fmt.pct(agg("group").attendance)}`], ["Examination", "/admin/intel/exams", "exam", `Pass rate ${fmt.pct(agg("group").pass)}`], ["Fees and Collections", "/admin/intel/fees", "wallet", `${fmt.pct(agg("group").collRate)} of amounts due`], ["Budget", "/admin/budget", "chart", `${fmt.cr(agg("group").forecast)} forecast of ${fmt.cr(agg("group").budget)}`], ["Ranking and Accreditation", "/admin/rankings", "trophy", `KU NIRF ${INSTX.ku.nirf.today} (estimate)`]].map(([l, to, ic, s]) => h("button", { key: to, className: "chx-drill", onClick: () => go(to) }, h(Icon, { name: ic, size: 20 }), h("b", null, l), h("span", null, s), h("em", null, "Open \u2192"))))
   );
 }
 function Slider({ label, unit = "", min, max, step = 1, value, onChange, fmtv }) {
@@ -1946,8 +2016,8 @@ function Goals() {
       h("form", { className: "chx-askbar flat", onSubmit: (e) => {
         e.preventDefault();
         if (text.trim()) setProp({ text, p: proposeObjective(text) });
-      } }, h(Icon, { name: "target", size: 16 }), h("input", { id: "chx-newgoal", value: text, onChange: (e) => setText(e.target.value), placeholder: "e.g. Make improving our NIRF ranking from 18 to the top 10 a strategic institutional objective." }), h(Btn, { variant: "ai", size: "sm", type: "submit" }, "Prepare with KAI")),
-      h("div", { className: "chx-chips chx-mt8" }, ["Make improving our NIRF ranking from 18 to the top 10 a strategic institutional objective.", "Collect 97% of fees due every year.", "Place 92% of graduating students."].map((x) => h("button", { key: x, className: "chx-chip", onClick: () => {
+      } }, h(Icon, { name: "target", size: 16 }), h("input", { id: "chx-newgoal", value: text, onChange: (e) => setText(e.target.value), placeholder: "e.g. Make improving our NIRF ranking from 18 to 10 a strategic institutional objective." }), h(Btn, { variant: "ai", size: "sm", type: "submit" }, "Prepare with KAI")),
+      h("div", { className: "chx-chips chx-mt8" }, ["Make improving our NIRF ranking from 18 to 10 a strategic institutional objective.", "Collect 97% of fees due every year.", "Place 92% of graduating students."].map((x) => h("button", { key: x, className: "chx-chip", onClick: () => {
         setText(x);
         setProp({ text: x, p: proposeObjective(x) });
       } }, x))),
@@ -1959,7 +2029,8 @@ function Goals() {
         setST((s) => ({ initiatives: [{ id: "in-" + ng.id, title: p.title, owner: p.owner, from: "Approved today", due: p.deadline, progress: 0, status: "Assigned", tone: "info", metric: `Baseline ${p.baseline} \u2192 target ${p.target} ${p.unit}`, sub: p.stakeholders.map(([w, x]) => [w, x, "Assigned"]) }, ...s.initiatives] }));
         setProp(null);
         setText("");
-        toast("Objective approved and assigned (local prototype \u2014 stakeholders are not notified).");
+        const sent = sendOut(`obj-${ng.id}`, p.title, "Strategic objective", "/admin/assigned", [[p.owner, `Accountable: ${p.title}`], ...p.stakeholders]);
+        toast(sent.length ? `Objective approved and sent to ${sent.join(", ")}.` : "Objective approved.");
       }, onDelegate: () => {
         createTask(`Prepare a measurable improvement plan: ${prop.p.title}`, go, prop.p.pillar === "research" ? { kind: "ranking", params: { targetRank: +(prop.text.match(/top\s*(\d+)/i) || [0, 100])[1] } } : { kind: "analysis" });
       }, onClose: () => setProp(null) })
@@ -2017,7 +2088,7 @@ function ObjectiveProposal({ prop, onApprove, onDelegate, onClose }) {
   );
 }
 function Finance() {
-  const go = useGo(), f = finance("group"), g = agg("group");
+  const go = useGo(), f = finance("group"), g = agg("group"), [tab, setTab] = useState("income");
   const caps = BUDGET_HEADS.filter((x) => x.kind === "Capital");
   const months = ["Dec", "Jan", "Feb", "Mar"];
   const proj = [11.2, 13.1, 9.3, 6.3];
@@ -2030,29 +2101,31 @@ function Finance() {
   return h(
     Frame,
     null,
-    h(PageHead, { over: "Chairman \xB7 Ken42 Group", title: "Financial Intelligence", sub: "Group financial position against budget, by institution \u2014 kept separate from student-fee collections.", actions: h(Frag, null, h(Btn, { variant: "ai", onClick: () => createTask("Create the budget for FY 2027\u201328. Assume student intake grows by 15%, faculty salaries increase by 7%, and we introduce two new programmes.", go) }, "Create FY 2027\u201328 budget with KAI"), h(Btn, { variant: "secondary", onClick: () => go("/admin/budget") }, "Budget 2026-27 workspace")) }),
-    h("p", { className: "chx-scope" }, h(Icon, { name: "bank", size: 14 }), " Finance ledger: Tally (illustrative records) \xB7 FY 2026-27 forecast as of 16 Dec", h("span", { className: "chx-dot" }), "Student fees: Ken42 fee module", h("span", { className: "chx-dot" }), h(Pill, null, "Forecasts are not actuals")),
-    h("div", { className: "chx-fin-k" }, [["Revenue (forecast)", fmt.cr(f.revForecast), `budget ${fmt.cr(f.revBudget)}`, f.revForecast - f.revBudget], ["Operating cost (forecast)", fmt.cr(f.opexForecast), `budget ${fmt.cr(f.opexBudget)}`, f.opexBudget - f.opexForecast], ["Operating surplus (forecast)", fmt.cr(f.surplusForecast), `${fmt.pct(f.marginForecast)} margin \xB7 budget ${fmt.cr(f.surplusBudget)}`, f.surplusVar], ["Capital spending (forecast)", fmt.cr(f.capexForecast), `budget ${fmt.cr(f.capexBudget)}`, f.capexBudget - f.capexForecast]].map(([l, v, s, d], i) => h("div", { key: i, className: "chx-fin-c" }, h("span", null, l), h("b", { className: "chx-num" }, v), h("em", null, s), h(Delta, { v: d, text: `${fmt.crs(d)} vs budget`, good: d >= 0 })))),
-    h(
+    h(PageHead, { over: "Chairman \xB7 Ken42 Group", title: "Financial Intelligence", sub: "Group finances against budget, by institution.", actions: h(Frag, null, h(Btn, { variant: "ai", onClick: () => createTask("Create the FY 2027\u201328 institutional budget. Assume a 15% increase in student intake, a 7% faculty salary increment, two new programmes and no reduction in research investment.", go) }, "Create FY 2027\u201328 budget with KAI"), h(Btn, { variant: "secondary", onClick: () => go("/admin/budget") }, "Budget 2026-27 workspace")) }),
+    h("p", { className: "chx-scope" }, h(Icon, { name: "bank", size: 14 }), " Finance ledger: Tally (illustrative) \xB7 forecast as of 16 Dec", h("span", { className: "chx-dot" }), "Student fees: Ken42 fee module", h("span", { className: "chx-dot" }), h(Pill, null, "Forecasts are not actuals")),
+    h(Kpis, { label: "Group finances", items: [["Revenue (forecast)", "wallet", fmt.cr(f.revForecast), `budget ${fmt.cr(f.revBudget)}`, f.revForecast - f.revBudget], ["Operating cost (forecast)", "chart", fmt.cr(f.opexForecast), `budget ${fmt.cr(f.opexBudget)}`, f.opexBudget - f.opexForecast], ["Operating surplus (forecast)", "bank", fmt.cr(f.surplusForecast), `budget ${fmt.cr(f.surplusBudget)} \xB7 ${fmt.pct(f.marginForecast)} margin`, f.surplusVar], ["Capital spending (forecast)", "building", fmt.cr(f.capexForecast), `budget ${fmt.cr(f.capexBudget)}`, f.capexBudget - f.capexForecast]].map(([l, ic, v, s, d]) => ({ label: l, icon: ic, value: v, meta: `${fmt.crs(d)} vs ${s}`, metaTone: d >= 0 ? "success" : "danger" })) }),
+    h(D.Tabs, { items: [{ id: "income", label: "Income statement" }, { id: "inst", label: "By institution" }, { id: "cash", label: "Cash and budget heads" }, { id: "fees", label: "Student fees" }, ...D.FinanceExtra && (!D.hasFy28 || D.hasFy28()) ? [{ id: "fy28", label: "FY 2027-28 budget" }] : []], value: tab, onChange: setTab, label: "Finance sections" }),
+    tab === "income" && h(
       "div",
-      { className: "chx-grid2 chx-mt16" },
-      h(Card, { title: "Income statement \xB7 FY 2026-27", sub: "Group \xB7 budget against forecast \xB7 \u20B9 Cr" }, h(DataTable, { cols: ["", "Budget", "Forecast", "Variance"], num: [1, 2, 3], rows: [["Revenue", f.revBudget.toFixed(2), f.revForecast.toFixed(2), fmt.sgn(f.revForecast - f.revBudget, 2)], ["Operating cost (budget heads, excl. capital)", f.opexBudget.toFixed(2), f.opexForecast.toFixed(2), fmt.sgn(f.opexBudget - f.opexForecast, 2)], ["Shared services and group levy", f.shared.toFixed(2), f.shared.toFixed(2), "0.00"], ["Depreciation", f.depreciation.toFixed(2), f.depreciation.toFixed(2), "0.00"], ["Finance cost", f.finance.toFixed(2), f.finance.toFixed(2), "0.00"], [h("b", null, "Operating surplus"), h("b", null, f.surplusBudget.toFixed(2)), h("b", null, f.surplusForecast.toFixed(2)), h("b", null, fmt.sgn(f.surplusVar, 2))]] })),
-      h(Card, { title: "Surplus against budget by institution", sub: "Forecast variance \xB7 \u20B9 Cr" }, h(Bars, { data: INST.map((i) => ({ label: i.short, v: finance(i.id).surplusVar, tone: finance(i.id).surplusVar >= 0 ? "success" : "danger" })), signed: true, dec: 2, unit: " Cr" }), h("p", { className: "chx-sm chx-mt8" }, `Ken42 Online revenue is ${fmt.cr(INSTX.onl.fin.revBudget - INSTX.onl.fin.revForecast)} below budget: intake ${agg("onl").intake} of ${agg("onl").intakeTarget} and collections at ${fmt.pct(agg("onl").collRate)} of amounts due.`))
+      { className: "chx-grid2 chx-stretch" },
+      h(Card, { title: "Income statement \xB7 FY 2026-27", sub: "Group \xB7 budget against forecast \xB7 \u20B9 Cr" }, h(DataTable, { compact: true, cols: ["", "Budget", "Forecast", "Variance"], num: [1, 2, 3], rows: [["Revenue", f.revBudget.toFixed(2), f.revForecast.toFixed(2), fmt.sgn(f.revForecast - f.revBudget, 2)], ["Operating cost (budget heads, excl. capital)", f.opexBudget.toFixed(2), f.opexForecast.toFixed(2), fmt.sgn(f.opexBudget - f.opexForecast, 2)], ["Shared services and group levy", f.shared.toFixed(2), f.shared.toFixed(2), "0.00"], ["Depreciation", f.depreciation.toFixed(2), f.depreciation.toFixed(2), "0.00"], ["Finance cost", f.finance.toFixed(2), f.finance.toFixed(2), "0.00"], [h("b", null, "Operating surplus"), h("b", null, f.surplusBudget.toFixed(2)), h("b", null, f.surplusForecast.toFixed(2)), h("b", null, fmt.sgn(f.surplusVar, 2))]] })),
+      h(Card, { title: "Surplus against budget by institution", sub: "Forecast variance \xB7 \u20B9 Cr" }, h(Bars, { data: INST.map((i) => ({ label: i.short, v: finance(i.id).surplusVar, tone: finance(i.id).surplusVar >= 0 ? "success" : "danger" })), signed: true, dec: 2, unit: " Cr" }), h("p", { className: "chx-note chx-mt16" }, h(Icon, { name: "info", size: 14 }), ` Ken42 Online revenue is ${fmt.cr(INSTX.onl.fin.revBudget - INSTX.onl.fin.revForecast)} below budget: intake ${agg("onl").intake} of ${agg("onl").intakeTarget}, collections ${fmt.pct(agg("onl").collRate)} of amounts due.`))
     ),
-    h(Card, { title: "Institution P&L", sub: "Forecast FY 2026-27 \xB7 \u20B9 Cr", className: "chx-mt16", pad: false }, h(DataTable, { cols: ["Institution", "Revenue", "vs budget", "Operating cost", "Below-the-line", "Surplus", "Margin", "Capital"], num: [1, 2, 3, 4, 5, 6, 7], rows: [...INST.map((i) => {
+    tab === "inst" && h(Card, { title: "Institution P&L", sub: "Forecast FY 2026-27 \xB7 \u20B9 Cr", pad: false }, h(DataTable, { cols: ["Institution", "Revenue", "vs budget", "Operating cost", "Below-the-line", "Surplus", "Margin", "Capital"], num: [1, 2, 3, 4, 5, 6, 7], rows: [...INST.map((i) => {
       const x = finance(i.id);
       return [i.name, x.revForecast.toFixed(2), fmt.sgn(x.revForecast - x.revBudget, 2), x.opexForecast.toFixed(2), x.below.toFixed(2), x.surplusForecast.toFixed(2), fmt.pct(x.marginForecast), x.capexForecast.toFixed(2)];
     }), [h("b", null, "Ken42 Group"), f.revForecast.toFixed(2), fmt.sgn(f.revForecast - f.revBudget, 2), f.opexForecast.toFixed(2), f.below.toFixed(2), f.surplusForecast.toFixed(2), fmt.pct(f.marginForecast), f.capexForecast.toFixed(2)]] })),
-    h(
+    tab === "cash" && h(
       "div",
-      { className: "chx-grid2 chx-mt16" },
-      h(Card, { title: "Cash outlook to 31 March", sub: "Forecast \xB7 fee collections projected by the fee module; outflows from the ledger run-rate" }, h(Bars, { data: cf.map((x) => ({ label: `${x.m} closing`, v: x.cash, tone: "brand" })), dec: 1, unit: " Cr" }), h("p", { className: "chx-xs chx-muted chx-mt8" }, `Opening cash \u20B938.60 Cr (illustrative bank balances). Projected collections to 31 Mar: \u20B939.94 Cr (Fees workspace).`)),
-      h(Card, { title: "Budget heads \xB7 2026-27", sub: "From the Budget workspace \xB7 forecast against budget", actions: h(Btn, { size: "sm", variant: "secondary", onClick: () => go("/admin/budget") }, "Open") }, h(Bars, { data: BUDGET_HEADS.map((x) => ({ label: x.head, v: x.forecast / x.budget * 100, tone: x.forecast > x.budget ? "danger" : "success" })), max: 125, refLine: 100, unit: "%", dec: 1 }), h("p", { className: "chx-xs chx-muted chx-mt8" }, `Capital heads at ${fmt.pct(sum(caps, "forecast") / sum(caps, "budget") * 100, 0)} of budget. The \u20B92.40 Cr reallocation awaits your decision.`))
+      { className: "chx-grid2 eq chx-stretch" },
+      h(Card, { title: "Cash outlook to 31 March", sub: "Fee collections from the fee module \xB7 outflows at ledger run-rate" }, h(Bars, { data: cf.map((x) => ({ label: `${x.m} closing`, v: x.cash, tone: "brand" })), dec: 1, unit: " Cr" }), h("p", { className: "chx-xs chx-muted chx-mt8" }, `Opening \u20B938.60 Cr (illustrative) \xB7 collections to 31 Mar \u20B939.94 Cr`)),
+      h(Card, { title: "Budget heads \xB7 2026-27", sub: "Forecast against budget", actions: h(Btn, { size: "sm", variant: "secondary", onClick: () => go("/admin/budget") }, "Open") }, h(Bars, { data: BUDGET_HEADS.map((x) => ({ label: x.head, v: x.forecast / x.budget * 100, tone: x.forecast > x.budget ? "danger" : "success" })), max: 125, refLine: 100, unit: "%", dec: 1 }), h("p", { className: "chx-xs chx-muted chx-mt8" }, `Capital heads at ${fmt.pct(sum(caps, "forecast") / sum(caps, "budget") * 100, 0)} of budget \xB7 \u20B92.40 Cr reallocation awaits your decision`))
     ),
-    h(Card, { title: "Student-fee collections (Ken42 fee module)", sub: "Shown separately: this is billing and collection data, not accounting revenue", className: "chx-mt16", actions: h(Btn, { size: "sm", variant: "secondary", onClick: () => go("/admin/intel/fees") }, "Fee intelligence") }, h(DataTable, { cols: ["Institution", "Net collectible", "Collected", "Overdue", "Not yet due", "Collected / due"], num: [1, 2, 3, 4, 5], rows: [...INST.map((i) => {
+    tab === "fees" && h(Card, { title: "Student-fee collections", sub: "Ken42 fee module \xB7 billing and collection, not accounting revenue", actions: h(Btn, { size: "sm", variant: "secondary", onClick: () => go("/admin/intel/fees") }, "Fee intelligence") }, h(DataTable, { cols: ["Institution", "Net collectible", "Collected", "Overdue", "Not yet due", "Collected / due"], num: [1, 2, 3, 4, 5], rows: [...INST.map((i) => {
       const a = agg(i.id);
       return [i.name, fmt.cr(a.net), fmt.cr(a.collected), fmt.cr(a.overdue), fmt.cr(a.notDue), fmt.pct(a.collRate)];
-    }), [h("b", null, "Ken42 Group"), fmt.cr(g.net), fmt.cr(g.collected), fmt.cr(g.overdue), fmt.cr(g.notDue), fmt.pct(g.collRate)]] }))
+    }), [h("b", null, "Ken42 Group"), fmt.cr(g.net), fmt.cr(g.collected), fmt.cr(g.overdue), fmt.cr(g.notDue), fmt.pct(g.collRate)]] })),
+    tab === "fy28" && D.FinanceExtra && h(D.FinanceExtra, null)
   );
 }
 function Decisions({ id }) {
@@ -2061,16 +2134,18 @@ function Decisions({ id }) {
     const d = st.decisions.find((x) => x.id === id);
     if (d) return h(Frame, null, h(DecisionDetail, { d, go }));
   }
-  const list = st.decisions.filter((d) => f === "all" || (f === "pending" ? d.status === "pending" : d.status !== "pending"));
+  // Decisions made elsewhere that reach the Chairman (the consolidated FY 2027-28 budget from the Finance Head)
+  const all = [...st.decisions, ...(D.extraDecisions ? D.extraDecisions() : [])];
+  const list = all.filter((d) => f === "all" || (f === "pending" ? d.status === "pending" : d.status !== "pending"));
   return h(
     Frame,
     null,
     h(PageHead, { over: "Chairman \xB7 Ken42 Group", title: "Decisions & Approvals", sub: "Executive decisions that need you \u2014 with evidence, alternatives and KAI's recommendation. Operational approvals stay with the Vice-Chancellor and Finance Head." }),
     h(ScopeLine),
-    h("div", { className: "chx-seg chx-mt16" }, [["pending", "Awaiting you"], ["done", "Decided"], ["all", "All"]].map(([k, l]) => h("button", { key: k, className: f === k ? "on" : "", onClick: () => setF(k) }, l, " ", h("span", null, st.decisions.filter((d) => k === "all" || (k === "pending" ? d.status === "pending" : d.status !== "pending")).length)))),
+    h("div", { className: "chx-seg chx-mt16" }, [["pending", "Awaiting you"], ["done", "Decided"], ["all", "All"]].map(([k, l]) => h("button", { key: k, className: f === k ? "on" : "", onClick: () => setF(k) }, l, " ", h("span", null, all.filter((d) => k === "all" || (k === "pending" ? d.status === "pending" : d.status !== "pending")).length)))),
     h("div", { className: "chx-dcards" }, list.sort((a, b) => a.urgency - b.urgency).map((d) => h(
       "button",
-      { key: d.id, className: "chx-dcard", onClick: () => go(`/admin/chair/decisions/${d.id}`) },
+      { key: d.id, className: "chx-dcard", onClick: () => go(d.to || `/admin/chair/decisions/${d.id}`) },
       h("div", { className: "chx-dcard-h" }, h("span", { className: "chx-over" }, d.kind), d.status === "pending" ? h(Pill, { tone: d.urgency <= 1 ? "danger" : d.urgency <= 2 ? "warning" : "neutral" }, `Due ${d.deadline}`) : h(Pill, { tone: d.status === "approved" ? "success" : d.status === "rejected" ? "danger" : "info" }, d.statusLabel || d.status)),
       h("b", { className: "heading-sm" }, d.title),
       h("p", { className: "chx-sm chx-muted" }, d.summary.split(". ")[0] + "."),
@@ -2081,16 +2156,17 @@ function Decisions({ id }) {
 }
 function cascadeFor(d) {
   const C = {
-    "d-research": [["Prof. Anil Deshpande, Vice-Chancellor", "Accountable for the NIRF top-100 target (score \u2265 49.5 est.)"], ["Prof. Lakshmi Rao, Dean of Academics", "Hire 18 PhD faculty; close teacher-qualification gap (NAAC 2.4.2)"], ["Dr. Meera Nair, Dean, Research", "Publication target 300 a year; grants \u20B96.0 Cr; research incentive scheme live by Apr"], ["Ms. Priya Nair, Finance Head", "\u20B91.85 Cr allocation across FY 2026-27 and FY 2027-28 budgets"]],
+    "d-research": [["Prof. Anil Deshpande, Vice-Chancellor", "Accountable for the NIRF top-10 target (score \u2265 68 est.)"], ["Prof. Lakshmi Rao, Dean of Academics", "Hire 18 PhD faculty; close teacher-qualification gap (NAAC 2.4.2)"], ["Prof. Farhan Qureshi, Dean of Research", "Publication target 300 a year; grants \u20B96.0 Cr; research incentive scheme live by Apr"], ["Ms. Priya Nair, Finance Head", "\u20B91.85 Cr allocation across FY 2026-27 and FY 2027-28 budgets"]],
     "d-onl": [["Mr. Karthik Rao, Chief Executive, Ken42 Online", "Recovery programme; collections \u2265 86% by 31 Mar; 30-day checkpoint"], ["Ms. Priya Nair, Finance Head", "\u20B90.90 Cr budget and instalment plan rules"], ["Prof. Nandita Sharma, Director, SoD", "Brief the Online team on the mentor follow-up practice"]],
     "d-realloc": [["Ms. Priya Nair, Finance Head", "Move \u20B92.40 Cr between heads; hold uncommitted lab orders above \u20B925 lakh"], ["Prof. Anil Deshpande, Vice-Chancellor", "Inform deans of the lab order hold"]],
     "d-intake": [["Prof. Lakshmi Rao, Dean of Academics", "Faculty plan: 4 hires by May; Pune timetable for an extra CS section"], ["Dr. Kavitha Iyer, Registrar", "AICTE intake revision application"], ["Ms. Priya Nair, Finance Head", "\u20B90.95 Cr lab upgrade in FY 2027-28 budget"], ["Mr. Ravi Kumar, Head of Admissions", "60 additional B.Tech CS seats in the 2027 cycle"]],
     "d-overdue": [["Dr. Kavitha Iyer, Registrar", "Named owners for students beyond 90 days; instalment offer"], ["Ms. Priya Nair, Finance Head", "Pause reminders for unreconciled payments first"]],
-    "d-centre": [["Dr. Meera Nair, Dean, Research", "Centre for Applied AI; release funds after first co-funding agreement"], ["Ms. Priya Nair, Finance Head", "\u20B92.60 Cr over three years, staged"]]
+    "d-centre": [["Prof. Farhan Qureshi, Dean of Research", "Centre for Applied AI; release funds after first co-funding agreement"], ["Ms. Priya Nair, Finance Head", "\u20B92.60 Cr over three years, staged"]]
   };
   return C[d.id] || [[d.owner, "Carry out the approved decision"]];
 }
 function DecisionDetail({ d, go }) {
+  const monitorLabel = D.useRole().key === "super" ? "Monitor from the cockpit" : "Track it in Tasks";
   const [mode, setMode] = useState(null), [note, setNote] = useState(""), [cas, setCas] = useState(false);
   const act = (status, statusLabel, msg) => {
     setST((s) => ({ decisions: s.decisions.map((x) => x.id === d.id ? { ...x, status, statusLabel, note } : x) }));
@@ -2146,7 +2222,7 @@ function DecisionDetail({ d, go }) {
       { open: cas, onClose: () => setCas(false), title: "Your decision becomes institutional action", footer: h(Btn, { variant: "primary", onClick: () => {
         setCas(false);
         go("/admin/chair/cockpit");
-      } }, "Monitor from the cockpit") },
+      } }, monitorLabel) },
       h("p", { className: "chx-sm" }, `\u201C${d.title}\u201D is approved. Each leader receives their part with the target and deadline, and progress appears in Decisions in motion.`),
       h("div", { className: "chx-cascade" }, cascadeFor(d).map(([w, x], i) => h(Stakeholder, { key: i, who: w, what: x, state: "Assigned" }))),
       h("p", { className: "chx-note" }, h(Icon, { name: "info", size: 14 }), " Local prototype action: nothing is sent to anyone. In production, Vedhra creates a task in each person's workspace and tracks the outcome metric.")
@@ -2156,7 +2232,7 @@ function DecisionDetail({ d, go }) {
 const TASK_EXAMPLES = ["Create the institutional budget for FY 2027\u201328.", "Develop a strategy to improve our NIRF ranking.", "Evaluate whether we should launch three new academic programmes.", "Identify opportunities to improve institutional profitability without compromising academic quality.", "Prepare an institutional growth plan for the next three years.", "Analyse why student retention is declining.", "Identify opportunities to improve placement outcomes.", "Evaluate infrastructure requirements for a 20% increase in student intake.", "Prepare a consolidated governing board report.", "Identify which institutions require leadership intervention."];
 const COLS = [["intervention", "Requires your intervention"], ["clarify", "Awaiting clarification"], ["running", "Active"], ["review", "Drafts awaiting review"], ["analysis", "Completed analyses"], ["approved", "Approved initiatives"], ["delegated", "Delegated initiatives"]];
 function Tasks({ id }) {
-  const st = useST(), go = useGo(), [text, setText] = useState("");
+  const st = useST(), go = useGo(), [text, setText] = useState(""), me = D.useRole();
   useEffect(() => {
     startTicker();
   }, []);
@@ -2167,12 +2243,12 @@ function Tasks({ id }) {
   return h(
     Frame,
     null,
-    h(PageHead, { over: "Chairman \xB7 Ken42 Group", title: "Agentic Tasks", sub: "Delegate substantial institutional work to KAI. It finds the context, asks what it needs, runs the right agents and returns a reviewable deliverable." }),
+    h(PageHead, { over: `${me.level} \xB7 ${me.scopeShort || "Ken42 Group"}`, title: "Agentic Tasks", sub: "Delegate institutional work to KAI and review what it returns." }),
     h(
       "section",
       { className: "chx-delegate" },
       h("p", { className: "chx-brief-l" }, h(Icon, { name: "sparkles", size: 14 }), " Delegate to KAI"),
-      h("h2", { className: "heading-lg" }, "What would you like KAI to work on?"),
+      h("h2", { className: "heading-md" }, "What would you like KAI to work on?"),
       h("form", { className: "chx-del-f", onSubmit: (e) => {
         e.preventDefault();
         if (text.trim()) {
@@ -2188,10 +2264,10 @@ function Tasks({ id }) {
           }
         }
       } }), h(Btn, { variant: "ai", type: "submit", icon: "send" }, "Delegate")),
-      h("div", { className: "chx-chips" }, TASK_EXAMPLES.map((x) => h("button", { key: x, type: "button", className: "chx-chip light", onClick: () => setText(x) }, x)))
+      h("div", { className: "chx-chips chx-chips-1" }, (D.examplesFor ? D.examplesFor(roleNow()) : TASK_EXAMPLES).map((x) => h("button", { key: x, type: "button", className: "chx-chip light", title: x, onClick: () => setText(x) }, x)))
     ),
     h("div", { className: "chx-board" }, COLS.map(([s, l]) => {
-      const ts = st.tasks.filter((t) => t.status === s);
+      const ts = st.tasks.filter((t) => t.status === s && (t.owner || "super") === roleNow());
       return h(
         "div",
         { key: s, className: cx("chx-bcol", s) },
@@ -2199,7 +2275,31 @@ function Tasks({ id }) {
         ts.map((t) => h("button", { key: t.id, className: "chx-tcard", onClick: () => go(`/admin/chair/tasks/${t.id}`) }, h("span", { className: "chx-tcard-a" }, h(Icon, { name: AGENTS[t.kind].icon, size: 14 }), t.agent), h("b", null, t.text), h("div", { className: "chx-tcard-f" }, h("span", null, t.created), s === "running" ? h("span", null, h("span", { className: "chx-spin sm" }), ` ${LIFECYCLE[t.step - 1]}`) : h("span", null, `Step ${t.step} of 12`)), h(Meter, { pct: t.step / 12 * 100, height: 3 }))),
         !ts.length && h("p", { className: "chx-xs chx-muted chx-bempty" }, "None")
       );
-    }))
+    })),
+    D.AgentCatalogue && h(D.AgentCatalogue, { onPick: (x) => {
+      setText(x);
+      const el = document.querySelector('textarea[aria-label="Task for KAI"]');
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.focus({ preventScroll: true });
+      }
+    } })
+  );
+}
+/** Agents and tools, activity and data used: one side card with tabs instead of three stacked cards */
+function TaskSide({ t, A }) {
+  const [side, setSide] = useState("tools");
+  return h(
+    Card,
+    { title: "Agents and tools", sub: A.name },
+    h(D.Tabs, { items: [{ id: "tools", label: "Tools" }, { id: "log", label: `Activity (${t.log.length})` }, { id: "data", label: "Data" }], value: side, onChange: setSide, label: "Task details" }),
+    h(
+      "div",
+      { className: "chx-mt8" },
+      side === "tools" && h("ul", { className: "chx-tools" }, A.tools.map((x, i) => h("li", { key: x, className: (t.toolsRun || (t.step >= 7 ? A.tools.length : 0)) > i ? "done" : t.status === "running" && (t.toolsRun || 0) === i && t.step >= 5 ? "now" : "" }, x))),
+      side === "log" && h("ul", { className: "chx-log" }, t.log.slice().reverse().slice(0, 14).map((l, i) => h("li", { key: i }, h("b", null, l.who), " ", l.what))),
+      side === "data" && h(Frag, null, h("ul", { className: "chx-ul chx-sm" }, A.sources.map((x) => h("li", { key: x }, x))), h("p", { className: "chx-xs chx-muted" }, "Prototype: simulated tool calls on demonstration data."))
+    )
   );
 }
 function Lifecycle({ t }) {
@@ -2210,23 +2310,31 @@ function Lifecycle({ t }) {
   }));
 }
 function TaskDetail({ t, go }) {
+  const monitorLabel = D.useRole().key === "super" ? "Monitor from the cockpit" : "Track it in Tasks";
   const A = AGENTS[t.kind];
   const [ans, setAns] = useState(() => ({ ...t.params })), [rev, setRev] = useState(""), [cas, setCas] = useState(false);
   const submitClar = () => {
-    updTask(t.id, (x) => ({ params: { ...x.params, ...ans, rankBasis: ans.rankBasis === "ask" ? "Dataset estimate: KU #129\u2013133 (score 46.9)" : ans.rankBasis }, status: "running", step: 4, log: [...x.log, { at: "now", who: "Chairman", what: "Answered the clarification questions" }] }));
+    updTask(t.id, (x) => ({ params: { ...x.params, ...ans, rankBasis: ans.rankBasis === "ask" ? `Dataset estimate: KU ${INSTX.ku.nirf.predicted} (score ${INSTX.ku.nirf.today})` : ans.rankBasis }, status: "running", step: 4, log: [...x.log, { at: "now", who: whoNow(), what: "Answered the clarification questions" }] }));
     startTicker();
   };
   const assign = assignmentsFor(t);
   const approve = () => {
-    updTask(t.id, (x) => ({ status: "delegated", step: 12, assigned: assign, log: [...x.log, { at: "now", who: "Chairman", what: "Approved the proposal" }, { at: "now", who: "KAI", what: `Assigned to ${assign.length} stakeholders` }] }));
+    updTask(t.id, (x) => ({ status: "delegated", step: 12, approvedAt: (/* @__PURE__ */ new Date()).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), assigned: assign, log: [...x.log, { at: "now", who: whoNow(), what: "Approved the proposal" }, { at: "now", who: "KAI", what: `Assigned to ${assign.length} stakeholders` }] }));
     setST((s) => ({ initiatives: [{ id: "in-" + t.id, title: deliverableTitle(t), owner: assign[0][0], from: "Approved today", due: t.kind === "budget" ? "Board finance committee \xB7 Jan 2027" : "15 Jan 2027", progress: 5, status: "Assigned", tone: "info", metric: "Tracking against the approved targets", sub: assign.map(([w, x]) => [w, x, "Assigned"]) }, ...s.initiatives] }));
     logAct(`Approved and delegated: ${deliverableTitle(t)}`, `/admin/chair/tasks/${t.id}`);
+    const sent = sendOut(`ag-${t.id}`, deliverableTitle(t), A.name.replace(/ Agent$/, ""), XA(t.kind) ? XA(t.kind).link : WORK_LINK[t.kind] || "/admin", assign);
+    if (XA(t.kind) && XA(t.kind).onApprove) XA(t.kind).onApprove(t.params, t);
+    if (t.kind === "budget" && D.onBudgetApproved) D.onBudgetApproved(budgetModel(t.params), t.params);
+    // Journey 3: the VC's item becomes the accountable ranking objective with the predicted score
+    if (t.kind === "ranking" && D.rankingFw && D.rankingFw.onApprove) D.rankingFw.onApprove(t.params, t, (!t.params.framework || t.params.framework === "NIRF") ? rankingPlan(t.params) : void 0);
+    if (t.kind === "budget" && D.onBudgetDraft) D.onBudgetDraft(t.id, "approved", budgetModel(t.params), Object.fromEntries(Object.entries(SCENARIOS).map(([k, v]) => [k, budgetModel({ ...v, holdResearch: t.params.holdResearch })])));
+    if (sent.length) toast(`Sent to ${sent.join(", ")}: it is in their Tasks.`);
     setCas(true);
   };
   const revise = () => {
     if (!rev.trim()) return;
     const applied = applyRevision(t, rev);
-    updTask(t.id, (x) => ({ params: { ...x.params, ...applied.params }, revisions: [...x.revisions || [], { text: rev, applied: applied.note }], deliverableVersion: (x.deliverableVersion || 1) + 1, step: 9, status: t.kind === "analysis" || t.kind === "capacity" ? "analysis" : "review", log: [...x.log, { at: "now", who: "Chairman", what: `Instructions: ${rev}` }, { at: "now", who: "KAI", what: `Revised the deliverable \u2014 ${applied.note}` }] }));
+    updTask(t.id, (x) => ({ params: { ...x.params, ...applied.params }, revisions: [...x.revisions || [], { text: rev, applied: applied.note }], deliverableVersion: (x.deliverableVersion || 1) + 1, step: 9, status: t.kind === "analysis" || t.kind === "capacity" ? "analysis" : "review", log: [...x.log, { at: "now", who: whoNow(), what: `Instructions: ${rev}` }, { at: "now", who: "KAI", what: `Revised the deliverable \u2014 ${applied.note}` }] }));
     setRev("");
     toast(`Revised to version ${(t.deliverableVersion || 1) + 1}: ${applied.note}`);
   };
@@ -2252,9 +2360,9 @@ function TaskDetail({ t, go }) {
         } }, "Ask the CIO to fix the sync first"))),
         t.status === "clarify" && h(
           Card,
-          { title: "KAI needs a few answers before it plans", sub: "Defaults come from the institutional data; change any of them." },
-          t.kind === "ranking" && t.params.statedRank && h("p", { className: "chx-note" }, h(Icon, { name: "info", size: 14 }), ` You stated rank ${t.params.statedRank}. The Ranking workspace predicts Ken42 University at #129\u2013133 in NIRF University (score 46.9, estimate). KAI will plan from the dataset unless you choose otherwise.`),
-          h("div", { className: "chx-clar" }, A.questions.map((q) => h("label", { key: q.id, className: "chx-q-f" }, h("span", null, q.q), q.type === "choice" ? h("select", { value: ans[q.id] === "ask" ? q.def : ans[q.id], onChange: (e) => setAns({ ...ans, [q.id]: e.target.value }) }, q.options.map((o) => h("option", { key: o, value: o }, o))) : h("div", { className: "chx-in" }, h("input", { type: "number", step: "any", value: ans[q.id] ?? "", onChange: (e) => setAns({ ...ans, [q.id]: e.target.value === "" ? "" : +e.target.value }) }), q.unit && h("em", null, q.unit))))),
+          { title: "KAI needs a few answers before it plans", sub: "Defaults come from institutional data." },
+          t.kind === "ranking" && t.params.statedRank && t.params.statedRank !== DATA_RANK && h("p", { className: "chx-note" }, h(Icon, { name: "info", size: 14 }), ` You stated rank ${t.params.statedRank}. In the NIRF University list KAI\u2019s data places Ken42 University at ${INSTX.ku.nirf.predicted} (score ${INSTX.ku.nirf.today}). Choose which position to plan from.`),
+          h("div", { className: "chx-clar" }, A.questions.filter((q) => !(t.kind === "ranking" && ((["rankBasis", "targetRank"].includes(q.id) && (ans.framework || "NIRF") !== "NIRF") || (q.id === "rankBasis" && (!t.params.statedRank || t.params.statedRank === DATA_RANK))))).map((q) => h("label", { key: q.id, className: "chx-q-f" }, h("span", null, q.q), q.type === "choice" ? h("select", { value: ans[q.id] === "ask" ? q.def : ans[q.id], onChange: (e) => setAns({ ...ans, [q.id]: e.target.value }) }, q.options.map((o) => h("option", { key: o, value: o }, o))) : h("div", { className: "chx-in" }, h("input", { type: "number", step: "any", value: ans[q.id] ?? "", onChange: (e) => setAns({ ...ans, [q.id]: e.target.value === "" ? "" : +e.target.value }) }), q.unit && h("em", null, q.unit))))),
           h("div", { className: "chx-row chx-mt16" }, h(Btn, { variant: "ai", icon: "send", onClick: submitClar }, "Confirm and start"))
         ),
         (t.status === "running" || t.plan && !hasDeliv) && h(Card, { title: t.step <= 4 ? "Preparing the execution plan\u2026" : "Execution plan", sub: `Context: ${A.sources.join(" \xB7 ")}` }, h("ol", { className: "chx-ol" }, (t.plan || planFor(t)).map((p, i) => h("li", { key: i }, p))), t.findings && h("div", { className: "chx-findings" }, h("p", { className: "label-md" }, "Intermediate findings"), t.findings.map((x, i) => h("p", { key: i, className: "chx-sm" }, "\u2022 ", x)))),
@@ -2267,27 +2375,23 @@ function TaskDetail({ t, go }) {
           h(
             "div",
             { className: "chx-row chx-mt16 wrap" },
-            h(Btn, { variant: "primary", icon: "check", onClick: approve }, t.kind === "budget" ? "Approve draft budget" : t.kind === "board" ? "Approve the report" : "Approve and assign"),
+            h(Btn, { variant: "primary", icon: "check", onClick: approve }, XA(t.kind) && XA(t.kind).approveLabel ? XA(t.kind).approveLabel : t.kind === "budget" ? "Approve draft budget" : t.kind === "board" ? "Approve the report" : "Approve and assign"),
             t.kind === "budget" && h(Btn, { variant: "secondary", icon: "user", onClick: () => {
               updTask(t.id, (x) => ({ status: "delegated", step: 11, assigned: [["Ms. Priya Nair, Finance Head", "Line-by-line review of the FY 2027-28 draft; return by 8 Jan"]], log: [...x.log, { at: "now", who: "Chairman", what: "Delegated to the Finance Head" }] }));
-              toast("Delegated to the Finance Head (local prototype action \u2014 not sent).");
+              sendOut(`ag-${t.id}`, deliverableTitle(t), "Budget", WORK_LINK.budget, [["Ms. Priya Nair, Finance Head", "Line-by-line review of the FY 2027-28 draft; return by 8 Jan"]]);
+              if (D.onBudgetDraft) D.onBudgetDraft(t.id, "delegated", budgetModel(t.params), Object.fromEntries(Object.entries(SCENARIOS).map(([k, v]) => [k, budgetModel({ ...v, holdResearch: t.params.holdResearch })])));
+              toast("Sent to Ms. Priya Nair: it is in her Tasks.");
             } }, "Delegate to Finance Head")
           )
         ),
-        ["approved", "delegated"].includes(t.status) && t.assigned && t.assigned.length > 0 && h(Card, { title: "Assigned and tracked", sub: "Approved initiatives become owned work with targets \xB7 local prototype" }, t.assigned.map(([w, x], i) => h(Stakeholder, { key: i, who: w, what: x, state: i === 0 && t.id === "T-NIRFEV" ? "In progress" : "Assigned" })), h("p", { className: "chx-xs chx-muted chx-mt8" }, "Progress is tracked in the cockpit under \u201CDecisions in motion\u201D."))
+        ["approved", "delegated"].includes(t.status) && t.assigned && t.assigned.length > 0 && h(Card, { title: "Assigned and tracked", sub: "Approved initiatives become owned work with targets" }, t.assigned.map(([w, x], i) => h(Stakeholder, { key: i, who: w, what: x, state: i === 0 && t.id === "T-NIRFEV" ? "In progress" : workState(`ag-${t.id}`, w) })), h("p", { className: "chx-xs chx-muted chx-mt8" }, monitorLabel === "Track it in Tasks" ? "Replies show here and in Tasks \u2192 Assigned by me" : "Replies show here \xB7 outcomes in the cockpit under \u201CDecision outcomes\u201D"))
       ),
-      h(
-        "aside",
-        { className: "chx-col" },
-        h(Card, { title: "Agents and tools", sub: A.name }, h("ul", { className: "chx-tools" }, A.tools.map((x, i) => h("li", { key: x, className: (t.toolsRun || (t.step >= 7 ? A.tools.length : 0)) > i ? "done" : t.status === "running" && (t.toolsRun || 0) === i && t.step >= 5 ? "now" : "" }, x)))),
-        h(Card, { title: "Activity" }, h("ul", { className: "chx-log" }, t.log.slice().reverse().slice(0, 14).map((l, i) => h("li", { key: i }, h("b", null, l.who), " ", l.what)))),
-        h(Card, { title: "Data used" }, h("ul", { className: "chx-ul chx-sm" }, A.sources.map((x) => h("li", { key: x }, x))), h("p", { className: "chx-xs chx-muted" }, "Prototype: agents run locally on the demonstration dataset with simulated tool calls."))
-      )
+      h("aside", { className: "chx-col" }, h(TaskSide, { t, A }))
     ),
     h(Modal, { open: cas, onClose: () => setCas(false), title: "Approved \u2014 assigned to the people who will deliver it", footer: h(Btn, { variant: "primary", onClick: () => {
       setCas(false);
       go("/admin/chair/cockpit");
-    } }, "Monitor from the cockpit") }, h("div", { className: "chx-cascade" }, assign.map(([w, x], i) => h(Stakeholder, { key: i, who: w, what: x, state: "Assigned" }))), h("p", { className: "chx-note" }, h(Icon, { name: "info", size: 14 }), " Local prototype action: no one is notified. In production each person receives the work in their Vedhra workspace."))
+    } }, monitorLabel) }, h("div", { className: "chx-cascade" }, assign.map(([w, x], i) => h(Stakeholder, { key: i, who: w, what: x, state: "Assigned" }))), h("p", { className: "chx-note" }, h(Icon, { name: "info", size: 14 }), " Local prototype action: no one is notified. In production each person receives the work in their Vedhra workspace."))
   );
 }
 function revHint(t) {
@@ -2402,10 +2506,38 @@ function applyRevision(t, text) {
   }
   return { params: p, note: notes.length ? notes.join(", ") : "noted in the revision log and reflected in the narrative (no figure changed)" };
 }
+/**
+ * Approved work reaches people (Rubina, 18 Dec: connected journeys). Each stakeholder with a login gets a task in Tasks
+ * and a notification; the rest are named in the task (they have no login in this prototype). Returns who was reached.
+ */
+const WORK_LINK = { budget: "/admin/budget?tab=planning", ranking: "/admin/rankings?tab=data", growth: "/admin/intel/admissions?tab=programmes", capacity: "/admin/academics/timetable", board: "/admin/budget", analysis: "/admin/intel/academic" };
+function sendOut(itemId, title, area, link, list) {
+  if (!D.assignWork || !D.personaOf) return [];
+  const by = {};
+  for (const [who, what] of list) {
+    const k = D.personaOf(who);
+    if (!k || k === roleNow()) continue;
+    (by[k] = by[k] || { who, what: [] }).what.push(what);
+  }
+  const others = list.filter(([w]) => !D.personaOf(w)).map(([w]) => w.split(",")[0]);
+  return Object.entries(by).map(([k, v]) => {
+    D.assignWork({ itemId: `${itemId}-${k}`, title, area, recommend: v.what.join("; "), happened: others.length ? `Also assigned: ${others.join(", ")}.` : void 0, link, approved: true }, k);
+    return v.who.split(",")[0];
+  });
+}
+function workState(itemId, who) {
+  const k = D.personaOf && D.personaOf(who);
+  if (!k) return "Named only";
+  return D.workState ? D.workState(`${itemId}-${k}`) : "Assigned";
+}
 function deliverableTitle(t) {
-  return { budget: "FY 2027-28 institutional budget (draft)", ranking: `NIRF ranking strategy \xB7 top ${t.params.targetRank || 100}`, growth: "Programme expansion assessment", board: `Governing board update \xB7 ${t.params.period || "December 2026"}`, capacity: `Capacity plan for +${t.params.growth || 20}% intake` }[t.kind] || analysisFor(t).title;
+  if (t.kind === "ranking" && D.rankingFw && t.params.framework && t.params.framework !== "NIRF") return D.rankingFw.title(t.params);
+  if (XA(t.kind)) return XA(t.kind).title(t.params);
+  return { budget: "FY 2027-28 institutional budget (draft)", ranking: t.params.statedRank ? `NIRF ranking strategy \xB7 ${t.params.statedRank} to ${t.params.targetRank || 10}` : `NIRF ranking strategy \xB7 top ${t.params.targetRank || 10}`, growth: "Programme expansion assessment", board: `Governing board update \xB7 ${t.params.period || "December 2026"}`, capacity: `Capacity plan for +${t.params.growth || 20}% intake` }[t.kind] || analysisFor(t).title;
 }
 function assignmentsFor(t) {
+  if (t.kind === "ranking" && D.rankingFw && t.params.framework && t.params.framework !== "NIRF") return D.rankingFw.assign(t.params);
+  if (XA(t.kind)) return XA(t.kind).assign(t.params);
   if (t.kind === "budget") return [["Ms. Priya Nair, Finance Head", "Finalise the FY 2027-28 budget; Finance committee in January"], ["Prof. Anil Deshpande, Vice-Chancellor", "Confirm Ken42 University departmental allocations"], ["Mr. Karthik Rao, Chief Executive, Ken42 Online", "Confirm Online intake and collection assumptions"]];
   if (t.kind === "ranking") {
     const r = rankingPlan(t.params);
@@ -2417,8 +2549,8 @@ function assignmentsFor(t) {
   return analysisFor(t).assign.length ? analysisFor(t).assign : [["Prof. Anil Deshpande, Vice-Chancellor", "Review and act on the findings"]];
 }
 function Deliverable({ t, go }) {
-  const D_ = { budget: BudgetDeliverable, ranking: RankingDeliverable, growth: GrowthDeliverable, board: BoardDeliverable, capacity: CapacityDeliverable }[t.kind] || AnalysisDeliverable;
-  return h("section", { className: "chx-doc" }, h("div", { className: "chx-doc-h" }, h("div", null, h("p", { className: "chx-over" }, `Deliverable \xB7 version ${t.deliverableVersion || 1}`), h("h2", { className: "heading-lg" }, deliverableTitle(t))), h(Pill, { tone: "ai" }, "Prepared by KAI \xB7 draft for your review")), h(D_, { t, go }));
+  const D_ = XA(t.kind) ? D.ExtraDeliverable : t.kind === "ranking" && t.params.framework && t.params.framework !== "NIRF" && D.RankingFrameworks ? D.RankingFrameworks : { budget: BudgetDeliverable, ranking: RankingDeliverable, growth: GrowthDeliverable, board: BoardDeliverable, capacity: CapacityDeliverable }[t.kind] || AnalysisDeliverable;
+  return h("section", { className: "chx-doc" }, h("div", { className: "chx-doc-h" }, h("div", null, h("p", { className: "chx-over" }, `Deliverable \xB7 version ${t.deliverableVersion || 1}`), h("h2", { className: "heading-lg" }, deliverableTitle(t))), t.approvedAt || t.id === "T-NIRFEV" ? h(Pill, { tone: "success" }, `Approved \xB7 ${t.approvedAt || "28 Sep 2026"}`) : t.status === "delegated" ? h(Pill, { tone: "info" }, "Prepared by KAI \xB7 with the Finance Head for review") : h(Pill, { tone: "ai" }, "Prepared by KAI \xB7 draft for your review")), h(D_, { t, go, update: (fn) => updTask(t.id, fn) }), t.kind === "ranking" && (!t.params.framework || t.params.framework === "NIRF") && D.RankingFrameworks && h(D.RankingFrameworks, { t, methodOnly: true }));
 }
 function dl(name, content, type = "text/html") {
   try {
@@ -2449,7 +2581,7 @@ function BudgetDeliverable({ t }) {
   const m = budgetModel(p);
   const [view, setView] = useState("summary");
   const setP = (k, v) => updTask(t.id, (x) => ({ params: { ...x.params, [k]: v } }));
-  const scen = Object.fromEntries(Object.entries(SCENARIOS).map(([k, v]) => [k, budgetModel(v)]));
+  const scen = Object.fromEntries(Object.entries(SCENARIOS).map(([k, v]) => [k, budgetModel({ ...v, holdResearch: p.holdResearch })]));
   const active = Object.entries(SCENARIOS).find(([k, v]) => Object.keys(v).every((z) => +v[z] === +p[z]));
   const cr = (x) => x.toFixed(2);
   const csv = () => {
@@ -2461,33 +2593,34 @@ function BudgetDeliverable({ t }) {
     Frag,
     null,
     h("p", { className: "chx-lead" }, `Draft FY 2027-28 budget for the Ken42 Group: income ${fmt.cr(m.group.income)} (${fmt.delta(m.group.income, m.base.income)} on the FY 2026-27 forecast), operating expenditure ${fmt.cr(m.group.opex)}, operating surplus ${fmt.cr(m.group.surplus)} (${fmt.pct(m.group.margin)} margin) and capital investment ${fmt.cr(m.group.capex)}. Closing cash ${fmt.cr(m.group.closingCash)}.`),
+    p.holdResearch && h("p", { className: "chx-note" }, h(Icon, { name: "info", size: 14 }), ` No reduction in research investment: research is ${fmt.cr(m.group.research)} in this draft and ${["conservative", "base", "aggressive"].map((k) => `${fmt.cr(scen[k].group.research)} ${k}`).join(", ")}. No scenario goes below the 2026-27 research budget of \u20B92.40 Cr.`),
     h("p", { className: "chx-xs chx-muted" }, "Sources: finance ledger (Tally, illustrative) for budgets, actuals, payroll and commitments; Ken42 fee module and admissions CRM for students, fees and collections. The fee module is not the accounting system."),
     h("div", { className: "chx-scen" }, h("span", { className: "label-md" }, "Scenario"), Object.keys(SCENARIOS).map((k) => h("button", { key: k, className: cx("chx-chip", active && active[0] === k && "on"), onClick: () => updTask(t.id, (x) => ({ params: { ...x.params, ...SCENARIOS[k] } })) }, k[0].toUpperCase() + k.slice(1))), !active && h(Pill, { tone: "info" }, "Custom")),
-    h("div", { className: "chx-ctrls budget" }, h(Slider, { label: "Student intake growth", unit: "%", min: 0, max: 30, value: p.growth, onChange: (v) => setP("growth", v) }), h(Slider, { label: "Fee increase", unit: "%", min: 0, max: 12, value: p.fee, onChange: (v) => setP("fee", v) }), h(Slider, { label: "Salary increment", unit: "%", min: 0, max: 15, value: p.salary, onChange: (v) => setP("salary", v) }), h(Slider, { label: "Collection efficiency", unit: "%", min: 80, max: 99, value: p.collection, onChange: (v) => setP("collection", v) }), h(Slider, { label: "Research expenditure", min: 1, max: 6, step: 0.1, value: p.research, onChange: (v) => setP("research", v), fmtv: (v) => fmt.cr(v, 1) }), h(Slider, { label: "New programmes", min: 0, max: 3, value: p.programmes, onChange: (v) => setP("programmes", v), fmtv: (v) => `${v}` }), h(Slider, { label: "Capital investment", min: 6, max: 30, step: 0.5, value: p.capex, onChange: (v) => setP("capex", v), fmtv: (v) => fmt.cr(v, 1) })),
-    h("div", { className: "chx-fin-k" }, [["Projected income", fmt.cr(m.group.income), `${fmt.delta(m.group.income, m.base.income)} vs FY 2026-27 fc`], ["Operating expenditure", fmt.cr(m.group.opex), `employee ${fmt.cr(m.group.employee)}`], ["Operating surplus", fmt.cr(m.group.surplus), `${fmt.pct(m.group.margin)} margin`], ["Closing cash", fmt.cr(m.group.closingCash), `capital ${fmt.cr(m.group.capex)}`]].map(([l, v, s], i) => h("div", { key: i, className: "chx-fin-c" }, h("span", null, l), h("b", { className: "chx-num" }, v), h("em", null, s)))),
+    h("div", { className: "chx-ctrls budget" }, h(Slider, { label: "Student intake growth", unit: "%", min: 0, max: 30, value: p.growth, onChange: (v) => setP("growth", v) }), h(Slider, { label: "Fee increase", unit: "%", min: 0, max: 12, value: p.fee, onChange: (v) => setP("fee", v) }), h(Slider, { label: "Salary increment", unit: "%", min: 0, max: 15, value: p.salary, onChange: (v) => setP("salary", v) }), h(Slider, { label: "Collection efficiency", unit: "%", min: 80, max: 99, value: p.collection, onChange: (v) => setP("collection", v) }), h(Slider, { label: "Research expenditure", min: p.holdResearch ? RESEARCH_NOW : 1, max: 6, step: 0.1, value: p.research, onChange: (v) => setP("research", v), fmtv: (v) => fmt.cr(v, 1) }), h(Slider, { label: "New programmes", min: 0, max: 3, value: p.programmes, onChange: (v) => setP("programmes", v), fmtv: (v) => `${v}` }), h(Slider, { label: "Capital investment", min: 6, max: 30, step: 0.5, value: p.capex, onChange: (v) => setP("capex", v), fmtv: (v) => fmt.cr(v, 1) })),
+    h(Kpis, { label: "FY 2027-28 budget", items: [["Projected income", fmt.cr(m.group.income), `${fmt.delta(m.group.income, m.base.income)} vs FY 2026-27 fc`], ["Operating expenditure", fmt.cr(m.group.opex), `employee ${fmt.cr(m.group.employee)}`], ["Operating surplus", fmt.cr(m.group.surplus), `${fmt.pct(m.group.margin)} margin`], ["Closing cash", fmt.cr(m.group.closingCash), `capital ${fmt.cr(m.group.capex)}`]].map(([l, v, s], i) => ({ label: l, icon: ["wallet", "chart", "bank", "wallet"][i], value: v, meta: s })) }),
     h(D.Tabs, { items: [{ id: "summary", label: "Budget" }, { id: "inst", label: "By institution" }, { id: "dept", label: "By department" }, { id: "cash", label: "Cash flow" }, { id: "compare", label: "Compare scenarios" }, { id: "assume", label: "Assumptions and risks" }], value: view, onChange: setView, label: "Budget views" }),
     view === "summary" && h(DataTable, { cols: ["\u20B9 Cr", "FY 2026-27 forecast", "FY 2027-28 draft", "Change"], num: [1, 2, 3], rows: [["Projected income", cr(m.base.income), cr(m.group.income), fmt.delta(m.group.income, m.base.income)], ["  of which fee income (net of scholarships)", "", cr(m.group.feeIncome - m.group.scholarships), ""], ["Employee costs", "45.60", cr(m.group.employee), fmt.delta(m.group.employee, 45.6)], ["Academic expenditure", "7.90", cr(m.group.academic), fmt.delta(m.group.academic, 7.9)], ["Administrative expenditure", "2.20", cr(m.group.admin), fmt.delta(m.group.admin, 2.2)], ["Research expenditure", "1.50", cr(m.group.research), fmt.delta(m.group.research, 1.5)], [h("b", null, "Operating expenditure"), h("b", null, cr(m.base.opex)), h("b", null, cr(m.group.opex)), fmt.delta(m.group.opex, m.base.opex)], ["Shared services, depreciation, finance cost", "27.40", cr(m.group.shared + m.group.dep + m.group.fin), ""], [h("b", null, "Operating surplus"), h("b", null, cr(m.base.surplus)), h("b", null, cr(m.group.surplus)), fmt.delta(m.group.surplus, m.base.surplus)], ["Capital expenditure", cr(m.base.capex), cr(m.group.capex), fmt.delta(m.group.capex, m.base.capex)], ["Collections (cash)", "", cr(m.group.collections), `${p.collection}% efficiency`]] }),
     view === "inst" && h(DataTable, { cols: ["Institution", "Students", "Income", "Employee", "Academic", "Research", "Surplus", "Margin", "Capital"], num: [1, 2, 3, 4, 5, 6, 7, 8], rows: [...m.insts.map((i) => [i.name, fmt.n(i.students), cr(i.income), cr(i.employee), cr(i.academic), cr(i.research), cr(i.surplus), fmt.pct(i.margin), cr(i.capex)]), [h("b", null, "Ken42 Group"), fmt.n(m.group.students), cr(m.group.income), cr(m.group.employee), cr(m.group.academic), cr(m.group.research), cr(m.group.surplus), fmt.pct(m.group.margin), cr(m.group.capex)]] }),
     view === "dept" && h(DataTable, { cols: ["Department", "Institution", "Employee", "Academic", "Research", "Total"], num: [2, 3, 4, 5], rows: m.depts.map((d) => [d.name, d.inst, cr(d.employee), cr(d.academic), cr(d.research), cr(d.total)]) }),
     view === "cash" && h("div", null, h(Bars, { data: m.quarters.map((q) => ({ label: `${q.q} closing`, v: q.closing, tone: q.closing < m.group.cashOut / 4 ? "danger" : "brand" })), dec: 1, unit: " Cr" }), h(DataTable, { cols: ["Quarter", "Inflows", "Outflows", "Closing cash"], num: [1, 2, 3], rows: m.quarters.map((q) => [q.q, cr(q.inflow), cr(q.outflow), cr(q.closing)]) }), h("p", { className: "chx-xs chx-muted" }, `Opening \u20B938.60 Cr \xB7 outflows include loan repayment \u20B94.00 Cr \xB7 receivables build-up ${fmt.cr(m.group.receivables)}.`)),
-    view === "compare" && h(DataTable, { cols: ["\u20B9 Cr", "Conservative", "Base", "Aggressive", "Current draft"], num: [1, 2, 3, 4], rows: [["Intake growth", "8%", "15%", "22%", `${p.growth}%`], ["Income", cr(scen.conservative.group.income), cr(scen.base.group.income), cr(scen.aggressive.group.income), cr(m.group.income)], ["Operating expenditure", cr(scen.conservative.group.opex), cr(scen.base.group.opex), cr(scen.aggressive.group.opex), cr(m.group.opex)], ["Operating surplus", cr(scen.conservative.group.surplus), cr(scen.base.group.surplus), cr(scen.aggressive.group.surplus), cr(m.group.surplus)], ["Margin", fmt.pct(scen.conservative.group.margin), fmt.pct(scen.base.group.margin), fmt.pct(scen.aggressive.group.margin), fmt.pct(m.group.margin)], ["Capital", cr(scen.conservative.group.capex), cr(scen.base.group.capex), cr(scen.aggressive.group.capex), cr(m.group.capex)], ["Closing cash", cr(scen.conservative.group.closingCash), cr(scen.base.group.closingCash), cr(scen.aggressive.group.closingCash), cr(m.group.closingCash)], ["Risks flagged", scen.conservative.risks.length, scen.base.risks.length, scen.aggressive.risks.length, m.risks.length]] }),
+    view === "compare" && h(DataTable, { cols: ["\u20B9 Cr", "Conservative", "Base", "Aggressive", "Current draft"], num: [1, 2, 3, 4], rows: [["Intake growth", "8%", "15%", "22%", `${p.growth}%`], ["Income", cr(scen.conservative.group.income), cr(scen.base.group.income), cr(scen.aggressive.group.income), cr(m.group.income)], ["Research expenditure", cr(scen.conservative.group.research), cr(scen.base.group.research), cr(scen.aggressive.group.research), cr(m.group.research)], ["Operating expenditure", cr(scen.conservative.group.opex), cr(scen.base.group.opex), cr(scen.aggressive.group.opex), cr(m.group.opex)], ["Operating surplus", cr(scen.conservative.group.surplus), cr(scen.base.group.surplus), cr(scen.aggressive.group.surplus), cr(m.group.surplus)], ["Margin", fmt.pct(scen.conservative.group.margin), fmt.pct(scen.base.group.margin), fmt.pct(scen.aggressive.group.margin), fmt.pct(m.group.margin)], ["Capital", cr(scen.conservative.group.capex), cr(scen.base.group.capex), cr(scen.aggressive.group.capex), cr(m.group.capex)], ["Closing cash", cr(scen.conservative.group.closingCash), cr(scen.base.group.closingCash), cr(scen.aggressive.group.closingCash), cr(m.group.closingCash)], ["Risks flagged", scen.conservative.risks.length, scen.base.risks.length, scen.aggressive.risks.length, m.risks.length]] }),
     view === "assume" && h("div", { className: "chx-grid2 eq" }, h("div", null, h("p", { className: "label-md" }, "Key assumptions"), h("ul", { className: "chx-ul" }, m.assumptions.map((a, i) => h("li", { key: i }, a)))), h("div", null, h("p", { className: "label-md" }, "Financial risks"), m.risks.length ? h("ul", { className: "chx-ul risk" }, m.risks.map((a, i) => h("li", { key: i }, a))) : h("p", { className: "chx-sm chx-muted" }, "No risk thresholds are crossed under these assumptions."))),
     h("div", { className: "chx-row chx-mt16 wrap" }, h(Btn, { variant: "secondary", icon: "download", onClick: csv }, "Export CSV"), h(Btn, { variant: "secondary", icon: "download", onClick: html }, "Export budget document"))
   );
 }
 function RankingDeliverable({ t }) {
-  const p = { targetRank: 100, horizon: 24, budget: 2.5, ...t.params };
+  const p = { targetRank: 10, horizon: 24, budget: 2.5, ...t.params };
   const r = rankingPlan(p);
   const setP = (k, v) => updTask(t.id, (x) => ({ params: { ...x.params, [k]: v } }));
   const stated = t.params.statedRank;
   return h(
     Frag,
     null,
-    h("p", { className: "chx-lead" }, `Ken42 University (NIRF University) is estimated at ${r.now} today, predicted ${INSTX.ku.nirf.predicted}. The top ${r.target} needs about ${r.need} in ${r.horizon} months (allowing peers to rise ${r.peerDrift} point a cycle) \u2014 a gap of ${r.gap}. The recommended plan costs ${fmt.cr(r.spend)} and is estimated to add ${r.est} points (range ${r.low}\u2013${r.high}): ${r.reach.toLowerCase()}.`),
-    stated && stated !== 129 && h("p", { className: "chx-note" }, h(Icon, { name: "info", size: 14 }), ` Your request said rank ${stated}. KAI planned from the dataset position (#129\u2013133); a top-${r.target} target from there is a much larger step than from ${stated}.`),
+    h("p", { className: "chx-lead" }, `${r.stated ? `Planned from the rank you stated, #${r.stated} (score about ${r.now} on the NIRF University scale).` : `Ken42 University (NIRF University) is estimated at ${r.now} today, predicted ${INSTX.ku.nirf.predicted}.`} ${r.stated ? `Rank ${r.target}` : `The top ${r.target}`} needs about ${r.need} in ${r.horizon} months (allowing peers to rise ${r.peerDrift} point a cycle) \u2014 a gap of ${r.gap}. The recommended plan costs ${fmt.cr(r.spend)} and is estimated to add ${r.est} points (range ${r.low}\u2013${r.high}): ${r.reach.toLowerCase()}.`),
+    stated && stated !== DATA_RANK && h("p", { className: "chx-note" }, h(Icon, { name: "info", size: 14 }), r.stated ? ` #${stated} \u2192 #${r.target} is the rank you stated. KAI\u2019s NIRF data places Ken42 University at ${INSTX.ku.nirf.predicted} in the NIRF University list (score ${INSTX.ku.nirf.today}); confirm which list #${stated} refers to before the plan is used.` : ` #${stated} \u2192 #${r.target} is the rank you stated. KAI planned from its NIRF University estimate, ${INSTX.ku.nirf.predicted} (score ${INSTX.ku.nirf.today}); from there rank ${r.target} is a much larger step than from #${stated}.`),
     h("p", { className: "chx-note warn" }, h(Icon, { name: "alert", size: 14 }), " Score gains are estimates under stated assumptions; they do not guarantee a rank. Rank depends on other institutions. Methodology: NIRF University framework, 2025 parameters; production must use the applicable ranking year."),
-    h("div", { className: "chx-ctrls" }, h(Slider, { label: "Target rank (top N)", min: 10, max: 120, step: 5, value: p.targetRank, onChange: (v) => setP("targetRank", v), fmtv: (v) => `Top ${v}` }), h(Slider, { label: "Time horizon", min: 12, max: 36, step: 12, value: p.horizon, onChange: (v) => setP("horizon", v), fmtv: (v) => `${v} months` }), h(Slider, { label: "Investment ceiling", min: 0.2, max: 8, step: 0.1, value: p.budget, onChange: (v) => setP("budget", v), fmtv: (v) => fmt.cr(v, 1) })),
-    h("div", { className: "chx-fin-k" }, [["Current (estimate)", `${r.now}`, `predicted ${INSTX.ku.nirf.predicted}`], [`Needed for top ${r.target}`, `${r.need}`, `gap ${r.gap}`], ["Plan adds (estimate)", `+${r.est}`, `range ${r.low}\u2013${r.high}`], ["Investment", fmt.cr(r.spend), `${r.chosen.length} initiatives`]].map(([l, v, s], i) => h("div", { key: i, className: "chx-fin-c" }, h("span", null, l), h("b", { className: "chx-num" }, v), h("em", null, s)))),
+    h("div", { className: "chx-ctrls" }, h(Slider, { label: "Target rank (top N)", min: 5, max: 25, step: 1, value: p.targetRank, onChange: (v) => setP("targetRank", v), fmtv: (v) => `Top ${v}` }), h(Slider, { label: "Time horizon", min: 12, max: 36, step: 12, value: p.horizon, onChange: (v) => setP("horizon", v), fmtv: (v) => `${v} months` }), h(Slider, { label: "Investment ceiling", min: 0.2, max: 8, step: 0.1, value: p.budget, onChange: (v) => setP("budget", v), fmtv: (v) => fmt.cr(v, 1) })),
+    h(Kpis, { label: "Ranking plan", items: [[r.stated ? `Stated #${r.stated}` : "Current (estimate)", `${r.now}`, r.stated ? "score equivalent (estimate)" : `predicted ${INSTX.ku.nirf.predicted}`], [r.stated ? `Needed for #${r.target}` : `Needed for top ${r.target}`, `${r.need}`, `gap ${r.gap}`], ["Plan adds (estimate)", `+${r.est}`, `range ${r.low}\u2013${r.high}`], ["Investment", fmt.cr(r.spend), `${r.chosen.length} initiatives`]].map(([l, v, s], i) => ({ label: l, icon: ["trophy", "target", "sparkles", "wallet"][i], value: v, meta: s })) }),
     h("p", { className: cx("chx-verdict", r.reach.startsWith("Likely") ? "good" : r.reach.startsWith("Possible") ? "mid" : "bad") }, h(Icon, { name: r.reach.startsWith("Unlikely") ? "alert" : "target", size: 16 }), ` ${r.reach}. Estimated rank range #${r.estRankLow}\u2013${r.estRankHigh} if peers move as assumed.`),
     h("h3", { className: "heading-sm chx-mt16" }, "Parameter-wise gap analysis"),
     h(DataTable, { cols: ["Parameter", "Weight", "Last year", "Today", "KAI target", "Plan adds", "After plan", "Vs peers"], num: [1, 2, 3, 4, 5, 6, 7], rows: r.byParam.map((x) => [x.name, x.weight, x.last, x.today, x.kaiTarget, `+${x.gain}`, x.to, `${x.peer}%`]) }),
@@ -2504,7 +2637,9 @@ function RankingDeliverable({ t }) {
 function GrowthDeliverable({ t }) {
   const sc = t.params.scenario || "base";
   const ps = programmeAssessment({ scenario: sc });
-  const order = ps.slice().sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+  // In launch order: first, second, then deferred
+  const rankOf = (pg) => /^Launch first/.test(pg.recommend) ? 0 : /^Launch second/.test(pg.recommend) ? 1 : 2;
+  const order = ps.slice().sort((a, b) => rankOf(a) - rankOf(b) || b.score - a.score);
   return h(
     Frag,
     null,
@@ -2625,9 +2760,10 @@ function Route() {
   const loc = D.useLocation();
   const parts = loc.pathname.split("/").filter(Boolean);
   const page = parts[2], id = parts[3];
-  if (r.key !== "super") return h(NotForRole);
+  if (r.key !== "super" && !(page === "tasks" && D.canUseAgents && D.canUseAgents(r.key))) return h(NotForRole);
   if (page === "goals") return h(Goals);
   if (page === "finance") return h(Finance);
+  if (page === "performance") return h(Performance);
   if (page === "tasks") return h(Tasks, { id });
   if (page === "decisions") return h(Decisions, { id });
   return h("div", { className: "chx-na" }, "Page not found");
@@ -2656,7 +2792,7 @@ function title(t) {
 }
 startTicker();
 // Data and pieces the compact cockpit (Cockpit.tsx) builds on
-const parts = { SC_METRICS, scoreRows, goalProgress, research, routeTo, DECISION_HOME, AskDrawer, Toaster, useGo, goalStatus, fmtGoal, PILLARS, GoalDetail, Drawer, ObjectiveProposal, proposeObjective, setST, logAct, finance, BUDGET_HEADS, INST, Bars, DataTable, useST, INSTM, kpis, brief, changes, attention, ATT_CATS, PAST_DECISIONS, scoreInsights, STATUS, REPORT_DATE, agg, fmt, Frame, AttentionItem, Scorecard, EvidenceDrawer, openAsk, createTask, resetDemo, toast };
+const parts = { matchGoal, mergeGoal, sendOut, SC_METRICS, scoreRows, goalProgress, research, routeTo, DECISION_HOME, AskDrawer, Toaster, useGo, goalStatus, fmtGoal, PILLARS, GoalDetail, Drawer, ObjectiveProposal, proposeObjective, setST, logAct, finance, BUDGET_HEADS, INST, Bars, DataTable, useST, INSTM, kpis, brief, changes, attention, ATT_CATS, PAST_DECISIONS, scoreInsights, STATUS, REPORT_DATE, agg, fmt, Frame, AttentionItem, Scorecard, EvidenceDrawer, openAsk, createTask, resetDemo, toast };
 const CH_EXPORTS = { Home, Route, nav, title, parts, _state: () => ST, _reset: resetDemo };
 
 return CH_EXPORTS;}

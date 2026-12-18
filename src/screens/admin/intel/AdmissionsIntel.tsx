@@ -7,6 +7,9 @@ import { Badge } from '@/components/primitives';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { HBar, IntelTabs, KaiBrief, N, ScopeChips, TCard, Table, nf, pc, useTab, useScale, type BriefItem } from './IntelKit';
 import s from './intel.module.css';
+import { useNavigate } from 'react-router-dom';
+import { EnrolmentPlan, IntakeTarget, SeatFill } from '@/screens/admin/journeys/admissions/AdmissionsJourney';
+import { isBehind, progByName } from '@/screens/admin/journeys/admissions/intakeModel';
 
 /**
  * Admin · Admissions (Admissions Head persona, Rubina's persona map, 17 Dec 2026). Kept light: where the 2027 intake
@@ -63,6 +66,10 @@ const TABS = [
   { id: 'applications' as const, label: 'Applications' },
   { id: 'programmes' as const, label: 'Seats by programme' },
   { id: 'enquiries' as const, label: 'Call now' },
+  // Admissions Head row of the overall user flow: the enrolment planning agent, the intake target and seat fill
+  { id: 'plan' as const, label: 'Enrolment planning' },
+  { id: 'target' as const, label: 'Intake target' },
+  { id: 'seats' as const, label: 'Seat fill' },
 ];
 type Tab = (typeof TABS)[number]['id'];
 
@@ -71,6 +78,9 @@ export function AdmissionsIntel() {
   const [tab, setTab] = useTab<Tab>(TABS.map((t) => t.id), 'overview');
   const [toast, setToast] = useState<string | null>(null);
   const [called, setCalled] = useState<string[]>([]);
+  const go = useNavigate();
+  /** Pick a programme that is behind → the enrolment planning agent opens on it */
+  const openAgent = (prog: string) => go(`/admin/intel/admissions?tab=plan&prog=${encodeURIComponent(prog)}`);
   const seats = PROGS.reduce((n, p) => n + p.seats, 0);
   const filled = PROGS.reduce((n, p) => n + p.accepted, 0);
   const behind = PROGS.filter((p) => p.accepted / p.seats < p.lastYear * 0.75);
@@ -86,7 +96,8 @@ export function AdmissionsIntel() {
       title: `${behind.length} programmes are behind last year’s seat fill`,
       line: `${behind.map((p) => p.prog).join(', ')}. KAI suggests a scholarship webinar and counsellor calls to offer holders.`,
       tone: 'danger',
-      cta: { label: 'See the programmes', onClick: () => setTab('programmes') },
+      cta: { label: 'Plan with KAI', onClick: () => setTab('plan') },
+      more: { label: 'See the programmes', onClick: () => setTab('programmes') },
     },
     {
       title: '138 applications have waited over 7 days for a decision',
@@ -143,9 +154,9 @@ export function AdmissionsIntel() {
                   </N>
                   <N>{pc(p.lastYear * 100)}</N>
                   <td>
-                    {late && (
-                      <Button size="sm" variant="secondary" onClick={() => setToast(`KAI drafted a push for ${p.prog}: webinar invite to applicants and calls to offer holders. Sent to you for review.`)}>
-                        Plan a push
+                    {(late || (progByName(p.prog) && isBehind(progByName(p.prog)!))) && (
+                      <Button size="sm" variant={late ? 'ai' : 'secondary'} onClick={() => openAgent(p.prog)}>
+                        Plan a push with KAI
                       </Button>
                     )}
                   </td>
@@ -225,6 +236,9 @@ export function AdmissionsIntel() {
           </Table>
         </TCard>
       )}
+      {tab === 'plan' && <EnrolmentPlan />}
+      {tab === 'target' && <IntakeTarget />}
+      {tab === 'seats' && <SeatFill />}
       {toast && <Toast tone="success" message={toast} onClose={() => setToast(null)} />}
     </div>
   );

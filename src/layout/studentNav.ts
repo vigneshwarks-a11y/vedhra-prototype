@@ -150,9 +150,10 @@ export const studentModuleFor = (path: string) => studentModules.find((m) => m.o
 /**
  * Student sidebar (17 Dec 2026): one sidebar, no module switcher, accordion. Home, then one collapsible section per
  * area (no captions, no second layer). Only one section is open at a time and the one holding the current page opens
- * by itself, so the sidebar fits a laptop screen without scrolling. Largest section: 7 pages.
+ * by itself, so the sidebar fits a laptop screen without scrolling. Largest section: 8 pages.
  */
 const studentAll: NavGroup[] = [
+  // No to-do page (Garima, 18 Dec): the Home card lists what his mentor, the placement office and Finance sent him, and what he asked for (shared work model)
   { items: [{ label: 'Home', to: '/student', icon: 'home' }] },
   {
     label: 'Academics',
@@ -163,6 +164,8 @@ const studentAll: NavGroup[] = [
       { label: 'Time Table', to: '/student/timetable', icon: 'calendar' },
       { label: 'Course Enrolment', to: '/student/enrolment', icon: 'task' },
       { label: 'My Progress', to: '/student/progress', icon: 'trend-up' },
+      // The plan his mentor sent with KAI, and KAI's nudges (retention journey)
+      { label: 'My plan', to: '/student/support-plan', icon: 'target' },
       { label: 'Thesis Management', to: '/student/research', icon: 'thesis' },
       { label: 'Documents', to: '/student/documents', icon: 'file' },
     ],

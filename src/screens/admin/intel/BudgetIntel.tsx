@@ -13,6 +13,7 @@ import { scopedHeads, scopeDepts, scopeLabel, scopeLines } from './budget/budget
 import { actorFor, canAct, statusOf, useBudget } from './budget/budgetStore';
 import { makeAction, type ActionKey } from './actions';
 import { useActionDrawer } from '@/screens/admin/kit/ActionDrawer';
+import { ConsolidateTab, Fy28Tab } from '@/screens/admin/journeys/budget/Fy28Views';
 
 import s from './intel.module.css';
 
@@ -31,17 +32,29 @@ const PLAN = (C: (v: number) => number) => [
   'KAI re-checks the forecast every Monday and tells you if any head goes over again.',
 ];
 
-type Tab = 'forecast' | 'planning' | 'actuals' | 'bva';
+type Tab = 'forecast' | 'planning' | 'actuals' | 'bva' | 'fy28' | 'consolidate';
 const TAB_ITEMS: { id: Tab; label: string }[] = [
   { id: 'forecast', label: 'KAI Forecast' },
   { id: 'planning', label: 'Budget Planning' },
   { id: 'actuals', label: 'Actuals' },
   { id: 'bva', label: 'Budget vs Actuals' },
 ];
+/** FY 2027-28 budget journey (overall user flow, section C): Chairman → Finance Head → HODs → Finance Head → Chairman */
+const fy28Tabs = (roleKey: string): { id: Tab; label: string }[] =>
+  roleKey === 'finance'
+    ? [
+        { id: 'fy28', label: 'FY 2027-28 budget' },
+        { id: 'consolidate', label: 'Consolidate' },
+      ]
+    : roleKey === 'dept'
+      ? [{ id: 'fy28', label: 'Department budget' }]
+      : roleKey === 'super' || roleKey === 'vc'
+        ? [{ id: 'fy28', label: 'FY 2027-28 budget' }]
+        : [];
 
 export function BudgetIntel() {
   const { role, k } = useScale();
-  const tabItems = allowedTabs(role.key, 'budget', TAB_ITEMS);
+  const tabItems = allowedTabs(role.key, 'budget', [...TAB_ITEMS, ...fy28Tabs(role.key)]);
   const [tab, setTab] = useTab<Tab>(tabItems.map((x) => x.id), tabItems[0].id);
   // Every figure comes from this role's own departments: the Chairman the group, VC and Finance the university,
   // the Dean the academic schools, the HOD the School of Computing. Heads keep the group's committed and forecast pace.
@@ -91,6 +104,8 @@ export function BudgetIntel() {
       {tab === 'planning' && <PlanningTab />}
       {tab === 'actuals' && <ActualsTab />}
       {tab === 'bva' && <BvaTab />}
+      {tab === 'fy28' && <Fy28Tab />}
+      {tab === 'consolidate' && <ConsolidateTab />}
       {tab === 'forecast' && (
         <>
       <ForecastTab />

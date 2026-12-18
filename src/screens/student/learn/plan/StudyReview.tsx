@@ -181,7 +181,7 @@ export function StudyReview({
                 <h3 className="heading-sm text-primary">{shortName(c)}</h3>
                 <p className="body-xs text-secondary">
                   {plural(list.length, 'task')} · {h(list.reduce((n, t) => n + t.mins, 0))} · until {dayLabel(endOf(c, a.goal))}
-                  {exam && a.goal === 'midsem' ? ` · mid-sem ${exam.date}` : ''}
+                  {exam && a.goal === 'midsem' ? ` · end-sem ${exam.date}` : ''}
                 </p>
               </div>
             </div>

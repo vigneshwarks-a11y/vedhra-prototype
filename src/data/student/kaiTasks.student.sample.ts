@@ -28,7 +28,7 @@ export const studentKaiTasks: KaiTask[] = [
       { id: 'focus', step: 'Focus', ask: 'What matters most for the rest of today?', multi: true, forAction: 'plan', options: [
         { id: 'quiz', label: 'Quiz 4 tomorrow · B-trees', hint: '2 of 4 wrong in Quiz 3', fill: { focus: 'Quiz 4 (B-tree insert and split, 10 practice questions)' } },
         { id: 'sched', label: 'Scheduler simulation · due Fri', fill: { focus: 'the scheduler simulation Gantt charts' } },
-        { id: 'midsem', label: 'Start mid-sem revision', fill: { focus: 'mid-sem revision, Units 3 and 4' } },
+        { id: 'midsem', label: 'Start end-sem revision', fill: { focus: 'end-sem revision, Units 3 and 4' } },
         { id: 'rest', label: 'Rest and catch up', fill: { focus: 'a lighter evening' } },
       ] },
       { id: 'block', step: 'Study time', ask: 'When should the study block go?', forAction: 'plan', options: [
@@ -71,7 +71,7 @@ export const studentKaiTasks: KaiTask[] = [
     points: ['Quiz 4 · Balanced trees: Thu 3 Dec, 09:00 (CS-601)', 'B-tree basics is your weakest topic at 40%', 'Operating Systems quiz: 6 of 10, lost marks on “explain the effect” answers', 'Scheduler simulation (CS-602) due Fri 4 Dec'],
     tiles: [{ label: 'Courses', value: '6' }, { label: 'Due this week', value: '3' }, { label: 'Weakest topic', value: '40%' }, { label: 'Practice sets', value: '3' }],
     actions: [
-      { id: 'study', kai: true, label: 'Help me study a course', why: 'Quiz 4 tomorrow · mid-sems from Wed 9 Dec', draft: { title: 'Study kit · {course}', body: 'Topic: {topic}.\nFormat: {format}.\nBuilt only from your lecturers’ notes and slides, with page numbers. Ungraded; your lecturer does not see it.' }, done: 'Study kit saved · {course}', open: { label: 'Open My KAI Practice', to: '/student/courses/cs-601/practice' } },
+      { id: 'study', kai: true, label: 'Help me study a course', why: 'Quiz 4 tomorrow · end-sems from Wed 27 Jan', draft: { title: 'Study kit · {course}', body: 'Topic: {topic}.\nFormat: {format}.\nBuilt only from your lecturers’ notes and slides, with page numbers. Ungraded; your lecturer does not see it.' }, done: 'Study kit saved · {course}', open: { label: 'Open My KAI Practice', to: '/student/courses/cs-601/practice' } },
       { id: 'sched', label: 'Break the scheduler simulation into steps', why: 'Due Fri 4 Dec; Gantt charts still to do', draft: { title: 'Plan · Scheduler simulation', body: '{steps}\nFri morning: check against the rubric, submit by 23:59.' }, done: 'Plan added to My Study Plan' },
       { id: 'catchup', label: 'Catch me up on a class I missed', why: 'Notes, slides and what was said', draft: { title: 'Catch-up · {missed}', body: 'Summary of {missed} from the slides and the recording, with the 3 things most likely to be tested.' }, done: 'Catch-up saved · {missed}' },
     ],
@@ -79,7 +79,7 @@ export const studentKaiTasks: KaiTask[] = [
       { id: 'course', step: 'Which course', ask: 'Which course do you want help with?', forAction: 'study', options: [
         { id: 'ds', label: 'Data Structures (CS-601)', hint: 'Quiz 4 tomorrow · B-trees at 40%', fill: { course: 'CS-601 Data Structures', topic: 'B-tree insert, split and search (Week 7 notes, pages 3 to 5)' } },
         { id: 'os', label: 'Operating Systems (CS-602)', hint: 'Lost marks on deadlocks', fill: { course: 'CS-602 Operating Systems', topic: 'deadlock conditions and Round Robin response time (Week 6 notes, page 4)' } },
-        { id: 'dbms', label: 'DBMS', hint: 'Mid-sem Wed 9 Dec', fill: { course: 'DBMS', topic: 'normalization, 1NF to BCNF (Dr. Menon’s Lecture 8 slides)' } },
+        { id: 'dbms', label: 'DBMS', hint: 'End-sem Wed 27 Jan', fill: { course: 'DBMS', topic: 'normalization, 1NF to BCNF (Dr. Menon’s Lecture 8 slides)' } },
       ] },
       { id: 'format', step: 'How you learn', ask: 'What would help most?', forAction: 'study', options: [
         { id: 'quiz', label: 'A practice quiz', hint: '10 questions, each answer shows the page', fill: { format: 'a 10-question practice quiz' } },
@@ -117,7 +117,7 @@ export const studentKaiTasks: KaiTask[] = [
         { id: 'menon', label: 'Dr. Kavita Menon · DBMS', fill: { who: 'Dr. Menon' } },
       ] },
       { id: 'about', step: 'About', ask: 'What do you want help with?', forAction: 'meet', options: [
-        { id: 'topic', label: 'A topic I’m stuck on', fill: { about: 'a topic I’m stuck on before the mid-sem' } },
+        { id: 'topic', label: 'A topic I’m stuck on', fill: { about: 'a topic I’m stuck on before the end-sem' } },
         { id: 'marks', label: 'My marks', fill: { about: 'understanding my marks' } },
         { id: 'project', label: 'A project or research', fill: { about: 'a project idea' } },
         { id: 'career', label: 'Career advice', fill: { about: 'advice on internships' } },
@@ -125,7 +125,7 @@ export const studentKaiTasks: KaiTask[] = [
       { id: 'slot', step: 'Slot', ask: 'Which slot works for you? These are free in your timetable.', forAction: 'meet', options: [
         { id: 'thu', label: 'Thu 3 Dec · 10:00 to 10:20', fill: { slot: 'Thu 3 Dec, 10:00' } },
         { id: 'fri', label: 'Fri 4 Dec · 14:00 to 14:20', fill: { slot: 'Fri 4 Dec, 14:00' } },
-        { id: 'mon', label: 'Mon 7 Dec · 15:00 to 15:20', hint: 'Two days before the mid-sem', fill: { slot: 'Mon 7 Dec, 15:00' } },
+        { id: 'mon', label: 'Mon 7 Dec · 15:00 to 15:20', hint: 'Two days before the end-sem', fill: { slot: 'Mon 7 Dec, 15:00' } },
       ] },
       { id: 'nudge', step: 'Tone', ask: 'How should the follow-up read?', forAction: 'desai', options: [
         { id: 'soft', label: 'Gentle reminder', fill: { nudge: 'I know it’s a busy week; whenever you have a moment.' } },
@@ -163,7 +163,7 @@ export const studentKaiTasks: KaiTask[] = [
         { id: 'se', label: 'Software tools', fill: { area: 'software tools', picks: 'Code review tooling for student projects · Prof. Anil Shah' } },
       ] },
       { id: 'hours', step: 'Time you can give', ask: 'How many hours a week can you give?', forAction: 'match', options: [
-        { id: '4', label: '4 hours', hint: 'Lighter, during mid-sems', fill: { hours: '4 hours' } },
+        { id: '4', label: '4 hours', hint: 'Lighter, during end-sems', fill: { hours: '4 hours' } },
         { id: '6', label: '6 hours', hint: 'What most guides expect', fill: { hours: '6 hours' } },
         { id: '8', label: '8 hours or more', fill: { hours: '8 hours' } },
       ] },
@@ -305,7 +305,7 @@ export const studentKaiTasks: KaiTask[] = [
       ] },
       { id: 'mockwhen', step: 'Time', ask: 'When suits you? They confirm the exact slot.', forAction: 'mock', options: [
         { id: 'eve', label: 'A weekday evening before 9 Dec', fill: { mockwhen: 'a weekday evening before 9 Dec' } },
-        { id: 'after', label: 'After the mid-sems', fill: { mockwhen: 'after 18 Dec' } },
+        { id: 'after', label: 'After the end-sems', fill: { mockwhen: 'after 18 Dec' } },
       ] },
     ],
   }),
@@ -430,11 +430,11 @@ export const studentKaiTasks: KaiTask[] = [
     from: { label: 'Campus Services', to: '/student/services' },
     sources: 'campus services, timings, your requests and certificates',
     noticed: 'Your bonafide certificate is ready to request and the library is open Sunday.',
-    points: ['Bonafide certificate: 2 working days, for the internship form', 'Library: open Sunday 10:00 to 18:00 during mid-sems', 'Last campus bus to Majestic: 21:15'],
+    points: ['Bonafide certificate: 2 working days, for the internship form', 'Library: open Sunday 10:00 to 18:00 during end-sems', 'Last campus bus to Majestic: 21:15'],
     tiles: [{ label: 'Open requests', value: '0' }, { label: 'Library Sunday', value: '10–18' }, { label: 'Last bus', value: '21:15' }, { label: 'Certificates', value: '2 days' }],
     actions: [
       { id: 'doc', kai: true, label: 'Get a certificate or document', why: 'Most take 2 working days', draft: { title: '{docname} request', body: 'Purpose: {purpose}. Delivery: {delivery}.' }, done: '{docname} request raised · {purpose}' },
-      { id: 'lib', label: 'Book a library study room', why: 'Open Sunday 10:00 to 18:00 during mid-sems', draft: { title: 'Library room', body: '{libslot} · Study room 3 · for {libsize}.' }, done: 'Library room booked · {libslot}' },
+      { id: 'lib', label: 'Book a library study room', why: 'Open Sunday 10:00 to 18:00 during end-sems', draft: { title: 'Library room', body: '{libslot} · Study room 3 · for {libsize}.' }, done: 'Library room booked · {libslot}' },
       { id: 'bus', label: 'Remind me of a campus bus', why: 'Last bus to Majestic at 21:15', draft: { title: 'Reminder', body: '{bus}, 20 minutes before it leaves Gate 2.' }, done: 'Bus reminder set · {bus}' },
     ],
     questions: [
@@ -471,16 +471,16 @@ export const studentKaiTasks: KaiTask[] = [
     title: 'Events help with KAI',
     from: { label: 'Events', to: '/student/events' },
     sources: 'campus events, your clubs, your friends’ RSVPs and your free time',
-    noticed: '7 events this week, and 3 fit around your mid-sem prep. Build with AI starts tonight at 18:00.',
+    noticed: '7 events this week, and 3 fit around your end-sem prep. Build with AI starts tonight at 18:00.',
     points: [
       'Build with AI: from prompt to prototype · today 18:00 to 20:00 · Tech Lab 3 · your Coding & Robotics Club',
       'Rangoli, reimagined · today 17:30 · Main Auditorium · Late-night study jam · Fri 20:00 · Library level 2',
       'Sunset 5K and smoothie social · Sat 17:00 · overlaps something on your calendar, so leave by 18:15',
-      'Mid-sems start Wed 9 Dec; KAI keeps your Mon and Tue evenings free',
+      'End-sems start Wed 27 Jan; KAI keeps your Mon and Tue evenings free',
     ],
     tiles: [{ label: 'This week', value: '7' }, { label: 'Fit your time', value: '3' }, { label: 'RSVPs', value: '1' }, { label: 'Friends going', value: '4' }],
     actions: [
-      { id: 'find', kai: true, label: 'Find events I’d enjoy', why: '3 fit your free time this week', draft: { title: 'Events for you', body: 'Looking for: {kind} · {free} · {company}.\nBest picks: {picks}.\nAll checked against your timetable and mid-sem prep. Nothing is RSVPed until you say so.' }, done: 'Picks saved to Events · {kind}', open: { label: 'See them on Events', to: '/student/events' } },
+      { id: 'find', kai: true, label: 'Find events I’d enjoy', why: '3 fit your free time this week', draft: { title: 'Events for you', body: 'Looking for: {kind} · {free} · {company}.\nBest picks: {picks}.\nAll checked against your timetable and end-sem prep. Nothing is RSVPed until you say so.' }, done: 'Picks saved to Events · {kind}', open: { label: 'See them on Events', to: '/student/events' } },
       { id: 'rsvp', kai: true, label: 'RSVP to Build with AI tonight', why: '18:00 · you’re free after 17:00', draft: { title: 'RSVP', body: 'Build with AI: from prompt to prototype · today, 18:00 to 20:00 · Tech Lab 3. Added to your timetable{bring}.' }, done: 'RSVP sent · added to your timetable' },
       { id: 'digest', label: 'Send me a weekly list of events', why: 'New events are added every week', draft: { title: 'Weekly events list', body: 'Every {digestday}, KAI sends you the events that fit your free time and clubs, and skips exam weeks.' }, done: 'Weekly list on · {digestday}' },
       { id: 'host', label: 'Host my own event', why: 'Student-hosted events need a room and a club', draft: { title: 'Your event', body: '{hosttype}. KAI finds a free room and drafts the listing for your club to approve.' }, done: 'Event draft sent to your club · {hosttype}' },
@@ -491,7 +491,7 @@ export const studentKaiTasks: KaiTask[] = [
         { id: 'arts', label: 'Arts and culture', fill: { kind: 'arts and culture', picks: 'Rangoli, reimagined today 17:30 (Main Auditorium)' } },
         { id: 'sport', label: 'Sports and fitness', fill: { kind: 'sports', picks: 'Sunset 5K Sat 17:00 (Main gate, 52 going)' } },
         { id: 'social', label: 'Student-hosted and social', fill: { kind: 'student-hosted', picks: 'Late-night study jam Fri 20:00 (Library level 2, hosted by Meera S)' } },
-        { id: 'career', label: 'Career talks and alumni', fill: { kind: 'career talks', picks: 'Alumni talk: backend at Atlassian, Mon 14 Dec 17:00 (after mid-sems)' } },
+        { id: 'career', label: 'Career talks and alumni', fill: { kind: 'career talks', picks: 'Alumni talk: backend at Atlassian, Tue 2 Feb 17:00 (after end-sems)' } },
       ] },
       { id: 'free', step: 'Your free time', ask: 'When are you happy to go?', multi: true, forAction: 'find', options: [
         { id: 'eve', label: 'Weekday evenings', hint: 'Free after 17:00 most days', fill: { free: 'weekday evenings' } },
@@ -512,9 +512,9 @@ export const studentKaiTasks: KaiTask[] = [
         { id: 'mon', label: 'Monday morning', fill: { digestday: 'Monday morning' } },
       ] },
       { id: 'hosttype', step: 'Your event', ask: 'What would you like to host?', forAction: 'host', options: [
-        { id: 'study', label: 'A study session before the mid-sems', fill: { hosttype: 'Study session · up to 20 people · before Wed 9 Dec' } },
+        { id: 'study', label: 'A study session before the end-sems', fill: { hosttype: 'Study session · up to 20 people · before Wed 27 Jan' } },
         { id: 'talk', label: 'A talk or demo', fill: { hosttype: 'Talk or demo · Coding & Robotics Club' } },
-        { id: 'social', label: 'A social or games night', hint: 'After the mid-sems', fill: { hosttype: 'Games night · after 18 Dec' } },
+        { id: 'social', label: 'A social or games night', hint: 'After the end-sems', fill: { hosttype: 'Games night · after 18 Dec' } },
       ] },
     ],
   }),
@@ -528,13 +528,13 @@ export const studentKaiTasks: KaiTask[] = [
       'Task: confirm 4 volunteers for the Sunset 5K by Fri · Task: post the Build with AI photos by Fri',
       'Coding & Robotics Club: design sub-team meetup Thu 18:00, Lab 2',
       'Data Science Club (Thu 17:00) and Entrepreneurship Cell (Sat 11:00) are taking applications',
-      'Mid-sems start Wed 9 Dec; most clubs pause 9 to 18 Dec',
+      'End-sems start Wed 27 Jan; most clubs pause 27 Jan to 5 Feb',
     ],
     tiles: [{ label: 'Your clubs', value: '3' }, { label: 'Tasks due', value: '2' }, { label: 'Open to join', value: '5' }, { label: 'Applications', value: '2' }],
     actions: [
       { id: 'find', kai: true, label: 'Find clubs that fit me', why: '5 open clubs, 2 taking applications', draft: { title: 'Clubs for you', body: 'Interested in: {interest} · {clubtime} · {commit}.\nBest fits: {picks}.\nChecked against your timetable. Nothing is joined or applied for until you say so.' }, done: 'Picks saved to Club Activity · {interest}', open: { label: 'See them on Club Activity', to: '/student/clubs' } },
       { id: 'vol', kai: true, label: 'Ask members to volunteer for the 5K', why: '4 needed by Friday', draft: { title: 'Message to 5K Running Club', body: 'Hi all, we need 4 volunteers for the Sunset 5K on Sat 5 Dec, {shift}. Reply here if you can help. Thanks, Arjun' }, done: 'Volunteer call posted in 5K Running Club' },
-      { id: 'apply', label: 'Apply to a club', why: 'Applications close before the mid-sems', draft: { title: 'Application', body: 'Application to {club}. Why you: {why}. KAI fills in your programme and free times; you check it before it’s sent.' }, done: 'Application sent · {club}' },
+      { id: 'apply', label: 'Apply to a club', why: 'Applications close before the end-sems', draft: { title: 'Application', body: 'Application to {club}. Why you: {why}. KAI fills in your programme and free times; you check it before it’s sent.' }, done: 'Application sent · {club}' },
       { id: 'meet', label: 'Add Thursday’s design meetup to my timetable', why: 'Thu 3 Dec, 18:00', draft: { title: 'Calendar', body: 'Thu 3 Dec · 18:00 to 19:00 · Design sub-team meetup · Lab 2.' }, done: 'Added to your timetable' },
       { id: 'photos', label: 'Post the Build with AI photos', why: 'Due Fri', draft: { title: 'Post in Coding & Robotics Club', body: 'Photos from Build with AI are up. {caption}' }, done: 'Photos posted in Coding & Robotics Club' },
     ],
@@ -573,7 +573,7 @@ export const studentKaiTasks: KaiTask[] = [
       ] },
       { id: 'caption', step: 'Caption', ask: 'What should the caption say?', forAction: 'photos', options: [
         { id: 'thanks', label: 'Thank the speakers and 64 attendees', fill: { caption: 'Thanks to our speakers and all 64 of you who came!' } },
-        { id: 'next', label: 'Mention the next session', fill: { caption: 'Next session after the mid-sems. See you there!' } },
+        { id: 'next', label: 'Mention the next session', fill: { caption: 'Next session after the end-sems. See you there!' } },
       ] },
     ],
   }),
@@ -655,7 +655,7 @@ export const studentKaiTasks: KaiTask[] = [
     actions: [
       { id: 'book', kai: true, label: 'Book a space for what I need', why: '7 spaces free when you are', draft: { title: 'Your booking', body: 'For: {purpose} · {size} · {slot}.\nBest fit: {space}.\nNeeds: {needs}.\nKAI checked it against your timetable. Nothing is booked until you confirm.' }, done: '{space} booked · {slot}', open: { label: 'See my bookings', to: '/student/facilities' } },
       { id: 'invite', label: 'Invite my team to it', why: 'Rohan, Priya and Kabir are free', draft: { title: 'Invite', body: 'Calendar invite to {invitees}, with the room and time from your booking.' }, done: 'Invites sent · {invitees}' },
-      { id: 'repeat', label: 'Make it a weekly booking until the mid-sems', why: 'Mid-sems start Wed 9 Dec', draft: { title: 'Weekly booking', body: 'Same space, {day}, until Tue 8 Dec. KAI releases a slot if your team can’t make it.' }, done: 'Weekly booking set · {day}' },
+      { id: 'repeat', label: 'Make it a weekly booking until the end-sems', why: 'End-sems start Wed 27 Jan', draft: { title: 'Weekly booking', body: 'Same space, {day}, until Tue 26 Jan. KAI releases a slot if your team can’t make it.' }, done: 'Weekly booking set · {day}' },
       { id: 'sport', label: 'Book a court or a gym slot', why: 'Courts and gym free this week', draft: { title: 'Court or gym booking', body: '{sportslot}.' }, done: 'Booked · {sportslot}' },
       { id: 'seminar', label: 'Request Seminar room B-301 for a club event', why: 'Needs faculty approval · free Mon 7 Dec', draft: { title: 'Request to {approver}', body: 'Dear {approver}, could you approve Seminar room B-301 on Mon 7 Dec, 16:00 to 18:00, for a club event of about 35 people? Thank you, Arjun R (CSE, Semester 6)' }, done: 'Approval request sent to {approver}' },
     ],
@@ -675,7 +675,7 @@ export const studentKaiTasks: KaiTask[] = [
       { id: 'slot', step: 'Time', ask: 'When? These are times you’re free.', forAction: 'book', options: [
         { id: 'today12', label: 'Today, 12:00 to 14:00', hint: 'All 4 of your team are free', fill: { slot: 'today, 12:00 to 14:00' } },
         { id: 'thu16', label: 'Thu 3 Dec, 16:00 to 17:00', hint: 'After labs', fill: { slot: 'Thu 3 Dec, 16:00 to 17:00' } },
-        { id: 'mon16', label: 'Mon 7 Dec, 16:00 to 18:00', hint: 'Before the mid-sems', fill: { slot: 'Mon 7 Dec, 16:00 to 18:00' } },
+        { id: 'mon16', label: 'Mon 7 Dec, 16:00 to 18:00', hint: 'Before the end-sems', fill: { slot: 'Mon 7 Dec, 16:00 to 18:00' } },
       ] },
       { id: 'needs', step: 'What you need', ask: 'Anything the room must have?', multi: true, forAction: 'book', options: [
         { id: 'screen', label: 'A screen or projector', fill: { needs: 'a screen' } },
@@ -834,7 +834,7 @@ export const studentKaiTasks: KaiTask[] = [
     actions: [
       { id: 'explain', kai: true, label: 'Explain my Operating Systems marks', why: 'Q3 and Q4 lost 4 marks', draft: { title: 'Your OS quiz, question by question', body: 'Q3 Deadlock conditions · 1/3. You named mutual exclusion and hold-and-wait; no pre-emption and circular wait were missing.\nQ4 Round Robin time quantum · 1/3. The idea was right; the rubric asks for the effect on response time.\nClass average: 7.1/10 (you never see other students’ marks).\n{focus}' }, done: 'Explanation saved to your notes · OS Foundations quiz' },
       { id: 'target', kai: true, label: 'Work out what I need in the pending assessments', why: 'Mid-sem, Assignment 2 and end-sem still to come', draft: { title: 'Your target', body: 'Target: {target}.\nWhat it takes: {need}.\nAn estimate from the course weights (quiz 10%, mid-sem 25%, Assignment 2 15%, end-sem 50%), not an official result.' }, done: 'Target saved to My Progress · {target}' },
-      { id: 'plan', kai: true, label: 'Make a recovery plan for Operating Systems', why: 'Before the mid-sems on Wed 9 Dec', draft: { title: 'OS recovery plan', body: '{slots}\nFirst: deadlock conditions (Week 6 notes, p.4). Then: scheduling and response time (Lecture 9 slides 12 to 15).\nHow: {how}.' }, done: 'Study blocks added to your plan · {slots}' },
+      { id: 'plan', kai: true, label: 'Make a recovery plan for Operating Systems', why: 'Before the end-sems on Wed 27 Jan', draft: { title: 'OS recovery plan', body: '{slots}\nFirst: deadlock conditions (Week 6 notes, p.4). Then: scheduling and response time (Lecture 9 slides 12 to 15).\nHow: {how}.' }, done: 'Study blocks added to your plan · {slots}' },
       { id: 'recheck', label: 'Ask for a recheck of the OS quiz', why: 'Window closes Mon 7 Dec', draft: { title: 'Message to Prof. Rahul Desai', body: 'Dear Prof. Desai, could you look again at {which} of the Operating Systems Foundations quiz? {reason} I would like to understand what I missed.\nThank you,\nArjun R (CSE, Semester 6)' }, done: 'Recheck request sent to Prof. Rahul Desai · {which}' },
       { id: 'elig', label: 'Check my scholarship and placement eligibility', why: 'Uses your CGPA and backlogs', draft: { title: 'Eligibility check', body: '{elig}' }, done: 'Eligibility check saved to My Progress' },
       { id: 'doc', label: 'Get my marks for an application', why: 'Unofficial now, or official from the Exam cell', draft: { title: 'Request to the Exam cell', body: 'Dear Exam cell, I need {doc} for {purpose}. Please send it to my student email.\nArjun R, B.Tech CSE, Semester 6' }, done: 'Request sent to the Exam cell · {doc}' },
@@ -851,11 +851,11 @@ export const studentKaiTasks: KaiTask[] = [
         { id: 'osO', label: 'An O in Operating Systems', hint: '90 or more overall', fill: { target: 'O in Operating Systems', need: '93% on average in the three pending OS assessments: hard, but possible' } },
         { id: 'nine', label: 'CGPA 9.0', hint: 'Needs 9.8 SGPA this term', fill: { target: 'CGPA 9.0', need: '9.8 SGPA this term, an O in almost every course. Very unlikely this term; 9.0 is realistic by Semester 7' } },
       ] },
-      { id: 'slots', step: 'Study time', ask: 'When can you study Operating Systems before the mid-sems? These are free in your timetable.', multi: true, forAction: 'plan', options: [
+      { id: 'slots', step: 'Study time', ask: 'When can you study Operating Systems before the end-sems? These are free in your timetable.', multi: true, forAction: 'plan', options: [
         { id: 'thu', label: 'Thu 3 Dec, 17:00 to 18:30', kai: true, fill: { slots: 'Thu 3 Dec, 17:00 to 18:30' } },
         { id: 'sat', label: 'Sat 5 Dec, 10:00 to 12:00', hint: 'Library is quiet', kai: true, fill: { slots: 'Sat 5 Dec, 10:00 to 12:00' } },
         { id: 'mon', label: 'Mon 7 Dec, 19:00 to 20:30', fill: { slots: 'Mon 7 Dec, 19:00 to 20:30' } },
-        { id: 'tue', label: 'Tue 8 Dec, 16:00 to 17:30', hint: 'The day before the first paper', fill: { slots: 'Tue 8 Dec, 16:00 to 17:30' } },
+        { id: 'tue', label: 'Tue 26 Jan, 16:00 to 17:30', hint: 'The day before the first paper', fill: { slots: 'Tue 26 Jan, 16:00 to 17:30' } },
       ] },
       { id: 'how', step: 'How you study', ask: 'How do you want to study it?', multi: true, forAction: 'plan', options: [
         { id: 'quiz', label: 'Practice quizzes with KAI', kai: true, fill: { how: 'a 10-question practice quiz after each block' } },
@@ -895,19 +895,19 @@ export const studentKaiTasks: KaiTask[] = [
     title: 'Plan my progress with KAI',
     from: { label: 'My progress', to: '/student/progress' },
     sources: 'your released marks, topic strengths, practice history, goals and the exam timetable',
-    noticed: 'Mid-sems start Wed 9 Dec, 6 days away. Data Structures is on track, but one topic is at risk.',
+    noticed: 'End-sems start Wed 27 Jan, 40 days away. Data Structures is on track, but one topic is at risk.',
     points: [
-      'B-tree basics is at 40%, the weakest topic, and it is in the mid-sem (Units 3 to 4)',
-      'BST insert and delete is at 60%: one more practice round should make it mid-sem ready',
+      'B-tree basics is at 40%, the weakest topic, and it is in the end-sem (Units 3 to 4)',
+      'BST insert and delete is at 60%: one more practice round should make it end-sem ready',
       'Quiz 3 dropped to 50% from 75% in Quiz 2, mostly on BST deletion',
       'You have practised 3 times this week; your goal asks for 5',
     ],
-    tiles: [{ label: 'Ready topics', value: '3 of 5' }, { label: 'At risk', value: '1' }, { label: 'Mid-sems', value: 'Wed 9 Dec' }, { label: 'Practice this week', value: '3 of 5' }],
+    tiles: [{ label: 'Ready topics', value: '3 of 5' }, { label: 'At risk', value: '1' }, { label: 'End-sems', value: 'Wed 27 Jan' }, { label: 'Practice this week', value: '3 of 5' }],
     actions: [
-      { id: 'revise', kai: true, label: 'Make a revision plan for my weak topics', why: 'B-tree basics and BST before Wed 9 Dec', draft: { title: 'Mid-sem revision plan', body: 'Topics: {topics}.\nWhen: {slots}.\nEach block ends with a 10-question practice quiz; KAI moves a topic to “Ready” once you score 75% or more.' }, done: 'Revision blocks added to your timetable · {slots}' },
+      { id: 'revise', kai: true, label: 'Make a revision plan for my weak topics', why: 'B-tree basics and BST before Wed 27 Jan', draft: { title: 'End-sem revision plan', body: 'Topics: {topics}.\nWhen: {slots}.\nEach block ends with a 10-question practice quiz; KAI moves a topic to “Ready” once you score 75% or more.' }, done: 'Revision blocks added to your timetable · {slots}' },
       { id: 'goal', kai: true, label: 'Set or adjust my goal for this term', why: 'Your goal asks for 5 practice sessions a week', draft: { title: 'Your goal', body: 'Goal: {goal}.\nKAI checks it every Sunday and tells you if you fall behind.' }, done: 'Goal saved to My Progress · {goal}' },
       { id: 'practice', label: 'Start a practice set on B-tree basics', why: 'Your weakest topic, at 40%', draft: { title: 'Practice set', body: '{size} on B-tree basics, mixed with two BST deletion questions from Quiz 3.' }, done: 'Practice set ready in My KAI Practice' },
-      { id: 'office', label: 'Book office hours with Dr. Meera Iyer', why: 'For BST deletion, before the mid-sem', draft: { title: 'Message to Dr. Meera Iyer', body: 'Dear Dr. Iyer, could I come to your office hours on {ohtime}? I would like help with BST deletion (two children) and B-tree splits before the mid-sem.\nThank you,\nArjun R (CSE, Semester 6)' }, done: 'Office hours request sent to Dr. Meera Iyer · {ohtime}' },
+      { id: 'office', label: 'Book office hours with Dr. Meera Iyer', why: 'For BST deletion, before the end-sem', draft: { title: 'Message to Dr. Meera Iyer', body: 'Dear Dr. Iyer, could I come to your office hours on {ohtime}? I would like help with BST deletion (two children) and B-tree splits before the end-sem.\nThank you,\nArjun R (CSE, Semester 6)' }, done: 'Office hours request sent to Dr. Meera Iyer · {ohtime}' },
     ],
     questions: [
       { id: 'topics', step: 'Which topics', ask: 'Which topics should the plan cover?', multi: true, forAction: 'revise', options: [
@@ -915,15 +915,15 @@ export const studentKaiTasks: KaiTask[] = [
         { id: 'bst', label: 'BST insert and delete', hint: '60% · needs 1 more practice', kai: true, fill: { topics: 'BST insert and delete' } },
         { id: 'sq', label: 'Stacks and queues', hint: '75% · ready, a quick recap', fill: { topics: 'a recap of stacks and queues' } },
       ] },
-      { id: 'slots', step: 'Study time', ask: 'When can you revise? These are free in your timetable before the mid-sems.', multi: true, forAction: 'revise', options: [
+      { id: 'slots', step: 'Study time', ask: 'When can you revise? These are free in your timetable before the end-sems.', multi: true, forAction: 'revise', options: [
         { id: 'thu', label: 'Thu 3 Dec, 17:00 to 18:30', kai: true, fill: { slots: 'Thu 3 Dec, 17:00 to 18:30' } },
         { id: 'sat', label: 'Sat 5 Dec, 10:00 to 12:00', hint: 'Library is quiet', kai: true, fill: { slots: 'Sat 5 Dec, 10:00 to 12:00' } },
         { id: 'mon', label: 'Mon 7 Dec, 19:00 to 20:30', fill: { slots: 'Mon 7 Dec, 19:00 to 20:30' } },
       ] },
       { id: 'goal', step: 'Your goal', ask: 'What should your goal be?', forAction: 'goal', options: [
-        { id: 'keep', label: 'Keep 5 practice sessions a week', hint: 'You are at 3 this week', fill: { goal: '5 practice sessions a week until the mid-sems' } },
+        { id: 'keep', label: 'Keep 5 practice sessions a week', hint: 'You are at 3 this week', fill: { goal: '5 practice sessions a week until the end-sems' } },
         { id: 'grade', label: 'An O in Data Structures', hint: 'You are on course for A+; O needs about 95% in what is left', fill: { goal: 'O in Data Structures (about 95% in the mid-sem, Assignment 2 and end-sem)' } },
-        { id: 'ready', label: 'Every mid-sem topic “Ready”', hint: '75% or more in each', fill: { goal: 'every Units 3 to 4 topic at 75% or more by Tue 8 Dec' } },
+        { id: 'ready', label: 'Every end-sem topic “Ready”', hint: '75% or more in each', fill: { goal: 'every Units 3 to 4 topic at 75% or more by Tue 26 Jan' } },
       ] },
       { id: 'size', step: 'How long', ask: 'How long should the practice set be?', forAction: 'practice', options: [
         { id: 'ten', label: '10 questions, about 15 minutes', fill: { size: '10 questions' } },
@@ -931,7 +931,7 @@ export const studentKaiTasks: KaiTask[] = [
       ] },
       { id: 'oh', step: 'Office hours', ask: 'Which office hours suit you?', forAction: 'office', options: [
         { id: 'fri', label: 'Fri 4 Dec, 14:00 to 15:00', hint: 'Cabin 12, CS block', fill: { ohtime: 'Fri 4 Dec at 14:00' } },
-        { id: 'tue', label: 'Tue 8 Dec, 11:00 to 12:00', hint: 'The day before the mid-sem', fill: { ohtime: 'Tue 8 Dec at 11:00' } },
+        { id: 'tue', label: 'Tue 26 Jan, 11:00 to 12:00', hint: 'The day before the end-sem', fill: { ohtime: 'Tue 26 Jan at 11:00' } },
       ] },
     ],
   }),
@@ -979,9 +979,9 @@ export const studentKaiTasks: KaiTask[] = [
         { id: 'amz', label: 'Amazon · SDE I', hint: 'If you apply by Mon 7 Dec', fill: { company: 'Amazon · SDE I', seniors: 'OA with 2 coding questions and work-style questions; interviews ask Leadership Principles stories.' } },
       ] },
       { id: 'span', step: 'How long', ask: 'How much time do you have each day?', forAction: 'prep', options: [
-        { id: '1h', label: '1 hour a day', hint: 'Around mid-sem revision', kai: true, fill: { span: '1 hour a day in your free evening slots, up to the interview' } },
+        { id: '1h', label: '1 hour a day', hint: 'Around end-sem revision', kai: true, fill: { span: '1 hour a day in your free evening slots, up to the interview' } },
         { id: '2h', label: '2 hours a day', fill: { span: '2 hours a day, split morning and evening' } },
-        { id: 'wk', label: 'Weekends only', hint: 'Mid-sems start Wed 9 Dec', fill: { span: 'Saturday and Sunday, 3 hours each' } },
+        { id: 'wk', label: 'Weekends only', hint: 'End-sems start Wed 27 Jan', fill: { span: 'Saturday and Sunday, 3 hours each' } },
       ] },
       { id: 'focus', step: 'Focus', ask: 'What should the plan focus on?', multi: true, forAction: 'prep', options: [
         { id: 'dsa', label: 'Coding (DSA)', kai: true, fill: { focus: 'coding problems on trees, graphs and hashing' } },

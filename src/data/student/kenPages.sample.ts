@@ -1,7 +1,7 @@
 /**
  * SAMPLE DATA · Student pages added from Ken42's sidebar (16 Dec 2026): Course Enrolment, Electives, Documents,
  * Hostel notices, Resources, Career Events, Career Mentorship. Same student as the rest of the portal
- * (Arjun R, Semester 6, B.Tech CS, 84 of 160 credits, mid-sems 9 to 18 Dec).
+ * (Arjun R, Semester 6, B.Tech CS, 84 of 160 credits, end-sems 27 Jan to 5 Feb).
  */
 import type { BadgeTone } from '@/components/primitives';
 import type { IconName } from '@/components/Icon';

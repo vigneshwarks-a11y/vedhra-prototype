@@ -51,7 +51,7 @@ const STUDENT: ChatModule[] = [
     name: 'Home',
     reads: 'uses your courses, attendance, timetable and goals',
     can: 'what to do today, what’s due, your goals and your week',
-    starters: ['What should I do first today?', 'What’s due this week?', 'Plan my week around the mid-sems'],
+    starters: ['What should I do first today?', 'What’s due this week?', 'Plan my week around the end-sems'],
     insights: [
       {
         title: 'Operating Systems attendance is below 75%',
@@ -131,7 +131,7 @@ const STUDENT: ChatModule[] = [
     insights: [
       {
         title: 'Operating Systems needs you most',
-        body: 'Attendance is 71.4%, below the 75% line, and Quiz 3 · Deadlocks was 4/10. The mid-sem is Thu 10 Dec.',
+        body: 'Attendance is 71.4%, below the 75% line, and Quiz 3 · Deadlocks was 4/10. The end-sem is Thu 28 Jan.',
         ask: 'Which course needs my attention this week?',
         tone: 'danger',
         source: 'from your attendance and released marks',
@@ -338,7 +338,7 @@ const STUDENT: ChatModule[] = [
       },
       {
         re: /pause|leave|step back|quit/,
-        t: 'You can pause a club until after mid-sems from My clubs → Pause or leave. Pausing keeps your membership and record; the lead sees that you paused, not why.',
+        t: 'You can pause a club until after end-sems from My clubs → Pause or leave. Pausing keeps your membership and record; the lead sees that you paused, not why.',
         src: 'Club Activity',
       },
       {
@@ -698,7 +698,7 @@ const STUDENT: ChatModule[] = [
       },
       {
         re: /startup.*(grades|studies|cgpa|marks|time)|(grades|studies).*startup|semester off|startup semester/,
-        t: 'Yes, if you keep it to about 6 hours a week; you have about 9 free. Plan nothing in exam weeks (mid-sems 9 to 18 Dec). If it takes off, the startup semester policy lets you take one semester off and come back, with HOD and Dean approval; ask by 31 Dec for Semester 7.',
+        t: 'Yes, if you keep it to about 6 hours a week; you have about 9 free. Plan nothing in exam weeks (end-sems 27 Jan to 5 Feb). If it takes off, the startup semester policy lets you take one semester off and come back, with HOD and Dean approval; ask by 31 Dec for Semester 7.',
         src: 'Timetable · startup semester policy',
         g: true,
       },
@@ -830,7 +830,7 @@ const STUDENT: ChatModule[] = [
     insights: [
       {
         title: 'Operating Systems needs you most',
-        body: '71.4% attendance and 4/10 in Quiz 3 · Deadlocks. Practise deadlocks before the mid-sem on Thu 10 Dec.',
+        body: '71.4% attendance and 4/10 in Quiz 3 · Deadlocks. Practise deadlocks before the end-sem on Thu 28 Jan.',
         ask: 'Which course needs me most this week?',
         tone: 'danger',
         source: 'from released marks and attendance',
@@ -839,7 +839,7 @@ const STUDENT: ChatModule[] = [
     qa: [
       {
         re: /needs? me|which course|weakest|most (help|attention)/,
-        t: 'Operating Systems. Attendance is 71.4%, below the 75% line, and Quiz 3 · Deadlocks was 4/10. The mid-sem is Thu 10 Dec, so a week of deadlock practice and every OS class until then would fix both.',
+        t: 'Operating Systems. Attendance is 71.4%, below the 75% line, and Quiz 3 · Deadlocks was 4/10. The end-sem is Thu 28 Jan, so a week of deadlock practice and every OS class until then would fix both.',
         src: 'Released marks · attendance',
         fu: ['Practise 5 questions with KAI'],
       },
@@ -901,14 +901,14 @@ const STUDENT: ChatModule[] = [
     qa: [
       {
         re: /(operating systems|os).*(drop|low|fell|down)|(drop|fell).*(operating systems|os)|quiz drop/,
-        t: 'Operating Systems Quiz 3 · Deadlocks was 4/10 on Wed 25 Nov, down from 6/10 in the foundations quiz. Most marks went on the banker’s algorithm safety check. It’s worth 5% of the course, so it can be made up in the mid-sem.',
+        t: 'Operating Systems Quiz 3 · Deadlocks was 4/10 on Wed 25 Nov, down from 6/10 in the foundations quiz. Most marks went on the banker’s algorithm safety check. It’s worth 5% of the course, so it can be made up in the end-sem.',
         src: 'Released marks · CS-602',
         fu: ['Practise 5 questions with KAI'],
         g: true,
       },
       {
         re: /recheck|revaluat/,
-        t: 'Ask for a recheck within 7 days of a result. For Operating Systems Quiz 3 the window closes Mon 7 Dec. Your lecturer reviews the paper; KAI can’t change marks.',
+        t: 'Ask for a recheck within 40 days of a result. For Operating Systems Quiz 3 the window closes Mon 7 Dec. Your lecturer reviews the paper; KAI can’t change marks.',
         src: 'Results policy 2026 · 3.2',
         fu: ['Help me raise a request'],
       },
@@ -920,12 +920,12 @@ const STUDENT: ChatModule[] = [
     name: 'Exams',
     reads: 'uses your exam schedule, syllabus and released marks',
     can: 'exam dates, what’s covered, where to start revising, seating and hall tickets',
-    starters: ['Which paper should I start revising first?', 'What’s covered in the Data Structures mid-sem?', 'When is seating published?'],
+    starters: ['Which paper should I start revising first?', 'What’s covered in the Data Structures end-sem?', 'When is seating published?'],
     insights: [
       {
-        title: 'Mid-sems start in 7 days',
-        body: 'Data Structures is first on Wed 9 Dec: Units 1 to 3. Seating comes out Sun 6 Dec.',
-        ask: 'What’s covered in the Data Structures mid-sem?',
+        title: 'End-sems start in 40 days',
+        body: 'Data Structures is first on Wed 27 Jan: Units 1 to 3. Seating comes out Sun 6 Dec.',
+        ask: 'What’s covered in the Data Structures end-sem?',
         tone: 'warning',
         source: 'from your exam schedule',
       },
@@ -933,13 +933,13 @@ const STUDENT: ChatModule[] = [
     qa: [
       {
         re: /covered|syllabus|portion|what.?s (on|in)/,
-        t: 'The Data Structures mid-sem is on Wed 9 Dec: Units 1 to 3 (arrays and linked lists, stacks and queues, trees including AVL and B-tree basics). 50 marks, 20% of the course.',
-        src: 'Mid-sem schedule · CS-601 syllabus',
+        t: 'The Data Structures end-sem is on Wed 27 Jan: Units 1 to 3 (arrays and linked lists, stacks and queues, trees including AVL and B-tree basics). 50 marks, 20% of the course.',
+        src: 'End-sem schedule · CS-601 syllabus',
         fu: ['Practise 5 questions with KAI'],
       },
       {
         re: /seat|room|hall ticket/,
-        t: 'Seating is published 3 days before each paper on the Exams page. For Data Structures on Wed 9 Dec, that’s Sun 6 Dec. Hall tickets are out on Fri 4 Dec.',
+        t: 'Seating is published 3 days before each paper on the Exams page. For Data Structures on Wed 27 Jan, that’s Sun 6 Dec. Hall tickets are out on Fri 4 Dec.',
         src: 'Exam cell notices',
       },
     ],
@@ -1186,7 +1186,7 @@ const FACULTY: ChatModule[] = [
     starters: ['What are my tasks today?', 'What does my Thursday look like?', 'Find a free hour for a make-up class'],
     insights: [
       { title: '7 tasks today, 1 overdue', body: 'Assignment 1 evaluation is overdue; the Assignment 2 brief and 10 question-bank questions are due today.', ask: 'What are my tasks today?', tone: 'warning' },
-      { title: '4 free hours this week', body: 'Enough for a make-up class or the mid-sem paper. Tue 13:00 is the first free slot.', ask: 'Find a free hour for a make-up class', tone: 'info' },
+      { title: '4 free hours this week', body: 'Enough for a make-up class or the end-sem paper. Tue 13:00 is the first free slot.', ask: 'Find a free hour for a make-up class', tone: 'info' },
     ],
     qa: [
       {

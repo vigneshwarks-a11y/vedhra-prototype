@@ -1,0 +1,17 @@
+/* "For you today" on an admin Home: compact rows */
+.table { table-layout: fixed; }
+.table th, .table td { padding-top: var(--space-8) !important; padding-bottom: var(--space-8) !important; }
+.item { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.tile { width: 32px !important; height: 32px !important; flex-shrink: 0; }
+.text { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.one { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titleBtn { display: block; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titleBtn:hover { text-decoration: underline; }
+.who { width: 150px; }
+.esc { width: 170px; }
+.act { width: 200px; text-align: right !important; }
+.bareHead { display: flex; justify-content: flex-end; }
+.facts { margin: 0; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--space-8) var(--space-16); }
+.facts > div { display: contents; }
+.facts dt { font: var(--type-body-sm); color: var(--text-tertiary); }
+.facts dd { margin: 0; font: var(--type-body-sm); }

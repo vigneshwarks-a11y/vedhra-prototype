@@ -20,7 +20,13 @@ export type AdminModule =
   | 'assignments'
   | 'events'
   /** Rubina's Chairman cockpit (17 Dec 2026) */
-  | 'chair';
+  | 'chair'
+  /** Agentic Tasks: KAI agents for each stakeholder (review 18 Dec 2026) */
+  | 'agents'
+  /** Placement Head's own screens */
+  | 'placement'
+  /** Dean of Research's own screens */
+  | 'research';
 
 /** Tabbed areas: the tab ids each persona gets (missing = every tab). */
 export type TabArea = 'academic' | 'exams' | 'fees' | 'rankings' | 'budget';
@@ -30,40 +36,42 @@ type Access = { modules: AdminModule[]; tabs?: Partial<Record<TabArea, string[]>
 const EVERYTHING: AdminModule[] = ['brief', 'academic', 'exams', 'fees', 'budget', 'admissions', 'rankings', 'support', 'systems', 'students', 'faculty', 'assignments', 'events'];
 
 export const ROLE_ACCESS: Record<string, Access> = {
-  super: { modules: [...EVERYTHING, 'chair'], focus: 'all', why: 'Chairman: every module across the group.' },
+  super: { modules: [...EVERYTHING, 'chair', 'agents'], focus: 'all', why: 'Chairman: every module across the group.' },
   vc: {
-    modules: ['brief', 'academic', 'exams', 'fees', 'budget', 'admissions', 'rankings', 'support', 'students', 'faculty', 'events', 'systems'],
+    modules: ['brief', 'academic', 'exams', 'fees', 'budget', 'admissions', 'rankings', 'support', 'students', 'faculty', 'events', 'systems', 'agents'],
     tabs: { academic: ['overview', 'risk'], exams: ['overview', 'results'], fees: ['command', 'forecast', 'collections', 'risk'] },
     focus: 'all',
     why: 'Vice-Chancellor cockpit: outcomes and risks, not the working pages.',
   },
   dean: {
-    modules: ['brief', 'academic', 'exams', 'budget', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events'],
+    modules: ['brief', 'academic', 'exams', 'budget', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events', 'agents'],
     tabs: { exams: ['overview', 'timetable', 'results'] },
     focus: ['student', 'exams', 'faculty', 'rankings', 'risk'],
-    why: 'Dean: academics across every school. Builds the class and exam timetables, owns outcomes, NAAC and NIRF, reviews the schools’ budget proposals, and the HODs report here.',
+    why: 'Dean: academics across every school. Builds the class timetable with KAI and sees the exam timetable the Controller of Examinations publishes, owns outcomes, NAAC and NIRF, reviews the schools’ budget proposals, and the HODs report here.',
   },
   dept: {
-    modules: ['brief', 'academic', 'exams', 'budget', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events'],
+    modules: ['brief', 'academic', 'exams', 'budget', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events', 'agents'],
     tabs: { exams: ['overview', 'internal', 'eligibility', 'results'], rankings: ['overview', 'naac', 'plans', 'gaps'] },
     focus: ['student', 'exams', 'faculty', 'support', 'risk'],
     why: 'HOD: one department. Its students, faculty, internal marks, eligibility, NAAC evidence and its budget proposal.',
   },
   finance: {
-    modules: ['brief', 'fees', 'budget', 'support', 'students', 'faculty'],
+    modules: ['brief', 'fees', 'budget', 'support', 'students', 'faculty', 'agents'],
     focus: ['fees'],
     why: 'Finance Head: fees, collections, refunds, the budget and faculty pay.',
   },
   exams: {
-    modules: ['brief', 'exams', 'support', 'students'],
+    modules: ['brief', 'exams', 'support', 'students', 'agents'],
     focus: ['exams', 'risk'],
     why: 'Exam Controller: exam timetables, marks, eligibility and results.',
   },
   admissions: {
-    modules: ['brief', 'admissions'],
+    modules: ['brief', 'admissions', 'agents'],
     focus: [],
     why: 'Admissions Head: enquiries, applications, offers and seats.',
   },
+  placement: { modules: ['brief', 'placement', 'agents'], focus: [], why: 'Placement Head: readiness, drives, employers and offers against the 90% goal.' },
+  research: { modules: ['brief', 'research', 'rankings', 'agents'], focus: [], why: 'Dean of Research: publications, grants, citations and the NIRF research parameters.' },
   cio: {
     modules: ['brief', 'systems', 'support'],
     focus: [],
@@ -134,8 +142,25 @@ export const NAV_MODULE: Record<string, AdminModule> = {
   '/admin/people/faculty': 'faculty',
   '/admin/campus/events': 'events',
   '/admin/chair/cockpit': 'chair',
+  '/admin/chair/goals': 'chair',
+  '/admin/chair/performance': 'chair',
+  '/admin/chair/finance': 'chair',
+  '/admin/chair/decisions': 'chair',
+  '/admin/placement': 'placement',
+  '/admin/research': 'research',
+  '/admin/chair/tasks': 'agents',
+  // Journey 1: VC, Dean, HOD (and the Chairman) have Academic
+  '/admin/retention': 'academic',
 };
 
+/** The module a sidebar path belongs to: exact, else the nearest parent ('/admin/placement/readiness' → 'placement') */
+export function moduleOf(path: string): AdminModule | undefined {
+  if (NAV_MODULE[path]) return NAV_MODULE[path];
+  const k = Object.keys(NAV_MODULE)
+    .filter((x) => x !== '/admin' && path.startsWith(x + '/'))
+    .sort((a, b) => b.length - a.length)[0];
+  return k ? NAV_MODULE[k] : undefined;
+}
 export const hasModule = (roleKey: string, m: AdminModule) => accessOf(roleKey).modules.includes(m);
 
 /** Tabs this persona sees in an area, in the order given. */
@@ -167,15 +192,21 @@ const TAB_PAGES: [string, TabArea, string][] = [
   ['/admin/kai/results', 'exams', 'results'],
 ];
 
+/** Who creates, runs eligibility for and publishes the exam timetable: the Controller of Examinations (the Chairman sees every page) */
+export const schedulesExams = (roleKey: string) => roleKey === 'exams' || roleKey === 'super';
+
 /**
  * Can this persona open the page? `navPath` is the sidebar item the page belongs to (adminNavPath).
  * Returns null when it can, or the reason when it cannot.
  */
 export function blockedReason(roleKey: string, pathname: string, navPath: string): string | null {
-  const m = NAV_MODULE[navPath];
+  const m = moduleOf(navPath);
   if (m && !hasModule(roleKey, m)) return 'module';
   if ((pathname.startsWith('/admin/people/assignments') || pathname === '/admin/kai/assign') && !hasModule(roleKey, 'assignments')) return 'tab';
   if (pathname.startsWith('/admin/requests/concern') && !seesTeacherConcerns(roleKey)) return 'module';
+  // Rubina, section 8: the Controller of Examinations alone creates and publishes the exam timetable with KAI; others
+  // with the Exam timetable tab see it read-only
+  if ((pathname === '/admin/kai/exam-schedule' || /^\/admin\/exams\/cycles\/[^/]+\/publish/.test(pathname)) && !schedulesExams(roleKey)) return 'tab';
   const tp = TAB_PAGES.find(([p]) => pathname === p || pathname.startsWith(p + '/'));
   if (tp && !tabAllowed(roleKey, tp[1], tp[2])) return 'tab';
   return null;

@@ -633,7 +633,7 @@ export function parseGoalText(raw: string): Parsed {
     out.understood.push(`By ${dayLabel(out.deadline)}`);
   } else if (/mid-?sems?/.test(t)) {
     out.deadline = '2026-12-08';
-    out.understood.push('By the mid-sems (Tue 8 Dec)');
+    out.understood.push('By the end-sems (Tue 26 Jan)');
   }
   const weak = t.match(/weak (?:in|at) ([a-z ,&-]+)/);
   if (weak) {
@@ -714,7 +714,7 @@ export function deadlineOptions(d: ChatDraft): { iso: string; label: string; why
   const def = defaultDeadline(d);
   const base = [{ iso: def, label: dayLabel(def), why: d.kind === 'sgpa' ? 'End of semester' : d.kind === 'grade' ? 'End-sem exam' : d.kind === 'attendance' ? '4 classes from now' : d.kind === 'topic' ? `Day before ${topicGoals[d.topic ?? 'btree'].quiz}` : 'KAI’s pick' }];
   const extra = [
-    { iso: '2026-12-08', label: 'Tue 8 Dec', why: 'Day before the mid-sems' },
+    { iso: '2027-01-26', label: 'Tue 26 Jan', why: 'Day before the end-sems' },
     { iso: '2026-12-04', label: 'Fri 4 Dec', why: 'End of next week' },
   ].filter((x) => x.iso !== def && (d.kind !== 'sgpa' || d.term !== 7));
   return [...base, ...extra].slice(0, 3);

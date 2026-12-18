@@ -17,7 +17,7 @@ export type KaiLineConfig = {
 export const KAI_LINES: KaiLineConfig[] = [
   {
     path: '/student',
-    notice: 'Operating Systems is at 71.4%, below the 75% line, and mid-sems start in 7 days.',
+    notice: 'Operating Systems is at 71.4%, below the 75% line, and end-sems start in 40 days.',
     action: { label: 'See what-if', ask: 'Can I skip Friday?' },
     chips: ['What’s my week?', 'What’s due this week?', 'What’s for dinner?'],
   },
@@ -55,9 +55,9 @@ export const KAI_LINES: KaiLineConfig[] = [
   },
   {
     path: '/student/exams',
-    notice: 'Data Structures mid-sem is Wed 9 Dec, 10:00, Exam Hall A.',
+    notice: 'Data Structures end-sem is Wed 27 Jan, 10:00, Exam Hall A.',
     action: { label: 'Practice paper', ask: 'Make a practice paper' },
-    chips: ['What’s covered in the Data Structures mid-sem?', 'When is seating published?', 'Which paper should I start revising first?'],
+    chips: ['What’s covered in the Data Structures end-sem?', 'When is seating published?', 'Which paper should I start revising first?'],
   },
   {
     path: '/student/results',
@@ -211,7 +211,7 @@ export const KAI_BUTTONS: Record<string, AreaHelp> = {
       'When is my meeting with Vivek?',
     ],
   },
-  '/student/progress': { label: 'Plan my progress with KAI', area: 'your progress', jobs: ['Make a revision plan for my weak topics', 'What grade can I expect in Data Structures?', 'Which topics are in the mid-sem?'] },
+  '/student/progress': { label: 'Plan my progress with KAI', area: 'your progress', jobs: ['Make a revision plan for my weak topics', 'What grade can I expect in Data Structures?', 'Which topics are in the end-sem?'] },
   '/student/results': { label: 'Results help with KAI', area: 'your results', jobs: ['Why did my Operating Systems quiz drop?', 'What SGPA do I need to keep my CGPA above 8.8?', 'How do I ask for a recheck?'] },
   '/student/hostel': {
     label: 'Hostel help with KAI',

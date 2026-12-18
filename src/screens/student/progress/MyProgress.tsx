@@ -260,7 +260,7 @@ type Row = { c: (typeof studentCourses)[number]; sum: ReturnType<typeof courseSu
 
 /**
  * “What to expect”: KAI’s projected course grade if the student keeps scoring at their running total in what is left,
- * a range (10 points lower to 8 higher in the pending work), and the mid-sem mark that moves them up one grade.
+ * a range (10 points lower to 8 higher in the pending work), and the end-sem mark that moves them up one grade.
  * An estimate only, never shown as an official grade.
  */
 const NEXT_AT = [40, 50, 60, 70, 80, 90];
@@ -270,14 +270,14 @@ function expectFor(grades: { id: string; weight: number; status: string }[], run
   const left = total - assessed;
   const earned = (run / 100) * assessed;
   const at = (p: number) => ((earned + (Math.min(100, Math.max(0, p)) / 100) * left) / total) * 100;
-  const mid = grades.find((g) => g.id === 'mid' && g.status !== 'released');
+  const mid = grades.find((g) => g.id === 'end' && g.status !== 'released');
   const projected = at(run);
   const next = NEXT_AT.find((n) => n > projected);
   let need = 'Already on course for the top grade';
   if (next !== undefined && mid) {
     const rest = left - mid.weight;
     const pct = (((next / 100) * total - earned - (run / 100) * rest) / mid.weight) * 100;
-    need = pct > 100 ? `${gradeFor(next).g} is out of reach through the mid-sem alone` : `${Math.max(0, Math.ceil(pct))}% in the mid-sem gets you ${gradeFor(next).g}`;
+    need = pct > 100 ? `${gradeFor(next).g} is out of reach through the end-sem alone` : `${Math.max(0, Math.ceil(pct))}% in the end-sem gets you ${gradeFor(next).g}`;
   }
   return { grade: gradeFor(projected).g, low: gradeFor(at(run - 10)).g, high: gradeFor(at(run + 8)).g, need };
 }

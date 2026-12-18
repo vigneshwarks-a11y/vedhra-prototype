@@ -38,8 +38,8 @@ const STUDENT_LENS: Record<string, { subtitle: string; title: string; line: stri
   },
   exams: {
     subtitle: 'Students by programme and semester, with what affects exam eligibility.',
-    title: '38 students are not yet eligible for end-semester exams',
-    line: 'Mostly attendance below 75% and missing internal marks. Final list locks on 5 Jan.',
+    title: '1,334 students still need an exam eligibility decision',
+    line: 'Mostly attendance below 75% and missing internal marks. Hall tickets on 15 Jan.',
     cta: 'Open eligibility',
     to: '/admin/exams/eligibility',
   },

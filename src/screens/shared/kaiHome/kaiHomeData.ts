@@ -1,17 +1,25 @@
 import type { IconName } from '@/components/Icon';
+import { EXAM_FACTS, ctl } from '@/data/admin/examFacts';
 import type { Phase } from '@/layout/PortalContext';
-import { SUPPORT, fmtN, awaitingMe, briefFor, recById, viewFor, decisionFor, getBriefState } from '@/screens/admin/brief/briefStore';
+import { SUPPORT, fmtN, impactLabel, awaitingMe, briefFor, recById, viewFor, decisionFor, getBriefState } from '@/screens/admin/brief/briefStore';
 import type { AdminRole } from '@/screens/admin/adminRole';
 import { approvesForOthers, briefFocus, inFocus } from '@/screens/admin/roleAccess';
 import { actorFor, budgetNow, canAct, statusOf } from '@/screens/admin/intel/budget/budgetStore';
 import { scopeDepts, scopedAlerts } from '@/screens/admin/intel/budget/budgetKit';
 import { fmtTarget, targetsNow, waitingFor } from '@/screens/admin/targets/targetStore';
-import { assignmentsNow, dueLabel, heldBy, shortName } from '@/screens/admin/assign/assignStore';
+import { assignmentsNow, levelOf, personName, shortName } from '@/screens/admin/assign/assignStore';
+import { upOf } from '@/screens/admin/proactive/overdue';
 import { GOALS, applyBriefPrefs, loadBriefPrefs } from '@/data/student/briefPrefs';
 import { applyBriefPrefs as applyFacultyBriefPrefs, loadFacultyBriefPrefs } from '@/data/faculty/briefPrefs';
+import { COHORT, MENTOR, STUDENT_ID, journeyNow, mentorTasks } from '@/data/shared/retentionJourney';
+import { planTaskOf } from '@/data/shared/learning/actions';
+import { publishedNow } from '@/data/shared/publishedTimetable';
+import { daysUntil, groupCollections, nirfKu, seatFill } from '@/screens/admin/proactive/metrics';
 
 export type CardTone = 'danger' | 'warning' | 'info' | 'success' | 'ai';
-export type HomeCard = { id: string; icon: IconName; tone: CardTone; title: string; line: string; cta: string; to: string; urgency: number; category?: string; course?: string };
+/** The five parts of a KAI insight (section F) when a "For you today" card is one: evidence and its source, impact, who is responsible, escalation */
+export type CardInsight = { evidence: string; source: string; impact: string; responsible: string; escalation: string; /** For a table column: "→ Chairman, Fri 18 Dec" */ short?: string };
+export type HomeCard = { id: string; icon: IconName; tone: CardTone; title: string; line: string; cta: string; to: string; urgency: number; category?: string; course?: string; insight?: CardInsight };
 
 export type HomeModel = {
   portal: 'faculty' | 'student' | 'admin';
@@ -104,6 +112,58 @@ export const facultyCandidateCards = (): HomeCard[] => [
   },
 ];
 
+/**
+ * Cards other portals put on this Home (retention journey and the published timetable). They lead the brief, ahead
+ * of "Tune my brief" ranking, and keep the number of cards the same.
+ */
+const pinFirst = (pinned: HomeCard[], cards: HomeCard[]) => (pinned.length ? [...pinned, ...cards.filter((c) => !pinned.some((p) => p.id === c.id))].slice(0, Math.max(cards.length, pinned.length)) : cards);
+
+function facultyPinned(): HomeCard[] {
+  const j = journeyNow();
+  const tt = publishedNow();
+  const out: HomeCard[] = [];
+  // The HOD's mentee tasks show in "Assigned to you" above; this card only stands in when there are none
+  if (j.facultyAt && !mentorTasks().length) {
+    const held = Object.values(j.sessions).reduce((n, x) => n + x.length, 0);
+    const sent = Object.keys(j.planSent).length;
+    out.push({
+      id: 'mentoring',
+      icon: 'users',
+      tone: 'warning',
+      title: `Your HOD assigned you ${COHORT.length} at-risk students to mentor`,
+      line: `From HOD · Retention to 96% · ${held || sent ? `${held} sessions held · ${sent} of ${COHORT.length} plans sent` : 'KAI drafted a plan for each'}`,
+      cta: 'Open mentoring',
+      to: '/students/mentoring',
+      urgency: 99,
+    });
+  }
+  if (tt) out.push({ id: 'tt-published', icon: 'calendar', tone: 'info', title: `The ${tt.semester} timetable is out`, line: `Published by ${tt.by} · ${tt.facultyWeek.length} classes a week`, cta: 'See timetable', to: '/timetable', urgency: 98 });
+  return out;
+}
+
+function studentPinned(): HomeCard[] {
+  const j = journeyNow();
+  const tt = publishedNow();
+  const out: HomeCard[] = [];
+  // The plan task shows in "Your to-dos" above; this card only stands in when there is none
+  if (j.planSent[STUDENT_ID] && !planTaskOf()) {
+    const steps = COHORT.find((m) => m.id === STUDENT_ID)?.plan.length ?? 0;
+    const done = j.steps[STUDENT_ID]?.length ?? 0;
+    out.push({
+      id: 'support-plan',
+      icon: 'target',
+      tone: 'ai',
+      title: `${MENTOR} sent you a personal plan`,
+      line: `From your mentor · ${done ? `${done} of ${steps} steps done` : `${steps} small steps · KAI will help`}`,
+      cta: 'Open plan',
+      to: '/student/support-plan',
+      urgency: 99,
+    });
+  }
+  if (tt) out.push({ id: 'tt-published', icon: 'calendar', tone: 'info', title: `The ${tt.semester} timetable is out`, line: `Published by ${tt.by} · ${tt.studentWeek.length} classes a week`, cta: 'See timetable', to: '/student/timetable', urgency: 98 });
+  return out;
+}
+
 /* ── Faculty · Dr. Mallika (SAMPLE DATA: teachingTasks, homeBrief, examTimetable, attendance) ── */
 export function facultyHome(phase: Phase): HomeModel {
   const setup: HomeCard[] = [
@@ -123,7 +183,7 @@ export function facultyHome(phase: Phase): HomeModel {
     portal: 'faculty',
     firstName: 'Dr. Mallika',
     line,
-    cards: phase === 'setup' ? rank(setup) : phase === 'closure' ? rank(closure) : applyFacultyBriefPrefs(facultyCandidateCards(), loadFacultyBriefPrefs()),
+    cards: pinFirst(facultyPinned(), phase === 'setup' ? rank(setup) : phase === 'closure' ? rank(closure) : applyFacultyBriefPrefs(facultyCandidateCards(), loadFacultyBriefPrefs())),
     reportTask: phase === 'teaching' ? 'plan-day' : 'courses',
     includeOptions: [
       { id: 'classes', label: 'Classes and timetable' },
@@ -140,7 +200,7 @@ export const studentCandidateCards = (): HomeCard[] => [
   { id: 'assign', icon: 'file', tone: 'danger', title: 'Submit Assignment 2', line: 'Data Structures · due Sun', cta: 'Submit', to: '/student/courses', urgency: 100, category: 'Assignments & deadlines' },
   { id: 'os', icon: 'attendance', tone: 'danger', title: 'Get Operating Systems above 75%', line: 'At 71.4% · attend the next 4', cta: 'See plan', to: '/student/attendance', urgency: 92, category: 'Attendance' },
   { id: 'fees', icon: 'wallet', tone: 'warning', title: 'Pay fees', line: '₹34,200 due 15 Dec', cta: 'Pay fees', to: '/student/kai/fees', urgency: 84, category: 'Fees & dues' },
-  { id: 'mid', icon: 'exam', tone: 'warning', title: 'Prepare for mid-sems', line: 'Start Wed 9 Dec · 5 subjects', cta: 'Prepare', to: '/student/kai/courses', urgency: 76, category: 'Exams & results' },
+  { id: 'mid', icon: 'exam', tone: 'warning', title: 'Prepare for end-sems', line: 'Start Wed 27 Jan · 5 subjects', cta: 'Prepare', to: '/student/kai/courses', urgency: 76, category: 'Exams & results' },
   {
     id: 'cn',
     icon: 'quiz',
@@ -158,7 +218,7 @@ export const studentCandidateCards = (): HomeCard[] => [
     icon: 'target',
     tone: 'ai',
     title: 'Set your SGPA goal for this term',
-    line: '8.81 on released marks · mid-sems in 7 days',
+    line: '8.81 on released marks · end-sems in 40 days',
     cta: 'Set goal',
     to: '/student/progress/goals/new',
     urgency: 58,
@@ -189,7 +249,7 @@ export function studentHome(): HomeModel {
     firstName: 'Arjun',
     // The goal set in Tune my brief leads the line, so the brief reads as built around it
     line: `${goal ? `Goal: ${goal.label} · CGPA ${prefs.targetCgpa} · ` : ''}3 classes today · Assignment 2 due Sun`,
-    cards: applyBriefPrefs(cards, prefs),
+    cards: pinFirst(studentPinned(), applyBriefPrefs(cards, prefs)),
     reportTask: 'day',
     includeOptions: [
       { id: 'classes', label: 'Classes and timetable' },
@@ -197,7 +257,7 @@ export function studentHome(): HomeModel {
       { id: 'attendance', label: 'Attendance warnings' },
       { id: 'fees', label: 'Fees and dues' },
     ],
-    suggestions: ['What should I do first today?', 'Plan my week around the mid-sems'],
+    suggestions: ['What should I do first today?', 'Plan my week around the end-sems'],
   };
 }
 
@@ -222,15 +282,19 @@ const REC_CARD: Record<string, { icon: IconName; tone: CardTone; title: string; 
 };
 
 /** Cards only one persona gets (role-based brief, 17 Dec 2026). The shared recommendations are filtered by roleAccess focus. */
-const PERSONA_CARDS: Record<string, HomeCard[]> = {
+const PERSONA_CARDS = (): Record<string, HomeCard[]> => {
+  const col = groupCollections();
+  const nirf = nirfKu();
+  const seats = seatFill();
+  const nirfDays = daysUntil(nirf.due);
+  return {
   super: [
-    { id: 'ch-collect', icon: 'wallet', tone: 'danger', title: 'Group collections at 89.0%, goal 95%', line: '₹8.21 Cr overdue · mostly Ken42 University', cta: 'Open fees', to: '/admin/intel/fees', urgency: 99 },
+    { id: 'ch-collect', icon: 'wallet', tone: 'danger', title: `Group collections at ${col.label}, goal ${col.targetLabel}`, line: `${col.overdueLabel} overdue · mostly ${col.topInst}`, cta: 'Open fees', to: '/admin/intel/fees', urgency: 99 },
     { id: 'ch-budget', icon: 'chart', tone: 'warning', title: '3 budget heads will overrun by ₹2.40 Cr', line: 'KAI’s reallocation and an order hold cover it; needs your approval', cta: 'Open Budgeting', to: '/admin/budget', urgency: 97 },
-    { id: 'ch-nirf', icon: 'trophy', tone: 'info', title: 'Two institutions near the NIRF top 100', line: 'Within 6 points of the cut-off', cta: 'Open ranking', to: '/admin/rankings', urgency: 94 },
+    { id: 'ch-nirf', icon: 'trophy', tone: 'info', title: `Ken42 University ${nirf.gap} points from the NIRF ${nirf.goalLabel.toLowerCase()}`, line: `Score ${nirf.score} · predicted ${nirf.rank} (was #${nirf.prevRank}) · School of Design ${nirf.design.gap} from its top 50`, cta: 'Open ranking', to: '/admin/rankings', urgency: 94 },
   ],
   dean: [
     { id: 'dean-tt', icon: 'calendar', tone: 'warning', title: 'Even 2027 timetable not built', line: 'Classes start 6 Jan · all schools', cta: 'Build with KAI', to: '/admin/kai/timetable', urgency: 99 },
-    { id: 'dean-ex', icon: 'exam', tone: 'warning', title: 'Exam timetable for Even 2027', line: 'KAI asks a few questions, then drafts it', cta: 'Start with KAI', to: '/admin/kai/exam-schedule', urgency: 97 },
     { id: 'dean-fb', icon: 'users', tone: 'info', title: '4 faculty with low student feedback', line: 'Across 3 schools · below 3.2 of 5', cta: 'Open', to: '/admin/intel/academic', urgency: 95 },
     { id: 'dean-naac', icon: 'trophy', tone: 'info', title: 'NAAC: 38 of 96 metrics need proof', line: 'HODs have 6 items overdue', cta: 'Open', to: '/admin/rankings?tab=gaps', urgency: 92 },
   ],
@@ -243,14 +307,14 @@ const PERSONA_CARDS: Record<string, HomeCard[]> = {
     { id: 'hod-concern', icon: 'shield', tone: 'info', title: '2 complaints about teachers to handle', line: 'Confidential · the teachers cannot see them', cta: 'Handle', to: '/admin/requests', urgency: 93 },
   ],
   vc: [
-    { id: 'vc-nirf', icon: 'trophy', tone: 'warning', title: 'NIRF data closes in 9 days', line: 'Research and placement figures still missing', cta: 'Open ranking', to: '/admin/rankings', urgency: 97 },
-    { id: 'vc-adm', icon: 'student', tone: 'info', title: 'Seat fill at 69% for 2027', line: 'MBA and B.Des behind last year', cta: 'Open admissions', to: '/admin/intel/admissions', urgency: 88 },
+    { id: 'vc-nirf', icon: 'trophy', tone: 'warning', title: `NIRF data closes in ${nirfDays} days`, line: `Research and placement figures still missing · estimate ${nirf.score}, predicted ${nirf.rank}`, cta: 'Open ranking', to: '/admin/rankings', urgency: 97 },
+    { id: 'vc-adm', icon: 'student', tone: 'info', title: `Seat fill at ${seats.label} for 2027`, line: `${seats.behind.slice(0, 2).join(' and ') || 'No programme'} behind last year`, cta: 'Open admissions', to: '/admin/intel/admissions', urgency: 88 },
   ],
   finance: [
     { id: 'fin-forecast', icon: 'trend-up', tone: 'warning', title: '₹39.94 Cr still to collect by 31 March', line: 'Compare plans: reminders, instalments, 90-day follow-up', cta: 'See scenarios', to: '/admin/intel/fees?tab=forecast', urgency: 96 },
   ],
   exams: [
-    { id: 'ex-elig', icon: 'users', tone: 'danger', title: '38 students not yet eligible for exams', line: 'Final list locks on 5 Jan', cta: 'Open eligibility', to: '/admin/exams/eligibility', urgency: 99 },
+    { id: 'ex-elig', icon: 'users', tone: 'danger', title: `${ctl(EXAM_FACTS.toDecide).toLocaleString('en-IN')} students still need an eligibility decision`, line: `Hall tickets on ${EXAM_FACTS.hallTickets}`, cta: 'Open eligibility', to: '/admin/exams/eligibility', urgency: 99 },
     { id: 'ex-tt', icon: 'calendar', tone: 'warning', title: 'Build the Even 2027 exam timetable', line: 'KAI asks a few questions, then drafts it', cta: 'Start with KAI', to: '/admin/kai/exam-schedule', urgency: 94 },
   ],
   admissions: [
@@ -264,15 +328,21 @@ const PERSONA_CARDS: Record<string, HomeCard[]> = {
     { id: 'cio-data', icon: 'file', tone: 'info', title: 'NIRF data: 3 fields fail checks', line: 'Student count differs from AISHE', cta: 'Fix', to: '/admin/systems?tab=data', urgency: 84 },
   ],
 };
-const PERSONA_LINE: Record<string, string> = {
-  super: '3 institutions · ₹8.21 Cr overdue · NIRF data closes in 9 days',
-  vc: 'NIRF data closes in 9 days · 69% of 2027 seats filled',
+};
+const PERSONA_LINE = (): Record<string, string> => {
+  const col = groupCollections();
+  const seats = seatFill();
+  const nirfDays = daysUntil(nirfKu().due);
+  return {
+  super: `3 institutions · ${col.overdueLabel} overdue · NIRF data closes in ${nirfDays} days`,
+  vc: `NIRF data closes in ${nirfDays} days · ${seats.label} of 2027 seats filled`,
   dept: 'School of Computing · 126 students need attention · 11 courses without marks',
   dean: 'All schools · classes start 6 Jan · 699 students need attention',
-  finance: '₹8.21 Cr overdue · 361 payments not matched',
-  exams: 'End-semester exams start 12 Jan · 76 papers waiting',
-  admissions: '412 applications waiting · 69% of seats filled',
+  finance: `${col.overdueLabel} overdue · 361 payments not matched`,
+  exams: `End-semester exams start ${EXAM_FACTS.start} · ${ctl(EXAM_FACTS.papersLate)} papers waiting`,
+  admissions: `412 applications waiting · ${seats.label} of seats filled`,
   cio: '1 system failing · 6 access requests',
+};
 };
 const PERSONA_ASK: Record<string, [string, string]> = {
   super: ['How is each institution doing this month?', 'Where will we miss this year’s goals?'],
@@ -309,7 +379,7 @@ export function adminHome(role: AdminRole): HomeModel {
         urgency: 95 - i,
       });
   });
-  (PERSONA_CARDS[role.key] ?? []).forEach((c) => cards.push(c));
+  (PERSONA_CARDS()[role.key] ?? []).forEach((c) => cards.push(c));
   const bc = budgetCard(role.key);
   if (bc) cards.push(bc);
   const ac = alertCard(role.key);
@@ -320,7 +390,17 @@ export function adminHome(role: AdminRole): HomeModel {
     if (approvals.some((d) => d.recId === r.rec.id)) return;
     const m = REC_CARD[r.rec.id] ?? { icon: 'idea' as IconName, tone: 'info' as CardTone, title: 'Review recommendation', cta: 'Open' };
     const pending = decisionFor(st, role.id, r.rec.id);
-    cards.push({ id: r.rec.id, icon: m.icon, tone: m.tone, title: m.title, line: r.view.title, cta: m.cta, to: pending?.status === 'pending' ? `/admin/decisions/${r.rec.id}` : r.view.link.to, urgency: 90 - i });
+    // A KAI recommendation is an insight: it carries its evidence, impact, owner and who hears if it is not done
+    const up = upOf(role.key);
+    const insight: CardInsight = {
+      evidence: r.view.happened,
+      source: r.rec.raisedBy,
+      impact: impactLabel(r.rec, r.value),
+      responsible: r.view.owner,
+      escalation: up ? `Due ${r.view.due}. If not acted on by then, KAI raises it with ${personName(up)}.` : `Due ${r.view.due}. It stays on your cockpit until it is decided.`,
+      short: up ? `→ ${levelOf(up)}, ${r.view.due}` : `Due ${r.view.due} · last step`,
+    };
+    cards.push({ id: r.rec.id, icon: m.icon, tone: m.tone, title: m.title, line: r.view.title, cta: m.cta, to: pending?.status === 'pending' ? `/admin/decisions/${r.rec.id}` : r.view.link.to, urgency: 90 - i, insight });
   });
   return {
     portal: 'admin',
@@ -329,7 +409,7 @@ export function adminHome(role: AdminRole): HomeModel {
       .split(' ')
       .slice(0, 2)
       .join(' '),
-    line: PERSONA_LINE[role.key] ?? `${fmtN(sup.pastSla)} late replies${approvals.length ? ` · ${approvals.length} approval${approvals.length === 1 ? '' : 's'} waiting` : ''}`,
+    line: PERSONA_LINE()[role.key] ?? `${fmtN(sup.pastSla)} late replies${approvals.length ? ` · ${approvals.length} approval${approvals.length === 1 ? '' : 's'} waiting` : ''}`,
     cards: rank(cards),
     reportTask: 'brief',
     includeOptions: [],
@@ -344,9 +424,18 @@ function alertCard(roleKey: string): HomeCard | null {
   const open = scopedAlerts(roleKey).filter((a) => (roleKey === 'dept' ? st.alerts[a.id]?.state !== 'replied' : !st.alerts[a.id] || ['asked', 'replied'].includes(st.alerts[a.id].state)));
   if (!open.length) return null;
   const n = open.length === 1 ? '1 payment' : `${open.length} payments`;
+  const atRisk = open.reduce((x, a) => x + a.atRisk, 0);
+  const insight: CardInsight = {
+    evidence: `${n} in ${new Set(open.map((a) => a.deptId)).size} departments look wrong: ${[...new Set(open.map((a) => a.kind.toLowerCase()))].join(', ')}`,
+    source: 'Budgeting · ERP payments checked by KAI',
+    impact: `₹${(atRisk * 100).toFixed(2)} lakh could be paid in error at the next payment run`,
+    responsible: roleKey === 'finance' ? 'Ms. Priya Nair, Finance Head' : 'Dr. Suresh Rao, HOD',
+    escalation: roleKey === 'finance' ? 'Not cleared within 3 days: KAI lists them on the Chairman’s cockpit and holds the payments.' : 'No answer within 3 days: Finance holds the payment and tells the Dean.',
+    short: roleKey === 'finance' ? '→ Chairman, in 3 days' : '→ Finance and Dean, in 3 days',
+  };
   return roleKey === 'finance'
-    ? { id: 'budget-alerts', icon: 'alert', tone: 'warning', title: `KAI flagged ${n} to check`, line: ((x) => x.charAt(0).toUpperCase() + x.slice(1))(open.map((a) => a.kind.toLowerCase()).filter((x, i, xs) => xs.indexOf(x) === i).join(', ')), cta: 'Check them', to: '/admin/budget?tab=actuals', urgency: 92 }
-    : { id: 'budget-alerts', icon: 'alert', tone: 'warning', title: `Finance may ask about ${n} in your departments`, line: open.map((a) => a.title).slice(0, 1).join(''), cta: 'Answer', to: '/admin/budget?tab=actuals', urgency: 88 };
+    ? { id: 'budget-alerts', icon: 'alert', tone: 'warning', title: `KAI flagged ${n} to check`, line: ((x) => x.charAt(0).toUpperCase() + x.slice(1))(open.map((a) => a.kind.toLowerCase()).filter((x, i, xs) => xs.indexOf(x) === i).join(', ')), cta: 'Check them', to: '/admin/budget?tab=actuals', urgency: 92, insight }
+    : { id: 'budget-alerts', icon: 'alert', tone: 'warning', title: `Finance may ask about ${n} in your departments`, line: open.map((a) => a.title).slice(0, 1).join(''), cta: 'Answer', to: '/admin/budget?tab=actuals', urgency: 88, insight };
 }
 
 /** Work the Chairman assigned that is with this person now; for the Chairman, replies that came back. */
@@ -360,11 +449,8 @@ function assignCards(roleKey: string): HomeCard[] {
         return { id: `assign-${a.id}`, icon: 'check', tone: 'success', title: `Done: ${a.title}`, line: `${shortName(last.by)}: ${last.note ?? ''}`, cta: 'See the reply', to: `/admin/assigned/${a.id}`, urgency: 98 };
       });
   }
-  return heldBy(roleKey).map((a) => {
-    const last = a.steps[a.steps.length - 1];
-    const from = a.steps[0].by === 'super' ? 'the Chairman' : shortName(a.steps[0].by);
-    return { id: `assign-${a.id}`, icon: 'user', tone: 'warning', title: a.approved ? `Approved by ${from}, over to you: ${a.title}` : `From ${from}: ${a.title}`, line: `${last.note ? `“${last.note}” · ` : ''}reply to the Chairman by ${dueLabel(a.due)}`, cta: 'Open', to: `/admin/assigned/${a.id}`, urgency: 97 };
-  });
+  // Work with this person is shown once, in "Assigned to you" above For you today (shared work model)
+  return [];
 }
 
 /** A 2027-28 target waiting for this role: the VC reviews, the Chairman approves, the owner revises one sent back. */

@@ -7,6 +7,8 @@ import { Icon } from '@/components/Icon';
 import { Badge, Progress } from '@/components/primitives';
 import type { AdminRole } from '@/screens/admin/adminRole';
 import { addAction, addUpdate, progressOf, statusOf, toggleStep, useAccreditation } from './accreditationStore';
+import { useAssignments, whereLabel } from '@/screens/admin/assign/assignStore';
+import { ownerRole, requestEvidence } from '@/screens/admin/journeys/ranking/rankingJourney';
 import r from './reportsTab.module.css';
 
 /**
@@ -17,6 +19,9 @@ type Filter = 'all' | 'NAAC' | 'NIRF' | 'behind';
 
 export function ActionPlansTab({ role, notify }: { role: AdminRole; notify: (m: string) => void }) {
   const { actions } = useAccreditation();
+  const ast = useAssignments();
+  // Ranking programme (journey 3): the VC, Chairman and Dean send an action to its owner as a task
+  const canSend = ['vc', 'super', 'dean'].includes(role.key);
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string | null>(actions[0]?.id ?? null);
   const [note, setNote] = useState('');
@@ -74,6 +79,7 @@ export function ActionPlansTab({ role, notify }: { role: AdminRole; notify: (m: 
                   <span className={`label-md ${r.clip}`}>{a.title}</span>
                   <span className={`body-xs text-tertiary ${r.clip}`}>
                     {a.fw} · {a.area}
+                    {a.taskId && ast[a.taskId] ? ` · In Tasks: ${whereLabel(ast[a.taskId], ast)}` : ''}
                   </span>
                 </span>
                 <span className={`body-sm ${r.clip}`}>{a.owner}</span>
@@ -121,9 +127,23 @@ export function ActionPlansTab({ role, notify }: { role: AdminRole; notify: (m: 
                         </span>
                       </div>
                     ))}
-                    <Button size="sm" icon="send" onClick={() => notify(`Reminder sent to ${a.owner.split(' · ')[0]} with the open steps.`)}>
-                      Remind the owner
-                    </Button>
+                    <span className={r.filters}>
+                      <Button size="sm" icon="send" onClick={() => notify(`Reminder sent to ${a.owner.split(' · ')[0]} with the open steps.`)}>
+                        Remind the owner
+                      </Button>
+                      {canSend && ownerRole(a.owner) && !(a.taskId && ast[a.taskId]?.status === 'open') && st !== 'Done' && (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onClick={() => {
+                            const sent = requestEvidence([a], role.key);
+                            notify(sent.length ? `Evidence requested from ${sent[0]}. It is in their Tasks and on their Home.` : 'Already with the owner.');
+                          }}
+                        >
+                          Request evidence
+                        </Button>
+                      )}
+                    </span>
                   </div>
                 </div>
               )}

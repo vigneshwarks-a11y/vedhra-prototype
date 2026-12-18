@@ -7,7 +7,7 @@ import { Badge } from '@/components/primitives';
 import { Icon } from '@/components/Icon';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { useActionDrawer } from '@/screens/admin/kit/ActionDrawer';
-import { AGEING, FEE, FEE_CATEGORIES, FEE_PROGRAMMES, MONTHS, RECON, REFUNDS, RISK_RULES, SCHEMES } from '@/data/admin/intel.sample';
+import { AGEING, FEE, OVER90_CR, FEE_CATEGORIES, FEE_PROGRAMMES, MONTHS, RECON, REFUNDS, RISK_RULES, SCHEMES } from '@/data/admin/intel.sample';
 import { ActionPlan, HBar, KaiBrief, N, ScopeChips, IntelTabs, StackBar, TCard, Table, VBars, useScale, useTab, cr, nf, pc, type BriefItem } from './IntelKit';
 import { makeAction, type ActionKey } from './actions';
 import s from './intel.module.css';
@@ -56,7 +56,7 @@ export function FeeIntel() {
     { label: 'Net collectible', icon: 'bank', value: cr(C(FEE.gross - FEE.adj)), meta: 'demand less adjustments' },
     { label: 'Collected', icon: 'check', value: cr(C(FEE.collected)), meta: '57.0% of net', ring: 57 },
     { label: 'Due-to-date efficiency', icon: 'target', value: '89.0%', meta: `${cr(C(74.62))} fallen due`, ring: 89 },
-    { label: 'Overdue', icon: 'alert', value: cr(C(FEE.overdue)), meta: `all years ${cr(C(19.89))}`, metaTone: 'danger', tone: 'danger' },
+    { label: 'Overdue', icon: 'alert', value: cr(C(FEE.overdue)), meta: `${cr(C(OVER90_CR))} over 90 days`, metaTone: 'danger', tone: 'danger' },
     { label: 'Projected by 31 Mar', icon: 'trend-up', value: cr(C(39.94)), meta: 'still to collect' },
     { label: 'Unreconciled payments', icon: 'refresh', value: cr(C(3.27)), meta: `${nf(S(361))} transactions`, tone: 'warning' },
   ];
@@ -88,7 +88,7 @@ export function FeeIntel() {
   );
   const brief: BriefItem[] = [
     {
-      title: `${cr(C(16.98))} is overdue by more than 90 days`,
+      title: `${cr(C(OVER90_CR))} is overdue by more than 90 days`,
       line: `Most of the ${cr(outstanding)} outstanding is simply not due yet. Chase only this group: student and parent get the amount and a pay link.`,
       tone: 'danger',
       cta: { label: 'Send follow-up', action: A('fee90') },
@@ -200,8 +200,7 @@ export function FeeIntel() {
             label="Payment risk summary"
             stats={[
               { label: 'Overdue this year', value: cr(C(FEE.overdue)), tone: 'danger' },
-              { label: 'Overdue all years', value: cr(C(19.89)), tone: 'danger' },
-              { label: 'Over 90 days', value: cr(C(16.98)) },
+              { label: 'Over 90 days', value: cr(C(OVER90_CR)), tone: 'danger' },
               { label: 'High payment risk', value: nf(S(816)), meta: 'students' },
             ]}
           />

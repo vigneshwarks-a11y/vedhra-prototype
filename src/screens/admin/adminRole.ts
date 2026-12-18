@@ -30,6 +30,8 @@ export type AdminRole = {
   /** Approval limit in ₹ lakh; above it, it goes to `approvesFor` */
   approveLimitLakh: number;
   approvesFor: string | null;
+  /** A demo role with its own Home and only the screens its journeys need (Faculty, Student, and the two P1 roles) */
+  lite?: boolean;
 };
 
 export const ADMIN_ROLES: AdminRole[] = [
@@ -155,10 +157,46 @@ export const ADMIN_ROLES: AdminRole[] = [
     approveLimitLakh: 5,
     approvesFor: 'Prof. Anil Deshpande, Vice-Chancellor',
   },
+  /*
+   * Overall user flow (18 Dec 2026): Placement Head and Dean of Research are new roles for their P1 agents; Faculty and
+   * Student join "View as" for the connected journeys, with only the screens those journeys need.
+   */
+  {
+    id: 'admin',
+    key: 'placement',
+    home: '/admin',
+    level: 'Placement Head',
+    name: 'Ms. Nandini Shetty',
+    initials: 'NS',
+    title: 'Head of Placements · Ken42 University',
+    scope: 'Ken42 University · placement readiness, employers and offers',
+    scopeShort: 'Ken42 University',
+    institutions: ['Ken42 University'],
+    rights: 'Runs placements: readiness, drives, employers and offers. Approves up to ₹2 lakh; above that goes to the Vice-Chancellor.',
+    approveLimitLakh: 2,
+    approvesFor: 'Prof. Anil Deshpande, Vice-Chancellor',
+    lite: true,
+  },
+  {
+    id: 'admin',
+    key: 'research',
+    home: '/admin',
+    level: 'Dean of Research',
+    name: 'Prof. Farhan Qureshi',
+    initials: 'FQ',
+    title: 'Dean of Research · Ken42 University',
+    scope: 'Ken42 University · publications, grants and research rankings',
+    scopeShort: 'Ken42 University',
+    institutions: ['Ken42 University'],
+    rights: 'Leads research: publications, grants, citations and the NIRF research parameters. Approves up to ₹5 lakh; above that goes to the Vice-Chancellor.',
+    approveLimitLakh: 5,
+    approvesFor: 'Prof. Anil Deshpande, Vice-Chancellor',
+    lite: true,
+  },
 ];
 
-/** Exactly Rubina's admin personas, in her order: Chairman, VC, Finance Head, Dean & HOD, Exam Controller, Admissions Head, CIO/CDO. */
-const ORDER = ['super', 'vc', 'finance', 'dean', 'dept', 'exams', 'admissions', 'cio'];
+/** The rows of the overall user flow (18 Dec 2026), in its order. */
+const ORDER = ['super', 'vc', 'finance', 'admissions', 'exams', 'dean', 'dept', 'placement', 'research', 'cio'];
 ADMIN_ROLES.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
 
 const KEY = 'vedhra.admin.role.v1';

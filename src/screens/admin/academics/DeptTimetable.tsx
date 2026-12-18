@@ -1,32 +1,52 @@
-import { Fragment, useState } from 'react';
-import { Icon } from '@/components/Icon';
-import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/Button';
-import { Checkbox } from '@/components/Checkbox';
-import { ActionBar } from '@/screens/admin/kit/ActionBar';
-import { ActionPanel } from '@/screens/admin/kit/ActionPanel';
-import { RowActions, RowActionPanel, useRowActions } from '@/screens/admin/kit/RowActions';
-import { useActionHost } from '@/screens/admin/kit/useActionHost';
-import { useAdminRole } from '@/screens/admin/adminRole';
-import { withEffects } from './nextSteps';
-import { ISSUES, PUBLISH_TT, timetableActions } from './timetableActions';
-import { Badge, IconButton } from '@/components/primitives';
-import tb from '@/components/table.module.css';
-import { InfoTip, PageHeader, Tabs, Toast } from '@/components/controls';
-import { StatStrip } from '@/components/composites';
-import { Pager, usePaged } from '@/components/Pager';
-import { DEPT_CLASSES, TERM_LAST_DAY, TT_TODAY } from '@/data/admin/academics.sample';
-import { facultyById, termById, useCampus } from '@/store/campus';
-import { addDaysIso, classesOn, dateOf, dayLabel, slotLabel, undoMove, useTimetable, type Occurrence } from '@/store/timetable';
-import p from '../people/people.module.css';
-import a from './academics.module.css';
-import { SectionTabs } from '@/screens/admin/intel/IntelKit';
+import { Fragment, useState } from "react";
+import { Icon } from "@/components/Icon";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/Button";
+import { Checkbox } from "@/components/Checkbox";
+import { ActionBar } from "@/screens/admin/kit/ActionBar";
+import { ActionPanel } from "@/screens/admin/kit/ActionPanel";
+import {
+  RowActions,
+  RowActionPanel,
+  useRowActions,
+} from "@/screens/admin/kit/RowActions";
+import { useActionHost } from "@/screens/admin/kit/useActionHost";
+import { useAdminRole } from "@/screens/admin/adminRole";
+import { withEffects } from "./nextSteps";
+import { ISSUES, PUBLISH_TT, timetableActions } from "./timetableActions";
+import { Badge, IconButton } from "@/components/primitives";
+import tb from "@/components/table.module.css";
+import { InfoTip, PageHeader, Tabs, Toast } from "@/components/controls";
+import { StatStrip } from "@/components/composites";
+import { Pager, usePaged } from "@/components/Pager";
+import {
+  DEPT_CLASSES,
+  TERM_LAST_DAY,
+  TT_TODAY,
+} from "@/data/admin/academics.sample";
+import { facultyById, termById, useCampus } from "@/store/campus";
+import {
+  addDaysIso,
+  classesOn,
+  dateOf,
+  dayLabel,
+  slotLabel,
+  undoMove,
+  useTimetable,
+  type Occurrence,
+} from "@/store/timetable";
+import p from "../people/people.module.css";
+import a from "./academics.module.css";
+import { SectionTabs } from "@/screens/admin/intel/IntelKit";
+import { usePublishedTimetable } from "@/data/shared/publishedTimetable";
+import { ISSUE_FIX, issuesLeft } from "@/screens/admin/agents/timetableModel";
 
-type Tab = 'week' | 'changes' | 'next';
-const THIS_WEEK = '2026-11-23';
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+type Tab = "week" | "changes" | "next";
+const THIS_WEEK = "2026-11-23";
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const mins = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
-const teacherName = (id: string | null) => (id ? (facultyById(id)?.name ?? id) : 'No teacher yet');
+const teacherName = (id: string | null) =>
+  id ? (facultyById(id)?.name ?? id) : "No teacher yet";
 
 /**
  * HOD · Academics · Timetable (/admin/academics/timetable). Psychology's classes by week. Moving a class checks
@@ -36,26 +56,41 @@ const teacherName = (id: string | null) => (id ? (facultyById(id)?.name ?? id) :
 export function DeptTimetable() {
   const tt = useTimetable();
   const campus = useCampus();
-  const [tab, setTab] = useState<Tab>('week');
+  const [tab, setTab] = useState<Tab>("week");
   const changes = usePaged([...tt.changes].reverse(), [tab]);
   const [week, setWeek] = useState(THIS_WEEK);
   const navigate = useNavigate();
-  const openClass = (o: Occurrence) => navigate(`/admin/academics/timetable/${o.date}/${o.id}${o.change ? '?moved=1' : ''}`);
-  const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
-  const next = termById('even27', campus);
+  const openClass = (o: Occurrence) =>
+    navigate(
+      `/admin/academics/timetable/${o.date}/${o.id}${o.change ? "?moved=1" : ""}`,
+    );
+  const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(
+    null,
+  );
+  const next = termById("even27", campus);
   const role = useAdminRole();
   const [handled, setHandled] = useState<Record<number, string>>({});
   const [publishOpen, setPublishOpen] = useState(false);
   const [live, setLive] = useState(false);
   const mark = (ids: number[], text: string) => {
-    setHandled((h) => ({ ...h, ...Object.fromEntries(ids.map((i) => [i, text])) }));
-    return () => setHandled((h) => Object.fromEntries(Object.entries(h).filter(([k]) => !ids.includes(+k))));
+    setHandled((h) => ({
+      ...h,
+      ...Object.fromEntries(ids.map((i) => [i, text])),
+    }));
+    return () =>
+      setHandled((h) =>
+        Object.fromEntries(
+          Object.entries(h).filter(([k]) => !ids.includes(+k)),
+        ),
+      );
   };
   const host = withEffects(useActionHost(), (it, r) => {
     const ids = (it.people ?? []).slice(0, r.sent).map((x) => x.id);
-    if (it.key === 'tt-fix') return mark(ids, `${r.owner ?? 'Owner'} to fix by ${r.due ?? ''}`);
-    if (it.key === 'tt-swap') return mark(ids, `Room swap asked of ${r.owner ?? 'the estate office'}`);
-    if (it.key === 'tt-publish') {
+    if (it.key === "tt-fix")
+      return mark(ids, `${r.owner ?? "Owner"} to fix by ${r.due ?? ""}`);
+    if (it.key === "tt-swap")
+      return mark(ids, `Room swap asked of ${r.owner ?? "the estate office"}`);
+    if (it.key === "tt-publish") {
       setLive(true);
       return () => setLive(false);
     }
@@ -69,12 +104,18 @@ export function DeptTimetable() {
       else n.add(id);
       return n;
     });
-  const open = ISSUES.filter((x) => !handled[x.id]);
+  // Rubina 6.3: once the agent's timetable is published, the clashes it resolved leave this list
+  const published = usePublishedTimetable();
+  const leftIds = published ? issuesLeft(published.option.charAt(0)) : null;
+  const resolved = (id: number) => !!leftIds && !leftIds.includes(id);
+  const open = ISSUES.filter((x) => !handled[x.id] && !resolved(x.id));
 
   const days = DAYS.map((_, i) => addDaysIso(week, i));
   const occ = days.map((d) => ({ d, list: classesOn(d, tt) }));
   const held = occ.flatMap((x) => x.list).filter((o) => !o.movedAway);
-  const changedThisWeek = occ.flatMap((x) => x.list).filter((o) => o.change).length;
+  const changedThisWeek = occ
+    .flatMap((x) => x.list)
+    .filter((o) => o.change).length;
   const weekEnd = dateOf(addDaysIso(week, 4));
 
   return (
@@ -94,31 +135,58 @@ export function DeptTimetable() {
         variant="compact"
         label="Timetable summary"
         stats={[
-          { label: 'Classes this week', value: String(held.length) },
+          { label: "Classes this week", value: String(held.length) },
           {
-            label: 'Changed this week',
+            label: "Changed this week",
             value: String(changedThisWeek),
-            tone: changedThisWeek ? 'warning' : undefined,
+            tone: changedThisWeek ? "warning" : undefined,
           },
-          { label: 'Moves this term', value: String(tt.changes.length) },
+          { label: "Moves this term", value: String(tt.changes.length) },
           {
             label: `${next.name} timetable`,
-            value: tt.draft ? (next.state === 'published' ? 'Live' : 'Draft') : 'Not built',
-            tone: tt.draft ? undefined : 'warning',
+            value: published
+              ? "Published"
+              : tt.draft
+                ? next.state === "published"
+                  ? "Live"
+                  : "Draft"
+                : "Not built",
+            tone: published || tt.draft ? undefined : "warning",
           },
         ]}
       />
       <section className={p.card} aria-label="Clashes and gaps">
         <div className={p.toolbar}>
           <span className="label-md text-primary">Clashes and gaps</span>
-          <InfoTip label="About clashes and gaps">Slots where a room, teacher or cohort is double-booked, or a class has no teacher or room. Fix them before you publish.</InfoTip>
+          <InfoTip label="About clashes and gaps">
+            Slots where a room, teacher or cohort is double-booked, or a class
+            has no teacher or room. Fix them before you publish.
+          </InfoTip>
           <span className={p.count}>{open.length} to fix</span>
-          <Button size="sm" icon="calendar" aria-expanded={publishOpen} disabled={live} onClick={() => setPublishOpen(!publishOpen)}>
-            {live ? 'Timetable published' : 'Publish timetable'}
+          <Button
+            size="sm"
+            icon="calendar"
+            aria-expanded={publishOpen}
+            disabled={live || !!published}
+            onClick={() => setPublishOpen(!publishOpen)}
+          >
+            {live || published ? "Timetable published" : "Publish timetable"}
           </Button>
         </div>
-        {publishOpen && <ActionPanel item={PUBLISH_TT} role={role} onCancel={() => setPublishOpen(false)} onSend={(r) => (host.report(PUBLISH_TT, r), setPublishOpen(false))} />}
-        <ActionBar count={sel.size} actions={timetableActions(ISSUES.filter((x) => sel.has(x.id)))} onClear={() => setSel(new Set())} host={host} />
+        {publishOpen && (
+          <ActionPanel
+            item={PUBLISH_TT}
+            role={role}
+            onCancel={() => setPublishOpen(false)}
+            onSend={(r) => (host.report(PUBLISH_TT, r), setPublishOpen(false))}
+          />
+        )}
+        <ActionBar
+          count={sel.size}
+          actions={timetableActions(ISSUES.filter((x) => sel.has(x.id)))}
+          onClear={() => setSel(new Set())}
+          host={host}
+        />
         <table className={tb.table} aria-label="Clashes and gaps">
           <thead>
             <tr>
@@ -140,27 +208,47 @@ export function DeptTimetable() {
               <Fragment key={x.id}>
                 <tr>
                   <td>
-                    <Checkbox aria-label={`Select ${x.code}`} checked={sel.has(x.id)} onChange={() => toggleIssue(x.id)} />
+                    <Checkbox
+                      aria-label={`Select ${x.code}`}
+                      checked={sel.has(x.id)}
+                      onChange={() => toggleIssue(x.id)}
+                    />
                   </td>
                   <td>
                     <span className={p.rowMain}>
                       <span className={p.rowTitle}>
                         {x.code} {x.title}
                       </span>
-                      <span className={p.rowMeta}>{x.faculty}</span>
+                      <span className={p.rowMeta}>{x.kind === 'No teacher' && resolved(x.id) ? 'Dr. Neha Gupta' : x.faculty}</span>
                     </span>
                   </td>
                   <td className={a.time}>{x.slot}</td>
                   <td>
                     <span className={p.rowMain}>
                       <span>{x.kind}</span>
-                      <span className={p.rowMeta}>{x.detail}</span>
+                      <span className={p.rowMeta}>
+                        {resolved(x.id) ? ISSUE_FIX[x.id].fix : x.detail}
+                      </span>
                     </span>
                   </td>
                   <td>{x.students}</td>
-                  <td>{handled[x.id] ? <Badge tone="info">{handled[x.id]}</Badge> : <Badge tone="warning">To fix</Badge>}</td>
+                  <td>
+                    {resolved(x.id) ? (
+                      <Badge tone="success">Resolved by KAI</Badge>
+                    ) : handled[x.id] ? (
+                      <Badge tone="info">{handled[x.id]}</Badge>
+                    ) : (
+                      <Badge tone="warning">To fix</Badge>
+                    )}
+                  </td>
                   <td className={p.actionCell}>
-                    <RowActions rowId={x.id} label={`${x.code} ${x.slot}`} ctl={ctl} up={xi >= ISSUES.length - 2} actions={timetableActions([x])} />
+                    <RowActions
+                      rowId={x.id}
+                      label={`${x.code} ${x.slot}`}
+                      ctl={ctl}
+                      up={xi >= ISSUES.length - 2}
+                      actions={timetableActions([x])}
+                    />
                   </td>
                 </tr>
                 <RowActionPanel rowId={x.id} colSpan={7} ctl={ctl} />
@@ -176,23 +264,36 @@ export function DeptTimetable() {
           value={tab}
           onChange={setTab}
           items={[
-            { id: 'week', label: 'By week' },
-            { id: 'changes', label: 'Changes', count: tt.changes.length },
-            { id: 'next', label: next.name },
+            { id: "week", label: "By week" },
+            { id: "changes", label: "Changes", count: tt.changes.length },
+            { id: "next", label: next.name },
           ]}
         />
-        {tab === 'week' && (
+        {tab === "week" && (
           <>
             <div className={p.toolbar}>
               <span className={a.weekNav}>
-                <IconButton icon="chevron-left" aria-label="Previous week" onClick={() => setWeek(addDaysIso(week, -7))} />
+                <IconButton
+                  icon="chevron-left"
+                  aria-label="Previous week"
+                  onClick={() => setWeek(addDaysIso(week, -7))}
+                />
                 <span className={a.weekTitle}>
-                  {dayLabel(week)} to {weekEnd.getDate()} {dayLabel(addDaysIso(week, 4)).split(' ')[2]}
+                  {dayLabel(week)} to {weekEnd.getDate()}{" "}
+                  {dayLabel(addDaysIso(week, 4)).split(" ")[2]}
                 </span>
-                <IconButton icon="chevron-right" aria-label="Next week" onClick={() => setWeek(addDaysIso(week, 7))} />
+                <IconButton
+                  icon="chevron-right"
+                  aria-label="Next week"
+                  onClick={() => setWeek(addDaysIso(week, 7))}
+                />
               </span>
               {week !== THIS_WEEK && (
-                <button type="button" className={p.link} onClick={() => setWeek(THIS_WEEK)}>
+                <button
+                  type="button"
+                  className={p.link}
+                  onClick={() => setWeek(THIS_WEEK)}
+                >
                   This week
                 </button>
               )}
@@ -216,18 +317,21 @@ export function DeptTimetable() {
                   <tr className={a.dayRow}>
                     <th scope="colgroup" colSpan={6}>
                       {dayLabel(d)}
-                      {d === TT_TODAY ? ' · Today' : ''}
-                      {d > TERM_LAST_DAY ? ' · make-up week' : ''}
+                      {d === TT_TODAY ? " · Today" : ""}
+                      {d > TERM_LAST_DAY ? " · make-up week" : ""}
                     </th>
                   </tr>
                   {list.map((o) => (
                     <tr
                       key={o.occId}
-                      className={`${tb.clickable} ${o.movedAway ? a.gone : ''}`}
+                      className={`${tb.clickable} ${o.movedAway ? a.gone : ""}`}
                       tabIndex={0}
                       aria-label={`${o.code} ${o.title}, ${dayLabel(d)} ${o.start}. Open`}
                       onClick={() => openClass(o)}
-                      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openClass(o))}
+                      onKeyDown={(e) =>
+                        (e.key === "Enter" || e.key === " ") &&
+                        (e.preventDefault(), openClass(o))
+                      }
                     >
                       <td className={a.time}>
                         <span className={a.strike}>
@@ -246,7 +350,13 @@ export function DeptTimetable() {
                       </td>
                       <td>{teacherName(o.teacher)}</td>
                       <td>{o.room}</td>
-                      <td>{o.change ? <Badge tone="warning">Changed</Badge> : o.movedAway ? <Badge>Moved to {slotLabel(o.movedAway.to)}</Badge> : null}</td>
+                      <td>
+                        {o.change ? (
+                          <Badge tone="warning">Changed</Badge>
+                        ) : o.movedAway ? (
+                          <Badge>Moved to {slotLabel(o.movedAway.to)}</Badge>
+                        ) : null}
+                      </td>
                       <td className={p.actionCell}>
                         <span className={`${p.link} ${p.iconLink}`}>
                           <Icon name="eye" size={16} />
@@ -267,7 +377,7 @@ export function DeptTimetable() {
             </table>
           </>
         )}
-        {tab === 'changes' &&
+        {tab === "changes" &&
           (tt.changes.length ? (
             <>
               <table className={tb.table} aria-label="Class moves">
@@ -293,7 +403,9 @@ export function DeptTimetable() {
                             <span className={p.rowTitle}>
                               {c.code} {c.title}
                             </span>
-                            <span className={p.rowMeta}>{teacherName(c.teacher)}</span>
+                            <span className={p.rowMeta}>
+                              {teacherName(c.teacher)}
+                            </span>
                           </span>
                         </td>
                         <td className={a.time}>{slotLabel(ch.from)}</td>
@@ -304,11 +416,17 @@ export function DeptTimetable() {
                         <td>
                           <span className={p.rowMain}>
                             <span>{ch.at}</span>
-                            <span className={p.rowMeta}>{ch.via === 'Timetable' ? 'Moved here' : ch.via}</span>
+                            <span className={p.rowMeta}>
+                              {ch.via === "Timetable" ? "Moved here" : ch.via}
+                            </span>
                           </span>
                         </td>
                         <td className={p.actionCell}>
-                          <button type="button" className={p.link} onClick={() => undoMove(ch.id)}>
+                          <button
+                            type="button"
+                            className={p.link}
+                            onClick={() => undoMove(ch.id)}
+                          >
                             Undo
                           </button>
                         </td>
@@ -320,18 +438,33 @@ export function DeptTimetable() {
               <Pager paged={changes} noun="moves" />
             </>
           ) : (
-            <p className={a.empty}>No classes moved this term. Open a class on By week to move it.</p>
+            <p className={a.empty}>
+              No classes moved this term. Open a class on By week to move it.
+            </p>
           ))}
-        {tab === 'next' &&
-          (tt.draft ? (
+        {tab === "next" &&
+          (published && !tt.draft ? (
+            <p className={a.empty}>
+              {published.semester} timetable published by {published.by}:
+              schedule {published.option}. Faculty and students see their week
+              in their timetables.
+            </p>
+          ) : tt.draft ? (
             <>
               <div className={p.toolbar}>
                 <span className={p.sub}>
-                  {next.state === 'published' ? `Live · teachers see their class times under Courses → Upcoming` : `Draft saved ${tt.draft.at.toLowerCase()} · teachers see it once the Principal publishes ${next.name}`}
+                  {next.state === "published"
+                    ? `Live · teachers see their class times under Courses → Upcoming`
+                    : `Draft saved ${tt.draft.at.toLowerCase()} · teachers see it once the Principal publishes ${next.name}`}
                 </span>
-                <span className={p.count}>{tt.draft.slots.length} slots a week</span>
+                <span className={p.count}>
+                  {tt.draft.slots.length} slots a week
+                </span>
               </div>
-              <table className={tb.table} aria-label={`${next.name} draft timetable`}>
+              <table
+                className={tb.table}
+                aria-label={`${next.name} draft timetable`}
+              >
                 <thead>
                   <tr>
                     <th scope="col">Time</th>
@@ -344,7 +477,16 @@ export function DeptTimetable() {
                   <tbody key={day}>
                     <tr className={a.dayRow}>
                       <th scope="colgroup" colSpan={4}>
-                        {['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][day]}
+                        {
+                          [
+                            "",
+                            "Monday",
+                            "Tuesday",
+                            "Wednesday",
+                            "Thursday",
+                            "Friday",
+                          ][day]
+                        }
                       </th>
                     </tr>
                     {tt
@@ -365,8 +507,17 @@ export function DeptTimetable() {
                           </td>
                           {(() => {
                             // Teachers come from the live assignments, so a later assignment shows here too
-                            const who = campus.offerings.find((o) => o.term === tt.draft!.term && o.code === x.code)?.teacher ?? x.teacher;
-                            return <td className={who ? undefined : p.warn}>{teacherName(who)}</td>;
+                            const who =
+                              campus.offerings.find(
+                                (o) =>
+                                  o.term === tt.draft!.term &&
+                                  o.code === x.code,
+                              )?.teacher ?? x.teacher;
+                            return (
+                              <td className={who ? undefined : p.warn}>
+                                {teacherName(who)}
+                              </td>
+                            );
                           })()}
                           <td>{x.room}</td>
                         </tr>
@@ -377,7 +528,8 @@ export function DeptTimetable() {
             </>
           ) : (
             <p className={a.empty}>
-              The {next.name} timetable isn’t built yet. Use “Build the {next.name} timetable with KAI” at the top of the page.
+              The {next.name} timetable isn’t built yet. Use “Build the{" "}
+              {next.name} timetable with KAI” at the top of the page.
             </p>
           ))}
       </section>
@@ -389,7 +541,7 @@ export function DeptTimetable() {
           action={
             toast.undo
               ? {
-                  label: 'Undo',
+                  label: "Undo",
                   onClick: () => (toast.undo!(), setToast(null)),
                 }
               : undefined

@@ -27,7 +27,7 @@ function alumniFor(l: string): Alumnus[] {
 
 export function screenAnswer(l: string): boolean {
   if (/carrel|quiet study/.test(l)) {
-    postKai('rooms', 'For quiet study on your own, the library has 40 carrels on level 2, first come, open 08:00 to 24:00 (until 02:00 during mid-sems, 9 to 18 Dec). Right now 12 are free. No booking needed; show your ID at the desk. If you want a closed room instead, Room 204 is free 12:00 to 14:00 today.', undefined, { source: 'Library · live seat count', chips: ['Book a room for my team today', 'Is the library open on Sunday?'] });
+    postKai('rooms', 'For quiet study on your own, the library has 40 carrels on level 2, first come, open 08:00 to 24:00 (until 02:00 during end-sems, 27 Jan to 5 Feb). Right now 12 are free. No booking needed; show your ID at the desk. If you want a closed room instead, Room 204 is free 12:00 to 14:00 today.', undefined, { source: 'Library · live seat count', chips: ['Book a room for my team today', 'Is the library open on Sunday?'] });
     return true;
   }
   // Alumni Network: how to connect, the student's meetings, and finding seniors
@@ -57,7 +57,7 @@ export function screenAnswer(l: string): boolean {
   }
   // Hostel: opening and closing around the holidays, staying over, laundry, hostel fee (before the exam calendar answer)
   if (/hostel/.test(l) && /(open|reopen|come back|return|after the).*(holiday|vacation|break|semester)|(holiday|vacation|break).*(open|reopen)/.test(l)) {
-    postKai('campus', 'The hostel reopens on Sun 3 Jan 2027 from 09:00, the day before Semester 7 classes start (Mon 4 Jan). It closes for the winter break on Sun 20 Dec at 12:00, after the mid-sems. Check in at the warden desk with your ID; your Room C-214 stays yours.', undefined, { source: 'Hostel office notice · academic calendar 2026–27', chips: ['Can I stay in the hostel during the holidays?', 'I’m going home Friday to Sunday', 'Who’s the warden?'] });
+    postKai('campus', 'The hostel reopens on Sun 3 Jan 2027 from 09:00, the day before Semester 7 classes start (Mon 4 Jan). It closes for the winter break on Sun 20 Dec at 12:00, after the end-sems. Check in at the warden desk with your ID; your Room C-214 stays yours.', undefined, { source: 'Hostel office notice · academic calendar 2026–27', chips: ['Can I stay in the hostel during the holidays?', 'I’m going home Friday to Sunday', 'Who’s the warden?'] });
     return true;
   }
   if (/(stay|remain|live).*(hostel|campus).*(holiday|vacation|break)|(holiday|vacation|break).*(stay|remain) (in|on)/.test(l)) {
@@ -137,7 +137,7 @@ export function screenAnswer(l: string): boolean {
   if (/placement cycles?|which cycle|cycles? (start|open|close)|opt (in|out) of placements|summer internship (cycle|registration)/.test(l)) {
     postKai(
       'career',
-      `Choose your path for the main cycle by ${CHOICE_DEADLINE}.\n${cycles.map((c) => `• ${c.name} (${c.dates}): ${c.registeredOn ? `you registered on ${c.registeredOn}` : c.window}. Profile ${c.profile}% complete.`).join('\n')}\nNo drives run in the mid-sem break, 9 to 18 Dec.`,
+      `Choose your path for the main cycle by ${CHOICE_DEADLINE}.\n${cycles.map((c) => `• ${c.name} (${c.dates}): ${c.registeredOn ? `you registered on ${c.registeredOn}` : c.window}. Profile ${c.profile}% complete.`).join('\n')}\nNo drives run in the end-sem break, 27 Jan to 5 Feb.`,
       undefined,
       { source: 'Placement office · 2026–27 cycles', chips: ['Am I eligible for every company?', 'Which drives can I apply to?'] },
     );

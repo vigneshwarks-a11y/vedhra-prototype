@@ -12,6 +12,7 @@ import { ConceptsCard, TopicStrengths } from './PracticeWithKai';
 import { useLearn } from './store';
 import { courseSummary, sessionDone } from '@/screens/student/courses/summary';
 import { useLms } from '@/screens/student/courses/lmsStore';
+import { examPapers } from '@/data/student/exams.sample';
 import s from './learn.module.css';
 
 const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).join(' ');
@@ -23,8 +24,7 @@ export function gradesFor(c: StudentCourse): GradeItem[] {
   return [
     { id: 'q1', title: `Quiz 1 · ${row?.assessment ?? 'Foundations quiz'}`, type: 'Quiz', weight: 10, due: '20 Aug', avg: '7.0 / 10', mine, of: 10, status: 'released' },
     ...c.assignments.filter((a) => a.state === 'open').map<GradeItem>((a) => ({ id: a.id, title: a.title, type: 'Assignment', weight: 15, due: (a.meta.match(/Due \w+ (\d+ \w+)/)?.[1] ?? '—'), of: 30, status: 'open' })),
-    { id: 'mid', title: 'Mid-semester examination', type: 'Exam', weight: 25, due: 'Dec', of: 50, status: 'upcoming' },
-    { id: 'end', title: 'End-semester examination', type: 'Exam', weight: 40, due: 'Feb', of: 100, status: 'upcoming' },
+    { id: 'end', title: 'End-semester examination', type: 'Exam', weight: 65, due: examPapers.find((p) => p.code === c.code && p.type === 'End-sem')?.date.replace(/^\w+ /, '') ?? 'Feb', of: 100, status: 'upcoming' },
   ];
 }
 

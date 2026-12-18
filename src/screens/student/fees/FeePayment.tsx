@@ -10,6 +10,8 @@ import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { FEES, feeItems, inr, methodLabel, type PayMethod } from '@/data/student/fees.sample';
 import { FeeHistory } from './FeeHistory';
+import { askInstalment, feeDecision } from '@/data/shared/learning/actions';
+import { useAssignments } from '@/screens/admin/assign/assignStore';
 import s from './fees.module.css';
 
 type Step = 'review' | 'method' | 'pay' | 'done';
@@ -34,6 +36,10 @@ export function FeePayment() {
     setAcctState(a);
   };
   const outstanding = FEES.net - acct.paid;
+  // The instalment request goes to the Finance Head as a decision (shared work model); her answer shows here
+  useAssignments();
+  const inst = feeDecision();
+  const instReply = inst?.decision ? inst.steps[inst.steps.length - 1] : undefined;
   const step: Step = raw && STEPS.includes(raw) ? (raw === 'done' && !acct.last ? 'review' : raw) : 'review';
   const view: 'pay' | 'history' = params.get('tab') === 'history' ? 'history' : 'pay';
   const go = (st: Step) => setParams(st === 'review' ? {} : { step: st });
@@ -60,9 +66,10 @@ export function FeePayment() {
 
   const confirmPlan = () => {
     setTask(false);
+    if (!inst) askInstalment('Two instalments: half now and half by 15 Jan.', outstanding);
     setAcct({ ...acct, plan: true });
     setAmount('instalment');
-    setToast('Instalment request sent to the Finance office');
+    setToast('Instalment request sent to Ms. Priya Nair, Finance Head. Her decision shows here.');
     go('pay');
   };
 
@@ -308,9 +315,26 @@ export function FeePayment() {
             </Card>
 
             <div className={s.side}>
+              {inst && (
+                <Card aria-labelledby="fee-inst">
+                  <h2 id="fee-inst" className="heading-sm text-primary">
+                    Instalment request{' '}
+                    <Badge tone={inst.decision === 'approved' ? 'success' : inst.decision === 'returned' ? 'danger' : 'warning'}>
+                      {inst.decision === 'approved' ? 'Approved' : inst.decision === 'returned' ? 'Not approved' : 'With Finance'}
+                    </Badge>
+                  </h2>
+                  <p className="body-sm text-secondary">
+                    {!inst.decision
+                      ? `Sent to Ms. Priya Nair, Finance Head, on ${new Date(inst.steps[0].at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}. No late fee while she decides.`
+                      : inst.decision === 'approved'
+                        ? `Two instalments of ${inr(FEES.instalment)}: now and by ${FEES.secondDue}.${instReply?.note ? ` “${instReply.note}”` : ''}`
+                        : `${instReply?.note ? `“${instReply.note}” ` : ''}Pay in full, or talk to the accounts office.`}
+                  </p>
+                </Card>
+              )}
               {step === 'review' && (
                 <>
-                  {outstanding > 0 && !acct.plan && (
+                  {outstanding > 0 && !acct.plan && !inst && (
                     <div className={s.kaiCard}>
                       <Icon name="sparkles" size={14} />
                       <p className="body-sm text-primary">Split into 2 instalments</p>
@@ -379,7 +403,7 @@ export function FeePayment() {
           { label: 'Pay now', value: inr(FEES.instalment) },
           { label: 'Pay by 15 Jan 2027', value: inr(FEES.instalment) },
           { label: 'Late fee', value: 'None' },
-          { label: 'Request to', value: 'Finance office' },
+          { label: 'Request to', value: 'Ms. Priya Nair, Finance Head' },
         ]}
         confirmLabel={`Send request and pay ${inr(FEES.instalment)}`}
         onConfirm={confirmPlan}

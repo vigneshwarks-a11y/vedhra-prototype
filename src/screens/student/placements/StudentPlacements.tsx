@@ -22,6 +22,7 @@ import { Interviews } from './Interviews';
 import { Offers } from './Offers';
 import { Requirements } from './Requirements';
 import { Cycles } from './Cycles';
+import { Readiness } from './Readiness';
 import { cx } from './parts';
 import { KaiChat } from '@/screens/student/kai/KaiChat';
 
@@ -36,8 +37,8 @@ const LAUNCHER = { context: 'About placements', suggestions: ['Am I eligible for
 const PROFILE_DRAFT = 'Draft my placement profile summary';
 const PROMPTS = ['Am I eligible for every company?', 'How does the Dream tier rule affect me?', { label: PROFILE_DRAFT, kind: 'draft' as const }];
 
-export type TabId = 'overview' | 'opportunities' | 'applications' | 'interviews' | 'offers' | 'requirements' | 'cycles';
-const TAB_IDS: TabId[] = ['overview', 'opportunities', 'applications', 'interviews', 'offers', 'requirements', 'cycles'];
+export type TabId = 'overview' | 'readiness' | 'opportunities' | 'applications' | 'interviews' | 'offers' | 'requirements' | 'cycles';
+const TAB_IDS: TabId[] = ['overview', 'readiness', 'opportunities', 'applications', 'interviews', 'offers', 'requirements', 'cycles'];
 export type Notify = (msg: string) => void;
 type Choice = 'in' | 'out';
 
@@ -325,7 +326,7 @@ function Dashboard({ onAsk, notify, onApply }: { onAsk: (q: string) => void; not
         actions={
           <>
             {/* One KAI button for the whole page; the suggested job follows the tab */}
-            <PlacementKaiButton focus={({ overview: 'status', opportunities: 'drives', applications: 'status', interviews: 'practise', offers: 'offers', requirements: 'status', cycles: 'rules' } as Record<string, string>)[tab] ?? 'status'} />
+            <PlacementKaiButton focus={({ overview: 'status', readiness: 'practise', opportunities: 'drives', applications: 'status', interviews: 'practise', offers: 'offers', requirements: 'status', cycles: 'rules' } as Record<string, string>)[tab] ?? 'status'} />
           </>
         }
       />
@@ -364,6 +365,8 @@ function Dashboard({ onAsk, notify, onApply }: { onAsk: (q: string) => void; not
         onChange={go}
         items={[
           { id: 'overview', label: 'Overview' },
+          // Readiness score, prep plan and campus drives from the Placement Head (admin portal)
+          { id: 'readiness', label: 'Readiness' },
           { id: 'opportunities', label: 'Opportunities', count: c.openDrives },
           { id: 'applications', label: 'My applications', count: c.active },
           { id: 'interviews', label: 'Interviews', count: c.upcoming },
@@ -374,6 +377,7 @@ function Dashboard({ onAsk, notify, onApply }: { onAsk: (q: string) => void; not
       />
 
       {tab === 'overview' && <Overview go={go} />}
+      {tab === 'readiness' && <Readiness notify={notify} />}
       {tab === 'opportunities' && <Opportunities onApply={onApply} />}
       {tab === 'applications' && <Applications />}
       {tab === 'interviews' && <Interviews notify={notify} />}

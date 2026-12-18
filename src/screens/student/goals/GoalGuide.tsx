@@ -168,7 +168,7 @@ function Guide() {
               `Semester 6 SGPA on released marks: ${SGPA_NOW.toFixed(2)} (35% of most courses assessed) · Semester 5 was 9.25 · CGPA 8.80`,
               'Lowest: Operating Systems 64.0% (B+) after Quiz 3 on deadlocks, 4 of 10 · OS attendance 71.4%, below 75%',
               'Quiz 3 in Data Structures: 2 of 4 B-tree answers wrong · Quiz 4 on Thu 3 Dec covers B-trees',
-              'Mid-sems from Wed 9 Dec (7 days away) · Razorpay online assessment Thu 3 Dec',
+              'End-sems from Wed 27 Jan (40 days away) · Razorpay online assessment Thu 3 Dec',
             ]}
           />
         )}
@@ -473,7 +473,7 @@ function Guide() {
           tiles: [
             { label: 'SGPA on released marks', value: SGPA_NOW.toFixed(2) },
             { label: 'Overall attendance', value: '82%' },
-            { label: 'Mid-sems start', value: 'Wed 9 Dec' },
+            { label: 'End-sems start', value: 'Wed 27 Jan' },
             { label: 'Free a week', value: '≈ 9 h' },
           ],
           scope: courseMarks.map((c) => {
@@ -589,7 +589,7 @@ const addDaysIso = (n: number) => {
 
 type TypeOpt = { id: string; label: string; reason: ReactNode; kai?: boolean; draft: ChatDraft };
 const TYPE_OPTS: TypeOpt[] = [
-  { id: 'sgpa6', label: 'Semester 6 SGPA (this term)', kai: true, reason: `Mid-sems are 7 days away · ${SGPA_NOW.toFixed(2)} on released marks, 9.25 last term`, draft: { kind: 'sgpa', term: 6, done: { type: true }, inferred: {} } },
+  { id: 'sgpa6', label: 'Semester 6 SGPA (this term)', kai: true, reason: `End-sems are 40 days away · ${SGPA_NOW.toFixed(2)} on released marks, 9.25 last term`, draft: { kind: 'sgpa', term: 6, done: { type: true }, inferred: {} } },
   { id: 'osatt', label: 'Get Operating Systems attendance to 75%', kai: true, reason: '71.4% (20 of 28) · below the 75% rule for the end-sem', draft: { kind: 'attendance', courseId: 'cs-602', target: 75, done: { type: true, target: true }, inferred: {} } },
   { id: 'osgrade', label: 'A in CS-602 Operating Systems', kai: true, reason: '64.0% (B+) now · A needs 72% on what is left', draft: { kind: 'grade', courseId: 'cs-602', target: 70, done: { type: true, target: true }, inferred: {} } },
   { id: 'grade', label: 'One subject’s grade', reason: 'Pick the course and the grade next', draft: { kind: 'grade', done: { type: true }, inferred: {} } },

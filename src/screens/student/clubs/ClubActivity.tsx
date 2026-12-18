@@ -485,10 +485,10 @@ export function ClubActivity() {
                 const x = stepBack!;
                 setPaused((p) => ({ ...p, [x.id]: true }));
                 setStepBack(null);
-                setToast({ msg: `${x.name} paused until Sat 19 Dec, after mid-sems`, undo: () => setPaused((p) => ({ ...p, [x.id]: false })) });
+                setToast({ msg: `${x.name} paused until Sat 19 Dec, after end-sems`, undo: () => setPaused((p) => ({ ...p, [x.id]: false })) });
               }}
             >
-              Pause until after mid-sems
+              Pause until after end-sems
             </Button>
           </>
         }
@@ -525,7 +525,7 @@ export function ClubActivity() {
           <div className={c.fieldGrid}>
             <label className={c.field}>
               <span className="label-md text-primary">Preferred date</span>
-              <Input aria-label="Preferred date" value={proposal.date} onChange={(e) => setProposal((p) => ({ ...p, date: e.target.value }))} placeholder="Sat 19 Dec (after mid-sems)" />
+              <Input aria-label="Preferred date" value={proposal.date} onChange={(e) => setProposal((p) => ({ ...p, date: e.target.value }))} placeholder="Sat 19 Dec (after end-sems)" />
             </label>
             <label className={c.field}>
               <span className="label-md text-primary">Expected people</span>

@@ -1,6 +1,6 @@
 /**
  * SAMPLE DATA · Study planning with KAI (/student/study-plan/new). Persona Arjun R, B.Tech CS Sem 6,
- * today Wed 2 Dec 2026 10:40, mid-sems from Wed 9 Dec (DESIGN §13).
+ * today Wed 2 Dec 2026 10:40, end-sems from Wed 27 Jan (DESIGN §13).
  * Goals KAI suggests, what Arjun's own results say per unit, preferences and rewrite chips.
  * Everything comes from his timetable, deadlines and released results; nothing here is graded work.
  */
@@ -10,7 +10,7 @@ export type GoalId = 'midsem' | 'catchup' | 'assignment' | 'weak' | 'other';
 export type StudyGoal = { id: GoalId; label: string; short: string; why: string; suggested?: boolean };
 
 export const STUDY_GOALS: StudyGoal[] = [
-  { id: 'midsem', label: 'Prepare for mid-sems (from Wed 9 Dec)', short: 'Prepare for mid-sems', why: '6 papers from Wed 9 Dec to Tue 15 Dec. Operating Systems and Discrete Mathematics have your lowest readiness.', suggested: true },
+  { id: 'midsem', label: 'Prepare for end-sems (from Wed 27 Jan)', short: 'Prepare for end-sems', why: '6 papers from Wed 27 Jan to Wed 3 Feb. Operating Systems and Discrete Mathematics have your lowest readiness.', suggested: true },
   { id: 'catchup', label: 'Catch up on Operating Systems', short: 'Catch up on Operating Systems', why: 'You’re behind: deadlocks is half done, Quiz 3 was 4/10, and readiness is 42%, your lowest.' },
   { id: 'assignment', label: 'Finish my assignments on time', short: 'Finish my assignments on time', why: 'Trees & searching is due Sun 6 Dec; Scheduler simulation and Project milestone 2 are due Fri 4 Dec.' },
   { id: 'weak', label: 'Improve a weak topic', short: 'Improve a weak topic', why: 'B-tree basics (Quiz 3: 5/10), deadlocks (Quiz 3: 4/10) and graph theory (Quiz 2: 5/10).' },

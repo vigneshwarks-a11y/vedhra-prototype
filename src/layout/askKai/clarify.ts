@@ -17,7 +17,7 @@ const STUDENT: Rule[] = [
       options: [
         { label: 'Computer Networks', hint: 'Quiz on Friday · unit 3', to: '/student/courses/cs-604?kai=quiz', pick: true },
         { label: 'Operating Systems', hint: 'Your lowest attendance', to: '/student/courses/cs-602?kai=quiz' },
-        { label: 'Data Structures', hint: 'Mid-sem on 9 Dec', to: '/student/courses/cs-601?kai=quiz' },
+        { label: 'Data Structures', hint: 'End-sem on 27 Jan', to: '/student/courses/cs-601?kai=quiz' },
       ],
     },
   },
@@ -61,10 +61,10 @@ const STUDENT: Rule[] = [
     re: /^(help me )?(plan|study plan|make a plan)\.?$/i,
     c: {
       ask: 'Plan for what?',
-      why: 'Mid-sems start in 14 days.',
+      why: 'End-sems start in 14 days.',
       options: [
-        { label: 'My week', q: 'Plan my week around the mid-sems', pick: true },
-        { label: 'Mid-sem revision', to: '/student/exams?view=planner' },
+        { label: 'My week', q: 'Plan my week around the end-sems', pick: true },
+        { label: 'End-sem revision', to: '/student/exams?view=planner' },
         { label: 'One subject', q: 'Make a revision plan for Operating Systems' },
       ],
     },

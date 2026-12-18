@@ -1,0 +1,30 @@
+/* Admissions, Exams and CIO journey screens: layout only, existing tokens */
+.stack { display: flex; flex-direction: column; gap: var(--space-16); }
+.card { border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); padding: var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
+.row { display: flex; gap: var(--space-8); align-items: center; flex-wrap: wrap; }
+.spread { display: flex; gap: var(--space-12); align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.qs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-12); }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.recs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.rec { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--space-12); align-items: start; padding: var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.rec p { margin: 0; }
+.chain { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-8); flex-wrap: wrap; align-items: center; }
+.chain li { display: inline-flex; gap: 6px; align-items: center; }
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.numIn { width: 96px; }
+.figs { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-12); }
+.fig { display: flex; flex-direction: column; gap: 2px; }
+.logPad { padding: var(--space-12) var(--space-16); }
+/* Calm layout (Garima, 18 Dec) */
+.pad { padding: var(--space-16); }
+.figs dd { margin: 0; }
+.details summary { cursor: pointer; color: var(--text-secondary); }
+.details[open] summary { margin-bottom: var(--space-8); }
+.link { font: var(--type-body-sm); color: var(--text-link, var(--brand-600)); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+dl.figs { margin: 0; }
+/* Full width: as many columns as items (Garima: no dead right column) */
+.qs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.figs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .qs { grid-template-columns: minmax(0, 1fr); } }
+.tick { width: 40px; }

@@ -12,13 +12,13 @@ export const studentSuggestedPrompts = [
   'What should I do first today?',
   'If I miss Friday, where does Operating Systems land?',
   'What’s on Friday’s Computer Networks quiz?',
-  'Plan my week around the mid-sems',
+  'Plan my week around the end-sems',
 ];
 
 export const studentSlashCommands = [
   { command: '/today', label: 'What should I do first today?' },
   { command: '/attendance', label: 'If I miss Friday, where does Operating Systems land?' },
-  { command: '/plan', label: 'Plan my week around the mid-sems' },
+  { command: '/plan', label: 'Plan my week around the end-sems' },
   { command: '/ticket', label: 'Help me raise a request' },
 ];
 
@@ -36,7 +36,7 @@ const a = {
     updated: UPDATED,
     note: 'from your own records only',
     actions: [{ kind: 'link', label: 'Open the assignment', to: '/student/courses/cs-601?tab=assignments' }],
-    followUps: ['Plan my week around the mid-sems', 'If I miss Friday, where does Operating Systems land?'],
+    followUps: ['Plan my week around the end-sems', 'If I miss Friday, where does Operating Systems land?'],
   },
   attendance: {
     kind: 'answer',
@@ -86,17 +86,17 @@ const a = {
   },
   exams: {
     kind: 'answer',
-    steps: ['Reading the mid-sem schedule', 'Checking your readiness by subject'],
-    intro: 'Mid-sems run from Wed 9 to Fri 18 Dec: 6 papers and 2 lab exams, one a day. Start with Operating Systems and Discrete Mathematics: they have the most unread material and your lowest quiz scores.',
-    groups: [{ title: 'First three papers', items: ['Wed 9 Dec · Data Structures', 'Thu 10 Dec · Operating Systems', 'Fri 11 Dec · DBMS'] }],
-    sources: ['Mid-sem schedule · Autumn 2026', 'Your quiz scores'],
+    steps: ['Reading the end-sem schedule', 'Checking your readiness by subject'],
+    intro: 'End-sems run from Wed 27 Jan to Fri 5 Feb: 6 papers and 2 lab exams, one a day. Start with Operating Systems and Discrete Mathematics: they have the most unread material and your lowest quiz scores.',
+    groups: [{ title: 'First three papers', items: ['Wed 27 Jan · Data Structures', 'Thu 28 Jan · Operating Systems', 'Fri 29 Jan · DBMS'] }],
+    sources: ['End-sem schedule · Autumn 2026', 'Your quiz scores'],
     updated: UPDATED,
     note: 'readiness is a guide, not a prediction',
     actions: [
       { kind: 'link', label: 'Make a practice paper with KAI', to: '/student/exams?view=prepare&paper=ds&kai=paper' },
       { kind: 'link', label: 'Open the study plan', to: '/student/exams?view=planner' },
     ],
-    followUps: ['Plan my week around the mid-sems', 'What’s covered in the Data Structures mid-sem?'],
+    followUps: ['Plan my week around the end-sems', 'What’s covered in the Data Structures end-sem?'],
   },
   interviewPrep: {
     kind: 'answer',
@@ -173,7 +173,7 @@ const a = {
     updated: UPDATED,
     note: 'from your timetable',
     actions: [{ kind: 'link', label: 'Open Timetable', to: '/student/timetable' }],
-    followUps: ['Plan my week around the mid-sems'],
+    followUps: ['Plan my week around the end-sems'],
   },
   general: {
     kind: 'answer',
@@ -221,7 +221,7 @@ export function studentReplyFor(question: string): KaiReply {
   if (has('quiz')) return a.quiz;
   if (has('technical round', 'interview', 'prep plan for my')) return a.interviewPrep;
   if (has('plan my week', 'study plan', 'plan')) return a.plan;
-  if (has('mid-sem', 'revise', 'revising') || /\bexams?\b/.test(q)) return a.exams;
+  if (has('end-sem', 'revise', 'revising') || /\bexams?\b/.test(q)) return a.exams;
   if (has('cgpa', 'result', 'marks', 'recheck', 'grade')) return a.results;
   if (has('fee', 'instal', 'scholarship', 'pay')) return a.fees;
   if (has('raise', 'help me')) return a.raise;

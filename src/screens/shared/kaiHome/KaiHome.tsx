@@ -1,16 +1,24 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { InfoTip } from '@/components/InfoTip';
 import { Composer } from '@/components/kai/AgentWorkspace';
-import { SegmentedControl } from '@/components/controls';
+import { SegmentedControl, Tabs } from '@/components/controls';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { AdminForYou } from '@/screens/admin/brief/briefActions';
+import { ForYouWork } from '@/screens/admin/assign/ForYouWork';
+import { heldBy, useAssignments } from '@/screens/admin/assign/assignStore';
+import { OverdueWork, backedCardIds, useInsightRows } from '@/screens/admin/proactive/RoleInsights';
+import { InsightTable } from '@/screens/admin/proactive/InsightTable';
+import { useOverdue } from '@/screens/admin/proactive/overdue';
+import { useProactive } from '@/screens/admin/proactive/proactiveStore';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { prefsOf, useBrief } from '@/screens/admin/brief/briefStore';
 import { GOAL_SUGGESTIONS, PERSONA_GOALS } from '@/data/admin/goals.sample';
 import { inFocus } from '@/screens/admin/roleAccess';
 import { greetingFor, type HomeModel } from './kaiHomeData';
+import { groupCollections, nirfKu, seatFill } from '@/screens/admin/proactive/metrics';
 import { WeeklyBrief } from './WeeklyBrief';
 import { ConnectSources } from './ConnectSources';
 import s from './kaiHome.module.css';
@@ -119,13 +127,30 @@ export function BriefCard({
   );
 }
 
+/** Goals whose figure has one live source (cockpit, Rankings, admissions funnel): read it instead of the typed value */
+function liveGoal<G extends { id: string; now: string; pct: number; why: string }>(g: G): G {
+  if (g.id === 'collect-95') {
+    const c = groupCollections();
+    return { ...g, now: c.label, pct: Math.min(100, Math.round((c.pct / c.target) * 100)) };
+  }
+  if (g.id === 'nirf-top100') {
+    const n = nirfKu();
+    return { ...g, now: `Score ${n.score} · ${n.rank}`, pct: Math.min(100, Math.round((n.score / n.goal) * 100)), why: `Ken42 University is ${n.gap} points short of the estimated ${n.goalLabel.toLowerCase()} score` };
+  }
+  if (g.id === 'seats-95') {
+    const f = seatFill();
+    return { ...g, now: f.label, pct: Math.min(100, Math.round((f.pct / 95) * 100)) };
+  }
+  return g;
+}
+
 /** Admin home: the business goals the brief follows, with progress, instead of a bare “brief is ready” line. */
 function GoalsCard({ onOpen }: { onOpen?: () => void }) {
   const role = useAdminRole();
   const st = useBrief();
   const picked = prefsOf(st, role.id).goals ?? [];
   const all = PERSONA_GOALS[role.key] ?? (GOAL_SUGGESTIONS[role.id as keyof typeof GOAL_SUGGESTIONS] ?? []).filter((g) => inFocus(role.key, g.cat));
-  const goals = (picked.length ? all.filter((g) => picked.includes(g.id)) : all).slice(0, 4);
+  const goals = (picked.length ? all.filter((g) => picked.includes(g.id)) : all).slice(0, 4).map(liveGoal);
   return (
     <section className={s.goals} aria-label="Your goals">
       <div className={s.goalsHead}>
@@ -213,12 +238,55 @@ export function RecentChats({ chats, onPick, onAll }: { chats: Chat[]; onPick: (
 
 /** Suggested questions under the Ask box, one row per portal */
 const STARTERS: Record<HomeModel['portal'], string[]> = {
-  student: ['What should I do first today?', 'Plan my week around the mid-sems', 'How do I get Operating Systems above 75%?', 'What fees are due?'],
+  student: ['What should I do first today?', 'Plan my week around the end-sems', 'How do I get Operating Systems above 75%?', 'What fees are due?'],
   faculty: ['What should I do first today?', 'Which students need attention this week?', 'Which course should I evaluate first?', 'What is pending in my approvals?'],
   admin: ['What needs my decision today?', 'Which requests are past SLA?', 'What is overdue in fees?', 'How is attendance this week?'],
 };
 
-export function KaiHome({ model, onOpenBrief }: { model: HomeModel; onOpenBrief?: () => void }) {
+type HomeTab = 'kai' | 'today' | 'work' | 'overdue';
+/**
+ * Admin Home, below the goals: KAI insights, For you today, work assigned and overdue work as tabs of compact tables
+ * (Garima, 18 Dec: stacked cards made every Home scroll). The "For you today" cards an insight stands behind show once,
+ * as the insight.
+ */
+function AdminInsights({ role, cards }: { role: string; cards: HomeModel['cards'] }) {
+  const pst = useProactive();
+  const ast = useAssignments();
+  const adminRole = useAdminRole();
+  const backed = backedCardIds(role, 4, pst, ast);
+  const ins = useInsightRows(role, cards, 4);
+  const today = cards.filter((c) => !backed.has(c.id));
+  const work = heldBy(role, ast).length;
+  const overdue = useOverdue(role).length;
+  const items: { id: HomeTab; label: string; count: number }[] = [
+    { id: 'kai', label: 'KAI insights', count: ins.total },
+    { id: 'today', label: 'For you today', count: today.length },
+    ...(work ? [{ id: 'work' as const, label: 'Assigned to you', count: work }] : []),
+    ...(overdue || role === 'vc' ? [{ id: 'overdue' as const, label: role === 'vc' ? 'Plan actions overdue' : 'Overdue', count: overdue }] : []),
+  ];
+  const [tab, setTab] = useState<HomeTab>(() => (overdue ? 'overdue' : ins.total ? 'kai' : 'today'));
+  const link = tab === 'kai' ? { to: '/admin/assigned?tab=alerts', label: `All KAI alerts${ins.total > ins.rows.length ? ` (${ins.total})` : ''}` } : tab === 'today' ? null : tab === 'work' ? { to: '/admin/assigned?tab=mine', label: 'All tasks' } : { to: '/admin/assigned?tab=sent', label: 'Assigned by me' };
+  return (
+    <section className={s.homeTabs} aria-label="Your work today">
+      <div className={s.homeTabsHead}>
+        <Tabs label="Your work today" items={items} value={items.some((x) => x.id === tab) ? tab : 'kai'} onChange={setTab} />
+        {link && (
+          <Link to={link.to} className="label-md" style={{ color: 'var(--text-link)', whiteSpace: 'nowrap' }}>
+            {link.label}
+          </Link>
+        )}
+      </div>
+      {tab === 'kai' && <InsightTable rows={ins.rows} label="KAI insights" />}
+      {tab === 'today' && <AdminForYou cards={today} role={adminRole} bare />}
+      {tab === 'work' && <ForYouWork bare />}
+      {tab === 'overdue' && <OverdueWork roleKey={role} bare />}
+      {ins.toast}
+    </section>
+  );
+}
+
+/** `work`: faculty and student portals put the work sent to them and KAI's alerts here, above For you today */
+export function KaiHome({ model, onOpenBrief, work }: { model: HomeModel; onOpenBrief?: () => void; work?: ReactNode }) {
   const { ask, openPanel } = useKai();
   const launcher = useMemo(() => ({ context: 'Home', suggestions: model.suggestions, hidden: true }), [model.suggestions]);
   useKaiLauncher(launcher);
@@ -252,8 +320,13 @@ export function KaiHome({ model, onOpenBrief }: { model: HomeModel; onOpenBrief?
       {model.portal === 'faculty' && <ConnectSources portal="faculty" />}
 
       {model.portal === 'admin' ? (
-        <AdminForYou cards={model.cards} role={adminRole} />
+        <>
+          {/* KAI insights (section F): five-part cards; the "For you today" cards they stand behind show as the insight */}
+          <AdminInsights role={adminRole.key} cards={model.cards} />
+        </>
       ) : (
+        <>
+        {work}
         <section className={s.section} aria-label="For you today">
           <div className={s.sectionHead}>
             <h2 className="heading-sm text-primary">For you today</h2>
@@ -268,6 +341,7 @@ export function KaiHome({ model, onOpenBrief }: { model: HomeModel; onOpenBrief?
             ))}
           </div>
         </section>
+        </>
       )}
 
       <RecentChats chats={chats} onPick={(c) => ask(c.title)} onAll={() => openPanel()} />

@@ -121,7 +121,7 @@ export const studentCourses: StudentCourse[] = [
     hint: 'Attend the next 4 classes to reach 75%',
     behind: 'You’re at 71.4% attendance. Attending the next 4 classes brings you to 75.0% by Wed 2 Dec.',
     units: units(['Processes and threads', 'CPU scheduling', 'Synchronisation', 'Deadlocks', 'Memory management', 'File systems'], 3),
-    announcements: [{ text: 'Mid-sem covers units 1 to 4. Deadlocks will carry the most marks.', when: 'Tue 1 Dec' }],
+    announcements: [{ text: 'End-sem covers units 1 to 4. Deadlocks will carry the most marks.', when: 'Tue 1 Dec' }],
     materials: [
       { title: 'Lecture 15 slides · deadlock avoidance', kind: 'Slides', meta: '22 pages', added: 'Mon 30 Nov', isNew: true },
       { title: 'Banker’s algorithm worked example', kind: 'Notes', meta: '3 pages', added: 'Fri 27 Nov' },
@@ -130,7 +130,7 @@ export const studentCourses: StudentCourse[] = [
     assignments: [{ id: 'sched', title: 'Scheduler simulation', meta: 'Due Fri 4 Dec, 23:59 · 30 marks · not submitted yet', state: 'open', due: '9 days', checklist: [{ text: 'FCFS, SJF and Round Robin implemented', ok: true }, { text: 'Gantt chart for each test case', ok: false }] }],
     comingUp: [{ icon: 'task', title: 'Assignment · Scheduler simulation', meta: 'Due Fri 4 Dec, 23:59 · 30 marks', badge: '9 days' }],
     studyKit: [{ icon: 'quiz', title: 'Practice set · Deadlocks', meta: '10 questions · answers explained' }],
-    prompts: ['Explain the Banker’s algorithm with the class example', 'What’s on the mid-sem?', 'Make flashcards for deadlocks'],
+    prompts: ['Explain the Banker’s algorithm with the class example', 'What’s on the end-sem?', 'Make flashcards for deadlocks'],
   },
   {
     id: 'cs-603',
@@ -204,15 +204,15 @@ export const studentCourses: StudentCourse[] = [
     syllabus: 58,
     attended: 22,
     held: 27,
-    hint: '3 lectures to catch up before mid-sems',
-    behind: '3 lectures on graph theory are unread. About 1 hour to catch up before mid-sems.',
+    hint: '3 lectures to catch up before end-sems',
+    behind: '3 lectures on graph theory are unread. About 1 hour to catch up before end-sems.',
     units: units(['Logic', 'Sets and relations', 'Combinatorics', 'Graph theory', 'Algebraic structures'], 3),
     announcements: [{ text: 'Tutorial sheet 6 solutions are up.', when: 'Fri 27 Nov' }],
     materials: [{ title: 'Graph theory lecture notes', kind: 'Notes', meta: '9 pages', added: 'Thu 26 Nov', isNew: true }],
     assignments: [],
-    comingUp: [{ icon: 'quiz', title: 'Mid-sem · Discrete Mathematics', meta: 'Mon 14 Dec · 50 marks' }],
+    comingUp: [{ icon: 'quiz', title: 'End-sem · Discrete Mathematics', meta: 'Tue 2 Feb · 50 marks' }],
     studyKit: [{ icon: 'quiz', title: 'Practice set · Graph theory', meta: '8 questions · answers explained' }],
-    prompts: ['Explain Euler paths with the lecture example', 'What’s on the mid-sem?', 'Make flashcards for graph theory'],
+    prompts: ['Explain Euler paths with the lecture example', 'What’s on the end-sem?', 'Make flashcards for graph theory'],
   },
 ];
 

@@ -53,8 +53,8 @@ export const homeKpis: Kpi[] = [
 /** Glass tiles on the right of the Home hero. */
 export const heroTiles = [
   { icon: 'clock' as IconName, label: 'Next class', title: 'Operating Systems', meta: '09:00 · Room 302 · now', link: { label: 'See timetable', to: '/student/timetable' } },
-  { icon: 'exam' as IconName, label: 'Next exam', title: 'Data Structures', meta: 'Mid-sem · Wed 9 Dec, 10:00', link: { label: 'See my exams', to: '/student/exams' } },
-  { icon: 'calendar' as IconName, label: 'Exam period', title: 'Mid-sems', meta: '9 – 18 Dec · in 7 days', link: { label: 'Plan revision', to: '/student/exams' } },
+  { icon: 'exam' as IconName, label: 'Next exam', title: 'Data Structures', meta: 'End-sem · Wed 27 Jan, 10:00', link: { label: 'See my exams', to: '/student/exams' } },
+  { icon: 'calendar' as IconName, label: 'Exam period', title: 'End-sems', meta: '27 Jan to 5 Feb · in 40 days', link: { label: 'Plan revision', to: '/student/exams' } },
 ];
 
 export const todayClasses = [
@@ -93,7 +93,7 @@ export const quickActions: { icon: IconName; label: string; to: string }[] = [
 
 export const campusUpdates = [
   { tag: 'Workshop', tone: 'ai' as const, when: 'Today · 18:00', title: 'Build with AI: from prompt to prototype', to: '/student/events' },
-  { tag: 'Exams', tone: 'warning' as const, when: 'From 9 Dec', title: 'Mid-semester exams · seating on the exam page', to: '/student/exams' },
+  { tag: 'Exams', tone: 'warning' as const, when: 'From 27 Jan', title: 'End-semester exams · seating on the exam page', to: '/student/exams' },
   { tag: 'Fest', tone: 'neutral' as const, when: 'Sat 5 Dec', title: 'Kenzaa 2026: Tech Fest', to: '/student/events' },
 ];
 

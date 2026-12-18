@@ -1,3 +1,4 @@
+import { publishedNow } from '@/data/shared/publishedTimetable';
 import { useSyncExternalStore } from 'react';
 import { ADMIN_ROLES, type AdminRole, type AdminRoleId } from '@/screens/admin/adminRole';
 import { assign } from '@/screens/admin/assign/assignStore';
@@ -57,7 +58,7 @@ export type Prefs = {
   priorities: Category[];
   indicators: string[];
   frequency: 'Daily' | 'Weekly' | 'Monthly';
-  channel: 'In app' | 'Email';
+  channel: BriefChannel;
   time: string;
   minImpactLakh: number;
   minConfidence: number;
@@ -67,6 +68,9 @@ export type Prefs = {
   /** Suggested business priorities the person picked in Tune my brief (ids from GOAL_SUGGESTIONS) */
   goals: string[];
 };
+/** Where the brief and KAI's alerts reach a person, so nothing depends on them logging in (Rubina, section 9) */
+export type BriefChannel = 'In app' | 'Email' | 'WhatsApp';
+export const BRIEF_CHANNELS: BriefChannel[] = ['In app', 'Email', 'WhatsApp'];
 type State = { decisions: Record<string, Decision>; history: HistoryEntry[]; prefs: Partial<Record<AdminRoleId, Prefs>> };
 
 export const defaultPrefs = (): Prefs => ({
@@ -100,7 +104,7 @@ function seed(): Pick<State, 'decisions' | 'history'> {
         id: 'h-seed-1',
         at: d[0].at,
         recId: 'r-overdue90',
-        title: 'Focus follow-up on ₹16.98 Cr overdue beyond 90 days',
+        title: 'Focus follow-up on ₹7.01 Cr overdue beyond 90 days',
         who: 'Prof. Anil Deshpande',
         whoRole: 'admin',
         action: 'Sent for approval',
@@ -124,7 +128,7 @@ function load(): State {
       const raw = localStorage.getItem(PKEY(r.id));
       if (raw) {
         const saved = { ...defaultPrefs(), ...JSON.parse(raw) };
-        if (saved.channel !== 'In app' && saved.channel !== 'Email') saved.channel = 'In app';
+        if (!BRIEF_CHANNELS.includes(saved.channel)) saved.channel = 'In app';
         prefs[r.id] = saved;
       }
     } catch {
@@ -200,7 +204,8 @@ export function rankedFor(s: State, role: AdminRoleId): RankedRec[] {
 export const passesPrefs = (r: RankedRec, prefs: Prefs) => r.rec.category === 'risk' || (prefs.categories[r.rec.category] && r.lakh >= prefs.minImpactLakh && r.rec.confidence >= prefs.minConfidence);
 export const briefFor = (s: State, role: AdminRoleId) => {
   const prefs = prefsOf(s, role);
-  return rankedFor(s, role).filter((r) => (r.status === 'open' || r.status === 'returned') && passesPrefs(r, prefs));
+  // A published timetable (Timetable agent) has no clashes left: KAI stops raising them
+  return rankedFor(s, role).filter((r) => (r.status === 'open' || r.status === 'returned') && passesPrefs(r, prefs) && !(r.rec.id === 'r-timetable' && publishedNow()));
 };
 /** Items sent up to this role that wait for its decision */
 export const awaitingMe = (s: State, role: AdminRoleId) => Object.values(s.decisions).filter((d) => d.status === 'pending' && d.sentTo === role);
@@ -290,6 +295,41 @@ export function undoLowered(role: AdminRoleId, cat: Category) {
 }
 export function resetPrefs(role: AdminRoleId) {
   setPrefs(role, defaultPrefs());
+}
+
+/*
+ * The channel each persona picked under Delivery, by persona key ('finance', 'vc'). Brief prefs are saved per rights
+ * tier (every institution admin shares 'admin'), so the person's own choice is kept here too: KAI pushes their alerts
+ * there. Nobody has chosen yet → undefined, and proactive alerts go on WhatsApp.
+ */
+const CKEY = 'vedhra.admin.channel.v1';
+let personaChannels: Record<string, BriefChannel> = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CKEY) ?? '{}');
+    return Object.fromEntries(Object.entries(raw).filter(([, v]) => BRIEF_CHANNELS.includes(v as BriefChannel))) as Record<string, BriefChannel>;
+  } catch {
+    return {};
+  }
+})();
+const saveChannels = (next: Record<string, BriefChannel>) => {
+  personaChannels = next;
+  try {
+    localStorage.setItem(CKEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable */
+  }
+  listeners.forEach((l) => l());
+};
+export const personaChannel = (key: string): BriefChannel | undefined => personaChannels[key];
+export const usePersonaChannel = (key: string): BriefChannel | undefined => useSyncExternalStore(subscribe, () => personaChannels[key]);
+export function setPersonaChannel(persona: { id: AdminRoleId; key: string }, channel: BriefChannel) {
+  saveChannels({ ...personaChannels, [persona.key]: channel });
+  setPrefs(persona.id, { channel });
+}
+export function resetPersonaChannel(key: string) {
+  const { [key]: _x, ...rest } = personaChannels;
+  void _x;
+  saveChannels(rest);
 }
 
 export function describeParams(rec: Rec, params: Record<string, string>): string {

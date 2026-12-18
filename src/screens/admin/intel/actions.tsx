@@ -5,7 +5,7 @@ import { Card, CardHeader } from '@/components/composites';
 import { InfoTip, Tabs, Toast } from '@/components/controls';
 import { Badge } from '@/components/primitives';
 import { useAdminRole } from '@/screens/admin/adminRole';
-import { AGEING, UNMARKED } from '@/data/admin/intel.sample';
+import { AGEING, OVER90_CR, UNMARKED } from '@/data/admin/intel.sample';
 import { CH_LABEL, type ActionItem, type ActionState, type Channel, type Recipient } from '@/screens/admin/kit/actionCatalogue';
 import { ActionPanel, type SendResult } from '@/screens/admin/kit/ActionPanel';
 import { logAction } from '@/screens/admin/kit/auditStore';
@@ -59,7 +59,7 @@ export function makeAction(key: ActionKey, c: Ctx): ActionItem | null {
         verb: 'Send follow-up',
         sentLabel: 'Follow-up sent',
         count: n,
-        affected: `${nf(n)} students · ${cr(16.98 * k)}`,
+        affected: `${nf(n)} students · ${cr(OVER90_CR * k)}`,
         owner: 'Accounts head',
         due: '31 Dec',
         channel: 'both',
@@ -376,7 +376,7 @@ export function makeAction(key: ActionKey, c: Ctx): ActionItem | null {
         sentLabel: 'Request sent',
         count: 9,
         affected: '38 papers · 9 faculty',
-        owner: 'Dr. Meera Nair',
+        owner: 'Prof. Farhan Qureshi',
         due: '15 Jan',
         kind: 'faculty',
         noun: 'faculty',

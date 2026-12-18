@@ -194,7 +194,7 @@ export function MobileAsk() {
   const [text, setText] = useState('');
   return (
     <div className={s.stack}>
-      <p className={cx('body-sm', s.me)}>Plan my week around the mid-sems</p>
+      <p className={cx('body-sm', s.me)}>Plan my week around the end-sems</p>
       <section className={s.taskCard}>
         <p className="label-md text-primary" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <Icon name="sparkles" size={14} /> 5 study blocks, 2 reminders

@@ -38,7 +38,7 @@ export type StudentCourseInsight = {
 const DS: StudentCourseInsight = {
   headline: 'Strong on hands-on work, slipping on tree theory',
   summary:
-    'Your assignments and lab record are well above the class average (90% each), so you understand how to build data structures. Your quiz scores have dropped from 80% to 50% over the last three quizzes, and every lost mark in Quiz 3 was on search trees. Fix BST deletion and B-tree splits before Quiz 4 on Thu 3 Dec and the mid-sem on 9 Dec, and an A+ is still within reach.',
+    'Your assignments and lab record are well above the class average (90% each), so you understand how to build data structures. Your quiz scores have dropped from 80% to 50% over the last three quizzes, and every lost mark in Quiz 3 was on search trees. Fix BST deletion and B-tree splits before Quiz 4 on Thu 3 Dec and the end-sem on 27 Jan, and an A+ is still within reach.',
   pace: 'track',
   paceBody: 'You meet 3 of the 4 rules for challenge work. A first-attempt quiz score of 80% or more is the one missing.',
   strengths: [
@@ -51,7 +51,7 @@ const DS: StudentCourseInsight = {
       title: 'B-tree insert and split',
       pct: 40,
       evidence: 'Quiz 3, Q3–4: 1 of 4 · practice on Sun 29 Nov: 1 of 3',
-      why: 'Quiz 4 covers AVL and B-trees only, and B-trees carry about 8 marks in the mid-sem.',
+      why: 'Quiz 4 covers AVL and B-trees only, and B-trees carry about 8 marks in the end-sem.',
       steps: ['Re-read Week 7 notes, pages 3 to 5 (15 min)', 'Trace inserting 1 to 10 into an order-3 B-tree on paper', 'Do 5 practice questions on splits until you get 4 right'],
       tutor: 'Walk me through inserting 8 into a full order-3 B-tree node [5, 10], step by step.',
       resource: 'Week 7 notes · balanced trees',
@@ -91,7 +91,7 @@ const DS: StudentCourseInsight = {
 const OS: StudentCourseInsight = {
   headline: 'Good grasp of the basics, losing marks on explanations',
   summary:
-    'You got full marks on definitions (processes, threads, race conditions) but lost 4 of 6 marks on questions that ask you to explain an effect: why a condition causes deadlock, or how the time quantum changes response time. Answer the “so what” in every long question, and practise deadlock conditions before the mid-sem.',
+    'You got full marks on definitions (processes, threads, race conditions) but lost 4 of 6 marks on questions that ask you to explain an effect: why a condition causes deadlock, or how the time quantum changes response time. Answer the “so what” in every long question, and practise deadlock conditions before the end-sem.',
   pace: 'catchup',
   paceBody: 'Your quiz is 6 of 10 against a class average of 7.0. One focused week on Unit 3 closes the gap.',
   strengths: [
@@ -143,14 +143,14 @@ function generic(c: StudentCourse): StudentCourseInsight {
     headline: score >= 80 ? `Steady and above the class average in ${c.title}` : `Close to the class average in ${c.title}`,
     summary: `You scored ${score}% on the foundations quiz, against a class average of 70%. ${done.length} of ${c.units.length} units are done. Your next marks come from ${now.title}${open ? ` and ${open.title}` : ''}, so that is where an hour this week helps most.`,
     pace: score >= 80 && att >= 80 ? 'track' : 'catchup',
-    paceBody: att < 75 ? `Attendance is ${att}%, below the 75% minimum. That matters more than marks right now.` : 'No flags. Keep the same rhythm through the mid-sem.',
+    paceBody: att < 75 ? `Attendance is ${att}%, below the 75% minimum. That matters more than marks right now.` : 'No flags. Keep the same rhythm through the end-sem.',
     strengths: done.slice(0, 2).map((u, i) => ({ title: u.title, pct: Math.min(95, score + 5 - i * 5), evidence: `Unit ${c.units.indexOf(u) + 1} · foundations quiz and practice` })),
     improve: [
       {
         title: now.title,
         pct: Math.max(45, score - 20),
         evidence: `Current unit · ${c.syllabus}% of the syllabus covered so far`,
-        why: 'This unit is in the mid-semester exam and the next quiz.',
+        why: 'This unit is in the end-semester exam and the next quiz.',
         steps: ['Catch up on this week’s lecture notes', 'Do a 5-question practice set', 'Bring one question to the next class or the forum'],
         tutor: `Explain the key ideas of ${now.title} and quiz me on them.`,
       },

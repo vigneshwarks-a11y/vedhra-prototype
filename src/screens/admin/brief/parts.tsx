@@ -59,14 +59,15 @@ export const urgencyTone = (u: number): BadgeTone => (u >= 3 ? 'danger' : u === 
 
 export function RecTags({ rec }: { rec: Rec }) {
   return (
-    <div className={s.tags}>
+    // A span: PageHeader puts its subtitle in a <p>
+    <span className={s.tags}>
       <Badge>{rec.area}</Badge>
       <Badge tone={urgencyTone(rec.urgency)}>{rec.urgencyLabel}</Badge>
       <Badge tone="ai">
         <Icon name="sparkles" size={12} />
         Raised by {rec.raisedBy}
       </Badge>
-    </div>
+    </span>
   );
 }
 

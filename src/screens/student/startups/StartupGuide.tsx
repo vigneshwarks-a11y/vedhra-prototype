@@ -48,7 +48,7 @@ function stepsFor(a: Answers, picked: string[]): StartupPlan['steps'] {
     { id: 's1', when: 'This week · by Sun 6 Dec', text: first ? `20-minute call with ${first.name} (${first.startup}) about your idea` : 'Write your idea in 3 lines: who it’s for, the problem, why now' },
     { id: 's2', when: 'This week · by Sun 6 Dec', text: a.domain === 'Fintech' ? 'Talk to 10 canteen and fest teams: how do they take payments today?' : 'Talk to 10 people who have the problem, before building more' },
     { id: 's3', when: 'Before mid-sems · by Thu 10 Dec', text: 'Apply to the E-Cell demo day (5-minute pitch on Sat 19 Dec)' },
-    { id: 's4', when: 'Mid-sems · 9 to 18 Dec', text: 'Pause the startup: exams first. Nothing planned these days.' },
+    { id: 's4', when: 'End-sems · 27 Jan to 5 Feb', text: 'Pause the startup: exams first. Nothing planned these days.' },
     { id: 's5', when: 'Sat 19 Dec', text: 'Pitch at demo day; ask Ken Alumni Angels for feedback' },
   ];
   if (a.stage !== 'idea') list.push({ id: 's6', when: 'By Fri 15 Jan', text: 'Apply to Ken Incubator pre-incubation (desk, ₹50,000, faculty mentor)' });
@@ -180,7 +180,7 @@ export function StartupGuide() {
     return (
       <KaiMsg>
         <p className="body-md text-primary">
-          That’s everything. I’ll match you with alumni founders, pick the campus support that fits, and plan the next few weeks around your mid-sems.
+          That’s everything. I’ll match you with alumni founders, pick the campus support that fits, and plan the next few weeks around your end-sems.
         </p>
         <div className={gs.actions}>
           <button type="button" className={cx('label-md', gs.create, gs.createReady)} onClick={create}>
@@ -210,7 +210,7 @@ export function StartupGuide() {
           { label: 'Alumni founders', value: String(FOUNDER_COUNT) },
           { label: 'Your prototype', value: 'Payments app' },
           { label: 'Free a week', value: '≈ 9 h' },
-          { label: 'Mid-sems', value: '9–18 Dec' },
+          { label: 'End-sems', value: '27 Jan to 5 Feb' },
         ],
         rulesTitle: 'KAI follows',
         rules: [
@@ -358,12 +358,12 @@ function TimeQ({ onPick }: { onPick: (h: number) => void }) {
   const opts = [
     { h: 4, why: 'Weekends only' },
     { h: 6, why: 'About 9 h free a week; leaves room for study', kai: true },
-    { h: 10, why: 'Tight before mid-sems' },
+    { h: 10, why: 'Tight before end-sems' },
     { h: 20, why: 'Only with a startup semester' },
   ];
   return (
     <KaiMsg>
-      <p className="body-md text-primary">How much time can you give it each week? Mid-sems run 9 to 18 Dec, and I won’t plan anything those days.</p>
+      <p className="body-md text-primary">How much time can you give it each week? End-sems run 27 Jan to 5 Feb, and I won’t plan anything those days.</p>
       <div className={gs.chips} role="radiogroup" aria-label="Hours a week">
         {opts.map((o) => (
           <Chip key={o.h} suggested={o.kai} label={`${o.h} h a week`} reason={o.why} onClick={() => onPick(o.h)} />

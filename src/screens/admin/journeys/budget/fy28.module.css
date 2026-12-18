@@ -1,0 +1,23 @@
+/* FY 2027-28 budget journey (Finance, HOD, Chairman). Layout only: colours and type come from the design tokens. */
+.stack { display: flex; flex-direction: column; gap: var(--space-16); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.spread { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.head { display: flex; flex-direction: column; gap: var(--space-4); }
+.total td { font-weight: 600; border-top: 1px solid var(--border-strong); }
+.note { width: 100%; min-height: 64px; padding: var(--space-8); border: 1px solid var(--border-strong); border-radius: var(--radius-md); font: inherit; resize: vertical; background: var(--bg-surface); color: var(--text-primary); }
+.panel { display: flex; flex-direction: column; gap: var(--space-12); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); padding: var(--space-16); border-top: 1px solid var(--border-subtle); }
+.hold { display: inline-flex; align-items: center; gap: var(--space-6); white-space: nowrap; cursor: pointer; }
+/* Calm layout (Garima, 18 Dec): tabs in the card head, one-line cells, folded rows, quiet links */
+.tabsHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-bottom: 1px solid var(--border-subtle); }
+.clip { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more, .link { align-self: center; padding: 0; border: 0; background: none; font: var(--type-body-sm); color: var(--text-link, var(--brand-600)); cursor: pointer; }
+.more { margin: var(--space-12) var(--space-16) 0; }
+.more:hover, .link:hover { text-decoration: underline; }
+.nowrap { white-space: nowrap; }
+.kpis4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+@media (max-width: 1279px) { .kpis4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+
+.why { width: 100%; min-width: 180px; height: 30px; padding: 0 var(--space-8); border: 1px solid var(--border-strong); border-radius: var(--radius-md); font: var(--type-body-sm); background: var(--bg-surface); color: var(--text-primary); }
+.lines td { background: var(--bg-subtle, var(--bg-surface)); }
+.lines table { margin: var(--space-4) 0; }

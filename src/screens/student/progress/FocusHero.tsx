@@ -30,7 +30,7 @@ export function FocusHero({ rows, onCourse, onAll }: { rows: Row[]; onCourse: (i
     if (learn < 50) sig.push({ kind: 'lectures', w: 50 - learn, value: learn, reason: 'Behind on lectures', next: catchUp });
     const sorted = [...sig].sort((x, y) => y.w - x.w);
     // Not flagged: still rank it by how much is left, so the banner always shows 3 subjects
-    const fallback = { kind: 'lectures' as Kind, w: 0, value: learn, reason: 'Most lectures left before mid-sems', next: catchUp };
+    const fallback = { kind: 'lectures' as Kind, w: 0, value: learn, reason: 'Most lectures left before end-sems', next: catchUp };
     return { c, w: sig.reduce((n, s) => n + s.w, 0), lead: sorted[0] ?? fallback, rest: sorted.slice(1), gap: 100 - learn + (marks !== undefined ? 100 - marks : 0) };
   });
   const flagged = all.filter((x) => x.w > 0).sort((x, y) => y.w - x.w);
@@ -52,7 +52,7 @@ export function FocusHero({ rows, onCourse, onAll }: { rows: Row[]; onCourse: (i
       <div className={h.text}>
         <div className={h.head}>
           <div>
-            <p className={`caption-overline ${h.over}`}>Mid-sems start Wed 9 Dec · 6 days</p>
+            <p className={`caption-overline ${h.over}`}>End-sems start Wed 27 Jan · 6 days</p>
             <h2 id="mp-focus" className="heading-xl">
               Where to focus this week
             </h2>

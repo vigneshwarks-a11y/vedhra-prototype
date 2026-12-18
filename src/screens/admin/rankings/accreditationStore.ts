@@ -21,6 +21,8 @@ export type PlanAction = {
   steps: { text: string; done: boolean }[];
   updates: ActionUpdate[];
   dept: boolean;
+  /** Ranking programme (journey 3): the Tasks item the VC sent to the owner for this action */
+  taskId?: string;
 };
 
 export type ReportVersion = { v: number; at: number; by: string; signedBy?: string; signedAt?: number };
@@ -36,7 +38,7 @@ const SEED_ACTIONS: PlanAction[] = [
     fw: 'NAAC',
     area: 'Criterion 3 · Research',
     title: 'Raise papers in UGC-CARE and Scopus journals',
-    owner: 'Dr. Meera Nair · Dean, Research',
+    owner: 'Prof. Farhan Qureshi · Dean of Research',
     due: '28 Feb 2027',
     dept: true,
     steps: [
@@ -45,14 +47,14 @@ const SEED_ACTIONS: PlanAction[] = [
       { text: 'Run two writing workshops for early-career faculty', done: false },
       { text: 'Upload first pages of every paper as proof for 3.3.1', done: false },
     ],
-    updates: [{ who: 'Dr. Meera Nair', at: now - 2 * DAY, text: '174 of 212 papers linked. 38 left, authors emailed.' }],
+    updates: [{ who: 'Prof. Farhan Qureshi', at: now - 2 * DAY, text: '174 of 212 papers linked. 38 left, authors emailed.' }],
   },
   {
     id: 'a2',
     fw: 'NAAC',
     area: 'Criterion 3 · Collaboration',
     title: 'Show activity under every MoU',
-    owner: 'Prof. Kavya N. · IQAC',
+    owner: 'IQAC (Dean of Academics) · Prof. Kavya N.',
     due: '15 Jan 2027',
     dept: false,
     steps: [
@@ -67,7 +69,7 @@ const SEED_ACTIONS: PlanAction[] = [
     fw: 'NIRF',
     area: 'Perception',
     title: 'Run the alumni and employer survey',
-    owner: 'Placement cell',
+    owner: 'Ms. Nandini Shetty · Placement Head',
     due: '20 Jan 2027',
     dept: false,
     steps: [
@@ -100,18 +102,75 @@ const SEED_ACTIONS: PlanAction[] = [
     due: '10 Jan 2027',
     dept: false,
     steps: [
-      { text: 'Match the portal count (11,480) with the AISHE return (11,212)', done: false },
+      { text: 'Match the portal count (2,265) with the AISHE return (2,198)', done: false },
       { text: 'Get the corrected count signed by the Registrar', done: false },
+    ],
+    updates: [],
+  },
+  // Ranking programme (journey 3): NIRF evidence the VC requests from each owner
+  {
+    id: 'n1',
+    fw: 'NIRF',
+    area: 'Research and professional practice',
+    title: 'Link 38 Scopus papers to author IDs and file grant proof',
+    owner: 'Prof. Farhan Qureshi · Dean of Research',
+    due: '15 Jan 2027',
+    dept: true,
+    steps: [
+      { text: 'Export the 38 unlinked papers by department', done: true },
+      { text: 'Collect Scopus author IDs from 9 faculty', done: false },
+      { text: 'Upload the linked list and grant sanction letters', done: false },
+    ],
+    updates: [],
+  },
+  {
+    id: 'n2',
+    fw: 'NIRF',
+    area: 'Graduation outcomes',
+    title: 'Median salary and higher-studies proof from placement records',
+    owner: 'Ms. Nandini Shetty · Placement Head',
+    due: '20 Jan 2027',
+    dept: false,
+    steps: [
+      { text: 'Pull the 61 offers with no salary recorded', done: false },
+      { text: 'Collect offer letters from those students', done: false },
+      { text: 'Tag higher-study exits and compute the median per programme', done: false },
+    ],
+    updates: [],
+  },
+  {
+    id: 'n3',
+    fw: 'NIRF',
+    area: 'Outreach and inclusivity',
+    title: 'Sustainability and accessibility evidence',
+    owner: 'IQAC (Dean of Academics)',
+    due: '25 Jan 2027',
+    dept: false,
+    steps: [
+      { text: 'Facilities audit: ramps, lifts, accessible toilets', done: false },
+      { text: 'Energy and waste figures for 2025-26', done: false },
+      { text: 'Upload 12 proof items', done: false },
     ],
     updates: [],
   },
 ];
 
 const KEY = 'vedhra.admin.accreditation.v1';
+/** Saved plans from before the ranking programme get its new actions and today's owner names */
+const RENAME: [RegExp, string][] = [
+  [/Dr\. Meera Nair · Dean, Research/, 'Prof. Farhan Qureshi · Dean of Research'],
+  [/^Prof\. Kavya N\. · IQAC$/, 'IQAC (Dean of Academics) · Prof. Kavya N.'],
+  [/^Placement cell$/, 'Ms. Nandini Shetty · Placement Head'],
+];
+function upgrade(st: State): State {
+  const have = new Set(st.actions.map((a) => a.id));
+  const actions = [...st.actions, ...SEED_ACTIONS.filter((a) => !have.has(a.id))].map((a) => ({ ...a, owner: RENAME.reduce((o, [re, to]) => o.replace(re, to), a.owner) }));
+  return { ...st, actions };
+}
 let state: State = (() => {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as State;
+    if (raw) return upgrade(JSON.parse(raw) as State);
   } catch {
     /* fresh */
   }
@@ -160,6 +219,11 @@ export function addUpdate(id: string, who: string, text: string) {
 export function addAction(a: Omit<PlanAction, 'id' | 'updates'>) {
   commit({ ...state, actions: [...state.actions, { ...a, id: `a${Date.now()}`, updates: [] }] });
 }
+/** Ranking programme: the action went to its owner as a task in Tasks */
+export function linkTask(id: string, taskId: string) {
+  commit({ ...state, actions: state.actions.map((a) => (a.id === id ? { ...a, taskId } : a)) });
+}
+export const accreditationNow = () => state;
 export const progressOf = (a: PlanAction) => (a.steps.length ? a.steps.filter((s) => s.done).length / a.steps.length : 0);
 export const statusOf = (a: PlanAction): ActionStatus => {
   const p = progressOf(a);

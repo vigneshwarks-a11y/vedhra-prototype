@@ -233,7 +233,7 @@ function Guide({ draftId: initialDraft, preset, form, onOwnDraft }: { draftId: s
         aRef.current = x;
         setA(x);
       }
-      const what: Record<GoalId, string> = { midsem: 'the mid-sems (from Wed 9 Dec)', catchup: 'catching up on Operating Systems', assignment: 'your assignments', weak: 'a weak topic', other: 'what you have in mind' };
+      const what: Record<GoalId, string> = { midsem: 'the end-sems (from Wed 27 Jan)', catchup: 'catching up on Operating Systems', assignment: 'your assignments', weak: 'a weak topic', other: 'what you have in mind' };
       kai(`Let's plan your study for ${preset ? what[preset] : 'the next few weeks'}. I'll use your timetable, deadlines and your own results, and ask a few quick things. You can also just type what you want.`);
     }
     askNext();

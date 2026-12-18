@@ -81,7 +81,7 @@ export const laterEvents: (Opportunity & { today?: boolean; tags: string[] })[] 
   { id: 'hk', initials: 'HK', title: 'Hack the Campus: 24-hour build', org: 'Coding & Robotics Club · Innovation Hub', details: 'Mon 7 Dec · 09:00 to 09:00 · 120 going', reason: 'Your club is running it', action: 'I’m interested', tags: ['Clubs', 'Workshops'] },
   { id: 'qz', initials: 'Qz', title: 'Inter-college quiz prelims', org: 'Quiz Club · Seminar Hall 2', details: 'Tue 8 Dec · 16:00 to 18:00 · 45 going', action: 'I’m interested', tags: ['Clubs', 'Campus'] },
   { id: 'ph', initials: 'Ph', title: 'Golden-hour photo walk', org: 'Photography Club · Lake promenade', details: 'Sun 13 Dec · 16:30 to 18:30 · 27 going', action: 'I’m interested', tags: ['Clubs', 'Arts & culture'] },
-  { id: 'ms', initials: 'MS', title: 'Mid-sem stress-less session', org: 'Student Wellness Centre · Wellness centre', details: 'Thu 10 Dec · 13:00 to 13:45 · 60 going', action: 'I’m interested', tags: ['Campus'] },
+  { id: 'ms', initials: 'MS', title: 'End-sem stress-less session', org: 'Student Wellness Centre · Wellness centre', details: 'Thu 28 Jan · 13:00 to 13:45 · 60 going', action: 'I’m interested', tags: ['Campus'] },
   { id: 'fb', initials: 'FB', title: 'Inter-hostel football final', org: 'Sports Committee · Sports ground', details: 'Sat 12 Dec · 16:00 to 18:00 · 210 going', action: 'I’m interested', tags: ['Sports'] },
   { id: 'ml', initials: 'ML', title: 'Intro to machine learning with Python', org: 'Data Science Club · Tech Lab 1', details: 'Wed 16 Dec · 17:00 to 19:00 · 58 going', reason: 'Fits your free Wednesday evening', action: 'I’m interested', tags: ['Clubs', 'Workshops'] },
   { id: 'om', initials: 'OM', title: 'Open mic night', org: 'Debate & Literary Society · Amphitheatre', details: 'Fri 18 Dec · 19:00 to 21:30 · 95 going', action: 'I’m interested', tags: ['Clubs', 'Arts & culture'] },
@@ -137,7 +137,7 @@ export const sportsClubs: Opportunity[] = [
 export type Tournament = { id: string; title: string; sport: string; when: string; format: string; closes: string; closed?: boolean; teamSize?: number; place: string };
 export const tournaments: Tournament[] = [
   { id: 'ib', title: 'Inter-hostel badminton', sport: 'Badminton', when: 'Sat 5 Dec · 09:00', format: 'Singles and doubles', closes: 'Tue 1 Dec', closed: true, place: 'Hall A' },
-  { id: 'if', title: 'Inter-hostel five-a-side football', sport: 'Football', when: 'Sat 19 Dec · 08:00 (after mid-sems)', format: 'Teams of 5 + 2 subs', closes: 'Mon 7 Dec', teamSize: 7, place: 'Sports ground' },
+  { id: 'if', title: 'Inter-hostel five-a-side football', sport: 'Football', when: 'Sat 19 Dec · 08:00 (after end-sems)', format: 'Teams of 5 + 2 subs', closes: 'Mon 7 Dec', teamSize: 7, place: 'Sports ground' },
   { id: 'ct', title: 'Cricket Club trials', sport: 'Cricket', when: 'Tue 5 Jan · 07:00', format: 'Individual · nets practice Saturdays 07:00', closes: 'Fri 1 Jan', place: 'Cricket nets' },
 ];
 export const equipment = [
@@ -155,6 +155,6 @@ export const facilities: Facility[] = [
   { id: 'bd', kind: 'Sports', initials: 'BD', title: 'Badminton court', org: 'Sports complex, Hall A · 2 to 4 people', details: '06:00 to 21:00', status: { label: 'Next free: Thu 19:00', tone: 'info' }, action: 'Book', slots: [{ label: 'Thu 3 Dec · 19:00 to 20:00', why: 'After the Badminton Club session (17:00–19:00)' }, { label: 'Fri 4 Dec · 18:00 to 19:00', why: 'Free evening' }] },
   { id: 'gy', kind: 'Fitness', initials: 'GY', title: 'Fitness gym', org: 'Wellness centre, level 1 · up to 20', details: '05:30 to 22:00', status: { label: 'Free today 19:00', tone: 'info' }, action: 'Book', slots: [{ label: 'Fri 4 Dec · 18:00 to 19:00', why: 'Same time as today' }, { label: 'Sat 5 Dec · 09:00 to 10:00', why: 'Free morning' }] },
   { id: 'mr', kind: 'Rooms', initials: '204', title: 'Room 204', org: 'Student meeting room · Student centre · up to 8', details: '08:00 to 21:00', status: { label: 'Free today 12:00 to 14:00', tone: 'info' }, action: 'Book', slots: [{ label: 'Today · 12:00 to 14:00', why: 'All 4 of your team have no class' }, { label: 'Thu 3 Dec · 16:00 to 17:00', why: 'After labs' }] },
-  { id: 'sc', kind: 'Rooms', initials: 'B301', title: 'Seminar room B-301', org: 'Academic block B · up to 40', details: '08:00 to 20:00', status: { label: 'Needs faculty approval', tone: 'warning' }, action: 'Book', approval: true, slots: [{ label: 'Mon 7 Dec · 16:00 to 18:00', why: 'Free after classes, before mid-sems' }] },
+  { id: 'sc', kind: 'Rooms', initials: 'B301', title: 'Seminar room B-301', org: 'Academic block B · up to 40', details: '08:00 to 20:00', status: { label: 'Needs faculty approval', tone: 'warning' }, action: 'Book', approval: true, slots: [{ label: 'Mon 7 Dec · 16:00 to 18:00', why: 'Free after classes, before end-sems' }] },
   { id: 'tr', kind: 'Sports', initials: 'TR', title: 'Running track', org: 'Sports ground · open use', details: '05:30 to 20:00', status: { label: 'Open now', tone: 'success' }, action: 'Book', slots: [{ label: 'Today · 17:00 to 18:00', why: 'Before your gym slot' }] },
 ];

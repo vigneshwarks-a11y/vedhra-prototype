@@ -378,3 +378,29 @@
 
 .chx-ul,.chx-report ul{list-style:disc}.chx-ol,.chx-report ol{list-style:decimal}.chx-report ul{padding-left:20px}.chx-report li{margin-bottom:4px}
 .chx-fab{display:none !important}
+
+/* Design pass (Garima, 18 Dec): the app's card look and text hierarchy, no coloured top borders, less scroll */
+.chx-card{border-color:var(--border-default);border-radius:var(--radius-lg)}
+.chx .heading-sm,.chx-card-h h2{font-weight:700}
+.chx-task-h h1{font-weight:600}
+.chx-card-h{padding:16px 20px 0}
+.chx-card-b{padding:12px 20px 16px}
+.chx-card .chx-tabs,.chx-card [role=tablist]{margin-top:4px}
+/* Cards side by side: same height */
+.chx-grid2.chx-stretch{align-items:stretch}
+.chx-grid2.chx-stretch>.chx-card{height:100%}
+/* KPI row from the app's KpiCards: one row, columns match the tiles */
+.chx-kpirow{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+/* Plain cards everywhere: the old insight cards lose their coloured top border */
+.chx-ins{border-top:1px solid var(--border-default)!important}
+.chx-drill,.chx-goal,.chx-gsum-c,.chx-fin-c{border-color:var(--border-default);border-radius:var(--radius-lg)}
+/* KAI findings on Institutional Performance: compact table */
+.chx-instab{width:100%;border-collapse:collapse}
+.chx-instab td{padding:10px 16px;border-top:1px solid var(--border-subtle);vertical-align:middle}
+.chx-instab tr:first-child td{border-top:0}
+.chx-ins-kc{width:150px;white-space:nowrap}
+.chx-ins-ac{width:1%;white-space:nowrap;text-align:right}
+/* Delegate box: examples on one line each */
+.chx-delegate{padding:20px 24px;gap:12px}
+.chx-chips-1 .chx-chip{max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chx-board{grid-template-columns:repeat(7,minmax(148px,1fr))}

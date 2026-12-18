@@ -23,7 +23,8 @@ export type Exam = {
 export type Room = { id: string; name: string; seats: number };
 export type Unfit = { examId: string; reason: string; fix: string; day: number; slot: SlotId; rooms?: string[]; invigilator?: string };
 
-export const DAYS = ['Tue 01 Dec', 'Wed 02 Dec', 'Thu 03 Dec', 'Fri 04 Dec', 'Mon 07 Dec', 'Tue 08 Dec', 'Wed 09 Dec', 'Thu 10 Dec', 'Fri 11 Dec', 'Mon 14 Dec'];
+// END-ODD-26: the end-semester exams start 27 Jan 2027 (one calendar for Home, the overview, the alert and the agent)
+export const DAYS = ['Wed 27 Jan', 'Thu 28 Jan', 'Fri 29 Jan', 'Mon 01 Feb', 'Tue 02 Feb', 'Wed 03 Feb', 'Thu 04 Feb', 'Fri 05 Feb', 'Mon 08 Feb', 'Tue 09 Feb'];
 export const SLOTS: { id: SlotId; label: string; time: string }[] = [
   { id: 'M', label: 'Morning', time: '10:00 to 13:00' },
   { id: 'E', label: 'Evening', time: '15:00 to 17:00' },
@@ -197,9 +198,9 @@ const SPECIAL: Record<string, Partial<Exam> & { cohort: string }> = {
   FIN405: { cohort: 'bba2', name: 'Financial Management', core: true, students: 120 },
 };
 export const UNFIT: Unfit[] = [
-  { examId: 'ECON602', reason: 'No time when all 14 students and the examiner are free', fix: 'Tue 08 Dec · Evening', day: 5, slot: 'E' },
+  { examId: 'ECON602', reason: 'No time when all 14 students and the examiner are free', fix: 'Wed 03 Feb · Evening', day: 5, slot: 'E' },
   { examId: 'DSGN410', reason: 'Not enough free seats in the only shared slot', fix: 'Split across Room 214 and Seminar Hall 2', day: 6, slot: 'E', rooms: ['Room 214', 'Seminar Hall 2'] },
-  { examId: 'FIN405', reason: 'No invigilator free in any open slot', fix: 'Dr. Swati Desai is free Thu 10 Dec · Morning', day: 7, slot: 'M', invigilator: 'Dr. Swati Desai' },
+  { examId: 'FIN405', reason: 'No invigilator free in any open slot', fix: 'Dr. Swati Desai is free Fri 05 Feb · Morning', day: 7, slot: 'M', invigilator: 'Dr. Swati Desai' },
 ];
 
 export const EXAMS: Exam[] = (() => {
@@ -248,7 +249,7 @@ export const unfitOf = (id: string) => UNFIT.find((u) => u.examId === id);
 export type PartState = 'none' | 'draft' | 'published';
 export type Cycle = { id: string; name: string; dates: string; counts: Record<Level, number>; initial: Record<Level, { state: PartState; version: number }> };
 export const CYCLES: Cycle[] = [
-  { id: 'c1', name: 'End-Term Examinations – December 2026', dates: '01 to 15 Dec 2026', counts: { PG: 118, UG: 194 }, initial: { PG: { state: 'none', version: 0 }, UG: { state: 'none', version: 0 } } },
+  { id: 'c1', name: 'End-Semester Examinations END-ODD-26 – January 2027', dates: '27 Jan to 9 Feb 2027', counts: { PG: 118, UG: 194 }, initial: { PG: { state: 'none', version: 0 }, UG: { state: 'none', version: 0 } } },
   { id: 'c2', name: 'Re-Examinations – January 2027', dates: '11 to 16 Jan 2027', counts: { PG: 18, UG: 28 }, initial: { PG: { state: 'draft', version: 1 }, UG: { state: 'none', version: 0 } } },
   { id: 'c3', name: 'Mid-Term Examinations – October 2026', dates: '12 to 17 Oct 2026', counts: { PG: 92, UG: 176 }, initial: { PG: { state: 'published', version: 1 }, UG: { state: 'published', version: 1 } } },
 ];

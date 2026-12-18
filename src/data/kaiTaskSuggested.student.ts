@@ -72,7 +72,7 @@ export const studentSuggested: Record<string, Suggested[]> = {
   ],
   services: [
     { q: 'How long does a bonafide take?', a: '2 working days. You need one for the internship form.', src: 'Services · certificates' },
-    { q: 'Is the library open Sunday?', a: 'Yes, 10:00 to 18:00 during mid-sems.', src: 'Services · library' },
+    { q: 'Is the library open Sunday?', a: 'Yes, 10:00 to 18:00 during end-sems.', src: 'Services · library' },
     { q: 'When is the last bus to Majestic?', a: '21:15 from campus.', src: 'Services · campus bus' },
     { q: 'Do I have any open requests?', a: 'No, none open right now.', src: 'Your requests' },
     { q: 'Can I get a certificate today?', a: 'Most take 2 working days, so a request today is ready in about 2 days.', src: 'Services · certificates' },
@@ -80,17 +80,17 @@ export const studentSuggested: Record<string, Suggested[]> = {
   ],
   events: [
     { q: 'What’s on tonight?', a: 'Build with AI at 18:00 to 20:00 in Tech Lab 3 (your Coding & Robotics Club), and Rangoli, reimagined at 17:30 in the Main Auditorium.', src: 'Events · today' },
-    { q: 'Which events fit my free time?', a: '3 of this week’s 7 events fit around your mid-sem prep.', src: 'Events · your calendar' },
+    { q: 'Which events fit my free time?', a: '3 of this week’s 7 events fit around your end-sem prep.', src: 'Events · your calendar' },
     { q: 'What clashes with the 5K?', a: 'Sunset 5K on Sat 17:00 overlaps something on your calendar, so you would need to leave by 18:15.', src: 'Events · Sat 17:00' },
     { q: 'Is there anything Friday?', a: 'A late-night study jam on Fri at 20:00 on Library level 2.', src: 'Events · Fri' },
     { q: 'How many friends are going?', a: '4 friends are going to events this week, and you have 1 RSVP.', src: 'Events · RSVPs' },
-    { q: 'When do mid-sems start?', a: 'Wed 9 Dec. KAI keeps your Mon and Tue evenings free.', src: 'Exam timetable' },
+    { q: 'When do end-sems start?', a: 'Wed 27 Jan. KAI keeps your Mon and Tue evenings free.', src: 'Exam timetable' },
   ],
   clubs: [
     { q: 'What’s due for my clubs?', a: '2 tasks by Fri: confirm 4 volunteers for the Sunset 5K, and post the Build with AI photos.', src: 'Club tasks' },
     { q: 'When does the design team meet?', a: 'Thu at 18:00 in Lab 2, the Coding & Robotics Club design sub-team meetup.', src: 'Coding & Robotics Club' },
     { q: 'Which clubs take applications?', a: 'Data Science Club (Thu 17:00) and Entrepreneurship Cell (Sat 11:00). Both meet when you’re free.', src: 'Open clubs' },
-    { q: 'Do clubs pause for mid-sems?', a: 'Yes, most clubs pause 9 to 18 Dec, so apply before then.', src: 'Club calendar' },
+    { q: 'Do clubs pause for end-sems?', a: 'Yes, most clubs pause 27 Jan to 5 Feb, so apply before then.', src: 'Club calendar' },
     { q: 'How many clubs am I in?', a: '3 clubs, with 5 more open to join.', src: 'Your clubs' },
     { q: 'How many volunteers do I need?', a: '4 volunteers for the Sunset 5K, confirmed by Friday.', src: 'Club tasks · Sunset 5K' },
   ],
@@ -107,7 +107,7 @@ export const studentSuggested: Record<string, Suggested[]> = {
     { q: 'When is a badminton court free?', a: 'Hall A, Thu at 19:00. The tennis court is free Fri 07:00, before your 09:00 class.', src: 'Courts · this week' },
     { q: 'Do I need approval for B-301?', a: 'Yes, Seminar room B-301 (up to 40) needs faculty approval. It is free Mon 7 Dec, 16:00 to 18:00.', src: 'Rooms · approvals' },
     { q: 'Who is free to join?', a: 'Rohan, Priya and Kabir are free at 12:00 today.', src: 'Team timetables' },
-    { q: 'Can I book weekly?', a: 'Yes, until the mid-sems start on Wed 9 Dec.', src: 'Rooms · bookings' },
+    { q: 'Can I book weekly?', a: 'Yes, until the end-sems start on Wed 27 Jan.', src: 'Rooms · bookings' },
     { q: 'Is the gym free tonight?', a: 'Yes, today at 19:00, and the running track is open now.', src: 'Gym · today' },
   ],
   fees: [
@@ -143,11 +143,11 @@ export const studentSuggested: Record<string, Suggested[]> = {
     { q: 'What if I get a low end-sem?', a: 'Your CGPA could drop towards the 8.5 scholarship line. KAI can work out what you need in each pending assessment.', src: 'Scholarship rules · CGPA' },
   ],
   progress: [
-    { q: 'Which topic should I fix first?', a: 'B-tree basics at 40%. It is your weakest topic and it is in the mid-sem (Units 3 to 4).', src: 'Practice · Data Structures' },
-    { q: 'When do mid-sems start?', a: 'Wed 9 Dec, 6 days away.', src: 'Exam timetable' },
+    { q: 'Which topic should I fix first?', a: 'B-tree basics at 40%. It is your weakest topic and it is in the end-sem (Units 3 to 4).', src: 'Practice · Data Structures' },
+    { q: 'When do end-sems start?', a: 'Wed 27 Jan, 40 days away.', src: 'Exam timetable' },
     { q: 'Why did Quiz 3 drop?', a: 'It fell to 50% from 75% in Quiz 2, mostly on BST deletion.', src: 'Quiz history' },
     { q: 'Am I meeting my practice goal?', a: 'Not yet. You have practised 3 times this week and your goal asks for 5.', src: 'Goals · practice' },
-    { q: 'How ready is BST?', a: 'BST insert and delete is at 60%. One more practice round should make it mid-sem ready.', src: 'Practice · topic strength' },
+    { q: 'How ready is BST?', a: 'BST insert and delete is at 60%. One more practice round should make it end-sem ready.', src: 'Practice · topic strength' },
     { q: 'How many topics are ready?', a: '3 of 5 topics are ready, and 1 is at risk.', src: 'Topic strengths' },
   ],
   placements: [

@@ -8,7 +8,7 @@ import s from './ask.module.css';
 import { MicButton } from '@/components/kai/MicButton';
 import { AttachButton, withAttachments, type Attachment } from '@/components/kai/AttachButton';
 
-const LAUNCHER = { context: 'Ask KAI', suggestions: ['What should I focus on this week?', 'Which questions are coming in the Operating Systems mid-sem?'] as [string, string] };
+const LAUNCHER = { context: 'Ask KAI', suggestions: ['What should I focus on this week?', 'Which questions are coming in the Operating Systems end-sem?'] as [string, string] };
 type Turn = { q: string; reply?: Reply; stopped?: boolean };
 
 function replyFor(q: string): Reply {
@@ -110,7 +110,7 @@ export function StudentAskKai() {
             </span>
             <p className="heading-sm text-primary">What do you want to know, Arjun?</p>
             <div className={s.chips}>
-              {['What should I focus on this week?', 'If I miss Friday, where does Operating Systems land?', 'Which questions are coming in the Operating Systems mid-sem?'].map((p) => (
+              {['What should I focus on this week?', 'If I miss Friday, where does Operating Systems land?', 'Which questions are coming in the Operating Systems end-sem?'].map((p) => (
                 <button key={p} type="button" className={`label-sm ${s.chip}`} onClick={() => askQ(p, true)}>
                   <Icon name="sparkles" size={12} />
                   {p}

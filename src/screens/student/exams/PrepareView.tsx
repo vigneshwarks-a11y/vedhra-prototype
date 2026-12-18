@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/Checkbox';
 import { SlotPicker, type SlotOption } from '@/components/kai/SlotPicker';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
-import { coverage, examPapers, readiness, studyWeek } from '@/data/student/exams.sample';
+import { coverage, daysUntil, examPapers, readiness, studyWeek } from '@/data/student/exams.sample';
 import { studentCourses } from '@/data/student/courses.sample';
 import { PracticePaperBuilder } from '@/screens/student/kai/StudentBuilders';
 import s from './prepare.module.css';
@@ -34,7 +34,7 @@ export function PrepareView({ paperId }: { paperId: string }) {
   usePageBreadcrumb(`Exams / ${paper.short}`);
   useKaiLauncher({ context: `About the ${paper.short} exam`, suggestions: [`What’s most likely to need practice in ${paper.short}?`, `Quiz me on ${paper.short}`] });
   const { ask } = useKai();
-  const days = paper.day - 2; // today is Wed 2 Dec 2026: 9 Dec is 7 days away
+  const days = daysUntil(paper.iso); // from today, Fri 18 Dec 2026
 
   // Topics in the exam: the course units covered by "Units 1 to N" (labs list their own)
   const unitCount = Number(cov.units[0].match(/to (\d+)/)?.[1] ?? 4);
@@ -61,8 +61,8 @@ export function PrepareView({ paperId }: { paperId: string }) {
   const ready = readiness.find((r) => r.subject.startsWith(paper.title.split(' ')[0]))?.value ?? 65;
   const planned = studyWeek.flatMap((d) => d.blocks.filter((b) => b.title.startsWith(paper.title)).map((b) => ({ ...b, day: d.day })));
   const practice = [
-    { id: 'pp1', title: `${paper.short} ${lab ? 'exam' : 'mid-sem'} · 2025`, meta: `Past paper · ${cov.format.split(' · ')[1] ?? '50 marks'} · answers from ${course?.facultyShort ?? 'the department'}` },
-    { id: 'pp2', title: `${paper.short} ${lab ? 'exam' : 'mid-sem'} · 2024`, meta: 'Past paper · same format' },
+    { id: 'pp1', title: `${paper.short} ${lab ? 'exam' : 'end-sem'} · 2025`, meta: `Past paper · ${cov.format.split(' · ')[1] ?? '50 marks'} · answers from ${course?.facultyShort ?? 'the department'}` },
+    { id: 'pp2', title: `${paper.short} ${lab ? 'exam' : 'end-sem'} · 2024`, meta: 'Past paper · same format' },
     ...(kaiPaper ? [{ id: 'kai-paper', title: kaiPaper, meta: 'Made with KAI from the published notes · practice only, not graded' }] : []),
     ...(course?.studyKit.filter((k) => k.icon === 'quiz').map((k) => ({ id: k.title, title: k.title, meta: k.meta })) ?? []),
   ];
@@ -237,9 +237,9 @@ export function PrepareView({ paperId }: { paperId: string }) {
               label="Suggested revision times"
               source="From your timetable · free and not near another exam"
               slots={[
-                { label: 'Mon 7 Dec, 16:00–17:30', why: 'Free after your last class' },
-                { label: 'Wed 2 Dec, 12:00–14:00', why: 'Your longest free gap that day' },
-                { label: 'Sat 5 Dec, 10:00–12:00', why: 'Morning, before the fest' },
+                { label: 'Tue 22 Dec, 16:00–17:30', why: 'Free after your last class' },
+                { label: 'Wed 23 Dec, 12:00–14:00', why: 'Your longest free gap that day' },
+                { label: 'Sat 26 Dec, 10:00–12:00', why: 'A free morning' },
               ]}
               picked={slot?.label}
               onPick={setSlot}

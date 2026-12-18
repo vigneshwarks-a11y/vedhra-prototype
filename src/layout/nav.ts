@@ -121,7 +121,8 @@ export const facultyModuleFor = (path: string) => facultyModules.find((m) => m.o
  * current page opens by itself. Largest section: 6 pages.
  */
 const facultyAll: NavGroup[] = [
-  { items: [{ label: 'Home', to: '/', icon: 'home' }] },
+  // Tasks: work the HOD, Dean and offices send her (shared work model), and what she sent them
+  { items: [{ label: 'Home', to: '/', icon: 'home' }, { label: 'Tasks', to: '/tasks', icon: 'task' }] },
   {
     label: 'Teaching',
     icon: 'book',
@@ -130,6 +131,8 @@ const facultyAll: NavGroup[] = [
       { label: 'Attendance', to: '/attendance', icon: 'attendance', count: 2 },
       { label: 'Time Table', to: '/timetable', icon: 'calendar' },
       { label: 'My Students', to: '/students', icon: 'users', count: 6 },
+      // At-risk students the HOD assigned her: KAI plans, sessions (retention journey)
+      { label: 'Mentoring', to: '/students/mentoring', icon: 'users' },
       { label: 'Thesis Management', to: '/thesis', icon: 'thesis' },
     ],
   },

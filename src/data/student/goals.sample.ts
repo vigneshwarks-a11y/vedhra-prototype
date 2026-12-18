@@ -18,8 +18,7 @@ const dsIso: Record<string, [string, string]> = {
   q3: ['2026-11-27', 'Fri 27 Nov'],
   a2: ['2026-12-06', 'Sun 6 Dec'],
   q4: ['2026-12-03', 'Thu 3 Dec'],
-  mid: ['2026-12-09', 'Wed 9 Dec'],
-  end: ['2027-02-02', 'Tue 2 Feb'],
+  end: ['2027-01-27', 'Wed 27 Jan'],
 };
 
 export const courseMarks: CourseMarks[] = [
@@ -34,8 +33,7 @@ export const courseMarks: CourseMarks[] = [
       { id: 'lr', title: 'Lab record · Units 1 and 2', type: 'Lab', weight: 10, of: 10, mine: 8, iso: '2026-11-13', date: 'Fri 13 Nov' },
       { id: 'q3', title: 'Quiz 3 · Deadlocks', type: 'Quiz', weight: 5, of: 10, mine: 4, iso: '2026-11-25', date: 'Wed 25 Nov' },
       { id: 'sched', title: 'Scheduler simulation', type: 'Assignment', weight: 15, of: 30, iso: '2026-12-04', date: 'Fri 4 Dec' },
-      { id: 'mid', title: 'Mid-semester examination', type: 'Mid-sem', weight: 20, of: 50, iso: '2026-12-10', date: 'Thu 10 Dec' },
-      { id: 'end', title: 'End-semester examination', type: 'End-sem', weight: 40, of: 100, iso: '2027-02-03', date: 'Wed 3 Feb' },
+      { id: 'end', title: 'End-semester examination', type: 'End-sem', weight: 60, of: 100, iso: '2027-01-28', date: 'Thu 28 Jan' },
     ],
   },
   {
@@ -44,9 +42,8 @@ export const courseMarks: CourseMarks[] = [
       { id: 'q1', title: 'Foundations quiz', type: 'Quiz', weight: 10, of: 10, mine: 8, iso: '2026-08-24', date: 'Mon 24 Aug' },
       { id: 'q2', title: 'Quiz 2 · SQL', type: 'Quiz', weight: 5, of: 10, mine: 9.5, iso: '2026-11-10', date: 'Tue 10 Nov' },
       { id: 'lr', title: 'Lab record · SQL', type: 'Lab', weight: 10, of: 10, mine: 10, iso: '2026-11-24', date: 'Tue 24 Nov' },
-      { id: 'mid', title: 'Mid-semester examination', type: 'Mid-sem', weight: 20, of: 50, iso: '2026-12-11', date: 'Fri 11 Dec' },
-      { id: 'lab', title: 'Lab exam · SQL and normalisation', type: 'Lab', weight: 15, of: 25, iso: '2026-12-18', date: 'Fri 18 Dec' },
-      { id: 'end', title: 'End-semester examination', type: 'End-sem', weight: 40, of: 100, iso: '2027-02-04', date: 'Thu 4 Feb' },
+      { id: 'lab', title: 'Lab exam · SQL and normalisation', type: 'Lab', weight: 15, of: 25, iso: '2027-02-05', date: 'Fri 5 Feb' },
+      { id: 'end', title: 'End-semester examination', type: 'End-sem', weight: 60, of: 100, iso: '2027-01-29', date: 'Fri 29 Jan' },
     ],
   },
   {
@@ -56,8 +53,7 @@ export const courseMarks: CourseMarks[] = [
       { id: 'q2', title: 'Quiz 2 · Physical layer', type: 'Quiz', weight: 5, of: 10, mine: 9, iso: '2026-11-06', date: 'Fri 6 Nov' },
       { id: 'q3', title: 'Quiz · Unit 3', type: 'Quiz', weight: 5, of: 10, iso: '2026-12-04', date: 'Fri 4 Dec' },
       { id: 'asg', title: 'Assignment · Subnetting', type: 'Assignment', weight: 10, of: 20, iso: '2026-12-07', date: 'Mon 7 Dec' },
-      { id: 'mid', title: 'Mid-semester examination', type: 'Mid-sem', weight: 20, of: 40, iso: '2026-12-12', date: 'Sat 12 Dec' },
-      { id: 'end', title: 'End-semester examination', type: 'End-sem', weight: 50, of: 100, iso: '2027-02-05', date: 'Fri 5 Feb' },
+      { id: 'end', title: 'End-semester examination', type: 'End-sem', weight: 70, of: 100, iso: '2027-02-01', date: 'Mon 1 Feb' },
     ],
   },
   {
@@ -65,9 +61,8 @@ export const courseMarks: CourseMarks[] = [
     comps: [
       { id: 'q1', title: 'Foundations quiz', type: 'Quiz', weight: 10, of: 10, mine: 8, iso: '2026-08-26', date: 'Wed 26 Aug' },
       { id: 'm1', title: 'Project milestone 1', type: 'Assignment', weight: 15, of: 20, mine: 20, iso: '2026-11-11', date: 'Wed 11 Nov' },
-      { id: 'mid', title: 'Mid-semester examination', type: 'Mid-sem', weight: 20, of: 40, iso: '2026-12-14', date: 'Mon 14 Dec' },
       { id: 'm2', title: 'Project final', type: 'Assignment', weight: 25, of: 50, iso: '2027-01-20', date: 'Wed 20 Jan' },
-      { id: 'end', title: 'End-semester examination', type: 'End-sem', weight: 30, of: 100, iso: '2027-02-06', date: 'Sat 6 Feb' },
+      { id: 'end', title: 'End-semester examination', type: 'End-sem', weight: 50, of: 100, iso: '2027-02-02', date: 'Tue 2 Feb' },
     ],
   },
   {
@@ -76,8 +71,7 @@ export const courseMarks: CourseMarks[] = [
       { id: 'q1', title: 'Foundations quiz', type: 'Quiz', weight: 10, of: 10, mine: 8, iso: '2026-08-27', date: 'Thu 27 Aug' },
       { id: 'q2', title: 'Quiz 2 · Graph theory', type: 'Quiz', weight: 5, of: 10, mine: 5, iso: '2026-11-12', date: 'Thu 12 Nov' },
       { id: 'q3', title: 'Quiz 3 · Recurrences', type: 'Quiz', weight: 5, of: 10, iso: '2026-12-04', date: 'Fri 4 Dec' },
-      { id: 'mid', title: 'Mid-semester examination', type: 'Mid-sem', weight: 20, of: 50, iso: '2026-12-15', date: 'Tue 15 Dec' },
-      { id: 'end', title: 'End-semester examination', type: 'End-sem', weight: 60, of: 100, iso: '2027-02-08', date: 'Mon 8 Feb' },
+      { id: 'end', title: 'End-semester examination', type: 'End-sem', weight: 80, of: 100, iso: '2027-02-03', date: 'Wed 3 Feb' },
     ],
   },
 ];
@@ -138,20 +132,20 @@ export const actionCatalogue: CatalogueAction[] = [
   { id: 'btree-check', title: 'Final check: 5 B-tree questions, aim for 4', why: 'Quiz 4 on Thu 3 Dec covers AVL and B-trees only. A final check the day before shows if you are ready.', type: 'Practise', mins: 20, counts: 'Counts in Quiz 4 · Thu 3 Dec', iso: '2026-12-02', to: '/student/courses/cs-601/practice?topic=btree', label: 'Practise', courseId: 'cs-601', comp: 'Quiz', topic: 'btree', lift: 1 },
   { id: 'l14', title: 'Finish Lecture 14 from 18:40 · AVL rotations', why: 'The recording stopped at 18:40 of 52:30. Lab 7 (Mon 7 Dec) and Quiz 4 both use rotations.', type: 'Revise', mins: 35, counts: 'Counts in Quiz 4 · Thu 3 Dec', iso: '2026-12-03', to: '/student/courses/cs-601/sessions/l14', label: 'Open session', courseId: 'cs-601', comp: 'Quiz', topic: 'avl', lift: 2 },
   { id: 'a2-tests', title: 'Add empty-tree and one-node tests to Trees & searching', why: 'Due Sun 6 Dec, 23:59 · 40 marks (15%). Your checklist is 3 of 4 done; Assignment 1 lost marks on the one-node case.', type: 'Submit', mins: 45, counts: 'Counts in Assignment 2 · Sun 6 Dec', iso: '2026-12-06', to: '/student/courses/cs-601/assignments/trees', label: 'Open assignment', courseId: 'cs-601', comp: 'Assignment', lift: 5 },
-  { id: 'bst-delete', title: 'Redo BST delete with two children · 4 questions', why: 'Quiz 3 Q2: 0 of 2 (you used the left child). KAI practice on Tue 1 Dec: 2 of 4.', type: 'Practise', mins: 20, counts: 'Counts at the mid-sem · Wed 9 Dec', iso: '2026-12-09', to: '/student/courses/cs-601/practice?topic=bst', label: 'Practise', courseId: 'cs-601', comp: 'Mid-sem', topic: 'bst', lift: 2 },
-  { id: 'ds-paper', title: 'Timed practice paper · DS Units 1 to 4', why: 'Mid-sem Wed 9 Dec, 10:00: 5 short + 3 long answers, 50 marks (20% of DS).', type: 'Practise', mins: 90, counts: 'Counts at the mid-sem · Wed 9 Dec', iso: '2026-12-09', to: '/student/courses/cs-601/practice', label: 'Practise', courseId: 'cs-601', comp: 'Mid-sem', lift: 4 },
+  { id: 'bst-delete', title: 'Redo BST delete with two children · 4 questions', why: 'Quiz 3 Q2: 0 of 2 (you used the left child). KAI practice on Tue 1 Dec: 2 of 4.', type: 'Practise', mins: 20, counts: 'Counts at the end-sem · Wed 27 Jan', iso: '2027-01-27', to: '/student/courses/cs-601/practice?topic=bst', label: 'Practise', courseId: 'cs-601', comp: 'End-sem', topic: 'bst', lift: 2 },
+  { id: 'ds-paper', title: 'Timed practice paper · DS Units 1 to 4', why: 'End-sem Wed 27 Jan, 10:00: 5 short + 3 long answers, 50 marks (20% of DS).', type: 'Practise', mins: 90, counts: 'Counts at the end-sem · Wed 27 Jan', iso: '2027-01-27', to: '/student/courses/cs-601/practice', label: 'Practise', courseId: 'cs-601', comp: 'End-sem', lift: 4 },
   { id: 'os-attend', title: 'Attend the next 4 OS classes in a row', why: 'OS attendance is 71.4% (20 of 28), under the 75% rule. Thu 26, Fri 27 (lab), Mon 30 and Wed 2 Dec take it to 75.0%. Missing Friday drops it to 69.0%.', type: 'Attend', mins: 60, counts: 'Counts for end-sem eligibility · from Wed 2 Dec', iso: '2026-12-02', to: '/student/attendance?view=planner', label: 'Open planner', courseId: 'cs-602', comp: 'Attendance', lift: 4 },
   { id: 'os-duty', title: 'Ask Prof. Desai about duty leave for Fri 4 Dec', why: 'The inter-college debate clashes with the OS lab. Approved duty leave keeps OS at 71.4% instead of 69.0%.', type: 'Ask lecturer', mins: 10, counts: 'Counts for end-sem eligibility · from Wed 2 Dec', iso: '2026-12-03', to: '/student/faculty?book=desai', label: 'Message lecturer', courseId: 'cs-602', comp: 'Attendance', lift: 2 },
-  { id: 'os-deadlock', title: 'Rework deadlock conditions with the Banker’s algorithm example', why: 'OS Quiz 3 (deadlocks): 4 of 10. Foundations quiz Q3: 1 of 3, missed no pre-emption and circular wait. OS readiness is 42%, your lowest.', type: 'Revise', mins: 40, counts: 'Counts at the mid-sem · Thu 10 Dec', iso: '2026-12-10', to: '/student/courses/cs-602', label: 'Open course', courseId: 'cs-602', comp: 'Mid-sem', topic: 'deadlock', lift: 6 },
+  { id: 'os-deadlock', title: 'Rework deadlock conditions with the Banker’s algorithm example', why: 'OS Quiz 3 (deadlocks): 4 of 10. Foundations quiz Q3: 1 of 3, missed no pre-emption and circular wait. OS readiness is 42%, your lowest.', type: 'Revise', mins: 40, counts: 'Counts at the end-sem · Thu 28 Jan', iso: '2027-01-28', to: '/student/courses/cs-602', label: 'Open course', courseId: 'cs-602', comp: 'End-sem', topic: 'deadlock', lift: 6 },
   { id: 'os-sched', title: 'Draw the Gantt chart for each Scheduler simulation test case', why: 'Due Fri 4 Dec, 23:59 · 30 marks (15% of OS). Checklist 1 of 2 done: the Gantt charts are missing.', type: 'Submit', mins: 60, counts: 'Counts in Scheduler simulation · Fri 4 Dec', iso: '2026-12-04', to: '/student/courses/cs-602/assignments/sched', label: 'Open assignment', courseId: 'cs-602', comp: 'Assignment', lift: 6 },
   { id: 'os-rr', title: 'Ask Prof. Desai what a full “explain the effect” answer needs', why: 'Foundations quiz Q4: 1 of 3; the rubric wanted the effect on response time. Long answers are 3 of 8 mid-sem questions.', type: 'Ask lecturer', mins: 10, counts: 'Counts at the end-sem · Wed 3 Feb', iso: '2027-02-03', to: '/student/faculty?book=desai', label: 'Message lecturer', courseId: 'cs-602', comp: 'End-sem', lift: 3 },
-  { id: 'os-longans', title: 'Write one OS long answer a week and check it against the rubric', why: 'You lost 4 of 6 marks on “explain the effect” questions this term. Prof. Desai’s rubric gives marks for the effect, not the definition.', type: 'Practise', mins: 30, counts: 'Counts at the mid-sem · Thu 10 Dec', iso: '2026-12-10', to: '/student/courses/cs-602', label: 'Open course', courseId: 'cs-602', comp: 'Mid-sem', lift: 4 },
+  { id: 'os-longans', title: 'Write one OS long answer a week and check it against the rubric', why: 'You lost 4 of 6 marks on “explain the effect” questions this term. Prof. Desai’s rubric gives marks for the effect, not the definition.', type: 'Practise', mins: 30, counts: 'Counts at the end-sem · Thu 28 Jan', iso: '2027-01-28', to: '/student/courses/cs-602', label: 'Open course', courseId: 'cs-602', comp: 'End-sem', lift: 4 },
   { id: 'dbms-lab', title: 'Two timed SQL queries for the DBMS lab exam', why: 'Lab exam Fri 18 Dec, 25 marks (15%): 2 queries and a viva. Your lab record is 10 of 10, so keep it warm.', type: 'Practise', mins: 30, counts: 'Counts in the DBMS lab exam · Fri 18 Dec', iso: '2026-12-18', to: '/student/courses/cs-603', label: 'Open course', courseId: 'cs-603', comp: 'Lab', lift: 2 },
-  { id: 'dbms-norm', title: 'Normalisation notes: one worked 3NF example', why: 'Mid-sem Fri 11 Dec covers ER model to normalisation. Normalisation notes were published Thu 26 Nov.', type: 'Revise', mins: 30, counts: 'Counts at the mid-sem · Fri 11 Dec', iso: '2026-12-11', to: '/student/courses/cs-603', label: 'Open course', courseId: 'cs-603', comp: 'Mid-sem', lift: 2 },
+  { id: 'dbms-norm', title: 'Normalisation notes: one worked 3NF example', why: 'End-sem Fri 29 Jan covers ER model to normalisation. Normalisation notes were published Thu 26 Nov.', type: 'Revise', mins: 30, counts: 'Counts at the end-sem · Fri 29 Jan', iso: '2027-01-29', to: '/student/courses/cs-603', label: 'Open course', courseId: 'cs-603', comp: 'End-sem', lift: 2 },
   { id: 'cn-quiz', title: 'Unit 3 flashcards before Friday’s CN quiz', why: 'CN Quiz · Unit 3 on Fri 4 Dec in class, 10 marks (5%). Unit 2 quiz: 9 of 10.', type: 'Revise', mins: 20, counts: 'Counts in CN Quiz Unit 3 · Fri 4 Dec', iso: '2026-12-04', to: '/student/courses/cs-604?kai=cards', label: 'Open flashcards', courseId: 'cs-604', comp: 'Quiz', lift: 2 },
-  { id: 'cn-subnet', title: 'Subnetting: 6 practice problems before the assignment', why: 'Assignment · Subnetting due Mon 7 Dec (10%). Mid-sem Sat 12 Dec has 2 long answers on the network layer.', type: 'Practise', mins: 40, counts: 'Counts in Assignment · Subnetting · Mon 7 Dec', iso: '2026-12-07', to: '/student/courses/cs-604', label: 'Open course', courseId: 'cs-604', comp: 'Assignment', lift: 3 },
-  { id: 'se-mid', title: 'Revise process models and testing for the SE mid-sem', why: 'Mid-sem Mon 14 Dec covers Units 1 to 3. Your SE readiness is 80%, so a 30-minute recap is enough.', type: 'Revise', mins: 30, counts: 'Counts at the mid-sem · Mon 14 Dec', iso: '2026-12-14', to: '/student/courses/cs-605', label: 'Open course', courseId: 'cs-605', comp: 'Mid-sem', lift: 2 },
-  { id: 'dm-graphs', title: 'Graph theory basics · one practice set', why: 'DM Quiz 2 (graph theory): 5 of 10. DM readiness 48%. Mid-sem Tue 15 Dec has graph questions.', type: 'Revise', mins: 30, counts: 'Counts at the mid-sem · Tue 15 Dec', iso: '2026-12-15', to: '/student/courses/ma-601', label: 'Open course', courseId: 'ma-601', comp: 'Mid-sem', topic: 'graphs', lift: 5 },
+  { id: 'cn-subnet', title: 'Subnetting: 6 practice problems before the assignment', why: 'Assignment · Subnetting due Mon 7 Dec (10%). End-sem Mon 1 Feb has 2 long answers on the network layer.', type: 'Practise', mins: 40, counts: 'Counts in Assignment · Subnetting · Mon 7 Dec', iso: '2026-12-07', to: '/student/courses/cs-604', label: 'Open course', courseId: 'cs-604', comp: 'Assignment', lift: 3 },
+  { id: 'se-mid', title: 'Revise process models and testing for the SE end-sem', why: 'End-sem Tue 2 Feb covers Units 1 to 3. Your SE readiness is 80%, so a 30-minute recap is enough.', type: 'Revise', mins: 30, counts: 'Counts at the end-sem · Tue 2 Feb', iso: '2027-02-02', to: '/student/courses/cs-605', label: 'Open course', courseId: 'cs-605', comp: 'End-sem', lift: 2 },
+  { id: 'dm-graphs', title: 'Graph theory basics · one practice set', why: 'DM Quiz 2 (graph theory): 5 of 10. DM readiness 48%. End-sem Wed 3 Feb has graph questions.', type: 'Revise', mins: 30, counts: 'Counts at the end-sem · Wed 3 Feb', iso: '2027-02-03', to: '/student/courses/ma-601', label: 'Open course', courseId: 'ma-601', comp: 'End-sem', topic: 'graphs', lift: 5 },
   { id: 'dm-rec', title: 'Recurrences: 5 problems before Quiz 3', why: 'DM Quiz 3 on Fri 4 Dec (5%) covers recurrences. Ask Dr. Rao on Tue or Thu 11:00 if one is stuck.', type: 'Practise', mins: 30, counts: 'Counts in DM Quiz 3 · Fri 4 Dec', iso: '2026-12-04', to: '/student/courses/ma-601', label: 'Open course', courseId: 'ma-601', comp: 'Quiz', lift: 2 },
   // Placement · Razorpay SDE-1
   { id: 'rzp-graphs', title: 'Two timed graph problems, 45 minutes each', why: 'Razorpay online assessment Thu 3 Dec, 10:00: 2 coding questions in 90 minutes, arrays and graphs (placement office archive).', type: 'Practise', mins: 90, counts: 'Counts in the Razorpay online assessment · Thu 3 Dec', iso: '2026-12-03', to: '/student/placements/applications/app-razorpay', label: 'Open application', place: 'dsa', lift: 20 },
@@ -183,7 +177,7 @@ export const topicGoals: Record<string, { label: string; courseId: string; now: 
     label: 'OS deadlocks',
     courseId: 'cs-602',
     now: 4,
-    quiz: 'OS mid-sem · Thu 10 Dec',
+    quiz: 'OS end-sem · Thu 28 Jan',
     parts: [
       { id: 'cond', label: 'The four conditions', now: 33, why: 'Foundations quiz Q3: 1 of 3' },
       { id: 'bankers', label: 'Banker’s algorithm', now: 40, why: 'Quiz 3 (deadlocks): 4 of 10' },
@@ -193,7 +187,7 @@ export const topicGoals: Record<string, { label: string; courseId: string; now: 
     label: 'Graph theory basics',
     courseId: 'ma-601',
     now: 5,
-    quiz: 'DM mid-sem · Tue 15 Dec',
+    quiz: 'DM end-sem · Wed 3 Feb',
     parts: [{ id: 'basics', label: 'Paths, degrees and trees', now: 50, why: 'DM Quiz 2: 5 of 10' }],
   },
 };
@@ -211,7 +205,7 @@ export const placementAreas = [
 export const learnedFromResults = [
   { title: 'Your best term had a steady rhythm', body: 'Semester 5 (9.25): no assignment submitted late, and you practised before every quiz.' },
   { title: 'Theory answers cost you marks', body: 'In OS this term you lost 4 of 6 marks on “explain the effect” questions. Compiler Design will ask many of these.' },
-  { title: 'Dips follow a heavy first month', body: 'Semester 4 dropped to 8.76 after mid-sem scores fell in 3 courses. The first 6 weeks set the term.' },
+  { title: 'Dips follow a heavy first month', body: 'Semester 4 dropped to 8.76 after end-sem scores fell in 3 courses. The first 6 weeks set the term.' },
 ];
 
 /** Things that get in the way, tied to a subject where the data points there. */
@@ -220,6 +214,6 @@ export const blockers = [
   { id: 'quiz', label: 'Quiz consistency in DS', courseId: 'cs-601', why: 'Quiz 3 was 5 of 10 after 8 and 7.5', pre: true },
   { id: 'attend', label: 'Attendance in OS (71.4%, below 75%)', courseId: 'cs-602', why: '20 of 28 · absent Mon 30 Nov', pre: true },
   { id: 'graphs', label: 'Graph theory in DM', courseId: 'ma-601', why: 'Quiz 2: 5 of 10', pre: false },
-  { id: 'lastmin', label: 'Last-minute study', why: 'Semester 4 dipped after a crammed mid-sem week', pre: false },
+  { id: 'lastmin', label: 'Last-minute study', why: 'Semester 4 dipped after a crammed end-sem week', pre: false },
   { id: 'placement', label: 'Placement rounds eating study time', why: 'Razorpay assessment Thu 3 Dec, Goldman slot to book by Sat 5 Dec', pre: false },
 ];

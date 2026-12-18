@@ -65,6 +65,9 @@ function useBreadcrumb() {
     ];
     if (pathname.startsWith('/admin/decisions')) return 'Tasks / Decision';
     if (pathname.startsWith('/admin/assigned/')) return 'Tasks / Task';
+    if (pathname.startsWith('/admin/plan/')) return 'Tasks / Plan with KAI';
+    if (pathname.startsWith('/admin/retention')) return 'Tasks / Goal: retention to 96%';
+    if (pathname.startsWith('/admin/chair/decisions')) return 'Tasks / Decisions & Approvals';
     const sp = SECTION_PAGE.find(([p]) => pathname === p || pathname.startsWith(p + '/'));
     if (sp) return sp[1];
     const a = allAdminNavItems.filter((n) => pathname === n.to || (n.to !== '/admin' && pathname.startsWith(n.to + '/'))).sort((x, y) => y.to.length - x.to.length)[0];

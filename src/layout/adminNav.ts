@@ -1,5 +1,5 @@
 import type { NavGroup } from './nav';
-import { NAV_MODULE, hasModule } from '@/screens/admin/roleAccess';
+import { hasModule, moduleOf } from '@/screens/admin/roleAccess';
 
 /**
  * Admin portal (routes under /admin). Shaped by the 18 Dec 2026 PM meeting: one portal for super admin, admin and
@@ -13,10 +13,26 @@ export const adminNav: NavGroup[] = [
   {
     items: [
       { label: 'Chairman’s Cockpit', to: '/admin/chair/cockpit', icon: 'grid' },
+      // Overall user flow (18 Dec): Institutional Performance and Financial Intelligence come back, as in her build
+      { label: 'Institutional Performance', to: '/admin/chair/performance', icon: 'building' },
+      { label: 'Strategic Goals', to: '/admin/chair/goals', icon: 'target' },
+      { label: 'Financial Intelligence', to: '/admin/chair/finance', icon: 'wallet' },
+      { label: 'Agentic Tasks', to: '/admin/chair/tasks', icon: 'sparkles' },
     ],
   },
   // Work assigned from the cockpit, for everyone it reaches
   { items: [{ label: 'Tasks', to: '/admin/assigned', icon: 'task' }] },
+  // Journey 1 (retention to 96%): VC Goal progress, Dean Progress report, HOD Students needing attention and agents
+  // Rows of the overall user flow for the roles added 18 Dec: each has its own screens
+  {
+    items: [
+      { label: 'Readiness', to: '/admin/placement/readiness', icon: 'target' },
+      { label: 'Research dashboard', to: '/admin/research/dashboard', icon: 'book' },
+      { label: 'NIRF research gaps', to: '/admin/research/gaps', icon: 'trophy' },
+      { label: 'Assign to faculty', to: '/admin/research/assign', icon: 'send' },
+      { label: 'Research progress', to: '/admin/research/progress', icon: 'chart' },
+    ],
+  },
   {
     label: 'Intelligence',
     icon: 'chart',
@@ -52,7 +68,7 @@ export const allAdminNavItems = adminNav.flatMap((g) => g.items);
 /** The sidebar for one persona (`AdminRole.key`): only the modules that role has (roleAccess). */
 export function adminNavFor(roleKey: string): NavGroup[] {
   return adminNav
-    .map((g) => ({ ...g, items: g.items.filter((i) => { const m = NAV_MODULE[i.to]; return !m || hasModule(roleKey, m); }) }))
+    .map((g) => ({ ...g, items: g.items.filter((i) => { const m = moduleOf(i.to); return !m || hasModule(roleKey, m); }) }))
     .filter((g) => g.items.length > 0);
 }
 export const isAdminPath = (p: string) => p === '/admin' || p.startsWith('/admin/');
@@ -83,6 +99,10 @@ const OWNED_BY: [string, string][] = [
   ['/admin/term', '/admin/intel/academic'],
   ['/admin/exams', '/admin/intel/exams'],
   ['/admin/decisions', '/admin/assigned'],
+  ['/admin/chair/decisions', '/admin/assigned'],
+  ['/admin/plan', '/admin/assigned'],
+  // Retention to 96% is a goal, not a module: its screens open from the goal's task, so Tasks lights
+  ['/admin/retention', '/admin/assigned'],
   ['/admin/intel/budget', '/admin/budget'],
 ];
 export function adminNavPath(p: string): string {

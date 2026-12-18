@@ -22,9 +22,9 @@ import s from './examScheduler.module.css';
 type Main = 'timetable' | 'seating' | 'invigilators';
 type Mode = 'week' | 'list';
 const WEEKS = [
-  { label: '01 to 04 Dec', days: [0, 1, 2, 3] },
-  { label: '07 to 11 Dec', days: [4, 5, 6, 7, 8] },
-  { label: '14 Dec', days: [9] },
+  { label: '27 to 29 Jan', days: [0, 1, 2] },
+  { label: '01 to 05 Feb', days: [3, 4, 5, 6, 7] },
+  { label: '08 to 09 Feb', days: [8, 9] },
 ];
 const num = (n: number) => n.toLocaleString('en-IN');
 

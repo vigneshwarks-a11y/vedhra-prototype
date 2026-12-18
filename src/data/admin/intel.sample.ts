@@ -142,15 +142,19 @@ export const FEE_PROGRAMMES = [
 ];
 export const AGEING = [
   { band: 'Not yet due', amount: 41.98, students: 2740, tone: 'neutral' as const },
-  { band: '1–30 days', amount: 1.12, students: 402, tone: 'brand' as const },
-  { band: '31–60 days', amount: 0.96, students: 318, tone: 'brand' as const },
-  { band: '61–90 days', amount: 0.83, students: 247, tone: 'brand' as const },
-  { band: '91–180 days', amount: 9.64, students: 611, tone: 'danger' as const },
-  { band: '180+ days', amount: 7.34, students: 389, tone: 'danger' as const },
+  { band: '1–30 days', amount: 0.46, students: 166, tone: 'brand' as const },
+  { band: '31–60 days', amount: 0.4, students: 131, tone: 'brand' as const },
+  { band: '61–90 days', amount: 0.34, students: 102, tone: 'brand' as const },
+  { band: '91–180 days', amount: 3.98, students: 252, tone: 'danger' as const },
+  { band: '180+ days', amount: 3.03, students: 161, tone: 'danger' as const },
 ];
+/** One source: the overdue bands add up to FEE.overdue (₹8.21 Cr); beyond 90 days is part of it */
+const over90Bands = AGEING.filter((a) => /^(91|180)/.test(a.band));
+export const OVER90_CR = Math.round(over90Bands.reduce((s, a) => s + a.amount, 0) * 100) / 100;
+export const OVER90_STUDENTS = over90Bands.reduce((s, a) => s + a.students, 0);
 export const RISK_RULES = [
   { rule: 'Two or more instalments overdue', students: 312 },
-  { rule: 'Overdue more than 90 days', students: 268 },
+  { rule: 'Overdue more than 90 days', students: 413 },
   { rule: 'Hostel and tuition both overdue', students: 142 },
   { rule: 'Scholarship pending and fees overdue', students: 94 },
 ];

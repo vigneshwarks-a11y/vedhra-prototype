@@ -1,0 +1,4 @@
+/* Dean of Research Home: full-width KPI row and section heads */
+.kpi4.kpi4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .kpi4.kpi4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.secHead { display: flex; align-items: baseline; gap: var(--space-8); }

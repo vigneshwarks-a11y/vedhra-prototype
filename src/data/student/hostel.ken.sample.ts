@@ -52,7 +52,7 @@ export const PASS_STATUS: Record<PassStatus, { label: string; tone: BadgeTone }>
 };
 
 export const gatePassSeed: GatePass[] = [
-  { id: 'GP-83', type: 'Night out', place: 'Lonavala · class trip', reason: 'Batch trip before the mid-sems', from: '28 Nov 2026, 17:00', to: '29 Nov 2026, 20:00', guardian: 'ok', status: 'expired' },
+  { id: 'GP-83', type: 'Night out', place: 'Lonavala · class trip', reason: 'Batch trip before the end-sems', from: '28 Nov 2026, 17:00', to: '29 Nov 2026, 20:00', guardian: 'ok', status: 'expired' },
   { id: 'GP-82', type: 'Day outpass', place: 'City centre', reason: 'Parts for the DBMS lab project', from: '24 Nov 2026, 10:00', to: '24 Nov 2026, 19:00', guardian: 'na', status: 'completed' },
   { id: 'GP-81', type: 'Home leave', place: 'Home, Nashik', reason: 'Diwali with family', from: '6 Nov 2026, 07:30', to: '10 Nov 2026, 19:30', guardian: 'ok', status: 'completed' },
 ];

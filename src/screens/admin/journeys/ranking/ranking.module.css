@@ -1,0 +1,35 @@
+.page { display: flex; flex-direction: column; gap: var(--space-16); }
+.stack { display: flex; flex-direction: column; gap: var(--space-12); }
+.row { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.spread { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); flex-wrap: wrap; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-16); }
+.big { display: flex; align-items: baseline; gap: var(--space-8); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) 120px 140px auto; gap: var(--space-12); align-items: center; padding: var(--space-12) 0; border-bottom: 1px solid var(--border-subtle); }
+.item:last-child { border-bottom: 0; }
+.clip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tableWrap { overflow-x: auto; margin: 0 calc(var(--layout-card-padding) * -1); }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: var(--space-8) var(--space-16); border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: middle; font: var(--type-body-sm); color: var(--text-primary); }
+.table thead th { background: var(--bg-subtle); font: var(--type-caption-overline); letter-spacing: var(--tracking-caption-overline); text-transform: uppercase; color: var(--text-tertiary); white-space: nowrap; }
+.table tbody tr:last-child > * { border-bottom: 0; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-12); align-items: start; padding: var(--space-8) 0; border-bottom: 1px solid var(--border-subtle); }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); }
+.field { display: flex; flex-direction: column; gap: var(--space-4); }
+.full { grid-column: 1 / -1; }
+.panel { border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); padding: var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
+.note { color: var(--text-secondary); }
+.select { font: var(--type-body-sm); padding: var(--space-8); border-radius: var(--radius-md); border: 1px solid var(--border-default); background: var(--bg-surface); color: var(--text-primary); }
+@media (max-width: 900px) { .item { grid-template-columns: 1fr; } .form { grid-template-columns: 1fr; } }
+/* One framework card with tabs inside (Garima, 18 Dec: calmer, less stacked) */
+.flush { padding: 0 !important; gap: 0 !important; overflow: hidden; }
+.fwHead { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-12); padding: var(--space-16); }
+.tabsHead { padding: 0 var(--space-16) var(--space-12); border-bottom: 1px solid var(--border-subtle); }
+.tableWrap0 { overflow-x: auto; }
+.pad { padding: var(--space-16); }
+.table td .clip { max-width: 320px; }
+.nowrap { white-space: nowrap; }
+.prog { min-width: 120px; }
+.link { font: var(--type-body-sm); color: var(--text-link, var(--brand-600)); text-decoration: none; }
+.link:hover { text-decoration: underline; }

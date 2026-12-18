@@ -38,12 +38,12 @@ export function conceptsFrom(history: PracticeRun[]) {
   return [...map.values()].sort((a, b) => b.n - a.n);
 }
 
-/** Readiness for the mid-sem, from the topic strength (KAI's reading, shown on My progress). */
+/** Readiness for the end-sem, from the topic strength (KAI's reading, shown on My progress). */
 const MIDSEM_UNITS = [3, 4];
 export const readinessFor = (pct: number) =>
-  pct >= 75 ? { label: 'Ready for mid-sem', tone: 'success' as const } : pct >= 55 ? { label: 'Needs 1 more practice', tone: 'warning' as const } : { label: 'At risk', tone: 'danger' as const };
+  pct >= 75 ? { label: 'Ready for end-sem', tone: 'success' as const } : pct >= 55 ? { label: 'Needs 1 more practice', tone: 'warning' as const } : { label: 'At risk', tone: 'danger' as const };
 
-export function TopicStrengths({ onPractise, readiness = false }: { onPractise: (topic: string) => void; /** My progress: add mid-sem readiness labels and the units the mid-sem covers */ readiness?: boolean }) {
+export function TopicStrengths({ onPractise, readiness = false }: { onPractise: (topic: string) => void; /** My progress: add end-sem readiness labels and the units the end-sem covers */ readiness?: boolean }) {
   const sorted = [...topicStrengths].sort((a, b) => a.pct - b.pct);
   const inMid = sorted.filter((t) => MIDSEM_UNITS.includes(t.unit));
   const ready = inMid.filter((t) => t.pct >= 75).length;
@@ -57,7 +57,7 @@ export function TopicStrengths({ onPractise, readiness = false }: { onPractise: 
       </div>
       {readiness && (
         <p className={`body-xs text-secondary ${s.midNote}`}>
-          <Icon name="sparkles" size={12} /> The mid-sem on Wed 9 Dec covers Units {MIDSEM_UNITS.join(' and ')}: {inMid.map((t) => t.label).join(', ')}. {ready} of {inMid.length} {ready === 1 ? 'is' : 'are'} ready. KAI’s reading of your answers, not a prediction of your mark.
+          <Icon name="sparkles" size={12} /> The end-sem on Wed 27 Jan covers Units {MIDSEM_UNITS.join(' and ')}: {inMid.map((t) => t.label).join(', ')}. {ready} of {inMid.length} {ready === 1 ? 'is' : 'are'} ready. KAI’s reading of your answers, not a prediction of your mark.
         </p>
       )}
       <ul className={s.bars}>
@@ -67,7 +67,7 @@ export function TopicStrengths({ onPractise, readiness = false }: { onPractise: 
             <li key={t.key} className={`${s.barRow} ${readiness ? s.barRowReady : ''}`}>
               <span className="body-sm text-primary">
                 {t.label}
-                {readiness && <span className="body-xs text-tertiary"> · Unit {t.unit}{MIDSEM_UNITS.includes(t.unit) ? ', in mid-sem' : ''}</span>}
+                {readiness && <span className="body-xs text-tertiary"> · Unit {t.unit}{MIDSEM_UNITS.includes(t.unit) ? ', in end-sem' : ''}</span>}
               </span>
               <Progress value={t.pct} tone={t.pct >= 70 ? 'success' : t.pct >= 50 ? 'warning' : 'danger'} label={`${t.label} strength`} />
               <span className="label-sm text-primary tabular">{t.pct}%</span>

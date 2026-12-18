@@ -22,7 +22,9 @@ export const pc = (v: number) => `${v.toFixed(1)}%`;
 /** Role scale: `k` for counts/amounts. */
 export function useScale() {
   const role = useAdminRole();
-  const k = ROLE_K[role.id];
+  // The Finance Head's figures are the group's (her Home, KAI's fee alert, the fee agent and the Chairman's decisions
+  // all read ₹8.21 Cr overdue), so her pages use the group scale too: one overdue figure everywhere
+  const k = role.key === 'finance' ? ROLE_K.super : ROLE_K[role.id];
   return { role, k, S: (v: number) => Math.round(v * k) };
 }
 

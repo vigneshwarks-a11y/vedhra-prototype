@@ -3,6 +3,9 @@ import { Card, CardHeader } from '@/components/composites';
 import { Button } from '@/components/Button';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { EVAL, EXAM_NOT_FIT } from '@/data/admin/intel.sample';
+import { EXAM_FACTS as F } from '@/data/admin/examFacts';
+import { FULL_CYCLE } from '@/data/admin/examSchedule.sample';
+import { allPlacements, useExamSchedule } from '@/store/examSchedule';
 import { useActionDrawer } from '@/screens/admin/kit/ActionDrawer';
 import { HBar, KaiBrief, SectionTabs, useScale, nf, type BriefItem } from './IntelKit';
 import { makeAction, type ActionKey } from './actions';
@@ -18,32 +21,35 @@ export function ExamIntel() {
   const dept = role.id === 'dept';
   const drawer = useActionDrawer();
   const A = (key: ActionKey) => makeAction(key, { S, k, role });
-  const conflicts = Math.max(dept ? 1 : 0, S(12));
+  // Placed exams come from the scheduler itself (END-ODD-26): none until the Controller builds the timetable with KAI
+  const sched = useExamSchedule();
+  const placed = Math.min(S(F.exams), Object.keys(allPlacements(FULL_CYCLE, sched)).length);
+  const notPlaced = S(F.exams) - placed;
   const evalRows = dept ? EVAL.filter((e) => ['B.Tech CSE', 'B.Tech CSE (AI&ML)', 'BCA'].includes(e.name)) : EVAL;
 
   const kpis: Kpi[] = [
-    { label: 'Exam timetable', icon: 'calendar', value: `${nf(S(248))}/${nf(S(275))}`, meta: `exams placed · ${conflicts} clashes`, metaTone: 'danger', ring: 90, to: '/admin/exams/cycles' },
-    { label: 'Question papers approved', icon: 'file', value: `${nf(S(199))}/${nf(S(275))}`, meta: `${nf(S(76))} late by 9 days`, metaTone: 'danger', ring: 72, tone: 'warning' },
-    { label: 'Eligible so far', icon: 'check', value: '77%', meta: `${nf(S(1668))} to decide by 15 Jan`, ring: 77, to: '/admin/exams/eligibility' },
+    { label: 'Exam timetable', icon: 'calendar', value: `${nf(placed)}/${nf(S(F.exams))}`, meta: placed ? 'exams placed' : 'exams placed · not scheduled yet', metaTone: placed ? undefined : 'danger', ring: Math.round((placed / Math.max(1, S(F.exams))) * 100), to: '/admin/exams/cycles' },
+    { label: 'Question papers approved', icon: 'file', value: `${nf(S(F.papersApproved))}/${nf(S(F.exams))}`, meta: `${nf(S(F.papersLate))} late by ${F.daysLate} days`, metaTone: 'danger', ring: Math.round((F.papersApproved / F.exams) * 100), tone: 'warning' },
+    { label: 'Eligible so far', icon: 'check', value: `${F.eligiblePct}%`, meta: `${nf(S(F.toDecide))} to decide by ${F.hallTickets}`, ring: F.eligiblePct, to: '/admin/exams/eligibility' },
     { label: 'Results ready by 20 Dec', icon: 'exam', value: dept ? '3/3' : '13/16', meta: dept ? 'all on track' : '3 programmes will miss', metaTone: dept ? 'success' : 'danger', to: '/admin/exams/results' },
   ];
   const brief: BriefItem[] = [
     {
-      title: `${nf(Math.max(1, S(27)))} exams are not placed and ${conflicts} clash`,
-      line: 'END-ODD-26 starts 27 Jan. KAI places the rest, checks every student for clashes and assigns rooms and invigilators.',
+      title: notPlaced ? `${nf(notPlaced)} exams are not placed yet` : `All ${nf(placed)} exams are placed`,
+      line: `${F.cycle} starts ${F.start}. KAI places the rest, checks every student for clashes and assigns rooms and invigilators.`,
       tone: 'danger',
       cta: { label: 'Create exam timetable with KAI', to: '/admin/kai/exam-schedule', kai: true },
       more: { label: 'Open draft', to: '/admin/exams/cycles' },
     },
     {
-      title: `${nf(S(76))} question papers are not approved, 9 days late`,
+      title: `${nf(S(F.papersLate))} question papers are not approved, ${F.daysLate} days late`,
       line: 'Law 17, ECE 10, Mechanical 10. Printing needs them 14 days before the first exam.',
       tone: 'danger',
       cta: { label: 'Remind paper setters', action: A('exPapers') },
     },
     {
-      title: `${nf(S(1455))} students are in the condonation band`,
-      line: 'They can sit the exam with a valid reason. Ask each for documents before hall tickets on 15 Jan.',
+      title: `${nf(S(F.condonationBand))} students are in the condonation band`,
+      line: `They can sit the exam with a valid reason. Ask each for documents before hall tickets on ${F.hallTickets}.`,
       tone: 'warning',
       cta: { label: 'Notify students', action: A('exCond') },
       more: { label: 'Eligibility', to: '/admin/exams/eligibility' },
@@ -63,7 +69,17 @@ export function ExamIntel() {
   return (
     <div className={s.page}>
       <SectionTabs section="exams" />
-      <PageHeader title="Examination overview" subtitle={`${role.scopeShort} · END-ODD-26 exams 27 Jan to 12 Feb · SUP-EVEN-26 evaluation`} kaiLine={false} />
+      <PageHeader
+        title="Examination overview"
+        subtitle={`${role.scopeShort} · END-ODD-26 exams 27 Jan to 12 Feb · SUP-EVEN-26 evaluation`}
+        kaiLine={false}
+        actions={
+          // Overall user flow: Examination intelligence opens the scheduling agent
+          <Button variant="ai" to="/admin/kai/exam-schedule">
+            Open the scheduling agent
+          </Button>
+        }
+      />
       <KpiCards items={kpis} label="Examination key figures" className={`${s.kpis} ${s.kpiHi}`} />
       <KaiBrief items={brief} drawer={drawer} note="From exam cycles, question papers, registrations and evaluation" />
       <div className={s.mini}>

@@ -1,4 +1,6 @@
 import { useChartTip } from '@/components/ChartTip';
+import { PublishedWeek } from '@/screens/shared/journey/PublishedWeek';
+import { NextSemesterSlots } from './NextSemesterSlots';
 import { KaiTaskButton } from '@/screens/shared/kaiTask/KaiTaskButton';
 import { SWAP_SEED } from '@/data/approvals.sample';
 import { useCallback, useMemo, useState } from 'react';
@@ -108,6 +110,9 @@ export function Timetable({ view = 'week' }: { view?: 'day' | 'week' | 'month' |
           </>
         }
       />
+
+      <NextSemesterSlots />
+      <PublishedWeek who="faculty" defaultOpen={false} />
 
       <WeekSummary stateKey={state} onOpen={setSelected} />
 

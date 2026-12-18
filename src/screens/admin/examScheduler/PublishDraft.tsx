@@ -8,6 +8,7 @@ import { logAudit } from '@/store/audit';
 import { partOf, publishCycle, useExamSchedule } from '@/store/examSchedule';
 import { statsOf } from './engine';
 import { LevelTile } from './shared';
+import { afterPublish } from '@/screens/admin/journeys/exams/examJourney';
 import s from './examScheduler.module.css';
 
 /**
@@ -32,8 +33,10 @@ export function PublishDraft() {
 
   const confirm = () => {
     publishCycle(cycle.id);
+    // Overall user flow: students see their exams; the Dean's hand-off closes with a reply
+    afterPublish(cycle.id);
     logAudit({ area: 'Examinations', action: 'Published the exam timetable', record: cycle.name, detail: drafts.map((d) => d.p).join(' and ') });
-    nav('/admin/exams/cycles', { state: { toast: `${drafts.map((d) => d.p).join(' and ')} timetable published for ${cycle.name}` } });
+    nav('/admin/exams/cycles', { state: { toast: `${drafts.map((d) => d.p).join(' and ')} timetable published for ${cycle.name}. Students see their date, time, room and seat.` } });
   };
 
   return (

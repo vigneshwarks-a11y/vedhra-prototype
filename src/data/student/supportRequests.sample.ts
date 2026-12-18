@@ -72,11 +72,11 @@ export const TYPES: Record<TypeId, CaseType> = {
   ] },
   exams: { label: 'Exams', icon: 'exam', team: 'exam', course: true, checked: 'your exam schedule and hall ticket', topics: [
     { label: 'Problem with my hall ticket', kw: /hall ticket|photo|wrong name/i, hint: 'Tell me what’s wrong on it. A screenshot helps.' },
-    { label: 'Two exams on the same day', kw: /clash|same day|two exams/i, answer: 'Your mid-sems don’t clash: you have one paper a day from Wed 9 to Fri 18 Dec. The closest are DBMS and CN on consecutive days.', sources: ['Mid-sem schedule · Autumn 2026'] },
-    { label: 'Exam seating', kw: /seat|room|hall/i, answer: 'Seating is published 3 days before each paper on the Exams page. For Data Structures on Wed 9 Dec, that’s Sun 6 Dec.', sources: ['Exam cell notices'] },
+    { label: 'Two exams on the same day', kw: /clash|same day|two exams/i, answer: 'Your end-sems don’t clash: you have one paper a day from Wed 27 Jan to Fri 5 Feb. The closest are DBMS and CN on consecutive days.', sources: ['End-sem schedule · Autumn 2026'] },
+    { label: 'Exam seating', kw: /seat|room|hall/i, answer: 'Seating is published 3 days before each paper on the Exams page. For Data Structures on Wed 27 Jan, that’s Sun 6 Dec.', sources: ['Exam cell notices'] },
   ] },
   results: { label: 'Results', icon: 'chart', team: 'exam', course: true, checked: 'your results and grade records', topics: [
-    { label: 'Recheck a paper', kw: /recheck|revaluat|marks wrong/i, answer: 'You can ask for a recheck within 7 days of results. KAI can’t change marks: your lecturer reviews the paper. For Operating Systems quiz 2, the window closes Mon 7 Dec.', sources: ['Results policy 2026 · 3.2'], raise: 'Request a recheck' },
+    { label: 'Recheck a paper', kw: /recheck|revaluat|marks wrong/i, answer: 'You can ask for a recheck within 40 days of results. KAI can’t change marks: your lecturer reviews the paper. For Operating Systems quiz 2, the window closes Mon 7 Dec.', sources: ['Results policy 2026 · 3.2'], raise: 'Request a recheck' },
     { label: 'Grade card or transcript', kw: /transcript|grade card|marksheet|certificate/i, answer: 'Semester grade cards are in Results. An official transcript costs ₹500 and takes 3 working days from the Exam cell.', sources: ['Exam cell services'], raise: 'Order a transcript' },
   ] },
   internships: { label: 'Internships', icon: 'briefcase', team: 'placement', checked: 'your internship record', topics: [
@@ -196,8 +196,8 @@ export const SEED: SupportCase[] = [
     ev(TODAY, '11:21', 'ok', 'Hostel office marked this ', 'Solved · waiting for you to confirm'),
   ] },
   { id: 'SR-3108', type: 'exams', topic: 'Problem with my hall ticket', course: '', title: 'Hall ticket shows the wrong photo', channel: 'kai', status: 'new', res: { state: 'raised', team: 'exam' }, day: TODAY, time: '09:40', thread: [
-    me(TODAY, '09:40', 'My mid-sem hall ticket has someone else’s photo.', ['Hall_ticket.png']),
-    kai(TODAY, '09:40', 'The photo on your hall ticket doesn’t match your ID card record. Only the Exam cell can reissue it, and mid-sems start Wed 9 Dec, so there’s time.', ['Your hall ticket', 'Student ID record']),
+    me(TODAY, '09:40', 'My end-sem hall ticket has someone else’s photo.', ['Hall_ticket.png']),
+    kai(TODAY, '09:40', 'The photo on your hall ticket doesn’t match your ID card record. Only the Exam cell can reissue it, and end-sems start Wed 27 Jan, so there’s time.', ['Your hall ticket', 'Student ID record']),
     ev(TODAY, '09:41', 'up', viaKai, 'Exam cell'),
   ] },
   { id: 'SR-3102', type: 'fees', topic: 'Scholarship not applied', course: '', title: 'Merit scholarship not showing on my account', channel: 'kai', status: 'you', res: { state: 'replied', team: 'finance' }, day: 'Mon 30 Nov', time: '11:05', thread: [
@@ -227,7 +227,7 @@ export const SEED: SupportCase[] = [
 
 /** Reply helper copy for the detail page. */
 export const URGENT: Partial<Record<TypeId, string>> = {
-  exams: 'Mid-sems start on Wed 9 Dec, and I need the right hall ticket before then.',
+  exams: 'End-sems start on Wed 27 Jan, and I need the right hall ticket before then.',
   fees: 'My fee of ₹34,200 is due on 15 Dec, and the scholarship changes how much I pay.',
   attendance: 'The event is on Fri 4 Dec, and my Operating Systems attendance is at 71.4%.',
   hostel: 'It’s been like this for 3 days and it’s hard to study in the room.',

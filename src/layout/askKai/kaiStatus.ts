@@ -61,7 +61,7 @@ export type KaiStatusState = {
 
 export const FACULTY_NAME = 'Dr. Mallika K';
 export const STUDENT_NAME = 'Arjun R';
-export const EXAM_TODAY = { title: 'Data Structures mid-sem', code: 'CS-601', time: '10:00–11:30', venue: 'Exam Hall A · CS Block' };
+export const EXAM_TODAY = { title: 'Data Structures end-sem', code: 'CS-601', time: '10:00–11:30', venue: 'Exam Hall A · CS Block' };
 
 const allOn = () => Object.fromEntries(FEATURES.map((f) => [f.id, true])) as Record<FeatureId, boolean>;
 

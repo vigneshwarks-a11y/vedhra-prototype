@@ -54,8 +54,8 @@ export const colourOf = (id: string) => Math.max(0, studentCourses.findIndex((c)
 
 export function examOf(id: string) {
   const c = courseOf(id);
-  const p = examPapers.find((x) => x.code === c?.code && x.type === 'Mid-sem');
-  return p ? { id: p.id, iso: `2026-12-${String(p.day).padStart(2, '0')}`, date: p.date, time: p.time } : undefined;
+  const p = examPapers.find((x) => x.code === c?.code && x.type === 'End-sem');
+  return p ? { id: p.id, iso: p.iso, date: p.date, time: p.time } : undefined;
 }
 const MONTH: Record<string, string> = { Nov: '11', Dec: '12' };
 const openAssignment = (c: StudentCourse) => {
@@ -126,7 +126,7 @@ export function courseInfo(id: string, goal: GoalId | null): CourseInfo {
   const weak = topics.filter((t) => t.state === 'weak' || t.state === 'shaky').length;
   const ready = readinessOf(c);
   const base = { id, code: c.code, name: c.title };
-  const examBit = exam ? `Mid-sem ${exam.date}` : 'No mid-sem';
+  const examBit = exam ? `End-sem ${exam.date}` : 'No end-sem';
   if (goal === 'assignment') {
     const as = openAssignment(c);
     return as ? { ...base, reason: `${as.title} · due ${as.dueLabel}`, suggested: true } : { ...base, reason: 'No open assignment', suggested: false, disabled: 'No open assignment' };
@@ -164,7 +164,7 @@ function busyOn(iso: string, tasks: { iso: string; time: string; mins: number }[
   const out: Span[] = isWeekend(iso) ? [] : classesOn(iso).map((c) => [c.start * 60, c.end * 60] as Span);
   if (iso === PROJECT_MEETING.iso) out.push(PROJECT_MEETING.span);
   examPapers.forEach((p) => {
-    if (`2026-12-${String(p.day).padStart(2, '0')}` === iso) {
+    if (p.iso === iso) {
       const [s, e] = p.time.split('–');
       out.push([0, hm(e) + 60]); // exam morning kept free, and an hour after the paper
       void s;

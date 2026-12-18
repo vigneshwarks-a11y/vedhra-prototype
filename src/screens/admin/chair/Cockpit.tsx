@@ -11,8 +11,11 @@ import tb from '@/components/table.module.css';
 import { useBrief } from '@/screens/admin/brief/briefStore';
 import { useBudget } from '@/screens/admin/intel/budget/budgetStore';
 import { useTargets, type TargetId } from '@/screens/admin/targets/targetStore';
-import { attentionFeed, decisionsFeed, motionFeed, type AttItem, type DecItem } from './cockpitFeed';
+import { attentionFeed, decisionsFeed, motionFeed, outcomesFeed, type AttItem, type DecItem } from './cockpitFeed';
 import { assign, forItem, useAssignments, whereLabel } from '@/screens/admin/assign/assignStore';
+import { ObjectiveTrackers } from '@/screens/admin/journeys/ObjectiveJourney';
+import { ProgrammeOutcome } from '@/screens/admin/journeys/retention/Progress';
+import { useJourney } from '@/data/shared/retentionJourney';
 import s from './cockpit.module.css';
 
 /**
@@ -27,13 +30,14 @@ import s from './cockpit.module.css';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Parts = Record<string, any>;
 
-type Low = 'scorecard' | 'insights' | 'motion';
+type Low = 'scorecard' | 'insights' | 'motion' | 'outcomes';
 
 /** Her section titles, shown above each tab's content (tab labels are short so the row fits) */
 const LOW_TITLE: Record<Low, [string, string]> = {
   scorecard: ['Institution scorecard', 'Against approved targets · red behind, amber within 5% · ▲▼ change on the same point last year'],
   insights: ['KAI insights', 'Where to intervene and what to replicate'],
   motion: ['Decisions in motion', 'Approved initiatives delegated to leaders · progress against the outcome metric'],
+  outcomes: ['Decision outcomes', 'Did what you approved deliver? Expected against what is observed today · targets measured live'],
 };
 
 export function Cockpit({ parts: P }: { parts: Parts }) {
@@ -56,6 +60,7 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
     setANote('');
   }, []);
   const ast = useAssignments();
+  useJourney();
   const closeAllAtt = useCallback(() => setAllAtt(false), []);
   const closeItem = useCallback(() => setOpen(null), []);
   const closeAllDec = useCallback(() => setAllDec(false), []);
@@ -162,7 +167,7 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
       <div className={s.page}>
         <BriefHero
           label="KAI executive brief"
-          text={`${greet}, Dr. Raghav. ${pend.length} decisions wait for you, ${pend.filter((d) => d.urgency <= 2).length} this week.`}
+          text={`${greet}, Dr. Raghav. ${pend.length} ${pend.length === 1 ? "decision waits" : "decisions wait"} for you, ${pend.filter((d) => d.urgency <= 2).length} this week.`}
           points={b.lines.slice(0, 2)}
           source={`${P.REPORT_DATE.label} · ${P.REPORT_DATE.term} · ${P.REPORT_DATE.asOf}. From the institution scorecard, finance ledger, fee module and decision log (demonstration data).`}
           tasks={focus}
@@ -217,6 +222,7 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
                 { id: 'scorecard', label: 'Institutions' },
                 { id: 'insights', label: `KAI insights (${P.scoreInsights().length})` },
                 { id: 'motion', label: `Decisions in motion (${motion.length})` },
+                { id: 'outcomes', label: 'Decision outcomes' },
               ]}
             />
           </div>
@@ -236,6 +242,35 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
                   ))}
                 </ul>
               </>
+            )}
+            {low === 'outcomes' && <ObjectiveTrackers />}
+            {low === 'outcomes' && (
+              <div className={s.scWrap}>
+                <table className={`${tb.table} ${s.sc}`}>
+                  <thead>
+                    <tr>
+                      <th>Decision</th>
+                      <th>Approved</th>
+                      <th>Expected</th>
+                      <th>Observed</th>
+                      <th>Delivered?</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {outcomesFeed(P.PAST_DECISIONS).map((o) => (
+                      <tr key={o.id}>
+                        <td className="label-md">{o.link ? <Link to={o.link}>{o.title}</Link> : o.title}</td>
+                        <td className="body-sm">{o.approved}</td>
+                        <td className="body-sm">{o.expected}</td>
+                        <td className={`body-sm ${s.wrapCell}`}>{o.observed}</td>
+                        <td>
+                          <Badge tone={o.tone}>{o.status}</Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
             {low === 'motion' && (
               <ul className={s.grid2}>
@@ -259,6 +294,8 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
                 {motion.length === 0 && <li className="body-sm text-secondary">Nothing approved yet this term.</li>}
               </ul>
             )}
+            {/* Journey 1: the programme's real outcome and which interventions worked (not tasks ticked) */}
+            {low === 'motion' && <ProgrammeOutcome />}
           </div>
         </Card>
 

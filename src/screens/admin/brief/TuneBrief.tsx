@@ -10,7 +10,7 @@ import { ADMIN_ROLES, useAdminRole } from '@/screens/admin/adminRole';
 import { CH_LABEL, type Channel } from '@/screens/admin/kit/actionCatalogue';
 import { RECIPIENT_LIMIT } from '@/screens/admin/kit/approval';
 import { ROUTINE_KINDS, resetRoutinePrefs, setRoutinePrefs, useRoutinePrefs } from './routineStore';
-import { catLabel, passesPrefs, prefsOf, rankedFor, resetPrefs, setPrefs, undoLowered, useBrief, type Prefs } from './briefStore';
+import { BRIEF_CHANNELS, catLabel, passesPrefs, prefsOf, rankedFor, resetPersonaChannel, resetPrefs, setPersonaChannel, setPrefs, undoLowered, useBrief, usePersonaChannel, type Prefs } from './briefStore';
 import { attentionFeed } from '@/screens/admin/chair/cockpitFeed';
 import { cx, Panel } from './parts';
 import s from './brief.module.css';
@@ -22,12 +22,14 @@ export function TuneBrief() {
   const st = useBrief();
   const p = prefsOf(st, role.id);
   const rp = useRoutinePrefs(role.id);
+  // Delivery is this person's own (KAI pushes their alerts there); before they choose, it shows the tier's saved brief channel
+  const where = usePersonaChannel(role.key) ?? p.channel;
   const patch = (x: Partial<Prefs>) => setPrefs(role.id, x);
 
   const all = rankedFor(st, role.id);
   const reach = all.filter((r) => passesPrefs(r, p)).length;
   // The Chairman has no separate morning brief: these settings shape the KAI brief on his cockpit (Garima, 18 Dec), so
-  // delivery, numbers and routine notices, which do nothing there, are left out
+  // numbers and routine notices, which do nothing there, are left out; Delivery keeps only Where (KAI pushes to him, Rubina section 9)
   const chair = role.key === 'super';
   const home = chair ? { to: '/admin/chair/cockpit', label: 'Chairman’s Cockpit' } : { to: '/admin', label: 'Home' };
 
@@ -60,7 +62,7 @@ export function TuneBrief() {
         kaiLine={false}
         actions={
           <>
-            <Button variant="secondary" onClick={() => (resetPrefs(role.id), resetRoutinePrefs(role.id))}>
+            <Button variant="secondary" onClick={() => (resetPrefs(role.id), resetRoutinePrefs(role.id), resetPersonaChannel(role.key))}>
               Reset
             </Button>
             <Button variant="primary" to={home.to}>
@@ -220,7 +222,7 @@ export function TuneBrief() {
                   label="Default channel"
                   value={rp.channel}
                   onChange={(v) => setRoutinePrefs(role.id, { channel: v })}
-                  items={(['email', 'inapp', 'both'] as Channel[]).map((id) => ({ id, label: CH_LABEL[id] }))}
+                  items={(['email', 'inapp', 'both', 'whatsapp'] as Channel[]).map((id) => ({ id, label: CH_LABEL[id] }))}
                 />
               </div>
             </div>
@@ -234,9 +236,9 @@ export function TuneBrief() {
               </div>
               {ADMIN_ROLES.map((r) => (
                 <div key={r.key} className={s.catRow}>
-                  <span className={r.id === role.id ? 'label-md' : 'body-md text-secondary'}>
+                  <span className={r.key === role.key ? 'label-md' : 'body-md text-secondary'}>
                     {r.level}
-                    {r.id === role.id && ' (you)'}
+                    {r.key === role.key && ' (you)'}
                   </span>
                   <span className="body-md tabular">{Number.isFinite(r.approveLimitLakh) ? `₹${r.approveLimitLakh} lakh` : 'No limit'}</span>
                 </div>
@@ -255,24 +257,34 @@ export function TuneBrief() {
             <span className="body-sm text-secondary">{chair ? 'items reach What requires your attention with these settings' : 'recommendations reach your brief with these settings'}</span>
           </div>
 
-          {!chair && (
-          <Panel title="Delivery" icon="mail">
+          <Panel
+            title={
+              <>
+                Delivery
+                <InfoTip label="About delivery">KAI sends {chair ? 'your cockpit brief and its alerts' : 'your brief and the alerts you are responsible for'} here, so you do not need to log in to see them. Alerts go on WhatsApp until you choose.</InfoTip>
+              </>
+            }
+            icon="mail"
+          >
             <div className={s.sideFields}>
-              <div className={s.param}>
-                <span className="label-sm text-secondary">How often</span>
-                <SegmentedControl label="Frequency" value={p.frequency} onChange={(v) => patch({ frequency: v })} items={(['Daily', 'Weekly', 'Monthly'] as const).map((x) => ({ id: x, label: x }))} />
-              </div>
+              {!chair && (
+                <div className={s.param}>
+                  <span className="label-sm text-secondary">How often</span>
+                  <SegmentedControl label="Frequency" value={p.frequency} onChange={(v) => patch({ frequency: v })} items={(['Daily', 'Weekly', 'Monthly'] as const).map((x) => ({ id: x, label: x }))} />
+                </div>
+              )}
               <div className={s.param}>
                 <span className="label-sm text-secondary">Where</span>
-                <SegmentedControl label="Channel" value={p.channel} onChange={(v) => patch({ channel: v })} items={(['In app', 'Email'] as const).map((x) => ({ id: x, label: x }))} />
+                <SegmentedControl label="Channel" value={where} onChange={(v) => setPersonaChannel(role, v)} items={BRIEF_CHANNELS.map((x) => ({ id: x, label: x }))} />
               </div>
-              <div className={s.param}>
-                <span className="label-sm text-secondary">Time</span>
-                <SelectField label="Time" value={p.time} onChange={(v) => patch({ time: v })} options={TIMES.map((t) => ({ value: t, label: t }))} />
-              </div>
+              {!chair && (
+                <div className={s.param}>
+                  <span className="label-sm text-secondary">Time</span>
+                  <SelectField label="Time" value={p.time} onChange={(v) => patch({ time: v })} options={TIMES.map((t) => ({ value: t, label: t }))} />
+                </div>
+              )}
             </div>
           </Panel>
-          )}
 
           {!chair && (
           <Panel

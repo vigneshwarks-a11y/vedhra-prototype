@@ -14,6 +14,7 @@ import { FLAG_LABEL, people, personPath, type Enrolment, type Person } from '@/d
 import { formatActivityTime, useActivity } from './activityLog';
 import { paperTicket, useEligibilityState } from '@/store/eligibility';
 import { cx } from './parts';
+import { COHORT, useJourney } from '@/data/shared/retentionJourney';
 import s from './students.module.css';
 
 const LAUNCHER: LauncherConfig = {
@@ -28,6 +29,8 @@ export function MyStudents({ tab = 'courses' }: { tab?: 'courses' | 'activity' }
   useEligibilityState();
   useKaiLauncher(LAUNCHER);
   const [toast, setToast] = useState<string | null>(null);
+  // The HOD's at-risk cohort for mentoring (retention journey)
+  const journey = useJourney();
 
   return (
     <>
@@ -42,6 +45,11 @@ export function MyStudents({ tab = 'courses' }: { tab?: 'courses' | 'activity' }
           </>
         }
       />
+      {tab === 'courses' && journey.facultyAt && (
+        <KaiNote action={{ label: 'Open mentoring', to: '/students/mentoring' }}>
+          Your HOD assigned you {COHORT.length} at-risk students to mentor · {Object.keys(journey.planSent).length} of {COHORT.length} plans sent
+        </KaiNote>
+      )}
       {tab === 'courses' ? (
         <StudentsTab />
       ) : (

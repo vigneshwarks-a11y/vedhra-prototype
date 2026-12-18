@@ -1,5 +1,5 @@
 /**
- * SAMPLE DATA · Club Activity after joining (persona Arjun R, today Wed 2 Dec 2026, 10:40; mid-sems Wed 9 to Fri 18 Dec).
+ * SAMPLE DATA · Club Activity after joining (persona Arjun R, today Wed 2 Dec 2026, 10:40; end-sems Wed 27 Jan to Fri 5 Feb).
  * Arjun is in Coding & Robotics (design sub-team), Sports & Wellness and the 5K Running Club. Clubs never see grades.
  */
 
@@ -45,7 +45,7 @@ export const clubEvents: ClubEvent[] = [
   { id: 'build', clubId: 'cr', title: 'Robotics build night', day: 'Fri', date: '4', time: '19:00 to 22:00', place: 'Robotics lab', fit: 'Free after your OS lab' },
   { id: '5k', clubId: '5k', title: 'Sunset 5K and smoothie social', day: 'Sat', date: '5', time: '17:00 to 18:15', place: 'Main gate', clash: 'Overlaps something on your calendar · leave by 18:15' },
   { id: 'yoga', clubId: 'sw', title: 'Mobility and yoga between classes', day: 'Mon', date: '7', time: '13:00 to 13:40', place: 'Wellness centre', rsvp: 'going', fit: 'Fits your Monday lunch break' },
-  { id: 'hack', clubId: 'cr', title: 'Inter-college hackathon', day: 'Sat', date: '12 Dec', time: '09:00 to 21:00', place: 'Main auditorium', clash: 'During mid-sems (9 to 18 Dec)' },
+  { id: 'hack', clubId: 'cr', title: 'Inter-college hackathon', day: 'Sat', date: '12 Dec', time: '09:00 to 21:00', place: 'Main auditorium', clash: 'During end-sems (27 Jan to 5 Feb)' },
 ];
 
 export type Announcement = { id: string; clubId: string; from: string; when: string; title: string; body: string; unread?: boolean };
@@ -81,7 +81,7 @@ export type Opening = { id: string; kind: 'role' | 'volunteer' | 'subteam'; titl
 export const openings: Opening[] = [
   { id: 'coord', kind: 'role', title: 'Coordinator · Coding & Robotics Club', club: 'cr', meta: 'Nominations close Fri 4 Dec · voting Mon 7 Dec · about 4 h a week', action: 'Stand for coordinator', why: 'You organised Hack Night in November' },
   { id: 'sec', kind: 'role', title: 'Secretary · 5K Running Club', club: '5k', meta: 'Nominations close Sun 6 Dec · about 2 h a week', action: 'Stand for secretary' },
-  { id: 'fest', kind: 'volunteer', title: 'Kenzaa Tech Fest · tech volunteers', club: 'cr', meta: 'Sat 5 Dec · 09:00 to 17:00 · before mid-sems', action: 'Volunteer', why: 'No classes that day' },
+  { id: 'fest', kind: 'volunteer', title: 'Kenzaa Tech Fest · tech volunteers', club: 'cr', meta: 'Sat 5 Dec · 09:00 to 17:00 · before end-sems', action: 'Volunteer', why: 'No classes that day' },
   { id: 'outreach', kind: 'subteam', title: 'Outreach sub-team · Coding & Robotics', club: 'cr', meta: 'Weekly · 1 h · school coding workshops', action: 'Join sub-team' },
 ];
 

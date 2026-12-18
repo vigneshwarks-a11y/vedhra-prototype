@@ -3,8 +3,11 @@ import { SPEND_ALERTS, DEPTS } from '@/data/admin/budget.sample';
 import { awaitingMe, briefFor, getBriefState, impactLabel, prefsOf, recById, viewFor, type DStatus } from '@/screens/admin/brief/briefStore';
 import type { Category } from '@/data/admin/brief.sample';
 import { budgetNow, statusOf as planStatus } from '@/screens/admin/intel/budget/budgetStore';
-import { assignmentsNow, dueLabel, personName, whereLabel } from '@/screens/admin/assign/assignStore';
+import { assignmentsNow, dueLabel, metricProgress, personName, whereLabel, type Assignment } from '@/screens/admin/assign/assignStore';
 import { fmtTarget, targetsNow, TARGETS, actionFor, timeOf, type TargetId } from '@/screens/admin/targets/targetStore';
+import { agoLabel, escalatedToChairman, itemIdOf } from '@/screens/admin/proactive/proactiveStore';
+import { ESCALATE_AFTER_DAYS, overdueItems } from '@/screens/admin/proactive/overdue';
+import { fy28Decision } from '@/screens/admin/journeys/budget/fy28';
 
 /**
  * What the Chairman's cockpit lists, read live from the app's own flows (Garima, 18 Dec 2026: "it should come from
@@ -65,9 +68,12 @@ export function decisionsFeed(): DecItem[] {
     const last = e.history[e.history.length - 1];
     out.push({ id: `target-${t.id}`, title: `${t.label}: ${fmtTarget(t.id, e.proposed ?? e.value)} for ${e.proposedFor ?? '2027-28'}`, kind: 'Target', from: viaVc(t.ownerName, e.history), when: last ? `sent ${ago(last.at)}` : '', urgency: e.status === 'withChairman' ? 2 : 3, link: t.module });
   }
+  // The FY 2027-28 budget the Finance Head consolidated from the department proposals (Rubina 6.1): the last step
+  const fy = fy28Decision();
+  if (fy?.status === 'pending') out.push({ id: 'budget-27', title: fy.title, kind: 'Budget', from: 'Ms. Priya Nair', when: `sent ${ago(fy.sentAt)}`, urgency: 2, link: fy.to });
   const bst = budgetNow();
   const ready = DEPTS.filter((d) => planStatus(bst, d.id) === 'With VC');
-  if (ready.length) out.push({ id: 'budget-27', title: `2027-28 budget: ${ready.length} ${ready.length === 1 ? 'proposal' : 'proposals'} ready for approval`, kind: 'Budget', from: 'Ms. Priya Nair', when: 'figures set by Finance', urgency: 2, link: '/admin/budget?tab=planning' });
+  if (ready.length && fy?.status !== 'pending') out.push({ id: 'budget-27', title: `2027-28 budget: ${ready.length} ${ready.length === 1 ? 'proposal' : 'proposals'} ready for approval`, kind: 'Budget', from: 'Ms. Priya Nair', when: 'figures set by Finance', urgency: 2, link: '/admin/budget?tab=planning' });
   return out.sort((a, b) => a.urgency - b.urgency);
 }
 
@@ -75,6 +81,8 @@ export function decisionsFeed(): DecItem[] {
 const TCAT: Record<TargetId, string> = { intake: 'Admissions', collection: 'Fees and Collections', retention: 'Student success', pass: 'Student success', ranking: 'Ranking and Accreditation' };
 /** The Tune KAI brief area each target follows: switched off there, it leaves the cockpit too */
 const TCATID: Record<TargetId, Category> = { intake: 'student', collection: 'fees', retention: 'student', pass: 'student', ranking: 'rankings' };
+/** Where each target's evidence is: the tab with the figures behind it */
+const TEVIDENCE: Record<TargetId, string> = { intake: '/admin/intel/admissions?tab=programmes', collection: '/admin/intel/fees?tab=collections', retention: '/admin/intel/academic?tab=risk', pass: '/admin/exams/results', ranking: '/admin/rankings?tab=nirf' };
 const TAREA: Record<TargetId, string> = { intake: 'Admissions', collection: 'Fees', retention: 'Academic', pass: 'Academic', ranking: 'Rankings' };
 
 export function attentionFeed(): AttItem[] {
@@ -119,7 +127,7 @@ export function attentionFeed(): AttItem[] {
       impact: `${fmtTarget(t.id, Math.abs(v - now))} short`,
       recommend: `Ask ${t.ownerName.split(',')[0]} for a recovery plan.`,
       owner: t.ownerName,
-      link: t.module,
+      link: TEVIDENCE[t.id],
       source: 'Target 2026-27',
     };
   });
@@ -146,9 +154,49 @@ export function attentionFeed(): AttItem[] {
         },
       ]
     : [];
+  // KAI alerts no one acted on in time, escalated up to the Chairman (proactiveStore). Escalations always reach him.
+  const kai: AttItem[] = escalatedToChairman().map((v) => {
+    const a = v.alert;
+    const below = a.ladder[v.level - 1];
+    order.set(itemIdOf(a.id), prefs.priorities.indexOf(a.cat));
+    return {
+      id: itemIdOf(a.id),
+      cat: catLabel(a.cat),
+      area: a.area,
+      urgency: 1,
+      urgencyLabel: `Escalated ${agoLabel(v.reached[v.level]!)}`,
+      title: a.title,
+      happened: a.evidence.map((e) => `${e.label}: ${e.value}`).join('. ') + '.',
+      why: `Escalated to you ${agoLabel(v.reached[v.level]!)}: no action from ${below.name} in ${a.ladder[v.level].after - below.after} days. KAI raised it ${agoLabel(a.raisedAt)}${v.status === 'task' ? '; it is now a task' : ''}.`,
+      impact: a.impact,
+      recommend: a.action,
+      owner: a.ladder[0].name,
+      link: a.link,
+      source: 'KAI alert',
+    };
+  });
+  // Shared work that missed its date and has been escalated to the Chairman (VC's plan actions, or his own items
+  // two days late): KAI pushes these without anyone logging in
+  const late: AttItem[] = overdueItems('super')
+    .filter((r) => r.escalated && r.upTo === 'super')
+    .map((r) => ({
+      id: `overdue-${r.a.id}`,
+      cat: 'Work in progress',
+      area: r.a.area,
+      urgency: 1 as const,
+      urgencyLabel: `${r.daysLate} days late`,
+      title: `Overdue: ${r.a.title}`,
+      happened: `Due ${dueLabel(r.a.due)}; still with ${personName(r.a.holder)}. Chain: ${r.chain}.`,
+      why: `KAI escalated it to you ${ESCALATE_AFTER_DAYS} days after the missed date.`,
+      impact: r.a.impact ?? 'The outcome it supports slips',
+      recommend: `Follow up with ${personName(r.a.holder).split(',')[0]} or reassign it.`,
+      owner: personName(r.a.holder),
+      link: `/admin/assigned/${r.a.id}`,
+      source: 'KAI overdue check',
+    }));
   // The Chairman's priority order first, then urgency; the Finance summary last
   const rank = (a: AttItem) => order.get(a.id) ?? 99;
-  return [...recs, ...targets, ...alerts].sort((a, b) => rank(a) - rank(b) || a.urgency - b.urgency);
+  return [...recs, ...targets, ...alerts, ...kai, ...late].sort((a, b) => rank(a) - rank(b) || a.urgency - b.urgency);
 }
 
 export function motionFeed(): MotionItem[] {
@@ -178,17 +226,64 @@ export function motionFeed(): MotionItem[] {
     };
   });
   // Work the Chairman assigned from this cockpit, and where it is now
-  const assigned = Object.values(assignmentsNow()).filter((a) => !a.parentId).map((a) => {
-    const last = a.steps[a.steps.length - 1];
-    return {
-      id: a.id,
-      title: a.title,
-      owner: personName(a.holder),
-      status: a.status === 'done' ? 'Done' : 'Assigned',
-      tone: (a.status === 'done' ? 'success' : 'info') as MotionItem['tone'],
-      detail: a.status === 'done' ? `Reply: ${last.note}` : `${whereLabel(a)} · reply by ${dueLabel(a.due)}`,
-      link: `/admin/assigned/${a.id}`,
-    };
+  // (KAI alerts others made into tasks stay with them)
+  // Shared work model: a programme (objective or plan with an outcome metric) shows its outcome, rolled up from the
+  // work under it, not how many tasks were ticked
+  const all = assignmentsNow();
+  const descendants = (id: string): Assignment[] => Object.values(all).filter((x) => x.parentId === id).flatMap((x) => [x, ...descendants(x.id)]);
+  // One row per programme: copies of the same item (e.g. the NIRF strategy sent to several owners) show once, the
+  // accountable leader's copy first; work for one student or teacher stays with their mentor, HOD and Dean
+  const seen = new Set<string>();
+  const RANK = (h: string) => (h === 'vc' ? 0 : h === 'super' ? 1 : 2);
+  const assigned = Object.values(all)
+    .filter((x) => !x.parentId && x.kind !== 'approval' && x.holder !== 'student' && x.holder !== 'faculty' && !(x.itemId.startsWith('kai-') && x.steps[0].by !== 'super'))
+    .sort((a, b) => RANK(a.holder) - RANK(b.holder))
+    .filter((x) => (seen.has(x.itemId) ? false : (seen.add(x.itemId), true)))
+    // One row per measure: a programme for a measure a leader already holds (e.g. Final-year placed) shows once
+    .filter((x) => (!x.metric ? true : seen.has(`m:${x.metric.label}`) ? false : (seen.add(`m:${x.metric.label}`), true)))
+    .map((x) => {
+      const last = x.steps[x.steps.length - 1];
+      const kids = descendants(x.id);
+      const p = metricProgress(x);
+      if (x.metric)
+        return {
+          id: x.id,
+          title: x.title,
+          owner: personName(x.holder),
+          status: p! >= 1 ? 'Delivered' : p! >= 0.5 ? 'On track' : 'In progress',
+          tone: (p! >= 1 ? 'success' : p! >= 0.5 ? 'info' : 'warning') as MotionItem['tone'],
+          detail: `${x.metric.label}: ${x.metric.current}${x.metric.unit ?? ''} against ${x.metric.target}${x.metric.unit ?? ''} (from ${x.metric.baseline}${x.metric.unit ?? ''})${kids.length ? ` · ${kids.length} pieces of work under it` : ''}`,
+          progress: Math.round(p! * 100),
+          link: `/admin/assigned/${x.id}`,
+        };
+      return {
+        id: x.id,
+        title: x.title,
+        owner: personName(x.holder),
+        status: x.status === 'done' ? 'Done' : 'Assigned',
+        tone: (x.status === 'done' ? 'success' : 'info') as MotionItem['tone'],
+        detail: x.status === 'done' ? `Reply: ${last.note}` : `${whereLabel(x)} · reply by ${dueLabel(x.due)}`,
+        link: `/admin/assigned/${x.id}`,
+      };
+    });
+  // This year's target and an approved objective for the same measure are one row: the objective, with its work
+  const yearShown = year.filter((y) => !seen.has(`m:${TARGETS.find((t) => `y-${t.id}` === y.id)?.label}`));
+  return [...assigned, ...recs, ...targets, ...yearShown];
+}
+
+/**
+ * Did past decisions deliver what was expected? (Rubina, 18 Dec.) Her decision log since August, then this year's
+ * targets the Chairman approved, measured live against the figure the target follows.
+ */
+export type OutcomeRow = { id: string; title: string; approved: string; expected: string; observed: string; status: string; tone: 'success' | 'warning' | 'danger' | 'info'; link?: string };
+export function outcomesFeed(past: { title: string; approved: string; expected: string; outcome: string; status: string; tone: OutcomeRow['tone'] }[]): OutcomeRow[] {
+  const tst = targetsNow();
+  const targets: OutcomeRow[] = TARGETS.map((t) => {
+    const e = tst[t.id];
+    const now = t.now();
+    const pct = (now / e.value) * 100;
+    const [status, tone]: [string, OutcomeRow['tone']] = pct >= 100 ? ['Delivered', 'success'] : pct >= 97 ? ['Close', 'info'] : pct >= 90 ? ['Partly delivered', 'warning'] : ['Not delivered', 'danger'];
+    return { id: `o-${t.id}`, title: `Target 2026-27: ${t.label}`, approved: timeOf(e.approvedAt).replace(/^on /, ''), expected: fmtTarget(t.id, e.value), observed: `${fmtTarget(t.id, now)} now (${Math.round(pct)}% of target)`, status, tone, link: TEVIDENCE[t.id] };
   });
-  return [...assigned, ...recs, ...targets, ...year];
+  return [...past.map((d, i) => ({ id: `p-${i}`, title: d.title, approved: d.approved, expected: d.expected, observed: d.outcome, status: d.status, tone: d.tone })), ...targets];
 }

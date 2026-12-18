@@ -29,7 +29,7 @@ const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).jo
 
 /** Dedicated mobile layouts (S25.1–S25.5). Other pages reflow inside the mobile frame. */
 const SCREENS: Record<string, { eyebrow: string; title: string; el: () => ReactNode }> = {
-  '/student': { eyebrow: 'Wed 2 Dec · 7 days to mid-sems', title: 'Good morning, Arjun', el: () => <MobileHome /> },
+  '/student': { eyebrow: 'Wed 2 Dec · 7 days to end-sems', title: 'Good morning, Arjun', el: () => <MobileHome /> },
   '/student/timetable': { eyebrow: 'Week of 30 Nov', title: 'Timetable', el: () => <MobileTimetable /> },
   '/student/attendance': { eyebrow: 'Semester 6', title: 'Attendance', el: () => <MobileAttendance /> },
   '/student/fees': { eyebrow: 'Autumn 2026', title: 'Fee Payment', el: () => <MobileFees /> },

@@ -1,0 +1,56 @@
+/* Journey 1 (retention to 96%) and the generic Plan with KAI: tokens only */
+.page { display: flex; flex-direction: column; gap: var(--space-16); }
+.card { border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); padding: var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.head { display: flex; align-items: baseline; gap: var(--space-8); flex-wrap: wrap; }
+.grow { flex: 1; }
+.row { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-12); }
+.fact { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-subtle); }
+.tableWrap { overflow-x: auto; }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cellInput { width: 100%; min-width: 64px; font: inherit; padding: 4px 6px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--text-primary); }
+.cellInput.short { width: 72px; text-align: right; }
+.wide { min-width: 260px; }
+textarea.cellInput { resize: vertical; min-width: 240px; }
+.flags { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.flag { display: flex; gap: var(--space-12); align-items: center; justify-content: space-between; padding: var(--space-12); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.flagMain { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tree { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.tree .tree { padding-left: var(--space-16); border-left: 1px solid var(--border-subtle); margin-left: var(--space-8); }
+.node { display: flex; gap: var(--space-8); align-items: center; flex-wrap: wrap; padding: 4px 0; }
+.node a { color: inherit; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-8); flex-wrap: wrap; }
+.steps li { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-subtle); color: var(--text-secondary); }
+.steps li[data-on] { border-color: var(--border-strong, var(--border-default)); color: var(--text-primary); background: var(--bg-subtle); }
+.steps li[data-done] { color: var(--text-success, var(--text-primary)); }
+.qs { display: flex; flex-direction: column; gap: var(--space-12); }
+.q { display: flex; flex-direction: column; gap: 6px; }
+.choices { display: flex; gap: var(--space-8); flex-wrap: wrap; }
+.bars { display: flex; flex-direction: column; gap: 6px; }
+.bar { display: grid; grid-template-columns: 180px minmax(0, 1fr) 120px; gap: var(--space-8); align-items: center; }
+@media (max-width: 720px) { .bar { grid-template-columns: minmax(0, 1fr); } }
+
+/* Clean pass (18 Dec, Garima: "so much content heavy"): app KPI cards, detail behind tabs, one-line context */
+ul.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+ul.kpis3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) { ul.kpis, ul.kpis3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.flush { padding: 0; gap: 0; overflow: hidden; }
+.flush > .head, .flush > .tabsHead { padding: var(--space-16) var(--space-16) var(--space-12); align-items: center; }
+.tabsHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); flex-wrap: wrap; }
+.flush > .tableWrap { border-top: 1px solid var(--border-subtle); }
+.flush > .pad { padding: var(--space-8) var(--space-16) var(--space-16); border-top: 1px solid var(--border-subtle); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); flex-wrap: wrap; padding: var(--space-12) var(--space-16); border-top: 1px solid var(--border-subtle); }
+.footText { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; max-width: 420px; }
+.nowrap { white-space: nowrap; }
+.inline { display: flex; align-items: center; gap: var(--space-8); flex-wrap: wrap; }
+.slot { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.slot .cellInput { min-width: 0; }
+.qsInline { display: flex; gap: var(--space-24, 24px); flex-wrap: wrap; align-items: center; }
+.qInline { display: flex; align-items: center; gap: var(--space-8); }
+.more { margin: 0 0 4px calc(var(--space-16) + var(--space-8)); padding: 0; border: 0; background: none; color: var(--brand-600); cursor: pointer; }
+.more:hover { text-decoration: underline; }
+/* Two compact panels side by side: no dead right column */
+.split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--space-16); align-items: stretch; }
+.split .bar { grid-template-columns: 150px minmax(0, 1fr) 110px; }
+@media (max-width: 1100px) { .split { grid-template-columns: minmax(0, 1fr); } }

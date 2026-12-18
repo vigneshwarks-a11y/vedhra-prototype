@@ -111,10 +111,10 @@ function interpret(text: string): Omit<MyRule, 'id'> {
   if (/first.?year|1st year|second.?year|2nd year/.test(t)) return presetRule('years');
   if (/\bpg\b/.test(t) && /week|first|finish|early/.test(t)) return presetRule('pgweek');
   if (/saturday/.test(t)) return presetRule('nosat');
-  const m = t.match(/(?:no exams?|holiday|convocation|avoid|block).*?(\d{1,2})\s*dec/) ?? t.match(/(\d{1,2})\s*dec.*?(?:no exams?|holiday|convocation)/);
+  const m = t.match(/(?:no exams?|holiday|convocation|avoid|block).*?(\d{1,2})\s*(jan|feb)/) ?? t.match(/(\d{1,2})\s*(jan|feb).*?(?:no exams?|holiday|convocation)/);
   if (m) {
-    const d = DAYS.findIndex((x) => parseInt(x.split(' ')[1], 10) === parseInt(m[1], 10));
-    if (d >= 0) return { key: 'blackout', text: `No exams on ${DAYS[d]} 2026`, applies: 'Whole cycle', strict: 'Must' };
+    const d = DAYS.findIndex((x) => parseInt(x.split(' ')[1], 10) === parseInt(m[1], 10) && x.split(' ')[2].toLowerCase() === m[2]);
+    if (d >= 0) return { key: 'blackout', text: `No exams on ${DAYS[d]} 2027`, applies: 'Whole cycle', strict: 'Must' };
   }
   const clean = text.trim().replace(/[.]+$/, '');
   return { key: 'custom', text: clean.charAt(0).toUpperCase() + clean.slice(1), applies: 'Whole cycle', strict: 'Prefer' };
@@ -408,7 +408,7 @@ export function ExamScheduleKai() {
     scope: 'Or type your answer, for example “MBA first year only”',
     cohort: 'Or describe it, for example “all fourth years”',
     prev: 'Or tell me what to change',
-    rules: 'Type a rule in your own words, for example “No exams on 08 Dec, convocation”',
+    rules: 'Type a rule in your own words, for example “No exams on 03 Feb, convocation”',
     conf: 'Ask about a conflict or add a rule',
     busy: 'KAI is checking…',
   }[step];
@@ -508,7 +508,7 @@ export function ExamScheduleKai() {
           options={CYCLES.map((c) => ({ value: c.id, label: c.name }))}
         />
       </label>
-      {cycleNote && <AgentNote tone="warning">Only the December 2026 cycle has full data in this prototype, so I’ll stay on it.</AgentNote>}
+      {cycleNote && <AgentNote tone="warning">Only the END-ODD-26 cycle has full data in this prototype, so I’ll stay on it.</AgentNote>}
       <p className="body-md text-primary">
         For <b>{CYCLE.name}</b> I pulled this cycle’s data from Salesforce, only records dated {CYCLE.dates}:
       </p>

@@ -13,7 +13,7 @@ import s from './tuneBrief.module.css';
 const NUMBER_VALUE: Record<string, string> = {
   'Attendance %': '82%',
   'Due this week': '4',
-  'Next exam': 'Wed 9 Dec',
+  'Next exam': 'Wed 27 Jan',
   'Goal progress': '2 of 3',
   CGPA: '8.1',
   'Study hours this week': '6 h',

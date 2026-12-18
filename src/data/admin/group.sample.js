@@ -129,7 +129,7 @@ export const CAMPUS = [
 export const CAMPM = Object.fromEntries(CAMPUS.map((c) => [c.id, c]));
 export const INSTX = {
   ku: {
-    nirf: { framework: "NIRF University", band: "101\u2013150", last: 44.8, today: 46.9, goalLabel: "Top 100", goal: 49.5, predicted: "#129\u2013133", prevRank: 138 },
+    nirf: { framework: "NIRF University", band: "11\u201325", last: 62.4, today: 63.5, goalLabel: "Top 10", goal: 68, predicted: "#18", prevRank: 20 },
     naac: { last: "B++ \xB7 2.84 (2021)", today: 2.93, grade: "B++", goal: "A+ \xB7 3.26", cycle: "SSR due 30 Jan 2027" },
     research: { pubs: 212, pubsPrev: 188, linked: 174, grants: 3.8, grantsPrev: 3.4, patents: 9, mous: 38 },
     fin: { revBudget: 78.2, revForecast: 78.6, capexBudget: 13.2, capexForecast: 14.3, shared: 6.2, depreciation: 8.6, finance: 5.4 }
@@ -158,11 +158,11 @@ export const ADMISSIONS = [
 ];
 export const ADM_FUNNEL = { enquiries: 18640, applications: 7700, offers: 1256, accepted: 633, seats: 900, offerAcceptance: 50.4, offerAcceptancePrev: 58, aiEnquiries: 1140, analyticsEnquiries: 620, roboticsEnquiries: 410 };
 export const NIRF_PARAMS = [
-  { id: "TLR", name: "Teaching, learning and resources", weight: 30, last: 17.4, today: 18, kaiTarget: 20.4, peer: 94 },
-  { id: "RPC", name: "Research and professional practice", weight: 30, last: 9.6, today: 10.6, kaiTarget: 12.6, peer: 90 },
-  { id: "GO", name: "Graduation outcomes", weight: 20, last: 11.2, today: 11.6, kaiTarget: 13.2, peer: 97 },
-  { id: "OI", name: "Outreach and inclusivity", weight: 10, last: 4.1, today: 4.4, kaiTarget: 5.1, peer: 90 },
-  { id: "PR", name: "Perception", weight: 10, last: 2.5, today: 2.3, kaiTarget: 3.5, peer: 68 }
+  { id: "TLR", name: "Teaching, learning and resources", weight: 30, last: 23.7, today: 24, kaiTarget: 25.5, peer: 94 },
+  { id: "RPC", name: "Research and professional practice", weight: 30, last: 16.4, today: 16.8, kaiTarget: 19, peer: 82 },
+  { id: "GO", name: "Graduation outcomes", weight: 20, last: 14, today: 14.2, kaiTarget: 15.2, peer: 96 },
+  { id: "OI", name: "Outreach and inclusivity", weight: 10, last: 5.5, today: 5.6, kaiTarget: 6, peer: 92 },
+  { id: "PR", name: "Perception", weight: 10, last: 2.8, today: 2.9, kaiTarget: 3.6, peer: 70 }
 ];
 export const RANK_CURVE = [[200, 41], [150, 44], [130, 46.6], [100, 49.5], [75, 52.5], [50, 56], [25, 61.5], [18, 63.5], [10, 68], [5, 72], [1, 82]];
 export const SCHOOLS = [
@@ -178,11 +178,11 @@ export const HISTORY = {
   collectionRate: [88.2, 92.4, 90.6, 89.6, 89],
   onlineCollectionRate: [86, 88.9, 84.2, 82.1, 80.4],
   students: [3610, 3590, 3540, 3902, 3905],
-  nirfKU: [44.8, 44.8, 45.6, 46.3, 46.9],
+  nirfKU: [61.2, 61.2, 62, 62.4, 63.5],
   placementRate: [41, 61, 0, 21, 58],
   operatingSurplus: [8.9, 11.6, 9.4, 10.6, 9.9]
 };
-export const SNAPSHOT_NOV = { collectionRate: 90.2, onlineCollectionRate: 84.6, seatsFilled: 571, offerAcceptance: 54.2, nirfKU: 46.3, budgetForecast: 75.6, placed: 412, atRisk: 519, pendingDecisions: 3, overdue: 7.32 };
+export const SNAPSHOT_NOV = { collectionRate: 90.2, onlineCollectionRate: 84.6, seatsFilled: 571, offerAcceptance: 54.2, nirfKU: 63, budgetForecast: 75.6, placed: 412, atRisk: 519, pendingDecisions: 3, overdue: 7.32 };
 const fmt = {
   cr: (x, d = 2) => x == null || isNaN(x) ? "\u2014" : `\u20B9${(+x).toFixed(d)} Cr`,
   crs: (x, d = 2) => x == null || isNaN(x) ? "\u2014" : `${x >= 0 ? "+" : "\u2212"}\u20B9${Math.abs(+x).toFixed(d)} Cr`,

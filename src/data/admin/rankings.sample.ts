@@ -4,19 +4,19 @@ export type Evidence = 'complete' | 'partial' | 'missing';
 export type NirfParam = { key: string; short: string; name: string; weight: number; last: number; today: number; goal: number; evidence: Evidence; plan: string; suggest: string; dept: boolean };
 
 export const NIRF_PARAMS: NirfParam[] = [
-  { key: 'TLR', short: 'TLR', name: 'Teaching, learning and resources', weight: 30, last: 17.4, today: 18.0, goal: 18.6, evidence: 'partial', plan: 'phd', suggest: 'Add PhD faculty data for 2 programmes', dept: true },
-  { key: 'RPC', short: 'RPC', name: 'Research and professional practice', weight: 30, last: 9.6, today: 10.6, goal: 11.5, evidence: 'partial', plan: 'scopus', suggest: 'Link 38 Scopus-indexed papers', dept: true },
-  { key: 'GO', short: 'GO', name: 'Graduation outcomes', weight: 20, last: 11.2, today: 11.6, goal: 12.1, evidence: 'partial', plan: 'salary', suggest: 'Pull median salary from placement records', dept: true },
-  { key: 'OI', short: 'OI', name: 'Outreach and inclusivity', weight: 10, last: 4.1, today: 4.4, goal: 4.7, evidence: 'missing', plan: 'sust', suggest: 'Upload sustainability and accessibility proof', dept: false },
-  { key: 'PR', short: 'PR', name: 'Perception', weight: 10, last: 2.5, today: 2.3, goal: 2.6, evidence: 'missing', plan: 'survey', suggest: 'Run the alumni and employer survey', dept: false },
+  { key: 'TLR', short: 'TLR', name: 'Teaching, learning and resources', weight: 30, last: 23.7, today: 24.0, goal: 24.6, evidence: 'partial', plan: 'phd', suggest: 'Add PhD faculty data for 2 programmes', dept: true },
+  { key: 'RPC', short: 'RPC', name: 'Research and professional practice', weight: 30, last: 16.4, today: 16.8, goal: 17.7, evidence: 'partial', plan: 'scopus', suggest: 'Link 38 Scopus-indexed papers', dept: true },
+  { key: 'GO', short: 'GO', name: 'Graduation outcomes', weight: 20, last: 14.0, today: 14.2, goal: 14.7, evidence: 'partial', plan: 'salary', suggest: 'Pull median salary from placement records', dept: true },
+  { key: 'OI', short: 'OI', name: 'Outreach and inclusivity', weight: 10, last: 5.5, today: 5.6, goal: 5.9, evidence: 'missing', plan: 'sust', suggest: 'Upload sustainability and accessibility proof', dept: false },
+  { key: 'PR', short: 'PR', name: 'Perception', weight: 10, last: 2.8, today: 2.9, goal: 3.2, evidence: 'missing', plan: 'survey', suggest: 'Run the alumni and employer survey', dept: false },
 ];
 
-export type GoalId = 'none' | 'top100' | 'top75' | 'top50';
+export type GoalId = 'none' | 'top15' | 'top10' | 'top5';
 export const NIRF_GOALS: { id: GoalId; label: string; score: number | null }[] = [
   { id: 'none', label: 'Not set', score: null },
-  { id: 'top100', label: 'Top 100', score: 49.5 },
-  { id: 'top75', label: 'Top 75', score: 53.0 },
-  { id: 'top50', label: 'Top 50', score: 58.0 },
+  { id: 'top15', label: 'Top 15', score: 65.6 },
+  { id: 'top10', label: 'Top 10', score: 68.0 },
+  { id: 'top5', label: 'Top 5', score: 72.0 },
 ];
 
 export type Plan = { id: string; title: string; gain: number; param: string; owner: string; have: string[]; missing: string[]; steps: string[]; dept: boolean };
@@ -27,7 +27,7 @@ export const PLANS: Plan[] = [
     title: 'Link publications indexed in Scopus',
     gain: 0.9,
     param: 'RPC',
-    owner: 'Dr. Meera Nair · Dean, Research',
+    owner: 'Prof. Farhan Qureshi · Dean of Research',
     dept: true,
     have: ['212 papers in the faculty records', '174 matched to Scopus IDs'],
     missing: ['38 papers indexed but not linked', 'Author IDs for 9 faculty'],
@@ -81,7 +81,7 @@ export const PLANS: Plan[] = [
 
 export type Inst = { name: string; category: string; band: string; last: number; today: number; goalLabel: string; goal: number | null };
 export const INSTITUTIONS: Inst[] = [
-  { name: 'Ken42 University', category: 'University', band: '101–150', last: 44.8, today: 46.9, goalLabel: 'Top 100', goal: 49.5 },
+  { name: 'Ken42 University', category: 'University', band: '11–25', last: 62.4, today: 63.5, goalLabel: 'Top 10', goal: 68.0 },
   { name: 'Ken42 School of Design', category: 'Architecture and planning', band: '51–75', last: 61.2, today: 62.0, goalLabel: 'Top 50', goal: 64.5 },
   { name: 'Ken42 Online', category: 'Not in NIRF yet', band: '—', last: 0, today: 38.1, goalLabel: 'Not set', goal: null },
 ];
@@ -126,7 +126,7 @@ export const GAPS: Gap[] = [
     expects: 'All papers linked to an author ID',
     have: '174 of 212',
     gap: '38 papers',
-    owner: 'Dr. Meera Nair',
+    owner: 'Prof. Farhan Qureshi',
     due: '15 Jan',
     status: 'open',
     plan: 'scopus',
@@ -167,7 +167,7 @@ export const GAPS: Gap[] = [
     expects: 'Indexed list with DOI',
     have: '0.8 per teacher',
     gap: 'List incomplete',
-    owner: 'Dr. Meera Nair',
+    owner: 'Prof. Farhan Qureshi',
     due: '25 Jan',
     status: 'requested',
     criterion: 3,

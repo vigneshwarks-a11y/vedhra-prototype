@@ -1,0 +1,7 @@
+/* Work assigned to you, on a Home: one compact row per item */
+.table { table-layout: fixed; }
+.table th, .table td { padding-top: var(--space-8) !important; padding-bottom: var(--space-8) !important; }
+.one { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kind { width: 130px; }
+.due { width: 130px; white-space: nowrap; }
+.act { width: 150px; text-align: right !important; }

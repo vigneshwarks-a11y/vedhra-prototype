@@ -3,10 +3,11 @@ import { defineAction, forRecipients, type ActionItem, type Recipient } from '@/
 /* Actions on Timetable clashes and gaps (Phase 2A). Issues are sample data for the prototype. */
 export type Issue = { id: number; kind: 'Room clash' | 'Cohort clash' | 'No teacher' | 'No room'; slot: string; code: string; title: string; detail: string; students: number; faculty: string };
 export const ISSUES: Issue[] = [
-  { id: 0, kind: 'Room clash', slot: 'Mon 11:00', code: 'PSY-507', title: 'Social Psychology', detail: 'Room 114 is also booked by B.Com electives', students: 36, faculty: 'Dr. Arvind Kumar' },
-  { id: 1, kind: 'Cohort clash', slot: 'Thu 11:00', code: 'PSY-512', title: 'Environmental Psychology', detail: 'Overlaps a Semester 5 elective', students: 22, faculty: 'Dr. Mallika K' },
-  { id: 2, kind: 'No teacher', slot: 'Wed 14:00', code: 'PSY-604', title: 'Health Psychology', detail: 'No teacher assigned for Even 2027', students: 34, faculty: 'Unassigned' },
-  { id: 3, kind: 'No room', slot: 'Fri 11:00', code: 'PSY-610L', title: 'Counselling Skills Lab', detail: 'No lab free at this time', students: 18, faculty: 'Dr. Fathima Z' },
+  // Even 2027, B.Tech CS Semester 6: the courses of the timetable the agent builds (timetableModel COURSES)
+  { id: 0, kind: 'Room clash', slot: 'Mon 11:00', code: 'CS-603', title: 'Computer Networks', detail: 'BLR-A206 is also booked by B.Tech IT Semester 4', students: 62, faculty: 'Prof. Rahul Shetty' },
+  { id: 1, kind: 'Cohort clash', slot: 'Thu 11:00', code: 'CS-605', title: 'Elective: Cloud Computing or NLP', detail: 'Overlaps the Machine Learning lecture for 31 students', students: 58, faculty: 'Dr. Vivek Iyer / Dr. Sara Thomas' },
+  { id: 2, kind: 'No teacher', slot: 'Wed 14:00', code: 'CS-604', title: 'Software Engineering', detail: 'No teacher assigned for Even 2027', students: 64, faculty: 'Unassigned' },
+  { id: 3, kind: 'No room', slot: 'Fri 11:00', code: 'CS-602L', title: 'Machine Learning Lab', detail: 'No lab free at this time', students: 32, faculty: 'Dr. Kavya Menon' },
 ];
 
 export const FIX_OWNERS = ['Dr. Suresh Rao', 'Dr. Meenakshi Iyer', 'Timetable coordinator'];

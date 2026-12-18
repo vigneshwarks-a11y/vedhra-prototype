@@ -14,6 +14,7 @@ import { cx, useToastState } from './parts';
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { MonthGrid } from '@/components/calendar/MonthGrid';
 import s from './Exams.module.css';
+import { PublishedExamsFacultyCard } from '@/screens/student/exams/PublishedExams';
 
 const LAUNCHER = { context: 'About Exams', suggestions: ['What is due from me this week?', 'Do any invigilation duties clash with my classes?'] as [string, string] };
 
@@ -79,6 +80,8 @@ export function Exams() {
   return (
     <div className={s.page}>
       <ExamsTabs current="exams" />
+      {/* The exam timetable the Controller of Examinations published from the admin portal */}
+      <PublishedExamsFacultyCard />
       <StatStrip
         label="Exams summary"
         variant="compact"

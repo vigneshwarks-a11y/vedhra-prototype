@@ -35,7 +35,7 @@ export const notSurePrompts = ['What do batchmates with my CGPA usually choose?'
 export const cycleDates = [
   { label: 'Choice deadline', value: CHOICE_DEADLINE },
   { label: 'Campus drives', value: 'Dec 2026 to Apr 2027' },
-  { label: 'Mid-sem break (no drives)', value: '9 to 18 Dec' },
+  { label: 'End-sem break (no drives)', value: '27 Jan to 5 Feb' },
 ];
 
 export const optOutReasons = ['Higher studies', 'Start-up', 'Independent offer', 'Family business', 'Another path'] as const;

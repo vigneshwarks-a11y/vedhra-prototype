@@ -10,28 +10,28 @@ export const PLAN_TODAY = '2026-12-17';
 /* ── Predicted rank ── */
 /** Peers' NIRF 2025 scores, with the assumed gain already NOT added (it is added by the peer assumption). */
 export const PEERS: { name: string; rank25: number; score25: number; avg: [number, number, number, number, number] }[] = [
-  { name: 'Cauvery University', rank25: 96, score25: 49.1, avg: [19.8, 12.4, 12.4, 5.1, 3.4] },
-  { name: 'Nilgiri Institute of Technology', rank25: 104, score25: 48.2, avg: [19.4, 11.9, 12.0, 4.9, 3.4] },
-  { name: 'Deccan University', rank25: 112, score25: 47.4, avg: [19.1, 11.6, 11.8, 4.8, 3.3] },
-  { name: 'Malabar Technological University', rank25: 121, score25: 46.5, avg: [18.8, 11.2, 11.6, 4.7, 3.3] },
-  { name: 'Konkan Institute of Science', rank25: 133, score25: 45.8, avg: [18.6, 11.0, 11.4, 4.6, 3.2] },
+  { name: 'Cauvery University', rank25: 9, score25: 68.4, avg: [25.4, 19.6, 14.8, 5.6, 3.0] },
+  { name: 'Nilgiri Institute of Technology', rank25: 12, score25: 66.6, avg: [25.0, 18.8, 14.6, 5.4, 2.8] },
+  { name: 'Deccan University', rank25: 15, score25: 65.0, avg: [24.6, 18.0, 14.4, 5.4, 2.6] },
+  { name: 'Malabar Technological University', rank25: 21, score25: 62.6, avg: [23.8, 16.6, 14.0, 5.4, 2.8] },
+  { name: 'Konkan Institute of Science', rank25: 24, score25: 61.6, avg: [23.4, 16.2, 13.8, 5.4, 2.8] },
 ];
-/** Average of the 40 peers around our rank, per parameter (TLR, RPC, GO, OI, PR), NIRF 2025. */
-export const PEER_AVG: Record<string, number> = { TLR: 19.2, RPC: 11.8, GO: 11.9, OI: 4.9, PR: 3.4 };
+/** Average of the NIRF University top 10, per parameter (TLR, RPC, GO, OI, PR), NIRF 2025: the target Ken42 University is closing on. */
+export const PEER_AVG: Record<string, number> = { TLR: 25.5, RPC: 20.5, GO: 14.8, OI: 6.1, PR: 4.1 };
 
-/** Peer scores for 2026 (NIRF 2025 score + assumed gain) against the rank they would hold. Score above first row = rank 40. */
+/** Peer scores for 2026 (NIRF 2025 score + assumed gain) against the rank they would hold. Score above first row = rank 5. */
 const CURVE: [number, number][] = [
-  [62.0, 30],
-  [58.0, 50],
-  [53.0, 75],
-  [51.0, 88],
+  [72.0, 5],
+  [68.0, 10],
+  [66.0, 13],
+  [64.8, 16],
+  [63.5, 18],
+  [62.4, 20],
+  [61.0, 24],
+  [59.0, 30],
+  [56.0, 50],
+  [52.5, 75],
   [49.5, 100],
-  [48.4, 115],
-  [47.2, 127],
-  [46.2, 140],
-  [45.4, 150],
-  [44.0, 165],
-  [42.0, 190],
 ];
 const baseRank = (score: number) => {
   if (score >= CURVE[0][0]) return CURVE[0][1];
@@ -42,12 +42,12 @@ const baseRank = (score: number) => {
   }
   return CURVE[CURVE.length - 1][1];
 };
-/** Rank band of about five places. `peerGain` is the assumed yearly gain of peers (the curve assumes +0.5). */
+/** Predicted rank, with a likely range of about three places either side of it. `peerGain` is the assumed yearly gain of peers (the curve assumes +0.5). */
 export function rankBand(score: number, peerGain = 0.5): { lo: number; hi: number; mid: number; label: string } {
   const mid = Math.round(baseRank(score - (peerGain - 0.5)));
-  const lo = Math.max(1, mid - 2);
-  const hi = mid + 2;
-  return { lo, hi, mid, label: `#${lo}–${hi}` };
+  const lo = Math.max(1, mid - 1);
+  const hi = mid + 1;
+  return { lo, hi, mid, label: `#${mid}` };
 }
 
 /** Score needed to hold a given rank (inverse of the curve above). */
@@ -61,15 +61,15 @@ export function scoreForRank(rank: number): number {
   return CURVE[CURVE.length - 1][0];
 }
 
-export const PREV_RANK = { rank: 138, band: '101–150', score: 44.8, year: 'NIRF 2025' };
+export const PREV_RANK = { rank: 20, band: '11–25', score: 62.4, year: 'NIRF 2025' };
 /** Parameter scores last year (NIRF 2025) are in NIRF_PARAMS; sample weights below mirror them. */
 
 /* ── Goal flow ── */
 export type GoalOption = { id: GoalId; label: string; score: number; tag?: 'KAI pick' | 'Stretch' };
 export const GOAL_OPTIONS: GoalOption[] = [
-  { id: 'top100', label: 'Top 100', score: 49.5, tag: 'KAI pick' },
-  { id: 'top75', label: 'Top 75', score: 53.0, tag: 'Stretch' },
-  { id: 'top50', label: 'Top 50', score: 58.0, tag: 'Stretch' },
+  { id: 'top15', label: 'Top 15', score: 65.6 },
+  { id: 'top10', label: 'Top 10', score: 68.0, tag: 'KAI pick' },
+  { id: 'top5', label: 'Top 5', score: 72.0, tag: 'Stretch' },
 ];
 export const BY_OPTIONS = [
   { id: 'nirf27', label: 'NIRF 2027 data window', meta: 'Closes 31 Mar 2027' },
@@ -94,7 +94,7 @@ export type Goal = { label: string; score: number; by: string; limits: LimitId[]
 /* ── People ── */
 export type Person = { id: string; name: string; role: string };
 export const PEOPLE: Person[] = [
-  { id: 'mn', name: 'Dr. Meera Nair', role: 'Dean, Research' },
+  { id: 'mn', name: 'Prof. Farhan Qureshi', role: 'Dean of Research' },
   { id: 'ad', name: 'Prof. Anil Das', role: 'HR' },
   { id: 'rv', name: 'Mr. Rohit Verma', role: 'Placement cell' },
   { id: 'ki', name: 'Dr. Kavitha Iyer', role: 'Registrar' },

@@ -26,3 +26,9 @@
 .pickGroup { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .pickGroup legend { padding: 0 0 4px; color: var(--text-secondary); }
 .check { display: flex; align-items: center; gap: var(--space-8); cursor: pointer; }
+/* For you today: work that reached this person (shared work model) */
+.fyGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-12); }
+.fyCard { border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); padding: var(--space-16); display: flex; flex-direction: column; gap: var(--space-8); }
+.fyChips { display: flex; gap: var(--space-8); flex-wrap: wrap; align-items: center; }
+.fyActs { display: flex; gap: var(--space-8); align-items: center; margin-top: auto; }
+.chain { display: inline-flex; align-items: center; gap: 4px; color: var(--text-tertiary); }

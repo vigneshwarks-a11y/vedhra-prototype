@@ -18,10 +18,10 @@ export type SRequest = {
 
 export const studentRequests: SRequest[] = [
   {
-    id: 'SR-3108', area: 'Exams', icon: 'exam', title: 'Hall ticket shows the wrong photo', last: 'You: My mid-sem hall ticket has someone else’s photo.', when: 'Today, 09:40', status: 'new', channel: 'kai', res: { kind: 'raised', team: 'Exam cell' },
+    id: 'SR-3108', area: 'Exams', icon: 'exam', title: 'Hall ticket shows the wrong photo', last: 'You: My end-sem hall ticket has someone else’s photo.', when: 'Today, 09:40', status: 'new', channel: 'kai', res: { kind: 'raised', team: 'Exam cell' },
     thread: [
-      { who: 'You', time: 'Today, 09:38', text: 'My mid-sem hall ticket has someone else’s photo.' },
-      { who: 'KAI', time: 'Today, 09:40', text: 'Raised to the Exam cell with your hall ticket and ID photo attached. They usually reply within 1 working day; mid-sems start 9 Dec.' },
+      { who: 'You', time: 'Today, 09:38', text: 'My end-sem hall ticket has someone else’s photo.' },
+      { who: 'KAI', time: 'Today, 09:40', text: 'Raised to the Exam cell with your hall ticket and ID photo attached. They usually reply within 1 working day; end-sems start 27 Jan.' },
     ],
   },
   {
@@ -58,7 +58,7 @@ export type Topic = { label: string; meta: string; icon: IconName; area: string;
 export const popularTopics: Topic[] = [
   { label: 'Duty leave for an event', meta: 'Counts as present if approved', icon: 'attendance', area: 'Attendance', team: 'Academic office', subject: 'Duty leave for an event', details: 'I’m representing the college at an event and need duty leave. Invitation letter attached.', answer: 'Duty leave counts as present once your HOD approves it. Apply at least 2 days before the event with the invitation letter.', sources: ['Attendance policy 2026 · section 4.2'] },
   { label: 'Split my fee into instalments', meta: '₹34,200 due 15 Dec', icon: 'wallet', area: 'Fee Payment', team: 'Finance office', subject: 'Instalment plan for Autumn 2026 fees', details: 'Please split my ₹34,200 balance into 2 instalments of ₹17,100: now and by 15 Jan 2027.', answer: 'You’re eligible: up to 2 instalments with no late fee if you ask by 7 Dec. You can also set it up yourself on the Fee Payment page.', sources: ['Fee policy 2026 · instalments', 'Your fee account'] },
-  { label: 'Problem with my hall ticket', meta: 'Mid-sems start 9 Dec', icon: 'exam', area: 'Exams', team: 'Exam cell', subject: 'Problem with my mid-sem hall ticket', details: 'There’s a mistake on my mid-sem hall ticket. Screenshot attached.' },
+  { label: 'Problem with my hall ticket', meta: 'End-sems start 27 Jan', icon: 'exam', area: 'Exams', team: 'Exam cell', subject: 'Problem with my end-sem hall ticket', details: 'There’s a mistake on my end-sem hall ticket. Screenshot attached.' },
 ];
 export const caseTypes: { label: string; icon: IconName; team: string }[] = [
   { label: 'Courses', icon: 'book', team: 'Academic office' },

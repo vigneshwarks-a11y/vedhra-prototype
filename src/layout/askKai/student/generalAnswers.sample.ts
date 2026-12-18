@@ -28,7 +28,7 @@ export const GENERAL_ANSWERS: GeneralAnswer[] = [
       { label: GENERAL, text: 'A quick check for 3NF: for every rule A → B, either A is a key or B is part of a key. If “Pincode → City” holds in a Students table, move City to a Pincodes table.' },
     ],
     source: 'CS-603 lecture notes · Unit 3 · and a general explanation',
-    chips: ['Give me 5 practice questions on normalization', 'Is BCNF on the mid-sem?'],
+    chips: ['Give me 5 practice questions on normalization', 'Is BCNF on the end-sem?'],
   },
   {
     id: 'process-thread',
@@ -114,7 +114,7 @@ export const GENERAL_ANSWERS: GeneralAnswer[] = [
     id: 'library',
     topic: 'campus',
     examples: ['is the library open on sunday', 'library hours', 'library timing'],
-    parts: [{ label: 'From the library notice', text: 'The library is open 08:00–24:00 on weekdays and 10:00–18:00 on Sundays. During mid-sems (9–18 Dec) level 2 stays open until 02:00.' }],
+    parts: [{ label: 'From the library notice', text: 'The library is open 08:00–24:00 on weekdays and 10:00–18:00 on Sundays. During end-sems (27 Jan to 5 Feb) level 2 stays open until 02:00.' }],
     source: 'Library notice · Dec 2026',
   },
   /* About KAI */

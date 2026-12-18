@@ -658,7 +658,7 @@ function TrackStep({ g, all, onSaved, onBack }: { g: StudentGoal; all: StudentGo
   const [ci, setCi] = useState(() => ({
     progress: `${done.length} of ${own.length} actions done. ${m.score ? `Released marks: ${m.now.value} (no new marks since you set this goal).` : `${m.now.value} now.`}`,
     change: overdue.length ? `Move “${overdue[0].title}” to a free evening this week.` : 'Keep the plan as it is.',
-    risks: g.kind === 'sgpa' || g.courseId === 'cs-602' ? 'OS attendance 71.4% and mid-sems from Wed 9 Dec.' : 'Mid-sems from Wed 9 Dec.',
+    risks: g.kind === 'sgpa' || g.courseId === 'cs-602' ? 'OS attendance 71.4% and end-sems from Wed 27 Jan.' : 'End-sems from Wed 27 Jan.',
   }));
   // Planned vs measured: planned is a straight line from where you started to the target; measured only moves with released marks
   const W = 320;

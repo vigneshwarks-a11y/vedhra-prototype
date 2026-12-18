@@ -63,7 +63,12 @@ export function PlanningTab() {
   const income = sum([...new Set(depts.map((d) => d.instId))], (id) => REVENUE27[id]);
   const plannedSpend = sum(all, (l) => approvedOf(st, l.key) ?? proposedOf(st, l.key));
 
+  // The envelope from the institutional budget the Chairman approved (Budget Creation Agent), for this person's scope
+  const env = st.envelope ? last * (1 + st.envelope.growth) : 0;
   const kpis: Kpi[] = [
+    ...(st.envelope
+      ? [{ label: 'Budget envelope', icon: 'target', value: amt(env), meta: `From the FY 2027-28 budget approved by the Chairman · proposals ${pct(((prop - env) / env) * 100)} against it`, metaTone: prop > env ? ('danger' as const) : ('success' as const), tone: prop > env ? ('warning' as const) : undefined } as Kpi]
+      : []),
     { label: 'Proposed budget', icon: 'wallet', value: amt(prop), meta: `Total requested · ${pct(((prop - last) / last) * 100)} on this year` },
     { label: 'Approved budget', icon: 'check', value: appr ? amt(appr) : '—', meta: `Set by Finance · ${approvedDepts} of ${deptIds.length} final (${finalAmt ? amt(finalAmt) : '₹0'})` },
     { label: 'Variance', icon: 'trend-down', value: appr ? pct(((appr - P(withA(lines))) / P(withA(lines))) * 100) : '—', meta: 'Approved vs proposal', metaTone: 'danger' },

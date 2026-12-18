@@ -49,9 +49,9 @@ export function StudentHomeDash() {
 
       <DashCard icon="exam" title="Exams" link={{ label: 'All', to: '/student/exams' }}>
         <DashList>
-          <DashRow lead={<DashDate day="9" mon="Dec" />} title="Mid-semester exams" sub="9 – 18 Dec · 6 of 6 registered" to="/student/exams" />
+          <DashRow lead={<DashDate day="9" mon="Dec" />} title="End-semester exams" sub="27 Jan to 5 Feb · 6 of 6 registered" to="/student/exams" />
           <DashRow title="Hall ticket" sub="Download from 7 Dec" badge={{ label: 'Soon', tone: 'info' }} to="/student/exams?tab=ticket" />
-          <DashRow title="First paper" sub="Data Structures · Wed 9 Dec, 10:00" to="/student/exams" />
+          <DashRow title="First paper" sub="Data Structures · Wed 27 Jan, 10:00" to="/student/exams" />
         </DashList>
       </DashCard>
 

@@ -1,0 +1,27 @@
+.card { border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); padding: var(--space-16); display: flex; flex-direction: column; gap: var(--space-8); }
+.top { display: flex; gap: var(--space-8); align-items: center; flex-wrap: wrap; }
+.src { display: inline-flex; align-items: center; gap: 4px; color: var(--text-ai); }
+.card p, .compact p { margin: 0; }
+/* Evidence and impact two lines; meta one line; Details opens them in full */
+.clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.clamp1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta { margin: 0; display: flex; flex-direction: column; gap: 2px; font: var(--type-body-xs); color: var(--text-tertiary); }
+.meta div { min-width: 0; }
+.meta dt { display: inline; color: var(--text-tertiary); }
+.meta dt::after { content: ' · '; }
+.meta dd { display: inline; margin: 0; color: var(--text-secondary); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: center; margin-top: auto; padding-top: var(--space-4); }
+.more { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none; color: var(--text-link, var(--brand-600)); cursor: pointer; white-space: nowrap; }
+.more:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 2px; }
+.compact { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-8); border-top: 1px solid var(--border-subtle); min-width: 0; }
+.compact .more { align-self: flex-start; margin-left: 0; }
+/* Where KAI pushed the alert (WhatsApp by default), and its message preview as a chat bubble */
+.pushed { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 0; border: 0; background: none; color: var(--text-tertiary); cursor: pointer; text-align: left; }
+.pushed span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pushed:hover span { text-decoration: underline; color: var(--text-secondary); }
+.pushed:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; border-radius: 2px; }
+.chat { padding: var(--space-16); border-radius: var(--radius-lg); background: var(--bg-subtle); margin-bottom: var(--space-12); }
+.bubble { position: relative; max-width: 92%; padding: var(--space-12); border-radius: var(--radius-lg); border-top-left-radius: 4px; background: var(--bg-success); color: var(--text-primary); display: flex; flex-direction: column; gap: var(--space-4); }
+.bubble p { margin: 0; }
+.bubbleLink { color: var(--text-link); }
+.bubbleTime { align-self: flex-end; color: var(--text-tertiary); }

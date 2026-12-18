@@ -327,7 +327,7 @@ function respond(l: string, _topic: Topic): unknown {
     const b = activeBooking('room');
     if (!b) return say('rooms', 'Book the room first, then I can make it weekly.');
     campus.updateBooking(b.id, { weekly: true });
-    return say('rooms', `Done. ${b.name} is booked every Wednesday ${b.start}–${b.end} until the end of term, skipping mid-sems (9 to 18 Dec).`, { type: 'booking', bookingId: b.id });
+    return say('rooms', `Done. ${b.name} is booked every Wednesday ${b.start}–${b.end} until the end of term, skipping end-sems (27 Jan to 5 Feb).`, { type: 'booking', bookingId: b.id });
   }
 
   // Sports: find a game, fill a team, tournaments, trials, equipment, progress
@@ -577,7 +577,7 @@ function sportsRespond(l: string): boolean {
   // Tournaments
   if (/tournament|inter-?hostel|register (a |my |our )?team|sign.?up|team for/.test(l)) {
     if (/football|five|5-a-side/.test(l) || (/team/.test(l) && !/badminton/.test(l))) {
-      say('sports', 'Inter-hostel five-a-side football is on Sat 19 Dec, after mid-sems. Sign-ups close Mon 7 Dec. Let’s build your team:', { type: 'tournament', tournamentId: 'if' });
+      say('sports', 'Inter-hostel five-a-side football is on Sat 19 Dec, after end-sems. Sign-ups close Mon 7 Dec. Let’s build your team:', { type: 'tournament', tournamentId: 'if' });
       startTeam('if');
       return true;
     }

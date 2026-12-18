@@ -8,7 +8,7 @@ export type GoalSuggestion = { id: string; label: string; cat: Category; why: st
 export const GOAL_SUGGESTIONS: Record<'super' | 'admin' | 'dept', GoalSuggestion[]> = {
   super: [
     { id: 'collect-95', area: 'Fees', label: 'Collect 95% of fees by 31 March', cat: 'fees', why: 'Group collections are at 89.0% of amounts due with 15 weeks to go', now: '89.0%', target: '95%', pct: 94 },
-    { id: 'nirf-top100', area: 'Ranking', label: 'Enter the NIRF top 100', cat: 'rankings', why: 'Ken42 University is 2.6 points short of the estimated top-100 score', now: 'Score 46.9', target: '49.5 (top 100)', pct: 95 },
+    { id: 'nirf-top100', area: 'Ranking', label: 'Reach the NIRF top 10', cat: 'rankings', why: 'Ken42 University (rank 18) is 4.5 points short of the estimated top-10 score', now: 'Score 63.5', target: '68.0 (top 10)', pct: 95 },
     { id: 'naac-a-plus', area: 'Accreditation', label: 'Get NAAC A+ at the next visit', cat: 'rankings', why: 'Ken42 University is up for review in 2027', now: 'CGPA 3.18', target: '3.26+', pct: 80 },
     { id: 'placements', area: 'Placements', label: 'Place 90% of the final-year batch', cat: 'student', why: '58% placed so far; most drives run January to March', now: '58%', target: '90%', pct: 64 },
     { id: 'budget', area: 'Budget', label: 'Keep spending within the 2026-27 budget', cat: 'fees', why: '3 heads will overrun at today’s pace; KAI has a plan', now: '68% used', target: '≤100%', pct: 68 },

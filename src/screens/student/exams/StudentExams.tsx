@@ -7,10 +7,11 @@ import { Icon } from '@/components/Icon';
 import { Badge, Progress } from '@/components/primitives';
 import { Card, CardHeader, KaiInsight, KaiNote, StatStrip } from '@/components/composites';
 import { KaiPromptBar, PageHeader, Toast } from '@/components/controls';
+import { PublishedExamsCard } from './PublishedExams';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
-import { coverage, examPapers, readiness, studyWeek, totalExamMinutes } from '@/data/student/exams.sample';
+import { EXAM_TODAY, coverage, examPapers, readiness, studyWeek, totalExamMinutes } from '@/data/student/exams.sample';
 import { PrepareView } from './PrepareView';
 import { KaiChat } from '@/screens/student/kai/KaiChat';
 import { useLearn } from '@/screens/student/learn/store';
@@ -23,7 +24,7 @@ import s from './exams.module.css';
 type View = 'list' | 'planner' | 'calendar' | 'prepare';
 type ToastState = { message: string; undo?: () => void } | null;
 
-const LAUNCHER = { context: 'About your mid-sems', suggestions: ['Which paper should I start revising first?', 'What’s covered in the Data Structures mid-sem?'] as [string, string] };
+const LAUNCHER = { context: 'About your end-sems', suggestions: ['Which paper should I start revising first?', 'What’s covered in the Data Structures end-sem?'] as [string, string] };
 const PLANNER_LAUNCHER = { context: 'About your study plan', suggestions: ['Am I on track for Discrete Mathematics?', 'Can I swap Thursday and Friday?'] as [string, string] };
 const hours = `${Math.floor(totalExamMinutes / 60)}h ${totalExamMinutes % 60}m`;
 
@@ -78,11 +79,11 @@ function ExamSchedule({ tab, setTab }: { tab: ExamTab; setTab: (v: ExamTab) => v
   return (
     <div className={s.page}>
       <PageHeader
-        overline="Exam window · 9 to 18 Dec"
+        overline="Exam window · 27 Jan to 5 Feb"
         title={TAB_TITLES[tab]}
         actions={
           <>
-            <Button icon="download" onClick={() => setToast({ message: 'Hall ticket downloaded · Semester 6 mid-sems' })}>
+            <Button icon="download" onClick={() => setToast({ message: 'Hall ticket downloaded · Semester 6 end-sems' })}>
               Download hall ticket
             </Button>
             {plan === 'ready' ? (
@@ -100,13 +101,13 @@ function ExamSchedule({ tab, setTab }: { tab: ExamTab; setTab: (v: ExamTab) => v
       <KaiPromptBar
         topic="exams"
         onAsk={onAsk}
-        prompts={['What’s covered in the Data Structures mid-sem?', 'Which paper should I start revising first?', { label: 'Make a practice paper for Operating Systems', kind: 'draft' }]}
+        prompts={['What’s covered in the Data Structures end-sem?', 'Which paper should I start revising first?', { label: 'Make a practice paper for Operating Systems', kind: 'draft' }]}
       />
       <StatStrip
-        label="Mid-sem summary"
+        label="End-sem summary"
         variant="compact"
         stats={[
-          { label: 'Next exam', value: 'In 7 days', meta: 'Data Structures · Wed 9 Dec' },
+          { label: 'Next exam', value: 'In 7 days', meta: 'Data Structures · Wed 27 Jan' },
           { label: 'Registered', value: `${examPapers.length} of ${examPapers.length}`, meta: 'Closed 16 Nov' },
           { label: 'Hall ticket', value: 'Ready', tone: 'success', meta: HALL_TICKET },
           plan === 'ready'
@@ -116,9 +117,11 @@ function ExamSchedule({ tab, setTab }: { tab: ExamTab; setTab: (v: ExamTab) => v
               : { label: 'Revision plan', value: 'Not made yet', meta: 'Around your timetable' },
         ]}
       />
+      {/* The exam timetable the Exam Controller published from the admin portal, with seat and hall ticket */}
+      {tab !== 'register' && <PublishedExamsCard onDownload={() => setToast({ message: 'Hall ticket downloaded' })} />}
       {tab === 'register' && <RegistrationTab />}
       {tab === 'schedule' && <ScheduleTab selected={selected} onPick={setSelected} />}
-      {tab === 'ticket' && <HallTicketTab onDownload={() => setToast({ message: 'Hall ticket downloaded · Semester 6 mid-sems' })} />}
+      {tab === 'ticket' && <HallTicketTab onDownload={() => setToast({ message: 'Hall ticket downloaded · Semester 6 end-sems' })} />}
       {tab === 'exams' && (
         <div className={s.columns}>
           <Card aria-labelledby="ex-sched" className={s.left}>
@@ -307,7 +310,7 @@ function RegistrationTab() {
     <Card aria-labelledby="ex-reg">
       <div className={s.headRow}>
         <h2 id="ex-reg" className="heading-sm text-primary">
-          Mid-sem registration
+          End-sem registration
         </h2>
         <span className={s.inline}>
           <Badge tone="neutral">Closed 16 Nov</Badge>
@@ -383,8 +386,8 @@ function ScheduleTab({ selected, onPick }: { selected: string; onPick: (id: stri
               <li key={p.id} className={p.id === selected ? s.dayOn : undefined}>
                 <button type="button" className={s.dayRow} onClick={() => onPick(p.id)}>
                   <span className={s.dayDate}>
-                    <span className="label-md text-primary">{p.day}</span>
-                    <span className="caption-overline text-tertiary">Dec</span>
+                    <span className="label-md text-primary">{+p.iso.slice(8)}</span>
+                    <span className="caption-overline text-tertiary">{p.date.split(' ')[2]}</span>
                   </span>
                   <span className={s.stack}>
                     <span className="label-md text-primary">{p.short}</span>
@@ -408,7 +411,7 @@ function HallTicketTab({ onDownload }: { onDownload: () => void }) {
     <Card aria-labelledby="ex-ticket">
       <div className={s.headRow}>
         <h2 id="ex-ticket" className="heading-sm text-primary">
-          Hall ticket · Semester 6 mid-sems
+          Hall ticket · Semester 6 end-sems
         </h2>
         <span className={s.inline}>
           <Badge tone="success">Ready</Badge>
@@ -483,22 +486,21 @@ function HallTicketTab({ onDownload }: { onDownload: () => void }) {
   );
 }
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
-/** December 2026 in the shared month calendar: one exam per day, picked day shown in Day by day. */
+/** The month of the picked exam (exams run 27 Jan to 5 Feb 2027) in the shared month calendar: one exam per day. */
 function ExamMonth({ selected, onPick }: { selected: string; onPick: (id: string) => void }) {
-  const byIso = (iso: string) => examPapers.filter((x) => `2026-12-${pad2(x.day)}` === iso);
-  const sel = examPapers.find((x) => x.id === selected);
+  const byIso = (iso: string) => examPapers.filter((x) => x.iso === iso);
+  const sel = examPapers.find((x) => x.id === selected) ?? examPapers[0];
   return (
     <SharedMonthGrid
-      year={2026}
-      month={11}
-      today="2026-12-02"
-      picked={sel ? `2026-12-${pad2(sel.day)}` : null}
+      year={+sel.iso.slice(0, 4)}
+      month={+sel.iso.slice(5, 7) - 1}
+      today={EXAM_TODAY}
+      picked={sel.iso}
       onPick={(iso) => {
         const p = byIso(iso)[0];
         if (p) onPick(p.id);
       }}
-      ariaLabel="December 2026"
+      ariaLabel="End-semester exams, 27 Jan to 5 Feb 2027"
       dateLabel={(iso) => {
         const p = byIso(iso)[0];
         return p ? `${p.date}: ${p.title} ${p.type}, ${p.time}` : iso;
@@ -532,7 +534,7 @@ function StudyPlanner({ onBack }: { onBack: () => void }) {
   return (
     <div className={s.page}>
       <PageHeader
-        title="Mid-sem study plan"
+        title="End-sem study plan"
         subtitle={`12 days · built from your timetable, syllabus coverage and quiz scores${version > 1 ? ` · version ${version}` : ''}`}
         actions={
           <>
@@ -548,7 +550,7 @@ function StudyPlanner({ onBack }: { onBack: () => void }) {
       <KaiChat
         open={regen}
         onClose={() => setRegen(false)}
-        title="Regenerate the mid-sem study plan"
+        title="Regenerate the end-sem study plan"
         context="Exams · uses your timetable, syllabus coverage and quiz scores"
         intro={`This is version ${version} of your 12-day plan. Tell me what should change and I’ll rebuild it. Your timetable doesn’t change until you add the plan.`}
         steps={[

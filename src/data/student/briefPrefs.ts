@@ -4,8 +4,8 @@ export const CATEGORIES = ['Assignments & deadlines', 'Exams & results', 'Attend
 export type Category = (typeof CATEGORIES)[number];
 export const LOCKED: Category[] = ['Exams & results', 'Fees & dues'];
 
-export type FocusMode = 'Regular term' | 'Mid-sem prep' | 'Placement season' | 'Catch-up week';
-export const FOCUS_MODES: FocusMode[] = ['Regular term', 'Mid-sem prep', 'Placement season', 'Catch-up week'];
+export type FocusMode = 'Regular term' | 'End-sem prep' | 'Placement season' | 'Catch-up week';
+export const FOCUS_MODES: FocusMode[] = ['Regular term', 'End-sem prep', 'Placement season', 'Catch-up week'];
 export const COURSES = [
   { id: 'CS-601', name: 'Data Structures' },
   { id: 'CS-602', name: 'Operating Systems' },
@@ -37,7 +37,7 @@ export const GOALS: { id: GoalId; label: string; desc: string; first: Category[]
     label: 'Top grades',
     desc: 'Exams, marks and CGPA first',
     first: ['Exams & results', 'Assignments & deadlines', 'Goals & study plan', 'Attendance'],
-    focus: 'Mid-sem prep',
+    focus: 'End-sem prep',
     numbers: ['CGPA', 'Next exam', 'Due this week', 'Goal progress'],
     on: ['goals'],
   },
@@ -95,7 +95,7 @@ const basePrefs: BriefPrefs = {
   goal: 'grades',
   targetCgpa: '8.5',
   priorities: [...CATEGORIES],
-  focus: 'Mid-sem prep',
+  focus: 'End-sem prep',
   focusCourses: ['CS-602', 'CS-604'],
   numbers: ['Attendance %', 'Due this week', 'Next exam', 'Goal progress'],
   frequency: 'Daily',
@@ -148,7 +148,7 @@ export function passingCards(cards: HomeCard[], prefs: BriefPrefs): HomeCard[] {
 
 export function applyBriefPrefs(cards: HomeCard[], prefs: BriefPrefs): HomeCard[] {
   const boost = (cat: Category | undefined) => {
-    if (prefs.focus === 'Mid-sem prep' && cat === 'Exams & results') return 20;
+    if (prefs.focus === 'End-sem prep' && cat === 'Exams & results') return 20;
     if (prefs.focus === 'Placement season' && cat === 'Placements & career') return 25;
     if (prefs.focus === 'Catch-up week' && (cat === 'Assignments & deadlines' || cat === 'Attendance')) return 15;
     return 0;

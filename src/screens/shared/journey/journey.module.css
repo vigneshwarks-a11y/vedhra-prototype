@@ -1,0 +1,181 @@
+/* Retention journey (faculty mentoring, student support plan) and the published timetable notice. Tokens only. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+.spacer {
+  flex: 1;
+}
+.plainList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* ── Published timetable notice ── */
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.noticeHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+.noticeIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-info);
+  color: var(--status-info);
+}
+.noticeText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.dayCell {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* ── Mentoring ── */
+.mentee {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-16) var(--space-24);
+}
+@media (max-width: 1100px) {
+  .mentee {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.menteeHead {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.menteeName {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--border-subtle);
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+.stepMark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-default);
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+.stepDone {
+  background: var(--bg-success);
+  border-color: transparent;
+  color: var(--text-success);
+}
+
+/* ── Student support plan ── */
+.planGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-16);
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .planGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.checkDone {
+  background: var(--bg-subtle);
+}
+.checkDone .checkText {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+.checkText {
+  flex: 1;
+  min-width: 0;
+}
+.attn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+}
+.attnCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.textarea {
+  width: 100%;
+  min-height: 88px;
+}

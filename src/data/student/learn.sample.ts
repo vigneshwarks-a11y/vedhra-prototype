@@ -405,8 +405,7 @@ export const dsGrades: GradeItem[] = [
   { id: 'q3', title: 'Quiz 3 · Search trees and B-tree basics', type: 'Quiz', weight: 5, due: '27 Nov', avg: '6.1 / 10', mine: 5, of: 10, status: 'released', reviewable: true },
   { id: 'a2', title: 'Assignment 2 · Trees & searching', type: 'Assignment', weight: 15, due: '6 Dec', of: 40, status: 'open' },
   { id: 'q4', title: 'Quiz 4 · Balanced trees', type: 'Quiz', weight: 5, due: '3 Dec', of: 10, status: 'upcoming' },
-  { id: 'mid', title: 'Mid-semester examination', type: 'Exam', weight: 20, due: '9 Dec', of: 50, status: 'upcoming' },
-  { id: 'end', title: 'End-semester examination', type: 'Exam', weight: 25, due: '2 Feb', of: 100, status: 'upcoming' },
+  { id: 'end', title: 'End-semester examination', type: 'Exam', weight: 45, due: '27 Jan', of: 100, status: 'upcoming' },
 ];
 
 export function runningTotal(items: GradeItem[]) {
@@ -505,7 +504,7 @@ export const deadlines: { iso: string; label: string }[] = [
   { iso: '2026-12-06', label: 'Trees & searching · CS-601' },
   { iso: '2026-12-03', label: 'Quiz 4 · CS-601' },
   { iso: '2026-12-04', label: 'Scheduler sim · CS-602' },
-  { iso: '2026-12-09', label: 'DS mid-sem · CS-601' },
+  { iso: '2027-01-27', label: 'DS end-sem · CS-601' },
 ];
 
 export type GoalSuggestion = {
@@ -522,7 +521,7 @@ export type GoalSuggestion = {
 };
 
 export const goalSuggestions: GoalSuggestion[] = [
-  { id: 'exam', category: 'Prepare for a quiz or exam', icon: 'exam', title: 'Prepare for the Data Structures mid-sem (Wed 9 Dec)', why: '14 days away, covering Units 1 to 4. Your weakest topic is B-tree basics (Quiz 3) and 3 Unit 4 sessions are left.', kind: 'exam', topic: 'btree', target: '2026-12-08', crit: 'Score 70% or more on a timed practice paper for Units 1 to 4', evidence: ['Mid-sem date: Wed 9 Dec, 10:00 (exam timetable)', 'Quiz 3 released result: 5 of 10, B-tree and BST delete answers missed', 'Lecture 14 in progress, recording stopped at 18:40', 'Your free evenings after classes, Mon to Sat'] },
+  { id: 'exam', category: 'Prepare for a quiz or exam', icon: 'exam', title: 'Prepare for the Data Structures end-sem (Wed 27 Jan)', why: '14 days away, covering Units 1 to 4. Your weakest topic is B-tree basics (Quiz 3) and 3 Unit 4 sessions are left.', kind: 'exam', topic: 'btree', target: '2027-01-26', crit: 'Score 70% or more on a timed practice paper for Units 1 to 4', evidence: ['End-sem date: Wed 27 Jan, 10:00 (exam timetable)', 'Quiz 3 released result: 5 of 10, B-tree and BST delete answers missed', 'Lecture 14 in progress, recording stopped at 18:40', 'Your free evenings after classes, Mon to Sat'] },
   { id: 'btree', category: 'Improve understanding of a topic', icon: 'book', title: 'Understand B-tree insertion and splits', why: 'Quiz 3: 2 B-tree answers to revisit in your released results, and Quiz 4 on Thu 3 Dec covers B-trees.', kind: 'topic', topic: 'btree', target: '2026-12-02', crit: 'Answer at least 4 of 5 questions on B-tree insert correctly in a final check', evidence: ['Quiz 3: questions 3 and 4 on B-trees (1 of 4 marks)', '1 KAI practice session on B-trees: 1 of 3 correct, not counted', 'Week 7 notes published Mon 30 Nov'] },
   { id: 'avl', category: 'Improve understanding of a topic', icon: 'book', title: 'Master AVL rotations', why: 'Lecture 14 is in progress (stopped at 18:40) and Quiz 4 on Thu 3 Dec tests rotations.', kind: 'topic', topic: 'avl', target: '2026-12-02', crit: 'Answer at least 4 of 5 questions on AVL rotations correctly in a final check', evidence: ['Lecture 14 status: in progress, recording stopped at 18:40', 'Lab 7 on Mon 7 Dec uses rotations', 'No AVL practice yet'] },
   { id: 'assign', category: 'Complete an assignment on time', icon: 'task', title: 'Submit Trees & searching on time', why: 'Due Sun 6 Dec, 23:59, worth 40 marks. The checklist still misses test cases for an empty tree.', kind: 'assignment', topic: 'bst', target: '2026-12-06', crit: 'Submitted before Sun 6 Dec, 23:59 with every checklist item ticked', evidence: ['Assignment brief and rubric from Dr. Iyer', 'Your checklist: 3 of 4 items done', 'Assignment 1 feedback: one-node tail delete case missed'] },
@@ -569,7 +568,7 @@ export function draftTasksFor(s: GoalSuggestion, title: string): Omit<DraftTask,
 
 export type NextStep = { id: string; tag: string; title: string; why: string; action: string; to: string; primary?: boolean };
 export const nextStepsAll: NextStep[] = [
-  { id: 'exam', tag: 'Exam focus', title: 'Start revision for the Data Structures mid-sem', why: 'The mid-sem is Wed 9 Dec, 7 days away. Spreading Units 1 to 4 over the days left avoids a last-minute cram.', action: 'Plan my revision with KAI', to: '/student/study-plan/new?goal=midsem', primary: true },
+  { id: 'exam', tag: 'Exam focus', title: 'Start revision for the Data Structures end-sem', why: 'The end-sem is Wed 27 Jan, 40 days away. Spreading Units 1 to 4 over the days left avoids a last-minute cram.', action: 'Plan my revision with KAI', to: '/student/study-plan/new?goal=midsem', primary: true },
   { id: 'weak', tag: 'Weakest topic', title: 'Revisit B-tree basics (CS-601)', why: 'Quiz 3: 2 of your B-tree answers need another look, and Quiz 4 on Thu 3 Dec covers B-trees.', action: 'Practise', to: '/student/courses/cs-601/practice?topic=btree' },
   { id: 'lab', tag: 'Next lab', title: 'Lab 7 · AVL insertion in C (CS-601)', why: 'Lab is Mon 7 Dec, 14:00 in Lab 1. Read the Lab 7 sheet first; the lab record is assessed.', action: 'Open session', to: '/student/courses/cs-601/sessions/lab7' },
 ];
