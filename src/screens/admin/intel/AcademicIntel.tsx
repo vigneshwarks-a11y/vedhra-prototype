@@ -1,14 +1,18 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { TargetStrip } from '@/screens/admin/targets/TargetStrip';
 import { Dialog, InfoTip, PageHeader, Toast } from '@/components/controls';
 import { Card, CardHeader } from '@/components/composites';
 import { Button } from '@/components/Button';
 import { Badge } from '@/components/primitives';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
-import { RISK_DRIVERS, rowScale } from '@/data/admin/intel.sample';
+import { rowScale } from '@/data/admin/intel.sample';
+import { INTEL } from '@/data/admin/brief.sample';
 import { useActionDrawer } from '@/screens/admin/kit/ActionDrawer';
 import { HBar, KaiBrief, SectionTabs, useScale, useTab, nf, pc, type BriefItem } from './IntelKit';
 import { makeAction, type ActionKey } from './actions';
+import { Risk } from './risk/Risk';
+import { AttendancePass } from '@/screens/admin/explore/AttendancePass';
 import s from './intel.module.css';
 
 const TABS = ['overview', 'risk'] as const;
@@ -30,7 +34,7 @@ export function AcademicIntel() {
 }
 
 function Overview() {
-  const { role, k, S } = useScale();
+  const { role, k, S, scope } = useScale();
   const { rows } = rowScale(role.id);
   const drawer = useActionDrawer();
   const A = (key: ActionKey) => makeAction(key, { S, k, role });
@@ -40,11 +44,14 @@ function Overview() {
     .sort((a, b) => a.att - b.att)
     .slice(0, 5);
 
+  // The department head's school figures: the same tile his Today and KAI brief read (brief.sample INTEL.dept)
+  const deptTile = role.id === 'dept' ? INTEL.dept[0] : null;
   const kpis: Kpi[] = [
     { label: 'Active learners', icon: 'users', value: nf(S(3905)), meta: `${rows.length} programmes` },
     { label: 'Retention', icon: 'refresh', value: '94.2%', meta: 'first year to second · ▲ 0.8 pts', metaTone: 'success', ring: 94.2 },
-    { label: 'Average attendance', icon: 'attendance', value: '82.2%', meta: '▼ 0.7 pts in 4 weeks', metaTone: 'danger', ring: 82.2, to: '/admin/academics/attendance' },
-    { label: 'Students at risk', icon: 'alert', value: nf(S(699)), meta: `up from ${nf(S(519))}`, metaTone: 'danger', tone: 'warning', to: '/admin/intel/academic?tab=risk' },
+    { label: 'Average attendance', icon: 'attendance', value: deptTile ? deptTile.a.value : '82.2%', meta: deptTile ? 'School of Computing · 75% minimum' : '▼ 0.7 pts in 4 weeks', metaTone: deptTile ? undefined : 'danger', ring: deptTile ? parseFloat(deptTile.a.value) : 82.2, to: '/admin/academics/attendance' },
+    // Attendance attention (the KAI brief's 'Students needing attention'), not the early-warning cohort on the Students at risk tab
+    { label: 'Students needing attention', icon: 'alert', value: deptTile ? deptTile.b.value : nf(S(699)), meta: deptTile ? 'attendance · your school' : `up from ${nf(S(519))} · attendance`, metaTone: 'danger', tone: 'warning', to: '/admin/academics/attendance' },
   ];
   const brief: BriefItem[] = [
     {
@@ -81,7 +88,7 @@ function Overview() {
 
   return (
     <>
-      <PageHeader title="Academic overview" subtitle={`${role.scopeShort} · week 21 of 26`} kaiLine={false} />
+      <PageHeader title="Academic overview" subtitle={`${scope} · week 21 of 26`} kaiLine={false} />
       <KpiCards items={kpis} label="Academic key figures" className={`${s.kpis} ${s.kpiHi}`} />
       <TargetStrip ids={['retention', 'pass']} />
       <KaiBrief items={brief} drawer={drawer} note="What needs you this week, from attendance, marks and timetable records" />
@@ -102,6 +109,11 @@ function Overview() {
           <HBar max={100} unit="%" mark={70} rows={weak.map((p) => ({ label: p.name, value: p.att, text: pc(p.att), tone: p.att < 70 ? 'danger' : 'brand' }))} />
         </Card>
       </div>
+      {/* Attendance vs pass rate (requirements R-1.17; the same analysis as Explore · Academic performance) */}
+      <AttendancePass only={role.id === 'dept' ? (school) => school === 'Computing' : undefined} compact />
+      <p className="body-xs text-secondary">
+        Compare campuses and programmes in <Link to="/admin/explore/domain/academic-performance">Explore · Academic performance</Link>.
+      </p>
       <FacultyFeedback />
       {drawer.node}
     </>
@@ -192,122 +204,6 @@ function FacultyFeedback() {
         )}
       </Dialog>
       {toast && <Toast message={toast} tone="success" onClose={() => setToast(null)} />}
-    </>
-  );
-}
-
-/* ── Students at risk ── */
-type RiskStudent = { id: string; name: string; prog: string; score: number; band: 'Critical' | 'High'; drivers: string[]; mentor: string; att: number };
-const RISK_STUDENTS: RiskStudent[] = [
-  { id: 'r1', name: 'Aarav Mehta', prog: 'B.Tech Mechanical · Y2', score: 84, band: 'Critical', drivers: ['Attendance 61%', '2 backlogs', 'Fees 45 days overdue'], mentor: 'Dr. R. Iyer', att: 61 },
-  { id: 'r2', name: 'Sana Fernandes', prog: 'B.Tech Civil · Y3', score: 78, band: 'Critical', drivers: ['Attendance 64%', 'Internal 1: 9/30'], mentor: 'Dr. P. Shah', att: 64 },
-  { id: 'r3', name: 'Vikram Joshi', prog: 'BCA · Y2', score: 72, band: 'Critical', drivers: ['3 backlogs', 'No LMS login in 3 weeks'], mentor: 'Ms. K. Rao', att: 74 },
-  { id: 'r4', name: 'Divya Menon', prog: 'BA Psychology · Y2', score: 66, band: 'High', drivers: ['Attendance 71%', 'Internal 1: 12/30'], mentor: 'Dr. M. Iyer', att: 71 },
-  { id: 'r5', name: 'Rohan Iyer', prog: 'B.Tech ECE · Y1', score: 61, band: 'High', drivers: ['Attendance 70%', 'Fees 20 days overdue'], mentor: 'Dr. A. Kumar', att: 70 },
-];
-const planFor = (st: RiskStudent) => [
-  `${st.mentor} meets ${st.name.split(' ')[0]} this week. KAI books a 20-minute slot in both calendars.`,
-  st.att < 75 ? 'Attendance target: every class until 15 Jan to get back to 75%.' : 'Weekly check on LMS activity, with a nudge if there is no login for 5 days.',
-  st.drivers.some((d) => /backlog|Internal/.test(d)) ? 'Remedial class on Saturdays at 10:00 with the course teacher.' : 'Peer study group with two classmates from the same section.',
-  st.drivers.some((d) => /Fees/.test(d)) ? 'Finance office offers a 3-part instalment plan, so the hall ticket is not held.' : 'Update to the parent after the mentor meeting.',
-];
-
-function Risk() {
-  const { role, k, S } = useScale();
-  const drawer = useActionDrawer();
-  const A = (key: ActionKey) => makeAction(key, { S, k, role });
-  const [plan, setPlan] = useState<RiskStudent | null>(null);
-  const [planned, setPlanned] = useState<string[]>([]);
-  const [toast, setToast] = useState<string | null>(null);
-
-  const kpis: Kpi[] = [
-    { label: 'Critical', icon: 'alert', value: nf(S(140)), meta: 'act this week', tone: 'danger' },
-    { label: 'High', icon: 'flash', value: nf(S(559)), meta: 'act this month', tone: 'warning' },
-    { label: 'Moved up a band', icon: 'trend-up', value: nf(S(484)), meta: 'in the last 4 weeks', metaTone: 'danger' },
-    { label: 'Recovered', icon: 'check', value: nf(S(132)), meta: 'moved down a band', metaTone: 'success' },
-  ];
-  return (
-    <>
-      <PageHeader
-        title="Students at risk"
-        subtitle="KAI scores every student each week out of 100: attendance below 75% (35%), open backlogs (25%), low internal marks (20%), fees overdue (10%), low KAI and LMS use (10%). Critical is 70 or more, High is 50 to 69."
-        kaiLine={false}
-      />
-      <KpiCards items={kpis} label="Risk bands" className={`${s.kpis} ${s.kpiHi}`} />
-      <KaiBrief
-        title="KAI action plan"
-        drawer={drawer}
-        note="Three things that move the most students out of High and Critical"
-        items={[
-          { title: 'Give every Critical student a mentor and a plan', line: `${nf(S(140))} students. KAI assigns each to their mentor with a plan built from their own signals.`, tone: 'danger', cta: { label: 'Assign mentors', action: A('acRisk') } },
-          { title: 'Send attendance recovery targets', line: `Attendance drives ${nf(S(330))} of the High and Critical. Each student gets the classes they must attend.`, tone: 'warning', cta: { label: 'Send targets', action: A('acAtt') } },
-          { title: 'Chase the missing marks', line: 'Students without Internal 1 marks are scored on attendance alone.', cta: { label: 'Request from teachers', action: A('acCopo') } },
-        ]}
-      />
-      <div className={s.mini}>
-        <Card className={s.tableCard}>
-          <CardHeader title="Who needs you first" />
-          <ul className={s.riskList}>
-            {RISK_STUDENTS.map((st) => (
-              <li key={st.id} className={s.riskRow}>
-                <span className={`${s.riskScore} ${st.band === 'Critical' ? s.kb_danger : s.kb_warning}`}>{st.score}</span>
-                <div className={s.fBody}>
-                  <p className="label-md text-primary">
-                    {st.name} <span className="body-xs text-tertiary">· {st.prog}</span>
-                  </p>
-                  <p className="body-xs text-secondary">{st.drivers.join(' · ')}</p>
-                </div>
-                {planned.includes(st.id) ? (
-                  <Badge tone="success">Plan sent</Badge>
-                ) : (
-                  <Button size="sm" variant="ai" onClick={() => setPlan(st)}>
-                    Plan with KAI
-                  </Button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card>
-          <CardHeader title="Why students are High or Critical" />
-          <HBar max={450} rows={RISK_DRIVERS.map((d) => ({ label: d.label, value: d.count, text: nf(S(d.count)) }))} />
-        </Card>
-      </div>
-      <Dialog
-        open={!!plan}
-        onClose={() => setPlan(null)}
-        title={plan ? `Recovery plan for ${plan.name}` : ''}
-        description={plan ? `Risk ${plan.score} of 100 · ${plan.drivers.join(' · ')}` : undefined}
-        footer={
-          <>
-            <Button onClick={() => setPlan(null)}>Cancel</Button>
-            <Button
-              variant="primary"
-              icon="send"
-              onClick={() => {
-                if (!plan) return;
-                setPlanned((p) => [...p, plan.id]);
-                setToast(`Plan sent to ${plan.mentor}. KAI checks attendance after the next class and tells you if it doesn’t improve.`);
-                setPlan(null);
-              }}
-            >
-              Send plan to {plan?.mentor}
-            </Button>
-          </>
-        }
-      >
-        {plan && (
-          <ol className={s.planSteps}>
-            {planFor(plan).map((x) => (
-              <li key={x} className="body-md">
-                {x}
-              </li>
-            ))}
-          </ol>
-        )}
-      </Dialog>
-      {toast && <Toast message={toast} tone="success" onClose={() => setToast(null)} />}
-      {drawer.node}
     </>
   );
 }

@@ -1,5 +1,7 @@
 import { adminRoleNow } from '@/screens/admin/adminRole';
-import { assign, assignmentsNow, forItem, save, sendUp, setProgress, type Assignment, type Metric } from '@/screens/admin/assign/assignStore';
+import { assign, assignmentsNow, forItem, metricProgress, save, sendUp, setProgress, type Assignment, type Metric } from '@/screens/admin/assign/assignStore';
+import { PUB_TARGET, RESEARCH } from './researchData';
+import { addsOf, indicatorNow, setAdds, verifiedIds } from '@/store/indicators';
 import { accreditationNow, addUpdate, linkTask, type PlanAction } from '@/screens/admin/rankings/accreditationStore';
 
 /**
@@ -139,7 +141,17 @@ export function reportProgress(a: Assignment, value: number, by: string, note?: 
 }
 /** Progress on any task in the programme (faculty, HOD, research plan): rolls up, then the predicted score is re-estimated */
 export function taskProgress(a: Assignment, value: number, by: string, note?: string) {
-  if (dataOf(a).journey === 'ranking-evidence') return reportProgress(a, value, by, note);
+  const j = dataOf(a).journey;
+  if (j === 'ranking-evidence') return reportProgress(a, value, by, note);
+  if (j === 'research-task' || j === 'research-plan') {
+    // Research work never adds published papers: a task's progress stays on the task (task completion); the plan's
+    // own figure is publications the Dean records. Only an evidence task (linking papers) moves evidence readiness.
+    if (j === 'research-plan') return recordPublications(value - researchMeasures().pubs, by, note);
+    setProgress(a.id, value, by, note, false);
+    if (isEvidenceTask(a)) syncLinked(by);
+    syncPredicted();
+    return;
+  }
   setProgress(a.id, value, by, note);
   syncPredicted();
 }
@@ -172,6 +184,69 @@ export const researchPlan = (st = assignmentsNow()) =>
     .sort((a, b) => b.steps[0].at - a.steps[0].at)[0];
 /** Tasks the Dean of Research sent to faculty and departments */
 export const researchTasks = (st = assignmentsNow()) => Object.values(st).filter((a) => dataOf(a).journey === 'research-task').sort((a, b) => b.steps[0].at - a.steps[0].at);
+
+/** An evidence task: links papers to author IDs or uploads NIRF/NAAC evidence (not one that also counts submissions) */
+export const isEvidenceTask = (a: Assignment) => /link|evidence|upload/i.test(a.metric?.label ?? '') && !/submit|publish/i.test(a.metric?.label ?? '');
+/**
+ * The three research measures, one source each, for every screen (Research dashboard and progress, the Dean's Today
+ * and KAI home, Strategic Goals and the Chairman's cockpit):
+ * - Task completion: research tasks done (or at their target) of those assigned, from the task records.
+ * - Publication output: published papers (Scopus and faculty records, 212 against 300). Changes only when the Dean
+ *   records publications on the research plan in Tasks, never because a task is done.
+ * - Evidence readiness: papers linked to author IDs (NIRF/NAAC evidence): the figure the Dean reported up, or the
+ *   baseline plus what evidence tasks linked, whichever is higher.
+ */
+export function researchMeasures(st = assignmentsNow()) {
+  const plan = researchPlan(st);
+  const act = researchAction(st);
+  const tasks = researchTasks(st);
+  const done = tasks.filter((t) => t.status === 'done' || (metricProgress(t) ?? 0) >= 1).length;
+  // Publication output is the Rankings 'publications' indicator: 212 + verified eligible papers + new papers recorded
+  const pubInd = indicatorNow('publications')!;
+  const pubs = Math.round(pubInd.value);
+  // Evidence verification: research records verified in Rankings (affiliation checks, citation fixes, patents)
+  const recs = RESEARCH_INDICATORS.flatMap((slug) => indicatorNow(slug)?.records ?? []).filter((r) => r.kind !== 'vacant');
+  const ver = new Set(verifiedIds());
+  const fromTasks = tasks.filter(isEvidenceTask).reduce((x, t) => x + Math.max(0, Math.min(t.metric!.target, t.metric!.current)), 0);
+  const linked = Math.min(pubs, Math.max(act?.metric?.current ?? RESEARCH.linked, RESEARCH.linked + fromTasks));
+  return {
+    plan,
+    act,
+    tasks,
+    tasksDone: done,
+    tasksPct: tasks.length ? Math.round((done / tasks.length) * 100) : 0,
+    pubs,
+    target: plan?.metric?.target ?? PUB_TARGET,
+    linked,
+    unlinked: Math.max(0, pubs - linked),
+    readyPct: Math.round((linked / pubs) * 100),
+    growth: pubs - RESEARCH.pubsPrev,
+    newPubs: addsOf('publications'),
+    verified: recs.filter((r) => ver.has(r.id)).length,
+    toVerify: recs.length,
+  };
+}
+const RESEARCH_INDICATORS = ['publications', 'research-citations', 'patents'];
+/** Papers linked to author IDs feed Rankings (NIRF research estimate) through the indicator store */
+function syncLinked(by: string) {
+  const m = researchMeasures();
+  setAdds('linked-papers', Math.max(0, m.linked - RESEARCH.linked), by, `Papers linked to author IDs: ${m.linked} of ${m.pubs}`);
+  if (m.act?.metric && m.act.metric.current !== m.linked) setProgress(m.act.id, m.linked, by, `Papers linked to author IDs: ${m.linked} of ${m.pubs}`);
+}
+/**
+ * A newly published paper (simulated): publication output rises on every screen (Research pages, Today, KAI home,
+ * Cockpit, Rankings 'publications' indicator and the NIRF research estimate). Linking an existing paper never does.
+ */
+export function recordPublications(n: number, by: string, note?: string) {
+  const add = Math.max(-addsOf('publications'), Math.round(n));
+  if (!add) return;
+  setAdds('publications', addsOf('publications') + add, by, note ?? `${add} new publication${add === 1 ? '' : 's'} recorded`);
+  const st = assignmentsNow();
+  const plan = researchPlan(st);
+  const pubs = researchMeasures(st).pubs;
+  if (plan?.metric) setProgress(plan.id, pubs, by, note ?? `Publications recorded: ${pubs} of ${plan.metric.target}`, false);
+  syncPredicted();
+}
 
 export type ResearchAssign = { to: string; title: string; label: string; target: number; due: number; note?: string };
 export function assignResearch(rows: ResearchAssign[], by = adminRoleNow().key) {
@@ -245,6 +320,7 @@ export function reportResearchUp(summary: string, linked: number) {
   const st = assignmentsNow();
   const act = researchAction(st);
   if (act) reportProgress(act, linked, 'research', summary);
+  setAdds('linked-papers', Math.max(0, linked - RESEARCH.linked), 'research', `Papers linked to author IDs: ${linked}`);
   const plan = researchPlan(st);
   return sendUp(
     { itemId: `rk-report-${Date.now().toString(36)}`, title: 'Research progress report', area: 'Research', happened: summary, recommend: 'Note the progress; act on the departments behind.', link: '/admin/research/progress', topic: plan?.topic ?? act?.topic ?? 'Research' },

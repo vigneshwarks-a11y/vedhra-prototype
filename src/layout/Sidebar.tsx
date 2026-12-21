@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { forwardRef, Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { adminRoleNow } from '@/screens/admin/adminRole';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -7,7 +7,7 @@ import { Avatar, IconButton } from '@/components/primitives';
 import { Toast } from '@/components/controls';
 import { facultyNav, type NavGroup } from './nav';
 import { isStudentPath } from './studentNav';
-import { adminNavPath, isAdminPath } from './adminNav';
+import { adminNavPathFor, isAdminPath } from './adminNav';
 import { usePortal, type PortalSettings } from './PortalContext';
 import s from './Shell.module.css';
 import vedhraLogo from '@/assets/brand/vedhra-inverted-wordmark.svg';
@@ -123,7 +123,7 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
   // Student Clubs live under Events & Clubs
   // The Chairman tunes the KAI brief of his cockpit, so that page lights the cockpit
   const chairTune = rawPath === '/admin/settings/brief' && adminRoleNow().key === 'super';
-  const currentPath = chairTune ? '/admin/chair/cockpit' : isAdminPath(rawPath) ? adminNavPath(rawPath) : /^\/student\/clubs(\/|$)/.test(rawPath) ? '/student/events' : rawPath;
+  const currentPath = chairTune ? '/admin/chair/cockpit' : isAdminPath(rawPath) ? adminNavPathFor(adminRoleNow().key, rawPath) : /^\/student\/clubs(\/|$)/.test(rawPath) ? '/student/events' : rawPath;
   const navigate = useNavigate();
   // Items may carry a query (Payment history = /student/fees?tab=history): those match only with that query
   const matches = (to: string) => {
@@ -338,7 +338,8 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
             {isOpen(group) && (
               <ul className={`${s.navList} ${nested(group) ? s.navNested : ''}`}>
                 {group.items.map((item) => (
-                  <li key={item.to}>
+                  <Fragment key={item.to}>
+                  <li>
                     <NavLink
                       to={item.to}
                       end={item.to === '/' || item.to === '/student' || item.to === '/admin'}
@@ -353,6 +354,7 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
                       {item.count ? <span className={`label-sm tabular ${s.navCount}`}>{item.count}</span> : null}
                     </NavLink>
                   </li>
+                  </Fragment>
                 ))}
               </ul>
             )}
@@ -373,8 +375,8 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
             <Icon name="logout" size={20} />
             <span className={s.hideWhenCollapsed}>Sign out</span>
           </button>
-          {/* Hidden when the nav already carries a Settings section (admin) */}
-          {!nav.some((g) => g.label === 'Settings') && (
+          {/* Hidden when the nav already carries a Settings section or Settings pages (admin) */}
+          {!nav.some((g) => g.label === 'Settings' || g.items.some((i) => i.caption === 'Settings')) && (
             <Link to={isStudentPath(currentPath) ? '/student/settings/kai' : '/settings/kai'} className={s.sideFootIcon} aria-label="Settings" title="Settings">
               <Icon name="settings" size={20} />
             </Link>

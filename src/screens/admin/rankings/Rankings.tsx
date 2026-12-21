@@ -21,11 +21,17 @@ import { ReportsTab } from './ReportsTab';
 import { DecisionsPanel } from '@/screens/admin/brief/Decisions';
 import { RankingFrameworksTab } from '@/screens/admin/journeys/ranking/RankingProgramme';
 import { NIRF_NOW } from './nirfNow';
+import { OverviewPanels } from './OverviewPanels';
+import { FrameworkDirectory } from './FrameworkDirectory';
+import { Benchmarking } from './Benchmarking';
+import { Timeline } from './Timeline';
+import { PendingRecords } from './PendingRecords';
 import s from './rankings.module.css';
 
-type Tab = 'overview' | 'nirf' | 'data' | 'naac' | 'gaps' | 'actions' | 'decisions' | 'plans' | 'reports' | 'frameworks';
+type Tab = 'overview' | 'nirf' | 'data' | 'naac' | 'gaps' | 'actions' | 'decisions' | 'plans' | 'reports' | 'frameworks' | 'benchmarking' | 'timeline';
+type Bar = 'overview' | 'nirf' | 'naac' | 'gaps' | 'plans' | 'reports' | 'frameworks' | 'benchmarking' | 'timeline';
 /** Tabs on the bar. NIRF data, the action queue and decisions open from inside these, so the bar stays short. */
-const BAR_OF: Record<Tab, 'overview' | 'nirf' | 'naac' | 'gaps' | 'plans' | 'reports' | 'frameworks'> = { overview: 'overview', nirf: 'nirf', data: 'nirf', naac: 'naac', gaps: 'gaps', actions: 'gaps', decisions: 'overview', plans: 'plans', reports: 'reports', frameworks: 'frameworks' };
+const BAR_OF: Record<Tab, Bar> = { overview: 'overview', nirf: 'nirf', data: 'nirf', naac: 'naac', gaps: 'gaps', actions: 'gaps', decisions: 'overview', plans: 'plans', reports: 'reports', frameworks: 'frameworks', benchmarking: 'benchmarking', timeline: 'timeline' };
 
 /**
  * Admin · Rankings and accreditation (/admin/rankings?tab=nirf|naac|gaps). NIRF journey and plans, NAAC criteria and milestones,
@@ -35,7 +41,7 @@ export function Rankings() {
   const role = useAdminRole();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const raw = (['overview', 'nirf', 'data', 'naac', 'gaps', 'actions', 'decisions', 'plans', 'reports', 'frameworks'].includes(params.get('tab') ?? '') ? params.get('tab') : 'overview') as Tab;
+  const raw = (['overview', 'nirf', 'data', 'naac', 'gaps', 'actions', 'decisions', 'plans', 'reports', 'frameworks', 'benchmarking', 'timeline'].includes(params.get('tab') ?? '') ? params.get('tab') : 'overview') as Tab;
   // Role-based tabs: a persona without the NIRF tab lands on the overview
   const tab = (tabAllowed(role.key, 'rankings', BAR_OF[raw]) ? raw : 'overview') as Tab;
   const planParam = params.get('plan');
@@ -78,24 +84,27 @@ export function Rankings() {
       <KaiNote source={<>Built from faculty, research, placement and evidence records in the portal. Rank bands come from last year's published NIRF and the 2021 NAAC result.</>}>
         KAI estimate, not an official score
       </KaiNote>
-      <Tabs<'overview' | 'nirf' | 'naac' | 'gaps' | 'plans' | 'reports' | 'frameworks'>
+      <Tabs<Bar>
         label="Ranking and Accreditation views"
         value={BAR_OF[tab]}
         onChange={go}
         items={allowedTabs(role.key, 'rankings', [
           { id: 'overview' as const, label: 'Overview' },
+          { id: 'frameworks' as const, label: 'Frameworks' },
           { id: 'nirf' as const, label: 'Ranking (NIRF)', count: pendingUpdates || undefined },
           { id: 'naac' as const, label: 'Accreditation (NAAC)' },
-          { id: 'frameworks' as const, label: 'Programme and all frameworks' },
-          { id: 'plans' as const, label: 'Action plans' },
+          { id: 'benchmarking' as const, label: 'Benchmarking' },
           { id: 'gaps' as const, label: 'Evidence', count: queue.todo || undefined },
+          { id: 'timeline' as const, label: 'Timeline' },
+          { id: 'plans' as const, label: 'Action plans' },
           { id: 'reports' as const, label: 'Reports' },
         ])}
       />
       {tab === 'overview' && (
         <>
-          <TargetStrip ids={['ranking']} />
           <Overview go={go} />
+          <TargetStrip ids={['ranking']} />
+          <OverviewPanels />
         </>
       )}
       {tab === 'data' && (
@@ -113,8 +122,16 @@ export function Rankings() {
       {tab === 'data' && <NirfDataTab role={role} plan={plan} notify={(message) => setToast({ message })} />}
       {tab === 'naac' && <NaacTab role={role} goal={naacGoal} setGoal={setNaacGoal} gaps={gaps} />}
       {tab === 'gaps' && <GapsTab role={role} gaps={gaps} setGaps={setGaps} notify={(message, action) => setToast({ message, action })} />}
+      {tab === 'gaps' && <PendingRecords />}
       {(tab === 'gaps' || tab === 'actions') && <ActionQueueCard queue={queue} subject="IQAC and the rankings office" />}
-      {tab === 'frameworks' && <RankingFrameworksTab />}
+      {tab === 'frameworks' && (
+        <>
+          <FrameworkDirectory />
+          <RankingFrameworksTab />
+        </>
+      )}
+      {tab === 'benchmarking' && <Benchmarking />}
+      {tab === 'timeline' && <Timeline />}
       {tab === 'plans' && <ActionPlansTab role={role} notify={(message) => setToast({ message })} />}
       {tab === 'reports' && <ReportsTab role={role} notify={(message) => setToast({ message })} />}
       {tab === 'decisions' && <DecisionsPanel areas={['Rankings']} from={{ to: '/admin/rankings?tab=decisions', label: 'Ranking and Accreditation' }} />}

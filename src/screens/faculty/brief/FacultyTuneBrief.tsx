@@ -29,7 +29,7 @@ const NUMBER_VALUE: Record<string, string> = {
   'Pending approvals': '2',
   'Students below 75%': '6',
   'Free hours today': '2.5 h',
-  'Next exam duty': 'Thu 10 Dec',
+  'Next exam duty': 'Thu 28 Jan',
 };
 
 const opt = (a: string[]) => a.map((v) => ({ value: v, label: v }));

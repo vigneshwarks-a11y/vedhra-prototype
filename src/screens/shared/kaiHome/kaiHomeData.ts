@@ -15,6 +15,10 @@ import { COHORT, MENTOR, STUDENT_ID, journeyNow, mentorTasks } from '@/data/shar
 import { planTaskOf } from '@/data/shared/learning/actions';
 import { publishedNow } from '@/data/shared/publishedTimetable';
 import { daysUntil, groupCollections, nirfKu, seatFill } from '@/screens/admin/proactive/metrics';
+import { COACH_BELOW, FINAL_YEAR, kaiPicks, placementNow, totals as placementTotals } from '@/data/shared/placement';
+import { RESEARCH, RESEARCH_RPC } from '@/screens/admin/journeys/ranking/researchData';
+import { placementGoalNow } from '@/screens/admin/today/placementGoal';
+import { researchMeasures } from '@/screens/admin/journeys/ranking/rankingJourney';
 
 export type CardTone = 'danger' | 'warning' | 'info' | 'success' | 'ai';
 /** The five parts of a KAI insight (section F) when a "For you today" card is one: evidence and its source, impact, who is responsible, escalation */
@@ -281,6 +285,20 @@ const REC_CARD: Record<string, { icon: IconName; tone: CardTone; title: string; 
   'r-timetable': { icon: 'calendar', tone: 'warning', title: 'Close timetable clashes', cta: 'Open' },
 };
 
+/** Placement Head: the goal is placementGoalNow() (assigned objective, else the Chairman's g-place goal, 90% by default) */
+function placementNowFor() {
+  const st = placementNow();
+  const t = placementTotals(st);
+  const target = placementGoalNow().target;
+  return { st, t, target, need: Math.max(0, Math.ceil(FINAL_YEAR * (target / 100)) - t.placed), picks: kaiPicks(st), last: st.reports[0] };
+}
+/** Dean of Research: publication output (tasks never add papers), target and evidence readiness (one source: researchMeasures) */
+function researchNowFor() {
+  const m = researchMeasures(assignmentsNow());
+  return { plan: m.plan, pubs: m.pubs, target: m.target, unlinked: m.unlinked, tasks: m.tasks };
+}
+const FORTNIGHT = 14 * 86400000;
+
 /** Cards only one persona gets (role-based brief, 17 Dec 2026). The shared recommendations are filtered by roleAccess focus. */
 const PERSONA_CARDS = (): Record<string, HomeCard[]> => {
   const col = groupCollections();
@@ -322,6 +340,29 @@ const PERSONA_CARDS = (): Record<string, HomeCard[]> => {
     { id: 'adm-seats', icon: 'chart', tone: 'warning', title: 'MBA seats 54% filled', line: '96 seats left, 9 weeks to the deadline', cta: 'Open funnel', to: '/admin/intel/admissions', urgency: 93 },
     { id: 'adm-leads', icon: 'support', tone: 'info', title: '1,240 new enquiries this week', line: '310 not contacted in 48 hours', cta: 'Assign', to: '/admin/intel/admissions', urgency: 86 },
   ],
+  placement: (() => {
+    const p = placementNowFor();
+    const out: HomeCard[] = [];
+    if (p.picks.length)
+      out.push({ id: 'pl-coach', icon: 'users', tone: 'danger', title: `${p.picks.length} final-year students need coaching before January drives`, line: `${p.t.coach} below readiness ${COACH_BELOW} · KAI raises it with the VC on 23 Dec`, cta: 'Pick students to coach', to: '/admin/placement/readiness?coach=1', urgency: 99 });
+    if (!p.last || Date.now() - p.last.at > FORTNIGHT)
+      out.push({ id: 'pl-report', icon: 'send', tone: 'warning', title: 'Report placement progress to the Vice-Chancellor', line: `${p.t.pct}% placed · ${p.last ? `last reported ${new Date(p.last.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'not reported yet'}`, cta: 'Report up', to: '/admin?report=1', urgency: 94 });
+    out.push({ id: 'pl-nearly', icon: 'target', tone: 'info', title: `${p.t.nearly} students are nearly ready`, line: `A mock interview or résumé review moves them to ready · ${p.need} placements still needed for ${p.target}%`, cta: 'See them', to: '/admin/placement/readiness?band=nearly', urgency: 86 });
+    return out;
+  })(),
+  research: (() => {
+    const r = researchNowFor();
+    const out: HomeCard[] = [];
+    if (r.unlinked)
+      out.push({ id: 'rs-unlinked', icon: 'file', tone: 'danger', title: `${r.unlinked} papers are not linked to Scopus author IDs`, line: `About +0.9 on NIRF research · data window closes ${nirfKu().dueLabel}`, cta: 'Assign to faculty', to: '/admin/research/assign?fix=PU', urgency: 99 });
+    out.push(
+      r.plan
+        ? { id: 'rs-plan', icon: 'chart', tone: 'info', title: `Track the ${r.target}-paper target`, line: `${r.pubs} of ${r.target} papers · ${r.tasks.length} tasks with faculty and departments`, cta: 'Open progress', to: '/admin/research/progress', urgency: 92 }
+        : { id: 'rs-plan', icon: 'idea', tone: 'warning', title: `Output is ${r.pubs} papers against the ${r.target} target`, line: `${RESEARCH.pubsPrev} last year · no research plan yet`, cta: 'Plan with KAI', to: '/admin/research/dashboard', urgency: 94 },
+    );
+    out.push({ id: 'rs-rpc', icon: 'trophy', tone: 'info', title: `NIRF research at ${RESEARCH_RPC.today} of 30`, line: `KAI target ${RESEARCH_RPC.target} · gap ${(RESEARCH_RPC.target - RESEARCH_RPC.today).toFixed(1)}`, cta: 'See gaps', to: '/admin/research/gaps', urgency: 88 });
+    return out;
+  })(),
   cio: [
     { id: 'cio-sync', icon: 'refresh', tone: 'danger', title: 'Payment gateway sync failed twice', line: 'Since 06:10 · 361 payments unmatched', cta: 'Open systems', to: '/admin/systems', urgency: 99 },
     { id: 'cio-access', icon: 'shield', tone: 'warning', title: '6 access requests waiting', line: '2 ask for fee data', cta: 'Review', to: '/admin/systems?tab=access', urgency: 92 },
@@ -342,6 +383,14 @@ const PERSONA_LINE = (): Record<string, string> => {
   exams: `End-semester exams start ${EXAM_FACTS.start} · ${ctl(EXAM_FACTS.papersLate)} papers waiting`,
   admissions: `412 applications waiting · ${seats.label} of seats filled`,
   cio: '1 system failing · 6 access requests',
+  placement: (() => {
+    const p = placementNowFor();
+    return `Ken42 University · ${p.t.pct}% of final-year students placed · goal ${p.target}% · ${p.t.coach} need coaching`;
+  })(),
+  research: (() => {
+    const r = researchNowFor();
+    return `Ken42 University · ${r.pubs} of ${r.target} papers · ${r.unlinked} not linked · NIRF data closes in ${nirfDays} days`;
+  })(),
 };
 };
 const PERSONA_ASK: Record<string, [string, string]> = {
@@ -353,6 +402,8 @@ const PERSONA_ASK: Record<string, [string, string]> = {
   exams: ['Which question papers are late?', 'Who is not eligible for exams?'],
   admissions: ['Which programmes are behind on seats?', 'Which enquiries need a call today?'],
   cio: ['What failed overnight?', 'Who has access to fee data?'],
+  placement: ['Which programmes are furthest from the placement goal?', 'Who needs coaching before the January drives?'],
+  research: ['Which departments are behind on publications?', 'Where is our NIRF research gap?'],
 };
 
 export function adminHome(role: AdminRole): HomeModel {

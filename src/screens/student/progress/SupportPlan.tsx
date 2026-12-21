@@ -19,6 +19,8 @@ import s from '@/screens/shared/journey/journey.module.css';
 import w from '@/screens/shared/journey/work.module.css';
 import { splitNote } from '@/screens/faculty/students/mentoringParts';
 import { NudgeTable, useNudgeDialogs } from './nudges';
+import { DRIVER_HINT } from '@/data/shared/atRiskCohort.sample';
+import { useRiskRows } from '@/store/atRisk';
 
 type Tab = 'plan' | 'targets' | 'sessions' | 'goals' | 'nudges';
 const TABS: Tab[] = ['plan', 'targets', 'sessions', 'goals', 'nudges'];
@@ -54,6 +56,7 @@ export function SupportPlan() {
     return (
       <div className={w.page}>
         <PageHeader title="My plan" subtitle="Your personal learning plan, from your mentor and KAI" />
+        <SupportStatus />
         <Tabs<Tab>
           label="My plan"
           value={tab === 'nudges' ? 'nudges' : 'plan'}
@@ -118,6 +121,7 @@ export function SupportPlan() {
           </Button>
         }
       />
+      <SupportStatus />
       <StatStrip
         variant="compact"
         label="My plan"
@@ -267,5 +271,41 @@ function TargetsTable({ targets }: { targets: Target[] }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+const STATUS_LINE: Record<string, string> = {
+  Unassigned: 'Your department is assigning you an advisor.',
+  Assigned: 'Your advisor will meet you this week.',
+  'In progress': 'You and your advisor are working on it.',
+  Resolved: 'Your advisor closed this: you are back on track.',
+};
+/**
+ * Your own support status (Students at risk, R-4.3.39): why KAI flagged you, your advisor and where the support is.
+ * Read from the shared store the admin page and your mentor update, so a change there shows here at once.
+ */
+export function SupportStatus() {
+  const rows = useRiskRows();
+  const r = rows.find((x) => x.id === STUDENT_ID);
+  if (!r) return null;
+  const last = r.history[r.history.length - 1];
+  return (
+    <Card>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-12)', flexWrap: 'wrap', alignItems: 'baseline' }}>
+        <h2 className="heading-sm">Your support status</h2>
+        <Badge tone={r.status === 'Resolved' ? 'success' : r.status === 'Unassigned' ? 'warning' : 'info'}>{r.status === 'Unassigned' ? 'Advisor being assigned' : r.status}</Badge>
+      </div>
+      <p className="body-sm text-secondary">{STATUS_LINE[r.status]}</p>
+      <dl className="body-sm" style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '4px 16px', margin: 0 }}>
+        <dt className="text-tertiary">Why KAI flagged you</dt>
+        <dd style={{ margin: 0 }}>{r.drivers.map((d) => DRIVER_HINT[d]).join(' · ')}</dd>
+        <dt className="text-tertiary">Your advisor</dt>
+        <dd style={{ margin: 0 }}>{r.owner || r.advisor}</dd>
+        <dt className="text-tertiary">Last update</dt>
+        <dd style={{ margin: 0 }}>
+          {fmtDate(last.at)} · {last.what === 'Flagged' ? 'KAI early warning' : `${last.what} by ${last.by}`}
+        </dd>
+      </dl>
+    </Card>
   );
 }

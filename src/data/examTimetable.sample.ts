@@ -1,6 +1,6 @@
 /**
  * Exam timetable with KAI (faculty · exam cell). Sample data for Ken University’s End-semester examinations,
- * December 2026, plus a small greedy scheduler that honours the rules the person picks. Prototype only:
+ * January 2027, plus a small greedy scheduler that honours the rules the person picks. Prototype only:
  * confirm cohorts, rooms and invigilator pools with the exam cell.
  */
 
@@ -10,23 +10,23 @@ export type SlotId = 'M' | 'A';
 
 export type Cycle = { id: string; name: string; short: string; dates: string; from: string; to: string };
 export const CYCLES: Cycle[] = [
-  { id: 'c1', name: 'End-semester examinations · December 2026', short: 'End-semester · Dec 2026', dates: '09–18 Dec 2026', from: '09 Dec 2026', to: '18 Dec 2026' },
-  { id: 'c2', name: 'Supplementary examinations · January 2027', short: 'Supplementary · Jan 2027', dates: '11–16 Jan 2027', from: '11 Jan 2027', to: '16 Jan 2027' },
+  { id: 'c1', name: 'End-semester examinations · January 2027', short: 'End-semester · Jan 2027', dates: '27 Jan – 05 Feb 2027', from: '27 Jan 2027', to: '05 Feb 2027' },
+  { id: 'c2', name: 'Supplementary examinations · March 2027', short: 'Supplementary · Mar 2027', dates: '15–20 Mar 2027', from: '15 Mar 2027', to: '20 Mar 2027' },
   { id: 'c3', name: 'Mid-semester examinations · October 2026', short: 'Mid-semester · Oct 2026', dates: '12–17 Oct 2026', from: '12 Oct 2026', to: '17 Oct 2026' },
 ];
 export const LAST_CYCLE = CYCLES[2];
 
-/** Exam days in the window (Sat 12 Dec is a working Saturday unless a rule says otherwise). */
+/** Exam days in the window (Sat 30 Jan is a working Saturday unless a rule says otherwise). */
 export const DAYS: { dow: string; date: string; sat?: boolean }[] = [
-  { dow: 'Wed', date: '09 Dec' },
-  { dow: 'Thu', date: '10 Dec' },
-  { dow: 'Fri', date: '11 Dec' },
-  { dow: 'Sat', date: '12 Dec', sat: true },
-  { dow: 'Mon', date: '14 Dec' },
-  { dow: 'Tue', date: '15 Dec' },
-  { dow: 'Wed', date: '16 Dec' },
-  { dow: 'Thu', date: '17 Dec' },
-  { dow: 'Fri', date: '18 Dec' },
+  { dow: 'Wed', date: '27 Jan' },
+  { dow: 'Thu', date: '28 Jan' },
+  { dow: 'Fri', date: '29 Jan' },
+  { dow: 'Sat', date: '30 Jan', sat: true },
+  { dow: 'Mon', date: '01 Feb' },
+  { dow: 'Tue', date: '02 Feb' },
+  { dow: 'Wed', date: '03 Feb' },
+  { dow: 'Thu', date: '04 Feb' },
+  { dow: 'Fri', date: '05 Feb' },
 ];
 export const SLOTS: { id: SlotId; name: string; time: string }[] = [
   { id: 'M', name: 'Morning', time: '09:30–12:30' },
@@ -119,9 +119,9 @@ function buildExams(): Exam[] {
     const e = ex.filter((x) => x.coh === coh && !x.core).slice(-1)[0];
     Object.assign(e, { code, name: `${e.name} · ${label}`, students, nofit: why, fix, fixAt: at });
   };
-  f('mapsy', 'PSY-524', 'Viva', 12, 'No time when all 12 students and the external examiner are free', 'Tue 15 Dec · Afternoon. Everyone is free then', [5, 'A']);
-  f('ug4', 'CS-418', 'Written', 68, 'Not enough free seats in the only slot these 68 students share', 'Split across LT-104 and Seminar Hall 2 on Thu 17 Dec · Morning', [7, 'M']);
-  f('ece3', 'EC-334', 'Written', 34, 'No invigilator is free in any open slot', 'Dr. Swati Desai is free on Thu 17 Dec · Afternoon', [7, 'A']);
+  f('mapsy', 'PSY-524', 'Viva', 12, 'No time when all 12 students and the external examiner are free', 'Tue 02 Feb · Afternoon. Everyone is free then', [5, 'A']);
+  f('ug4', 'CS-418', 'Written', 68, 'Not enough free seats in the only slot these 68 students share', 'Split across LT-104 and Seminar Hall 2 on Thu 04 Feb · Morning', [7, 'M']);
+  f('ece3', 'EC-334', 'Written', 34, 'No invigilator is free in any open slot', 'Dr. Swati Desai is free on Thu 04 Feb · Afternoon', [7, 'A']);
   return ex;
 }
 export const EXAMS: Exam[] = buildExams();
@@ -151,7 +151,7 @@ export const PRESETS: Record<'firstyear' | 'core' | 'seat' | 'pgweek' | 'nosat',
   firstyear: { key: 'firstyear', text: 'First years in the morning slot, other years in the afternoon', applies: 'Year 1 cohorts', str: 'Prefer' },
   core: { key: 'core', text: 'Core subjects in the morning slot, electives in the afternoon', applies: 'All programs in scope', str: 'Prefer' },
   seat: { key: 'seat', text: 'Each student keeps the same room and seat for every exam', applies: 'All students in scope', str: 'Must' },
-  pgweek: { key: 'pgweek', text: 'PG exams finish in the first 5 exam days (09–14 Dec)', applies: 'PG programs', str: 'Must' },
+  pgweek: { key: 'pgweek', text: 'PG exams finish in the first 5 exam days (27 Jan – 01 Feb)', applies: 'PG programs', str: 'Must' },
   nosat: { key: 'nosat', text: 'No exams on Saturdays', applies: 'Whole cycle', str: 'Must' },
 };
 
@@ -163,10 +163,10 @@ export function interpretRule(t: string): Omit<Rule, 'id' | 'kind'> {
   if (/first.?year|1st year/.test(s)) return { ...PRESETS.firstyear };
   if (/\bpg\b/.test(s) && /week|first|finish/.test(s)) return { ...PRESETS.pgweek };
   if (/saturday/.test(s)) return { ...PRESETS.nosat };
-  const m = s.match(/(?:no exams?|holiday|convocation|avoid|block).*?(\d{1,2})\s*dec/) || s.match(/(\d{1,2})\s*dec.*?(?:no exams?|holiday|convocation|off)/);
+  const m = s.match(/(?:no exams?|holiday|convocation|avoid|block).*?(\d{1,2})\s*(jan|feb)/) || s.match(/(\d{1,2})\s*(jan|feb).*?(?:no exams?|holiday|convocation|off)/);
   if (m) {
-    const d = DAYS.findIndex((x) => parseInt(x.date, 10) === parseInt(m[1], 10));
-    if (d >= 0) return { key: 'blackout', day: d, text: `No exams on ${dayLabel(d)} 2026`, applies: 'Whole cycle', str: 'Must' };
+    const d = DAYS.findIndex((x) => parseInt(x.date, 10) === parseInt(m[1], 10) && x.date.toLowerCase().endsWith(m[2]));
+    if (d >= 0) return { key: 'blackout', day: d, text: `No exams on ${dayLabel(d)} 2027`, applies: 'Whole cycle', str: 'Must' };
   }
   const clean = t.trim().replace(/\s+[-–—]\s+/g, ' · ');
   return { key: 'custom', text: clean.charAt(0).toUpperCase() + clean.slice(1), applies: 'Whole cycle', str: /at most|no exams|never|must/i.test(t) ? 'Must' : 'Prefer' };

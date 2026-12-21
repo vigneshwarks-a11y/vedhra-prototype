@@ -20,7 +20,8 @@ import { InfoTip, PageHeader, Tabs, Toast } from "@/components/controls";
 import { StatStrip } from "@/components/composites";
 import { Pager, usePaged } from "@/components/Pager";
 import {
-  DEPT_CLASSES,
+  CS_CLASSES,
+  isCsClass,
   TERM_LAST_DAY,
   TT_TODAY,
 } from "@/data/admin/academics.sample";
@@ -49,7 +50,7 @@ const teacherName = (id: string | null) =>
   id ? (facultyById(id)?.name ?? id) : "No teacher yet";
 
 /**
- * HOD · Academics · Timetable (/admin/academics/timetable). Psychology's classes by week. Moving a class checks
+ * HOD · Academics · Timetable (/admin/academics/timetable). School of Computing's classes by week. Moving a class checks
  * the teacher, the room and the students, then publishes: the teacher's timetable shows the class as “Changed”.
  * Approving a move request in Approvals publishes the same way. One “… with KAI” button: build next term's timetable.
  */
@@ -57,7 +58,8 @@ export function DeptTimetable() {
   const tt = useTimetable();
   const campus = useCampus();
   const [tab, setTab] = useState<Tab>("week");
-  const changes = usePaged([...tt.changes].reverse(), [tab]);
+  // The HOD's department only (School of Computing)
+  const changes = usePaged([...tt.changes].filter((x) => isCsClass(x.classId)).reverse(), [tab]);
   const [week, setWeek] = useState(THIS_WEEK);
   const navigate = useNavigate();
   const openClass = (o: Occurrence) =>
@@ -111,7 +113,7 @@ export function DeptTimetable() {
   const open = ISSUES.filter((x) => !handled[x.id] && !resolved(x.id));
 
   const days = DAYS.map((_, i) => addDaysIso(week, i));
-  const occ = days.map((d) => ({ d, list: classesOn(d, tt) }));
+  const occ = days.map((d) => ({ d, list: classesOn(d, tt, CS_CLASSES) }));
   const held = occ.flatMap((x) => x.list).filter((o) => !o.movedAway);
   const changedThisWeek = occ
     .flatMap((x) => x.list)
@@ -123,7 +125,7 @@ export function DeptTimetable() {
       <SectionTabs section="academic" />
       <PageHeader
         title="Timetable"
-        subtitle="Psychology’s classes this term. Move a class and the teacher sees it as Changed in their timetable."
+        subtitle="School of Computing’s classes this term (B.Tech CS). Move a class and the teacher sees it as Changed in their timetable."
         kaiLine={false}
         actions={
           <Button variant="ai" to="/admin/kai/timetable">
@@ -395,7 +397,7 @@ export function DeptTimetable() {
                 </thead>
                 <tbody>
                   {changes.rows.map((ch) => {
-                    const c = DEPT_CLASSES.find((k) => k.id === ch.classId)!;
+                    const c = CS_CLASSES.find((k) => k.id === ch.classId)!;
                     return (
                       <tr key={ch.id}>
                         <td>

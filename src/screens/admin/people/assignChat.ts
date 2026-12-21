@@ -6,6 +6,7 @@
 import type { KaiTask } from '@/data/kaiTasks.sample';
 import { HOD_SIGN } from '@/data/admin/approvals.sample';
 import { assignTeacher, campusSnapshot, loadOf, termById } from '@/store/campus';
+import { logAudit } from '@/store/audit';
 
 const TERM = 'even27';
 
@@ -86,12 +87,17 @@ export function assignChat(): KaiTask {
     ],
     onConfirm: (_v, drafts) => {
       if (!drafts.assign) return;
-      const now = campusSnapshot();
+      // Lines can be edited, so each is checked again against the teacher's hours (recounted after every line):
+      // a line that would take someone over their weekly cap is not assigned and the course stays open
       drafts.assign.split('\n').forEach((ln) => {
+        const now = campusSnapshot();
         const m = ln.match(/^(\S+)\s·.*→\s*(.+?)\s*(\(|$)/);
         const o = m && now.offerings.find((x) => x.term === TERM && x.code === m[1]);
         const f = m && now.faculty.find((x) => x.name === m[2].trim());
-        if (o && f) assignTeacher(o.id, f.id, 'with KAI');
+        if (!o || !f) return;
+        const after = loadOf(f.id, TERM, now) + (o.teacher === f.id ? 0 : o.hours);
+        if (after <= f.cap) assignTeacher(o.id, f.id, 'with KAI');
+        else logAudit({ area: 'Teaching assignments', action: 'Not assigned', record: `${o.code} ${o.title} · ${termById(TERM, now).name}`, detail: `${f.name} would be ${after} of ${f.cap} h a week, over their hours · with KAI` });
       });
     },
   };

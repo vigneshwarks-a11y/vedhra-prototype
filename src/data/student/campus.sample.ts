@@ -137,7 +137,7 @@ export const sportsClubs: Opportunity[] = [
 export type Tournament = { id: string; title: string; sport: string; when: string; format: string; closes: string; closed?: boolean; teamSize?: number; place: string };
 export const tournaments: Tournament[] = [
   { id: 'ib', title: 'Inter-hostel badminton', sport: 'Badminton', when: 'Sat 5 Dec · 09:00', format: 'Singles and doubles', closes: 'Tue 1 Dec', closed: true, place: 'Hall A' },
-  { id: 'if', title: 'Inter-hostel five-a-side football', sport: 'Football', when: 'Sat 19 Dec · 08:00 (after end-sems)', format: 'Teams of 5 + 2 subs', closes: 'Mon 7 Dec', teamSize: 7, place: 'Sports ground' },
+  { id: 'if', title: 'Inter-hostel five-a-side football', sport: 'Football', when: 'Sat 19 Dec · 08:00', format: 'Teams of 5 + 2 subs', closes: 'Mon 7 Dec', teamSize: 7, place: 'Sports ground' },
   { id: 'ct', title: 'Cricket Club trials', sport: 'Cricket', when: 'Tue 5 Jan · 07:00', format: 'Individual · nets practice Saturdays 07:00', closes: 'Fri 1 Jan', place: 'Cricket nets' },
 ];
 export const equipment = [

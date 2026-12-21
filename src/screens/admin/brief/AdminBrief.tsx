@@ -1,16 +1,17 @@
 import { approvesForOthers, hasModule, inFocus, type AdminModule } from '@/screens/admin/roleAccess';
 const CHANGE_MODULE: Record<string, AdminModule> = { 'Average attendance': 'academic', 'Question papers approved': 'exams', 'Overdue fees': 'fees', 'Escalated to admin': 'support' };
-import { PlacementHome } from '@/screens/admin/roles/PlacementPages';
-import { ResearchHome } from '@/screens/admin/roles/ResearchPages';
+import { PlacementReportFromParam } from '@/screens/admin/today/roles/placement';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { hasToday } from '@/screens/admin/today/roles';
 import { Button } from '@/components/Button';
-import { share, useChartTip } from '@/components/ChartTip';
 import { Icon } from '@/components/Icon';
-import { DotStatus, PageHeader, SelectField, Toast } from '@/components/controls';
+import { DotStatus, PageHeader, Toast } from '@/components/controls';
 import { CHANGES, INDICATORS, INTEL, type RoleKey } from '@/data/admin/brief.sample';
-import { useAdminRole, type AdminRole } from '@/screens/admin/adminRole';
-import { approveRec, awaitingMe, briefFor, catLabel, fmtN, impactLabel, prefsOf, QUESTION_TYPES, recById, returnRec, roleById, SUPPORT, undoLowered, useBrief, viewFor, type Decision } from './briefStore';
+import { useAdminRole } from '@/screens/admin/adminRole';
+import { awaitingMe, briefFor, fmtN, impactLabel, prefsOf, SUPPORT, useBrief } from './briefStore';
+import { ApprovalRow, LoweredBanner, SupportSummary } from './briefWidgets';
+import { AdminToday } from '@/screens/admin/today/AdminToday';
 import { useBriefActions } from './briefActions';
 import { cx, Panel } from './parts';
 import { HomeSwitch, KaiHome } from '@/screens/shared/kaiHome/KaiHome';
@@ -77,81 +78,27 @@ function indicatorValue(id: string, role: RoleKey): { value: string; hot?: boole
   }
 }
 
-function ApprovalRow({ d, role, onNotice }: { d: Decision; role: AdminRole; onNotice: (m: string) => void }) {
-  const rec = recById(d.recId)!;
-  const view = viewFor(rec, d.owner)!;
-  const [returning, setReturning] = useState(false);
-  const [why, setWhy] = useState('Needs a smaller scope');
-  const sender = roleById(d.owner);
-  return (
-    <tr>
-      <td>
-        <Link to={`/admin/decisions/${rec.id}`} className={s.titleCell}>
-          {view.title}
-        </Link>
-        <p className="body-xs text-secondary">
-          From {sender.name}, {sender.level}
-        </p>
-      </td>
-      <td className={s.nowrap}>{impactLabel(rec, view.impactBase)}</td>
-      <td>
-        {returning ? (
-          <div className={s.row}>
-            <SelectField
-              size="sm"
-              label="Reason"
-              value={why}
-              onChange={setWhy}
-              options={['Needs a smaller scope', 'Numbers need checking', 'Budget not available', 'Discuss first'].map((r) => ({ value: r, label: r }))}
-            />
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                returnRec(role, d, why);
-                onNotice('Returned for revision');
-              }}
-            >
-              Return
-            </Button>
-          </div>
-        ) : (
-          <div className={s.row}>
-            <Button
-              size="sm"
-              variant="secondary"
-              icon="check"
-              onClick={() => {
-                approveRec(role, d);
-                onNotice('Approved');
-              }}
-            >
-              Approve
-            </Button>
-            <Button size="sm" variant="secondary" onClick={() => setReturning(true)}>
-              Return for revision
-            </Button>
-          </div>
-        )}
-      </td>
-    </tr>
-  );
-}
-
 export function AdminBrief() {
   const role = useAdminRole();
   const navigate = useNavigate();
   useBrief();
   // Chairman (Garima, 18 Dec 2026): Home is KAI home only; his cockpit is its own menu item, so no second view here
-  // Roles added for the overall user flow have their own Home
-  if (role.key === 'placement') return <PlacementHome />;
-  if (role.key === 'research') return <ResearchHome />;
+  // Placement Head and Dean of Research: KAI home first, then Today (their former Home content is folded into Today);
+  // "Report up" (?report=1) opens the Placement Head's report dialog on either view
+  if (role.key === 'placement' || role.key === 'research')
+    return (
+      <>
+        <HomeSwitch key={role.key} kai={(open) => <KaiHome model={adminHome(role)} onOpenBrief={open} />} overview={<AdminToday />} overviewLabel="Today" />
+        {role.key === 'placement' && <PlacementReportFromParam />}
+      </>
+    );
   if (hasModule(role.key, 'chair')) return <KaiHome key={role.key} model={adminHome(role)} onOpenBrief={() => navigate('/admin/chair/cockpit')} />;
+  // Today command centre (Rubina's VC prototype): replaces the Overview for roles with a Today config; KAI home stays first
+  if (hasToday(role.key)) return <HomeSwitch key={role.key} kai={(open) => <KaiHome model={adminHome(role)} onOpenBrief={open} />} overview={<AdminToday />} overviewLabel="Today" />;
   return <HomeSwitch key={role.key} kai={(open) => <KaiHome model={adminHome(role)} onOpenBrief={open} />} overview={<AdminBriefOverview />} />;
 }
 
 function AdminBriefOverview() {
-  const { bind, tipEl } = useChartTip();
   const role = useAdminRole();
   const st = useBrief();
   const prefs = prefsOf(st, role.id);
@@ -160,9 +107,6 @@ function AdminBriefOverview() {
 
   const list = briefFor(st, role.id).filter((r) => inFocus(role.key, r.rec.category));
   const shown = list.slice(0, 5);
-  const sup = SUPPORT(role.id);
-  const types = QUESTION_TYPES(role.id);
-  const max = Math.max(...types.map((t) => t.n));
   const approvals = approvesForOthers(role.key) ? awaitingMe(st, role.id) : [];
   const notice = (message: string, undo?: () => void) => setToast({ message, undo });
   const top = shown.slice(0, 3);
@@ -184,19 +128,7 @@ function AdminBriefOverview() {
       />
 
       {/* 1 · What matters today: the summary in the blue card, with what changed since the last brief on the right */}
-      {prefs.lowered.map((c) => (
-        <div key={c} className={s.banner}>
-          <span className={s.bannerText}>
-            <span className={cx(s.tile, s.tileAi)}>
-              <Icon name="sparkles" size={16} />
-            </span>
-            <span className="body-md">KAI lowered {catLabel(c)} for you after two dismissals.</span>
-          </span>
-          <Button size="sm" variant="secondary" onClick={() => undoLowered(role.id, c)}>
-            Undo
-          </Button>
-        </div>
-      ))}
+      <LoweredBanner roleId={role.id} />
       <BriefHero
         label="What matters today"
         text={(() => { const n = top.length || (ROLE_TASKS[role.key] ?? []).length; return n ? `${n === 1 ? 'One thing needs' : `${n} things need`} you today` : 'Nothing needs you right now'; })()}
@@ -286,46 +218,7 @@ function AdminBriefOverview() {
       {/* 4 · Questions to KAI and the help desk */}
       {hasModule(role.key, 'support') && (
       <Panel title="Questions to KAI and the help desk · last 30 days" icon="support" link={{ label: 'Open Support & Request', to: '/admin/requests' }}>
-        <div className={s.metrics}>
-          <Metric label="Questions raised" value={fmtN(sup.raised)} />
-          <Metric label="Answered by KAI" value={fmtN(sup.answered)} meta={`${Math.round((sup.answered / sup.raised) * 100)}%`} />
-          <Metric label="Waiting for staff" value={fmtN(sup.pending)} />
-          <Metric label="Late replies" value={fmtN(sup.pastSla)} hot />
-          <Metric label="Sent up to admin today" value={fmtN(sup.escalated)} />
-        </div>
-        <div>
-          <p className={cx('label-sm', s.sectionLabel)} style={{ marginBottom: 8 }}>
-            Question types
-          </p>
-          <div className={s.bars}>
-            {tipEl}
-            {types.map((t) => (
-              <div
-                key={t.label}
-                className={s.barRow}
-                {...bind(t.label, {
-                  title: t.label,
-                  rows: [
-                    { label: 'Questions', value: fmtN(t.n), color: 'var(--brand-600, #173b9b)' },
-                    {
-                      label: 'Share',
-                      value: share(
-                        t.n,
-                        types.reduce((a, x) => a + x.n, 0),
-                      ),
-                    },
-                  ],
-                })}
-              >
-                <span className="body-sm">{t.label}</span>
-                <span className={s.barTrack}>
-                  <span className={s.barFill} style={{ width: `${(t.n / max) * 100}%`, display: 'block' }} />
-                </span>
-                <span className={cx('body-sm tabular', s.right)}>{fmtN(t.n)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <SupportSummary roleId={role.id} />
       </Panel>
       )}
 
@@ -352,14 +245,3 @@ function AdminBriefOverview() {
   );
 }
 
-function Metric({ label, value, meta, hot }: { label: string; value: string; meta?: string; hot?: boolean }) {
-  return (
-    <div className={cx(s.metric, hot && s.metricHot)}>
-      <span className="body-xs text-secondary">{label}</span>
-      <span className="numeric-lg tabular">
-        {value}
-        {meta && <span className="label-md text-secondary"> {meta}</span>}
-      </span>
-    </div>
-  );
-}

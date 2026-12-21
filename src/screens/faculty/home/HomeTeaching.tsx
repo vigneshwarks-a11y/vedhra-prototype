@@ -9,6 +9,7 @@ import { useCourseAssessments } from '../courses/workspace/assessmentStore';
 import { IconButton } from '@/components/primitives';
 import { nextTeaching, recentActivity, WEEK, weekEvents, type WeekEvent } from '@/data/homeTeaching.sample';
 import { HOME_TODAY } from '@/data/homeDate.sample';
+import { attendance } from './today/facultyData';
 import { sessionMaterials, useCourseResources } from '../courses/workspace/resourcesStore';
 import s from './HomeTeaching.module.css';
 
@@ -45,8 +46,12 @@ const PAST: Record<Exclude<TermId, 'odd-2026'>, string[]> = {
   'even-2026': ['3', '96', '9', '86.2%', '0', '86%'],
   'odd-2025': ['4', '118', '11', '82.7%', '0', '82%'],
 };
-/** SAMPLE: current-term attendance across your sections and scores waiting for your review (matches the morning brief). */
-const LIVE_ATTENDANCE = { value: 83.6, below: 6 };
+/** Current-term attendance: one source with Today's "Class attendance" KPI (facultyData.attendance over the roster) */
+const liveAttendance = () => {
+  const a = attendance('all');
+  return { value: Math.round(a.avg * 10) / 10, below: a.below };
+};
+/** SAMPLE: scores waiting for your review (matches the morning brief) */
 const LIVE_TO_MARK = 12;
 
 /**
@@ -64,7 +69,8 @@ export function TeachingTermStrip() {
   const teaching = active.filter((c) => !/no students/i.test(c.students.label)).length;
   const students = active.reduce((n, c) => n + (parseInt(c.students.label, 10) || 0), 0);
   const sessions = weekEvents.filter((e) => e.kind === 'Session').length;
-  const live = [String(active.length), String(students), String(sessions), `${LIVE_ATTENDANCE.value}%`, String(LIVE_TO_MARK), `${participation}%`];
+  const att = liveAttendance();
+  const live = [String(active.length), String(students), String(sessions), `${att.value.toFixed(1)}%`, String(LIVE_TO_MARK), `${participation}%`];
   const current = term === 'odd-2026';
   const values = current ? live : PAST[term];
   const t = TERMS.find((x) => x.id === term)!;
@@ -77,7 +83,7 @@ export function TeachingTermStrip() {
       icon: 'attendance',
       value: values[3],
       ring: parseFloat(values[3]),
-      meta: current ? `${LIVE_ATTENDANCE.below} below 75%` : 'Term average',
+      meta: current ? `${att.below} below 75%` : 'Term average',
       metaTone: current ? 'danger' : undefined,
       to: '/attendance',
     },

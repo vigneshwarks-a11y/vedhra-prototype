@@ -1,6 +1,9 @@
 import { Icon } from '@/components/Icon';
 import type { studentCourses } from '@/data/student/courses.sample';
 import type { courseSummary } from '@/screens/student/courses/summary';
+import { Link } from 'react-router-dom';
+import { useRiskRows } from '@/store/atRisk';
+import { STUDENT_ID } from '@/data/shared/retentionJourney';
 import h from './focusHero.module.css';
 
 type Row = { c: (typeof studentCourses)[number]; sum: ReturnType<typeof courseSummary> };
@@ -18,12 +21,14 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
  * Suggestions from the student's own data only.
  */
 export function FocusHero({ rows, onCourse, onAll }: { rows: Row[]; onCourse: (id: string) => void; onPractise?: (topic: string) => void; onAll: () => void }) {
+  // Own support status from Students at risk (advisor and where the support is); hidden once resolved
+  const support = useRiskRows().find((r) => r.id === STUDENT_ID);
   const all = rows.map(({ c, sum }) => {
     const att = c.held ? (c.attended / c.held) * 100 : 100;
     const marks = sum.assessed ? sum.runningPct : undefined;
     const learn = sum.learningPct;
     const left = sum.sessions.length - sum.done;
-    const catchUp = `Catch up ${left} ${left === 1 ? 'lecture' : 'lectures'} before 9 Dec`;
+    const catchUp = `Catch up ${left} ${left === 1 ? 'lecture' : 'lectures'} before 27 Jan`;
     const sig: { kind: Kind; w: number; value: number; reason: string; next: string }[] = [];
     if (marks !== undefined && marks < TARGET) sig.push({ kind: 'marks', w: (TARGET - marks) * 2, value: marks, reason: 'Lowest marks of your courses', next: 'Review where you lost marks' });
     if (att < TARGET) sig.push({ kind: 'attendance', w: (TARGET - att) * 3, value: att, reason: 'Under the 75% rule', next: 'Attend the next 4 classes' });
@@ -56,6 +61,11 @@ export function FocusHero({ rows, onCourse, onAll }: { rows: Row[]; onCourse: (i
             <h2 id="mp-focus" className="heading-xl">
               Where to focus this week
             </h2>
+            {support && support.status !== 'Resolved' && (
+              <Link to="/student/support-plan" className={`body-xs ${h.seeAll}`} style={{ marginTop: 4 }}>
+                Support: {support.status === 'Unassigned' ? 'advisor being assigned' : `${support.status.toLowerCase()} with ${support.owner || support.advisor}`} →
+              </Link>
+            )}
           </div>
           <button type="button" className={`label-sm ${h.seeAll}`} onClick={onAll}>
             All courses <Icon name="arrow-right" size={14} />

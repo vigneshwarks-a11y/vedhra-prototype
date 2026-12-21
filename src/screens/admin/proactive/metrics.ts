@@ -2,6 +2,7 @@ import { ADM_FUNNEL, ADMISSIONS, CAMPUS, INSTX } from '@/data/admin/group.sample
 import { targetDef, targetsNow } from '@/screens/admin/targets/targetStore';
 import { forItem } from '@/screens/admin/assign/assignStore';
 import { filledTotal } from '@/screens/admin/journeys/admissions/admissionsStore';
+import { nirfScoreNow } from '@/screens/admin/rankings/rankingModel';
 import { SEATFILL_ITEM, type TargetLine } from '@/screens/admin/journeys/admissions/intakeModel';
 
 /**
@@ -39,7 +40,8 @@ export function groupCollections() {
 
 /** NIRF for Ken42 University: the Rankings page's estimate (score) and predicted rank band */
 export function nirfKu() {
-  const n = (INSTX as any).ku.nirf;
+  // KU's score is the live Rankings figure (verified faculty records raise it): one NIRF number everywhere
+  const n = { ...(INSTX as any).ku.nirf, today: nirfScoreNow() };
   const d = (INSTX as any).sod.nirf;
   return {
     score: n.today as number,

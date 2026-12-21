@@ -82,18 +82,24 @@ export function loads(st = assignmentsNow(), w = state, extra = OTHER_HOURS): Lo
 export function proposals(ls = loads()): Move[] {
   const room = new Map(ls.map((l) => [l.id, l.limit - l.total]));
   const out: Move[] = [];
+  // Gap 3: a colleague only receives hours they have free (never taken over their own limit); hours are split across
+  // colleagues when one has too little room, and the room left is recounted after every move
   for (const l of ls.filter((x) => x.over > 0)) {
     let need = Math.ceil(l.over);
-    const mates = ls.filter((x) => x.dept === l.dept && x.id !== l.id).sort((a, b) => room.get(b.id)! - room.get(a.id)!);
-    const to = mates[0];
-    if (!to) continue;
-    const inv = Math.min(need, l.invigilation);
-    if (inv > 0) {
-      out.push({ id: `${l.id}-inv`, from: l.id, to: to.id, kind: 'Invigilation', hours: inv, why: `${l.name} is ${l.over} h over the ${l.limit} h limit; ${to.name} has ${room.get(to.id)} h free` });
-      room.set(to.id, room.get(to.id)! - inv);
-      need -= inv;
+    for (const [kind, has] of [['Invigilation', l.invigilation], ['Remedial', l.remedial]] as const) {
+      let left = Math.min(need, has);
+      while (left > 0) {
+        const to = ls.filter((x) => x.dept === l.dept && x.id !== l.id && Math.floor(room.get(x.id)!) > 0).sort((a, b) => room.get(b.id)! - room.get(a.id)!)[0];
+        if (!to) break;
+        const free = Math.floor(room.get(to.id)!);
+        const hours = Math.min(left, free);
+        out.push({ id: `${l.id}-${kind === 'Invigilation' ? 'inv' : 'rem'}-${to.id}`, from: l.id, to: to.id, kind, hours, why: `${l.name} is ${l.over} h over the ${l.limit} h limit; ${to.name} has ${free} h free (${to.limit - room.get(to.id)! + hours} of ${to.limit} h after the move)` });
+        room.set(to.id, room.get(to.id)! - hours);
+        room.set(l.id, room.get(l.id)! + hours);
+        left -= hours;
+        need -= hours;
+      }
     }
-    if (need > 0 && l.remedial > 0) out.push({ id: `${l.id}-rem`, from: l.id, to: to.id, kind: 'Remedial', hours: Math.min(need, l.remedial), why: `Still ${need} h over after invigilation moves` });
   }
   return out;
 }

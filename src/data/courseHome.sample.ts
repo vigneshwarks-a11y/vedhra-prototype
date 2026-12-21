@@ -25,7 +25,7 @@ export const courseHomes: Record<string, CourseHome> = {
     attention: [
       { id: 'grade', title: '5 submissions waiting on Assignment 1', meta: 'Oldest waiting 6 days', badge: { label: 'Grade now', tone: 'warning' }, action: { label: 'Open grading', to: '/courses/psy-301/assessments/a1/evaluate' } },
       { id: 'drafts', title: '3 KAI drafts waiting for your review', meta: 'Quiz 2 · Assignment 2 · Practice quiz', badge: { label: 'Draft', tone: 'ai' }, action: { label: 'Review', to: '/courses/psy-301/quiz' } },
-      { id: 'plan', title: 'Unit 4 needs 9 more hours before exams', meta: 'Mid-semester exams from 9 Dec', badge: { label: 'Behind plan', tone: 'danger' }, action: { label: 'Open plan', to: '/courses/psy-301/lesson-planning' } },
+      { id: 'plan', title: 'Unit 4 needs 9 more hours before exams', meta: 'End-semester exams from 27 Jan', badge: { label: 'Behind plan', tone: 'danger' }, action: { label: 'Open plan', to: '/courses/psy-301/lesson-planning' } },
       { id: 'forum', title: 'Baddeley’s model thread needs your reply', meta: '2 unanswered threads', badge: { label: 'Reply due', tone: 'neutral' }, action: { label: 'Open forum', to: '/courses/psy-301/forum' } },
     ],
     activity: [

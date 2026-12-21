@@ -58,6 +58,8 @@ if (typeof window !== 'undefined')
     subs.forEach((f) => f());
   });
 export const useConnectors = () => useSyncExternalStore(subscribe, () => state);
+/** Current state outside React (Today KPIs) */
+export const connectorsNow = () => state;
 
 /** Audience flags are named faculty / students / admin; portals are faculty / student / admin */
 export const audienceKey = (p: PortalKey) => (p === 'student' ? 'students' : p);

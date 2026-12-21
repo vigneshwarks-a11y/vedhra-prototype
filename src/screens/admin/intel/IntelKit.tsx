@@ -19,13 +19,18 @@ export const nf = (v: number) => Math.round(v).toLocaleString('en-IN');
 export const cr = (v: number) => `₹${v.toFixed(2)} Cr`;
 export const pc = (v: number) => `${v.toFixed(1)}%`;
 
-/** Role scale: `k` for counts/amounts. */
+/**
+ * Role scale: `k` for counts/amounts. The Intelligence samples (intel.sample.ts) are the GROUP's figures: the same ones
+ * every Today, KAI brief and agent reads. The first prototype showed institution roles an arbitrary 0.8 of them (not
+ * Ken42 University's real share: it has 2,265 of the group's 3,905 students), so the Admissions page read 330
+ * applications while the Admissions Head's Today read 412. Institution-wide roles now read the group figures as they
+ * are, labelled "All institutions" (`scope`); only the department head keeps the School of Computing share.
+ */
 export function useScale() {
   const role = useAdminRole();
-  // The Finance Head's figures are the group's (her Home, KAI's fee alert, the fee agent and the Chairman's decisions
-  // all read ₹8.21 Cr overdue), so her pages use the group scale too: one overdue figure everywhere
-  const k = role.key === 'finance' ? ROLE_K.super : ROLE_K[role.id];
-  return { role, k, S: (v: number) => Math.round(v * k) };
+  const k = role.id === 'dept' ? ROLE_K.dept : ROLE_K.super;
+  const scope = role.id === 'dept' ? role.scopeShort : 'All institutions';
+  return { role, k, scope, S: (v: number) => Math.round(v * k) };
 }
 
 export function useTab<T extends string>(ids: T[], def: T): [T, (id: T) => void] {
@@ -44,12 +49,14 @@ export function useTab<T extends string>(ids: T[], def: T): [T, (id: T) => void]
   return [tab, set];
 }
 
-export function ScopeChips({ extra }: { extra?: ReactNode }) {
-  const role = useAdminRole();
+/** `scaled`: the page shows the Intelligence samples through useScale, so it is labelled with their scope (group) */
+export function ScopeChips({ extra, scaled }: { extra?: ReactNode; scaled?: boolean }) {
+  const { role, scope: scaledScope } = useScale();
+  const scope = scaled ? scaledScope : role.scopeShort;
   return (
     <div className={s.chips}>
       <Badge tone="info">
-        {role.scopeShort} · {PERIOD}
+        {scope} · {PERIOD}
       </Badge>
       {extra}
     </div>

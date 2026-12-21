@@ -74,6 +74,7 @@ function useBreadcrumb() {
     return a?.label ?? 'Page not found';
   }
   if (pathname.startsWith('/foundations')) return 'Foundations';
+  if (pathname === '/priorities') return 'My priorities';
   const match = allNavItems.filter((n) => n.to !== '/' && pathname.startsWith(n.to)).sort((a, b) => b.to.length - a.to.length)[0];
   if (pathname.startsWith('/settings')) return 'KAI settings';
   return match?.label ?? 'Page not found';

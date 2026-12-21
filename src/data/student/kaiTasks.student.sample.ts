@@ -491,7 +491,7 @@ export const studentKaiTasks: KaiTask[] = [
         { id: 'arts', label: 'Arts and culture', fill: { kind: 'arts and culture', picks: 'Rangoli, reimagined today 17:30 (Main Auditorium)' } },
         { id: 'sport', label: 'Sports and fitness', fill: { kind: 'sports', picks: 'Sunset 5K Sat 17:00 (Main gate, 52 going)' } },
         { id: 'social', label: 'Student-hosted and social', fill: { kind: 'student-hosted', picks: 'Late-night study jam Fri 20:00 (Library level 2, hosted by Meera S)' } },
-        { id: 'career', label: 'Career talks and alumni', fill: { kind: 'career talks', picks: 'Alumni talk: backend at Atlassian, Tue 2 Feb 17:00 (after end-sems)' } },
+        { id: 'career', label: 'Career talks and alumni', fill: { kind: 'career talks', picks: 'Alumni talk: backend at Atlassian, Tue 9 Feb 17:00 (after end-sems)' } },
       ] },
       { id: 'free', step: 'Your free time', ask: 'When are you happy to go?', multi: true, forAction: 'find', options: [
         { id: 'eve', label: 'Weekday evenings', hint: 'Free after 17:00 most days', fill: { free: 'weekday evenings' } },

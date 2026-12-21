@@ -8,7 +8,7 @@ import { useAdminRole } from '@/screens/admin/adminRole';
 import { decisionOf, dueLabel, forItem, useAssignments } from '@/screens/admin/assign/assignStore';
 import { fmtTarget, proposeTarget, timeOf, useTargets } from '@/screens/admin/targets/targetStore';
 import { N, TCard, Table, nf } from '@/screens/admin/intel/IntelKit';
-import { COUNSELLORS, filledOf, filledTotal, logCalls, reportWeek, sendPlan, useAdmissionsJourney } from './admissionsStore';
+import { COUNSELLORS, feePaidOf, filledOf, filledTotal, logCalls, offeredOf, reportWeek, sendPlan, useAdmissionsJourney } from './admissionsStore';
 import { INTAKE_CHAIR_ITEM, INTAKE_VC_ITEM, PROGRAMMES, SEATFILL_ITEM, SEATS_NOW, defaultProposal, forecastOf, groupTargetFor, isBehind, progByName, type TargetLine } from './intakeModel';
 import j from './journey.module.css';
 
@@ -373,7 +373,8 @@ export function SeatFill() {
   const last = st.weeks[st.weeks.length - 1];
   const report = () => {
     const g = reportWeek(lines);
-    setToast(`Week ${st.weeks.length + 1} reported to the Chairman: +${Object.values(g).reduce((a, b) => a + b, 0)} seats. It shows in the cockpit under Decisions in motion.`);
+    const plus = Object.values(g).reduce((a, b) => a + b, 0);
+    setToast(obj ? `Week ${st.weeks.length + 1} (simulated): +${plus} confirmed admissions, reported to the Chairman. Offers accepted, fee paid and seats filled moved on every dashboard.` : `Week ${st.weeks.length + 1} (simulated): +${plus} confirmed admissions against this year’s seats. Offers accepted, fee paid and seats filled moved on every dashboard.`);
   };
 
   return (
@@ -393,15 +394,16 @@ export function SeatFill() {
         <Progress value={Math.min(100, (filled / total) * 100)} tone={filled / total >= 0.9 ? 'success' : 'warning'} label="Seats filled against target" />
         {role.key === 'admissions' && (
           <div className={j.row}>
-            <Button variant="primary" icon="send" disabled={!obj} onClick={report}>
+            <Button variant="primary" icon="send" onClick={report}>
               Report weekly
             </Button>
-            <span className="body-xs text-secondary">{obj ? (last ? `Last reported ${timeOf(last.at)} (week ${last.n})` : 'KAI reads confirmations from the CRM') : 'Opens once the intake target is approved'}</span>
+            <Badge tone="neutral">Simulated confirmations</Badge>
+            <span className="body-xs text-secondary">{last ? `Last reported ${timeOf(last.at)} (week ${last.n})` : obj ? 'KAI simulates the week’s confirmations from offers, calls and campaigns' : 'Against this year’s seats until the 2027-28 target is approved'}</span>
           </div>
         )}
       </section>
       <TCard title="By programme">
-        <Table head={['Programme', 'Approved target', 'Filled', 'Filled %', 'This week', 'Status']} numFrom={1} label="Seat fill by programme">
+        <Table head={['Programme', obj ? 'Approved target' : 'Seats', 'Offers made', 'Filled (accepted)', 'Fee paid', 'Filled %', 'This week', 'Status']} numFrom={1} label="Seat fill by programme">
           {lines.map((l) => {
             const f = filledOf(l.prog, st);
             const pc = (f / l.proposed) * 100;
@@ -409,7 +411,9 @@ export function SeatFill() {
               <tr key={l.prog}>
                 <td>{l.prog}</td>
                 <N>{nf(l.proposed)}</N>
+                <N>{nf(offeredOf(l.prog, st))}</N>
                 <N>{nf(f)}</N>
+                <N>{nf(feePaidOf(l.prog, st))}</N>
                 <N>{`${pc.toFixed(1)}%`}</N>
                 <N>{last ? `+${last.gains[l.prog] ?? 0}` : '–'}</N>
                 <td>
@@ -427,7 +431,7 @@ export function SeatFill() {
               .slice()
               .reverse()
               .map((w) => (
-                <li key={w.n} className="body-sm">{`Week ${w.n} · ${timeOf(w.at)} · ${nf(w.total)} seats filled (+${Object.values(w.gains).reduce((a, b) => a + b, 0)}) · sent to the Chairman`}</li>
+                <li key={w.n} className="body-sm">{`Week ${w.n} · ${timeOf(w.at)} · ${nf(w.total)} seats filled (+${Object.values(w.gains).reduce((a, b) => a + b, 0)} simulated confirmations)`}</li>
               ))}
           </ul>
         ) : (

@@ -10,35 +10,33 @@ import s from './intel.module.css';
 import { useNavigate } from 'react-router-dom';
 import { EnrolmentPlan, IntakeTarget, SeatFill } from '@/screens/admin/journeys/admissions/AdmissionsJourney';
 import { isBehind, progByName } from '@/screens/admin/journeys/admissions/intakeModel';
+import { admissionsRows, admissionsTotals, groupIntakeTarget, useAdmissionsJourney } from '@/screens/admin/journeys/admissions/admissionsStore';
+import { useAssignments } from '@/screens/admin/assign/assignStore';
+import { useTargets } from '@/screens/admin/targets/targetStore';
+import { ADM_FUNNEL } from '@/data/admin/group.sample';
 
 /**
  * Admin · Admissions (Admissions Head persona, Rubina's persona map, 17 Dec 2026). Kept light: where the 2027 intake
  * stands, which programmes are behind, and who to call today. SAMPLE figures. Every button acts (toast in the prototype).
  */
-type Prog = { prog: string; seats: number; applied: number; offered: number; accepted: number; lastYear: number };
-const PROGS: Prog[] = [
-  { prog: 'B.Tech Computer Science', seats: 240, applied: 3120, offered: 410, accepted: 214, lastYear: 0.92 },
-  { prog: 'B.Tech Electronics', seats: 120, applied: 980, offered: 190, accepted: 88, lastYear: 0.81 },
-  { prog: 'MBA', seats: 210, applied: 1460, offered: 260, accepted: 114, lastYear: 0.78 },
-  { prog: 'B.Des', seats: 90, applied: 520, offered: 96, accepted: 41, lastYear: 0.71 },
-  { prog: 'BBA', seats: 180, applied: 1210, offered: 230, accepted: 139, lastYear: 0.8 },
-  { prog: 'M.Sc Data Science', seats: 60, applied: 410, offered: 70, accepted: 37, lastYear: 0.66 },
+/* Programmes are the live admissions records (admissionsStore: CRM rows plus offers sent and weekly confirmations) */
+const progRows = () => admissionsRows().map((r) => ({ prog: r.prog, seats: r.target, applied: r.applied, offered: r.offered, accepted: r.accepted, feePaid: r.feePaid, lastYear: r.last / 100 }));
+/** The funnel reads the same live records: offers made, offers accepted and fee paid move with the weekly report */
+export const FUNNEL: { label: string; readonly value: number }[] = [
+  { label: 'Enquiries', get value() { return ADM_FUNNEL.enquiries as number; } },
+  { label: 'Applications', get value() { return ADM_FUNNEL.applications as number; } },
+  { label: 'Offers made', get value() { return ADM_FUNNEL.offers as number; } },
+  { label: 'Offers accepted', get value() { return ADM_FUNNEL.accepted as number; } },
+  { label: 'Fee paid (seat confirmed)', get value() { return ADM_FUNNEL.feePaid as number; } },
 ];
-const FUNNEL = [
-  { label: 'Enquiries', value: 18640 },
-  { label: 'Applications', value: 7700 },
-  { label: 'Offers made', value: 1256 },
-  { label: 'Offers accepted', value: 633 },
-  { label: 'Fee paid (seat confirmed)', value: 571 },
-];
-const SOURCES = [
+export const SOURCES = [
   { label: 'Website and search', value: 41 },
   { label: 'School visits and fairs', value: 22 },
   { label: 'Referrals from students', value: 17 },
   { label: 'Education portals', value: 14 },
   { label: 'Social media', value: 6 },
 ];
-const CALLS = [
+export const CALLS = [
   { who: 'Ananya Rao', prog: 'MBA', why: 'Offer made 9 days ago, opened twice, not accepted', score: 'High' },
   { who: 'Karthik Menon', prog: 'B.Des', why: 'Asked about scholarships; no reply in 3 days', score: 'High' },
   { who: 'Sara Thomas', prog: 'M.Sc Data Science', why: 'Applied to a rival too; portfolio review pending', score: 'Medium' },
@@ -46,7 +44,7 @@ const CALLS = [
 ];
 
 /* Leads and applications, shaped like the Ken42 admissions admin (Pulse, leads, document checks, interviews, call now). */
-const LEADS = [
+export const LEADS = [
   { name: 'Ishaan Verma', prog: 'B.Tech Computer Science', source: 'School fair · Pune', stage: 'New', age: '3h', due: 'First contact overdue', owner: 'Not assigned' },
   { name: 'Meher Kapoor', prog: 'B.Des', source: 'Website', stage: 'New', age: '5h', due: 'First contact overdue', owner: 'Not assigned' },
   { name: 'Aditya Nair', prog: 'MBA', source: 'Education portal', stage: 'Contacted', age: '1d', due: 'Follow up today', owner: 'Farah K' },
@@ -54,7 +52,7 @@ const LEADS = [
   { name: 'Rahul Menon', prog: 'B.Tech Electronics', source: 'Instagram', stage: 'Contacted', age: '2d', due: 'Follow up today', owner: 'Arjun S' },
   { name: 'Ira Joshi', prog: 'M.Sc Data Science', source: 'Website', stage: 'Possible duplicate', age: '1d', due: 'Check identity', owner: 'Identity review' },
 ];
-const APPS = [
+export const APPS = [
   { stage: 'Document check', n: 64, late: 18, what: '6 documents pending on one application' },
   { stage: 'Evaluation', n: 212, late: 120, what: 'Average 31 days in this stage' },
   { stage: 'Interview', n: 58, late: 9, what: '14 interviews not yet scheduled' },
@@ -79,6 +77,12 @@ export function AdmissionsIntel() {
   const [toast, setToast] = useState<string | null>(null);
   const [called, setCalled] = useState<string[]>([]);
   const go = useNavigate();
+  const st = useAdmissionsJourney();
+  useAssignments();
+  const tst = useTargets();
+  const PROGS = progRows();
+  const tot = admissionsTotals(st);
+  const grp = groupIntakeTarget(tst.intake);
   /** Pick a programme that is behind → the enrolment planning agent opens on it */
   const openAgent = (prog: string) => go(`/admin/intel/admissions?tab=plan&prog=${encodeURIComponent(prog)}`);
   const seats = PROGS.reduce((n, p) => n + p.seats, 0);
@@ -86,10 +90,10 @@ export function AdmissionsIntel() {
   const behind = PROGS.filter((p) => p.accepted / p.seats < p.lastYear * 0.75);
 
   const kpis: Kpi[] = [
-    { label: 'Seats for 2027', icon: 'student', value: nf(seats * k), meta: `${PROGS.length} programmes` },
-    { label: 'Seats filled', icon: 'check', value: nf(filled * k), meta: `${pc((filled / seats) * 100)} of seats`, ring: (filled / seats) * 100 },
+    { label: 'Seats for 2027', icon: 'student', value: nf(seats * k), meta: `${PROGS.length} programmes · of the ${grp.label} group target (${grp.state})` },
+    { label: 'Seats filled', icon: 'check', value: nf(filled * k), meta: `${pc((filled / seats) * 100)} of seats · ${nf(tot.feePaid * k)} fee paid`, ring: (filled / seats) * 100 },
     { label: 'Applications waiting', icon: 'file', value: nf(412 * k), meta: '138 over 7 days', metaTone: 'danger', tone: 'warning' },
-    { label: 'Offer acceptance', icon: 'target', value: pc((633 / 1256) * 100), meta: 'last year 58.0%', metaTone: 'danger' },
+    { label: 'Offer acceptance', icon: 'target', value: pc((filled / tot.offered) * 100), meta: `${nf(filled * k)} of ${nf(tot.offered * k)} offers · last year ${pc(ADM_FUNNEL.offerAcceptancePrev)}`, metaTone: 'danger' },
   ];
   const brief: BriefItem[] = [
     {
@@ -114,14 +118,20 @@ export function AdmissionsIntel() {
 
   return (
     <div className={s.page}>
-      <PageHeader title="Admissions" subtitle="2027 intake: enquiries, applications, offers and seats" kaiLine={false} />
-      <ScopeChips extra={<Badge tone="neutral">Sample figures</Badge>} />
+      <PageHeader title="Admissions" subtitle="2027 intake: enquiries, applications, offers and seats" kaiLine={false} actions={<Button to="/admin/explore/domain/admissions">Compare institutions</Button>} />
+      <ScopeChips scaled extra={<Badge tone="neutral">Sample figures</Badge>} />
       <IntelTabs items={TABS} value={tab} onChange={setTab} label="Admissions sections" />
 
       {tab === 'overview' && (
         <>
           <KpiCards items={kpis} label="Admissions key figures" className={`${s.kpis} ${s.kpiHi}`} />
           <TargetStrip ids={['intake']} />
+          {tot.weeks > 0 && (
+            <p className="body-sm text-secondary">
+              <Badge tone="neutral">Simulated</Badge>{` ${tot.weeks} weekly report${tot.weeks > 1 ? 's' : ''} added ${nf(tot.simulated * k)} confirmed admissions (offer accepted, fee paid). Seat fill: ${nf(filled * k)} of ${nf(seats * k)} (${pc(tot.enrolPct)}).`}{' '}
+              <Button size="sm" variant="secondary" onClick={() => setTab('seats')}>See seat fill</Button>
+            </p>
+          )}
           <KaiBrief items={brief} note="From the admissions CRM, application forms and last year’s intake" />
           <div className={s.mini}>
             <Card>
@@ -138,7 +148,7 @@ export function AdmissionsIntel() {
 
       {tab === 'programmes' && (
         <TCard title="Seats by programme">
-          <Table head={['Programme', 'Seats', 'Applied', 'Offered', 'Accepted', 'Filled', 'Last year', '']} numFrom={1} label="Seats by programme">
+          <Table head={['Programme', 'Seats', 'Applied', 'Offered', 'Accepted', 'Fee paid', 'Filled', 'Last year', '']} numFrom={1} label="Seats by programme">
             {PROGS.map((p) => {
               const fill = p.accepted / p.seats;
               const late = fill < p.lastYear * 0.75;
@@ -149,6 +159,7 @@ export function AdmissionsIntel() {
                   <N>{nf(p.applied * k)}</N>
                   <N>{nf(p.offered * k)}</N>
                   <N>{nf(p.accepted * k)}</N>
+                  <N>{nf(p.feePaid * k)}</N>
                   <N>
                     <span className={late ? 'text-danger' : undefined}>{pc(fill * 100)}</span>
                   </N>
@@ -163,6 +174,19 @@ export function AdmissionsIntel() {
                 </tr>
               );
             })}
+            <tr>
+              <td>
+                <b>{`All ${PROGS.length} programmes`}</b>
+              </td>
+              <N>{nf(seats * k)}</N>
+              <N>{nf(tot.applied * k)}</N>
+              <N>{nf(tot.offered * k)}</N>
+              <N>{nf(filled * k)}</N>
+              <N>{nf(tot.feePaid * k)}</N>
+              <N>{pc(tot.enrolPct)}</N>
+              <N>{`of ${grp.label} group`}</N>
+              <td />
+            </tr>
           </Table>
         </TCard>
       )}

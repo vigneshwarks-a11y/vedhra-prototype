@@ -9,6 +9,8 @@ import { assign, assignmentsNow, dueLabel, save, shortName, useAssignments } fro
 import { CAUSE_GROUPS, CAUSE_OF, COHORT, DEFAULT_SLOT, GROUP_AT_RISK, MENTOR, RETENTION_TOPIC, SIGNALS, assignMentees, hodAction, menteeTask, riskOf, useJourney } from '@/data/shared/retentionJourney';
 import { runCheck } from './workload';
 import { StudentRecovery } from './Progress';
+import { summarise, useRiskRows } from '@/store/atRisk';
+import { DRIVER_OF_CAUSE } from '@/data/shared/atRiskCohort.sample';
 import s from './retention.module.css';
 
 /** Per role: the answers given and when the result was approved (this browser) */
@@ -119,6 +121,8 @@ export function EarlyWarning() {
   useJourney();
   const all = useEw();
   const me = all[role.key] ?? { scope: 'all', report: 'Weekly' };
+  const risk = useRiskRows();
+  const live = summarise(risk);
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<'cause' | 'score'>('cause');
   const set = (patch: Partial<EW[string]>) => saveEw({ ...all, [role.key]: { ...me, ...patch } });
@@ -141,10 +145,14 @@ export function EarlyWarning() {
       <section className={`${s.card} ${s.flush}`} aria-label="What KAI flagged">
         <div className={s.head}>
           <h2 className="heading-sm">Early warning agent</h2>
-          <Badge tone="warning">{`${GROUP_AT_RISK} at risk`}</Badge>
+          <Badge tone="warning">{`${live.total} at risk`}</Badge>
+          {live.total !== GROUP_AT_RISK && <span className="body-xs text-tertiary">{`${GROUP_AT_RISK} flagged · ${live.resolved} resolved`}</span>}
           <span className="body-xs text-tertiary" title="Scored from attendance, marks, fees, LMS activity, logins and submissions (Ken42 University 2,265)">
             3,905 students scored at 06:00 today · {COHORT.length} {hod ? 'in your department' : 'in the School of Computing cohort'}
           </span>
+          <Link to="/admin/intel/academic?tab=risk" className="label-sm">
+            Students at risk
+          </Link>
         </div>
         <div className={s.pad}>
           <div className={s.qsInline}>
@@ -197,7 +205,9 @@ export function EarlyWarning() {
                 {CAUSE_GROUPS.map((g) => (
                   <tr key={g.cause}>
                     <td className="label-sm">{g.cause}</td>
-                    <td className={s.num}>{g.students}</td>
+                    <td className={s.num} title={`${g.students} flagged by KAI`}>
+                      {live.byDriver[DRIVER_OF_CAUSE[g.cause]]}
+                    </td>
                     <td className="body-xs">
                       {cohort
                         .filter((m) => CAUSE_OF[m.id] === g.cause)
@@ -216,6 +226,7 @@ export function EarlyWarning() {
                 <tr>
                   <th>Student</th>
                   <th className={s.num}>Score</th>
+                  <th>Intervention</th>
                   {SIGNAL_COLS.map(([, l]) => (
                     <th key={l} className={s.num}>
                       {l}
@@ -230,6 +241,7 @@ export function EarlyWarning() {
                     <td className={s.num}>
                       <Badge tone={m.risk === 'High' ? 'danger' : 'warning'}>{String(riskOf(m.id).score)}</Badge>
                     </td>
+                    <td className="body-xs">{risk.find((x) => x.id === m.id)?.status ?? '—'}</td>
                     {SIGNAL_COLS.map(([k, l, f]) => (
                       <td key={l} className={s.num}>
                         {f(SIGNALS[m.id][k])}

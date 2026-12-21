@@ -6,6 +6,8 @@ export type NavItem = {
   icon: IconName;
   /** Items waiting on the user, not totals (SAMPLE, from today's brief). */
   count?: number;
+  /** Small caption shown above the first of a run of items that share it inside a group (admin People, Settings). */
+  caption?: string;
 };
 
 /** `icon`: the group's row in the Ken42-style sidebar (a collapsible parent with its pages nested under it). */
@@ -122,18 +124,17 @@ export const facultyModuleFor = (path: string) => facultyModules.find((m) => m.o
  */
 const facultyAll: NavGroup[] = [
   // Tasks: work the HOD, Dean and offices send her (shared work model), and what she sent them
-  { items: [{ label: 'Home', to: '/', icon: 'home' }, { label: 'Tasks', to: '/tasks', icon: 'task' }] },
+  // Sidebar reorganisation (21 Dec 2026): primary items, then teaching, assessments, mentoring and research. Same pages,
+  // labels and routes; only the grouping changed.
+  { items: [{ label: 'Home', to: '/', icon: 'home' }, { label: 'My priorities', to: '/priorities', icon: 'target' }, { label: 'Tasks', to: '/tasks', icon: 'task' }] },
   {
     label: 'Teaching',
     icon: 'book',
     items: [
       { label: 'Courses', to: '/courses', icon: 'book', count: 12 },
-      { label: 'Attendance', to: '/attendance', icon: 'attendance', count: 2 },
       { label: 'Time Table', to: '/timetable', icon: 'calendar' },
+      { label: 'Attendance', to: '/attendance', icon: 'attendance', count: 2 },
       { label: 'My Students', to: '/students', icon: 'users', count: 6 },
-      // At-risk students the HOD assigned her: KAI plans, sessions (retention journey)
-      { label: 'Mentoring', to: '/students/mentoring', icon: 'users' },
-      { label: 'Thesis Management', to: '/thesis', icon: 'thesis' },
     ],
   },
   {
@@ -149,6 +150,16 @@ const facultyAll: NavGroup[] = [
     ],
   },
   {
+    label: 'Mentoring & Research',
+    icon: 'users',
+    items: [
+      // At-risk students the HOD assigned her: KAI plans, sessions (retention journey)
+      { label: 'Mentoring', to: '/students/mentoring', icon: 'users' },
+      { label: 'Thesis Management', to: '/thesis', icon: 'thesis' },
+    ],
+  },
+  { label: 'Placements', icon: 'briefcase', items: facultyPlacements.flatMap((g) => g.items) },
+  {
     label: 'Approvals',
     icon: 'task',
     items: [
@@ -156,7 +167,6 @@ const facultyAll: NavGroup[] = [
       { label: 'Class swaps', to: '/class-swaps', icon: 'refresh' },
     ],
   },
-  { label: 'Placements', icon: 'briefcase', items: facultyPlacements.flatMap((g) => g.items) },
   { label: 'Office', icon: 'building', items: facultyOffice[0].items },
   { items: facultyOffice[1].items },
 ];

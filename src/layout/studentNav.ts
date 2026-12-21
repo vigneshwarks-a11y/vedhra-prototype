@@ -154,29 +154,30 @@ export const studentModuleFor = (path: string) => studentModules.find((m) => m.o
  */
 const studentAll: NavGroup[] = [
   // No to-do page (Garima, 18 Dec): the Home card lists what his mentor, the placement office and Finance sent him, and what he asked for (shared work model)
+  // Sidebar reorganisation (21 Dec 2026): learning, personal goals and progress, assessments, then career and campus.
+  // Same pages, labels and routes; only the grouping changed.
   { items: [{ label: 'Home', to: '/student', icon: 'home' }] },
   {
-    label: 'Academics',
+    label: 'Learning',
     icon: 'book',
     items: [
       { label: 'Learn', to: '/student/courses', icon: 'book' },
-      { label: 'Attendance', to: '/student/attendance', icon: 'attendance', count: 1 },
       { label: 'Time Table', to: '/student/timetable', icon: 'calendar' },
+      { label: 'Attendance', to: '/student/attendance', icon: 'attendance', count: 1 },
       { label: 'Course Enrolment', to: '/student/enrolment', icon: 'task' },
-      { label: 'My Progress', to: '/student/progress', icon: 'trend-up' },
-      // The plan his mentor sent with KAI, and KAI's nudges (retention journey)
-      { label: 'My plan', to: '/student/support-plan', icon: 'target' },
+      { label: 'Electives', to: '/student/electives', icon: 'layers' },
       { label: 'Thesis Management', to: '/student/research', icon: 'thesis' },
-      { label: 'Documents', to: '/student/documents', icon: 'file' },
     ],
   },
   {
     label: 'Plan & Goals',
     icon: 'target',
     items: [
+      { label: 'My Progress', to: '/student/progress', icon: 'trend-up' },
       { label: 'Grade goals', to: '/student/goals', icon: 'target' },
+      // The plan his mentor sent with KAI, and KAI's nudges (retention journey)
+      { label: 'My plan', to: '/student/support-plan', icon: 'target' },
       { label: 'Study planner', to: '/student/study-plan', icon: 'calendar' },
-      { label: 'Electives', to: '/student/electives', icon: 'layers' },
     ],
   },
   {
@@ -203,12 +204,17 @@ const studentAll: NavGroup[] = [
       { label: 'Career Mentorship', to: '/student/career-mentorship', icon: 'users' },
     ],
   },
-  { label: 'Hostel', icon: 'building', items: studentCampus[0].items },
-  { label: 'Campus Life', icon: 'restaurant', items: studentCampus[1].items },
+  // Hostel joins Campus Life (one fewer folder); every page stays
+  { label: 'Campus Life', icon: 'restaurant', items: [...studentCampus[0].items, ...studentCampus[1].items] },
   { label: 'Connect', icon: 'users', items: studentCampus[2].items },
-  { items: [{ label: 'Fee Payment', to: '/student/fees', icon: 'wallet', count: 1 }] },
-  // Help is one page: every request (hostel, mess, fees, academics) in one list, with Raise a request on it
-  { items: [{ label: 'Help & requests', to: '/student/support', icon: 'support' }] },
+  {
+    items: [
+      { label: 'Fee Payment', to: '/student/fees', icon: 'wallet', count: 1 },
+      { label: 'Documents', to: '/student/documents', icon: 'file' },
+      // Help is one page: every request (hostel, mess, fees, academics) in one list, with Raise a request on it
+      { label: 'Help & requests', to: '/student/support', icon: 'support' },
+    ],
+  },
 ];
 
 /** The student sidebar: everything in one place. */

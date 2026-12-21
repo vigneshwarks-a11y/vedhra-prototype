@@ -38,7 +38,8 @@ export const PROGRAMMES: Programme[] = [
 /** Scale factor for programme-level rows: department heads only see their own school, scaled to their headline total. */
 export function rowScale(role: AdminRoleId) {
   const all = PROGRAMMES.reduce((a, p) => a + p.learners, 0);
-  if (role !== 'dept') return { rows: PROGRAMMES, f: ROLE_K[role] };
+  // Group rows as they are for institution-wide roles (see useScale in IntelKit)
+  if (role !== 'dept') return { rows: PROGRAMMES, f: ROLE_K.super };
   const rows = PROGRAMMES.filter((p) => p.school === 'Computing');
   return { rows, f: (ROLE_K.dept * all) / rows.reduce((a, p) => a + p.learners, 0) };
 }

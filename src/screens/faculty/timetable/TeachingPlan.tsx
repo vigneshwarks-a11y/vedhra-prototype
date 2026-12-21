@@ -78,7 +78,7 @@ const QUESTIONS: Q[] = [
   {
     id: 'revision',
     label: 'Revision week',
-    ask: 'Should I keep the last week for revision? End-semester exams start on 7 Dec.',
+    ask: 'Should I keep the last week for revision? End-semester exams start on 27 Jan.',
     options: [
       { value: 'keep', label: 'Keep the last week for revision', hint: 'No new content before the exams' },
       { value: 'none', label: 'Teach new content to the end', hint: 'Project presentations in the last week' },
@@ -172,7 +172,7 @@ function checksOf(p: Plan, a: Answers): Check[] {
 function weekReason(c: PlanContent, w: PlanWeek, last: boolean): string {
   if (c.note?.startsWith('Week 8 kept')) return 'Kept free for the field trip you asked for.';
   if (c.kinds.includes('quiz')) return `${c.note ?? 'Quiz'}: placed after the units it tests, so students have seen everything first.`;
-  if (c.topic === 'Revision') return 'No new content: end-semester exams start on 7 Dec.';
+  if (c.topic === 'Revision') return 'No new content: end-semester exams start on 27 Jan.';
   if (last) return 'The last teaching week, before the exams.';
   if (w.calendarNote) return `Unit ${c.units[0]}, in syllabus order. ${w.calendarNote}.`;
   if (c.units.length === 1 && planContent.filter((x) => x.units.length === 1 && x.units[0] === c.units[0]).length > 1) return `Unit ${c.units[0]} again: it carries two lab activities, so it gets two weeks.`;
@@ -239,7 +239,7 @@ export function TeachingPlan() {
           <KaiBullets
             items={[
               '12 syllabus units across 4 course outcomes, Unit 3 with 2 lab activities',
-              `16 teaching weeks, ${planCourse.firstDate} to ${planCourse.lastDate}; end-semester exams from 7 Dec`,
+              `16 teaching weeks, ${planCourse.firstDate} to ${planCourse.lastDate}; end-semester exams from 27 Jan`,
               'Holidays: mid-semester break 29 Sep to 9 Oct, Thu 20 Aug, Sat 14 Nov',
               `Your slots: Tue 10:00 lecture (Room 204) and Thu 14:00 lab (${planCourse.labRoom}); Fri 11:00 is free`,
               'Assessment plan: 2 quizzes, each covering two course outcomes',
@@ -401,7 +401,7 @@ export function TeachingPlan() {
     );
   };
   const FOLLOW: { id: string; label: string; reply: () => ReactNode }[] = [
-    { id: 'rev', label: 'Why is the last week kept for revision?', reply: () => (answers.revision?.[0] === 'none' ? 'You asked me to teach to the end, so the last week has project presentations instead of revision.' : 'End-semester exams start on 7 Dec. A week without new content lets students consolidate all 12 units, and your Thursday lab becomes an open clinic for questions.') },
+    { id: 'rev', label: 'Why is the last week kept for revision?', reply: () => (answers.revision?.[0] === 'none' ? 'You asked me to teach to the end, so the last week has project presentations instead of revision.' : 'End-semester exams start on 27 Jan. A week without new content lets students consolidate all 12 units, and your Thursday lab becomes an open clinic for questions.') },
     { id: 'hol', label: 'Which sessions move because of holidays?', reply: () => (answers.holidays?.includes('aug20') ? 'Only one: the Week 3 lab on Thu 20 Aug moves to Fri 21 Aug 11:00. The mid-semester break falls between Week 8 and Week 9, so no session lands in it.' : 'None move, because you chose not to skip 20 Aug. The Week 3 lab stays on a public holiday; I flagged it in the checks.') },
   ];
   const follow = (f: (typeof FOLLOW)[number]) => {

@@ -6,6 +6,8 @@ import { PageHeader, Toast } from '@/components/controls';
 import { useKaiLauncher } from '@/layout/KaiContext';
 import { KaiTaskButton } from '@/screens/shared/kaiTask/KaiTaskButton';
 import { CAS, growthRows, missingItems } from '@/data/growth.sample';
+import { removePriority, useTodayStore, userOf } from '@/screens/shared/today/store';
+import { FAC_USER } from '@/screens/faculty/home/today/facultyToday';
 import s from './growth.module.css';
 
 const LAUNCHER = { context: 'Professional growth', suggestions: ['How many API points do I still need?', 'Which FDPs count for CAS?'] as [string, string] };
@@ -22,10 +24,11 @@ export function Growth() {
   const closeToast = useCallback(() => setToast(null), []);
   const total = growthRows.reduce((n, r) => n + r.points, 0);
   const left = missingItems.filter((m) => !done[m.id]);
+  const goals = userOf(useTodayStore(), FAC_USER).priorities;
 
   return (
     <div className={s.page}>
-      <PageHeader overline={`${CAS.cycle} · ${CAS.stage}`} title="Professional growth" subtitle="Your appraisal, filled from what Vedhra already knows. Check the numbers, add what’s missing, then submit." actions={<KaiTaskButton task="growth" />} />
+      <PageHeader overline={`Professional growth · ${CAS.cycle} · ${CAS.stage}`} title="My priorities" subtitle="Your appraisal, filled from what Vedhra already knows. Check the numbers, add what’s missing, then submit. Goals you add from Ask Vedhra on Today are listed below." actions={<KaiTaskButton task="growth" />} />
 
       <StatStrip
         label="Appraisal at a glance"
@@ -96,6 +99,26 @@ export function Growth() {
           <p className="body-xs text-tertiary">Submitted to {CAS.to} by {CAS.due}. Nothing is sent until you sign.</p>
         </Card>
       </div>
+      <Card aria-labelledby="gr-goals">
+        <CardHeader id="gr-goals" title={`My goals from Today · ${goals.length}`} link={{ label: 'Open Today', to: '/' }} />
+        {goals.length === 0 ? (
+          <p className="body-sm text-secondary">Ask Vedhra on the Today tab of Home, then choose “Add to my goals” to keep an analysis here.</p>
+        ) : (
+          <ul className={s.rows}>
+            {goals.map((g) => (
+              <li key={g.id} className={s.row}>
+                <span className={s.rowText}>
+                  <span className="label-md text-primary">{g.title}</span>
+                  <span className="body-xs text-secondary">Added {new Date(g.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} from Ask Vedhra</span>
+                </span>
+                <Button size="sm" onClick={() => (removePriority(FAC_USER, g.id), setToast({ msg: `Removed “${g.title}” from your goals` }))}>
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
       {toast && <Toast tone="success" message={toast.msg} onClose={closeToast} action={toast.undo ? { label: 'Undo', onClick: () => (toast.undo?.(), setToast(null)) } : undefined} />}
     </div>
   );

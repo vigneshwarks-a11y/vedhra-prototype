@@ -6,7 +6,7 @@ import tb from '@/components/table.module.css';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import type { Assignment } from '@/screens/admin/assign/assignStore';
 import { COHORT, MENTOR, RETENTION_TARGET, assignToFaculty, outcomeOf, stagesOf, useJourney } from '@/data/shared/retentionJourney';
-import { agentTaskOf, startAgentTask } from '@/screens/admin/chair/Chair';
+import { agentTaskOf, startAgentTask } from '@/screens/admin/chair/chairApi';
 import { CohortAssign } from '@/screens/admin/journeys/retention/CohortAssign';
 import { Effectiveness } from '@/screens/admin/journeys/retention/Progress';
 import s from './agents.module.css';

@@ -32,8 +32,8 @@ const POINTS: Record<string, { label: string; line: string; reason: string; sugg
     reason: 'Published after the last session',
   },
   exams: {
-    label: 'End-semester exams start on Mon 7 Dec',
-    line: 'End-semester exams start on Mon 7 Dec; Unit 4 is the last unit they cover.',
+    label: 'End-semester exams start on Wed 27 Jan',
+    line: 'End-semester exams start on Wed 27 Jan; Unit 4 is the last unit they cover.',
     reason: 'From the term calendar',
   },
 };
@@ -183,7 +183,7 @@ export function AnnouncementChat({ course, onClose, onForm, onPost }: { course: 
         `${n} students in 2 tutorial groups (${g1} and ${n - g1})`,
         'Assessments: Quiz 3 · Long-term memory opens Thu 3 Dec; Assignment 3 is due Fri 4 Dec',
         'Session plan: the levels of processing lab is on Fri 4 Dec in Psych Lab 2',
-        'Term calendar: Tue 1 Dec is Foundation Day; end-semester exams start on Mon 7 Dec',
+        'Term calendar: Tue 1 Dec is Foundation Day; end-semester exams start on Wed 27 Jan',
         'Your last 3 announcements were short and friendly, signed “Dr. Mallika K”',
       ]}
       questions={questions}

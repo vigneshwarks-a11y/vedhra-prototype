@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { CAMPUS } from '@/data/admin/group.sample';
 import { assign, assignmentsNow, setProgress, type Assignment } from '@/screens/admin/assign/assignStore';
 
 /**
@@ -106,10 +107,18 @@ export type JourneyState = {
   planSent: Record<string, number>;
   /** Student: plan steps done, by student */
   steps: Record<string, number[]>;
+  /**
+   * Weekly outcome records (Gap 2, 21 Dec): the measured attendance of each flagged student. Sessions and plan steps
+   * never move attendance or retention by themselves; only a recorded week does. In this prototype the week is
+   * SIMULATED from the work done (see recordWeek); production reads it from the attendance register.
+   */
+  weeks?: WeekRecord[];
 };
+/** One week's measured (simulated) attendance, by student */
+export type WeekRecord = { at: number; by: string; attendance: Record<string, number>; simulated: true };
 
 const KEY = 'vedhra.journey.retention.v1';
-const empty = (): JourneyState => ({ sessions: {}, planSent: {}, steps: {} });
+const empty = (): JourneyState => ({ sessions: {}, planSent: {}, steps: {}, weeks: [] });
 function load(): JourneyState {
   try {
     const raw = localStorage.getItem(KEY);
@@ -172,30 +181,93 @@ export function stagesOf(st = state) {
   ];
 }
 
+/* ── Predicted and achieved (Gap 2) ──
+ * PREDICTED: KAI's estimate from the work done: a supported student (a session held and the plan sent) recovers +2
+ * attendance points a session and +1.5 a plan step done, up to +12. It is a forecast and is shown dashed.
+ * ACHIEVED: the measured attendance in the latest weekly record (simulated here: each supported student realises
+ * REALISATION of the gain KAI predicted at the time of the record). Only achieved figures move retention, the targets,
+ * the objective and the cockpit. */
+export const REALISATION = 0.75;
+/** At-risk students group-wide each cohort student stands for */
+const SHARE = GROUP_AT_RISK / COHORT.length;
+/** Of the at-risk students a recovered cohort student stands for, the share KAI expects to stay into year two */
+const STAY = 0.25;
+/** Group first-year cohort and retained students before the journey (group.sample.js: 1,390 of 1,476 = 94.2%) */
+const BASE_COHORT = (CAMPUS as { cohort: number }[]).reduce((n, c) => n + c.cohort, 0);
+const BASE_RETAINED = (CAMPUS as { retained: number }[]).reduce((n, c) => n + c.retained, 0);
+/** The campus the cohort studies at (Computing, Ken42 University Bengaluru): measured gains are credited there */
+export const COHORT_CAMPUS = 'ku-blr';
+const r1 = (x: number) => Math.round(x * 10) / 10;
+/** Students kept into year two group-wide for this many recovered cohort students */
+const keptFor = (recovered: number) => Math.round(recovered * SHARE * STAY);
+const retentionFor = (recovered: number) => r1(((BASE_RETAINED + keptFor(recovered)) / BASE_COHORT) * 100);
+
+function predictedGain(st: JourneyState, id: string) {
+  const n = st.sessions[id]?.length ?? 0;
+  const done = st.steps[id]?.length ?? 0;
+  return n > 0 && !!st.planSent[id] ? Math.min(12, n * 2 + done * 1.5) : 0;
+}
+/** Latest measured week, if any */
+export const latestWeek = (st = state) => (st.weeks?.length ? st.weeks[st.weeks.length - 1] : undefined);
+
 /**
- * Did the interventions work? A student counts as supported once a session was held and the plan was sent. KAI's
- * estimate: supported students recover attendance (+2 points a session, +1.5 a plan step done, up to +12), and each
- * supported student in the cohort stands for GROUP_AT_RISK / cohort size students group-wide.
+ * Did the interventions work? Per student and in total, with predicted (KAI estimate) and achieved (measured) apart.
+ * `now` is the measured attendance; `predicted` is KAI's estimate. `retention` is achieved first-year retention;
+ * `predictedRetention` is what KAI expects if every prediction comes true.
  */
 export function outcomeOf(st = state) {
+  const wk = latestWeek(st);
   const rows = COHORT.map((m) => {
     const n = st.sessions[m.id]?.length ?? 0;
     const sent = !!st.planSent[m.id];
     const done = st.steps[m.id]?.length ?? 0;
     const supported = n > 0 && sent;
-    const gain = supported ? Math.min(12, n * 2 + done * 1.5) : 0;
-    return { ...m, sessions: n, planSent: sent, stepsDone: done, supported, now: Math.round((m.attendance + gain) * 10) / 10 };
+    const predicted = r1(m.attendance + predictedGain(st, m.id));
+    const now = r1(wk?.attendance[m.id] ?? m.attendance);
+    const target = Math.max(75, m.attendance + 5);
+    return { ...m, sessions: n, planSent: sent, stepsDone: done, supported, predicted, now, target, measured: !!wk, resolved: now >= target };
   });
   const sup = rows.filter((r) => r.supported);
   const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
-  const gainSupported = avg(sup.map((r) => r.now - r.attendance));
   const recovered = rows.filter((r) => r.attendance < 75 && r.now >= 75).length;
-  // Each recovered student in the cohort stands for GROUP_AT_RISK / cohort size at-risk students group-wide; KAI
-  // expects a recovered at-risk student to stay into year two
-  const share = GROUP_AT_RISK / COHORT.length;
-  const firstYearBase = 1840;
-  const retention = Math.round((RETENTION_NOW + (recovered * share * 0.6 * 100) / firstYearBase / 3) * 10) / 10;
-  return { rows, supported: sup.length, gainSupported: Math.round(gainSupported * 10) / 10, recovered, retention, sessions: rows.reduce((n, r) => n + r.sessions, 0) };
+  const predictedRecovered = rows.filter((r) => r.attendance < 75 && r.predicted >= 75).length;
+  return {
+    rows,
+    supported: sup.length,
+    sessions: rows.reduce((n, r) => n + r.sessions, 0),
+    /** Achieved: measured attendance change among supported students, students back above 75%, students resolved */
+    gainSupported: r1(avg(sup.map((r) => r.now - r.attendance))),
+    recovered,
+    resolved: rows.filter((r) => r.resolved).length,
+    retention: retentionFor(recovered),
+    retentionDelta: r1(retentionFor(recovered) - RETENTION_NOW),
+    kept: keptFor(recovered),
+    /** Predicted (KAI estimate, not yet measured) */
+    predictedGain: r1(avg(sup.map((r) => r.predicted - r.attendance))),
+    predictedRecovered,
+    predictedRetention: retentionFor(predictedRecovered),
+    /** When the latest week was recorded (undefined: nothing measured since the journey started) */
+    measuredAt: wk?.at,
+    weeks: st.weeks?.length ?? 0,
+  };
+}
+/** Extra students retained into year two on a campus because of the journey (measured): the cockpit and targets add them */
+export const retainedExtra = (campusId: string, st = state) => (campusId === COHORT_CAMPUS ? keptFor(outcomeOf(st).recovered) : 0);
+
+/**
+ * Record this week's outcome (SIMULATED for the prototype; production reads the attendance register): each supported
+ * student realises REALISATION of KAI's predicted gain; a student not supported stays where they were. Measured values
+ * never go down because of a record (a later week starts from the higher of the two).
+ */
+export function recordWeek(by: string) {
+  const prev = latestWeek();
+  const attendance = Object.fromEntries(
+    COHORT.map((m) => {
+      const sim = r1(m.attendance + predictedGain(state, m.id) * REALISATION);
+      return [m.id, Math.max(sim, prev?.attendance[m.id] ?? m.attendance)];
+    }),
+  );
+  save({ ...state, weeks: [...(state.weeks ?? []), { at: Date.now(), by, attendance, simulated: true }] });
 }
 
 /* ───────────────────────── Journey 1 on the shared work model (section B) ─────────────────────────
@@ -315,33 +387,47 @@ export function assignMentees(rows: { id: string; slot: Slot }[], by = 'dept') {
   return ids;
 }
 
-/** Remedial and mentoring attendance against recovery, by cause group (the cohort shown in full) */
+/** Remedial and mentoring attendance against recovery, by cause group: achieved (measured) and predicted apart */
 export function effectivenessByCause(st = state) {
   const out = outcomeOf(st);
   return (Object.keys(CAUSE_OF).length ? CAUSE_GROUPS : []).map((g) => {
     const rows = out.rows.filter((r) => CAUSE_OF[r.id] === g.cause);
     const remedial = rows.reduce((n, r) => n + (st.sessions[r.id] ?? []).filter((x) => x.kind === 'Remedial').length, 0);
     const mentoring = rows.reduce((n, r) => n + (st.sessions[r.id] ?? []).filter((x) => x.kind === 'Mentoring').length, 0);
-    const gain = rows.length ? rows.reduce((n, r) => n + (r.now - r.attendance), 0) / rows.length : 0;
-    const recovered = rows.filter((r) => r.now >= Math.max(75, r.attendance + 5) || (r.attendance < 75 && r.now >= 75)).length;
-    return { ...g, cohort: rows.length, remedial, mentoring, gain: Math.round(gain * 10) / 10, recovered, working: rows.length ? (recovered > 0 ? 'Working' : remedial + mentoring > 0 ? 'Early signs' : 'Not started') : 'No students here' };
+    const mean = (f: (r: (typeof rows)[number]) => number) => (rows.length ? Math.round((rows.reduce((n, r) => n + f(r), 0) / rows.length) * 10) / 10 : 0);
+    const gain = mean((r) => r.now - r.attendance);
+    const predictedGain = mean((r) => r.predicted - r.attendance);
+    const recovered = rows.filter((r) => r.resolved).length;
+    const working = !rows.length ? 'No students here' : recovered > 0 ? 'Working' : gain > 0 ? 'Early signs' : predictedGain > 0 ? 'Predicted only' : remedial + mentoring > 0 ? 'Not measured yet' : 'Not started';
+    return { ...g, cohort: rows.length, remedial, mentoring, gain, predictedGain, recovered, working };
   });
 }
 
-/** Move the shared metrics from what faculty and students did; runs after every change to this store */
+/** Every item that carries first-year retention as its measure (objective, plan, the Dean's early-warning task) */
+export const RETENTION_METRIC = 'First-year retention';
+/**
+ * Move the shared metrics from what was MEASURED; runs after every change to this store. Sessions and plan steps
+ * change only the predicted figures; a recorded week changes the measured attendance, the HOD's cohort recovered and
+ * first-year retention on every item that measures it.
+ */
 let syncing = false;
 function syncShared() {
   if (syncing) return;
   syncing = true;
   try {
     const out = outcomeOf(state);
+    const note = out.measuredAt ? `Week recorded (simulated): ` : '';
     for (const t of mentorTasks()) {
       const r = out.rows.find((x) => x.id === (t.data as MenteeData).studentId);
-      if (r && t.metric && t.metric.current !== r.now) setProgress(t.id, r.now, r.stepsDone && !r.sessions ? 'student' : 'faculty', `${r.name}: ${r.sessions} sessions, ${r.stepsDone} plan steps done, attendance ${r.now}%`);
+      if (r && t.metric && t.metric.current !== r.now) setProgress(t.id, r.now, 'kai', `${note}${r.name}: attendance ${r.now}% measured (KAI predicted ${r.predicted}%)`, false);
     }
-    // The plan and objective track first-year retention itself (KAI estimate), the same figure the targets use
-    const plan = retentionPlan();
-    if (plan?.metric && plan.metric.current !== out.retention) setProgress(plan.id, out.retention, 'kai', `KAI estimate: first-year retention ${out.retention}% (${out.recovered} cohort students back above 75%)`);
+    // The HOD's department action: share of its flagged students who reached their attendance target (measured)
+    const act = hodAction();
+    const pct = Math.round((out.resolved / COHORT.length) * 100);
+    if (act?.metric && act.metric.current !== pct) setProgress(act.id, pct, 'kai', `${note}${out.resolved} of ${COHORT.length} flagged students reached their attendance target (measured)`, false);
+    // First-year retention, achieved, on every item that measures it: one figure with the targets and the cockpit
+    for (const a of Object.values(assignmentsNow()).filter((x) => x.metric?.label === RETENTION_METRIC && x.metric.current !== out.retention))
+      setProgress(a.id, out.retention, 'kai', `${note}first-year retention ${out.retention}% achieved (${out.recovered} cohort students back above 75%; KAI predicts ${out.predictedRetention}%)`, false);
   } finally {
     syncing = false;
   }

@@ -48,3 +48,6 @@
 .more[open] summary { margin-bottom: var(--space-8); }
 .cell[data-affected] { border-color: var(--warning-500, #d97706); border-style: dashed; }
 .cell[data-changed] { border-color: var(--brand-500, #2f5bea); box-shadow: 0 0 0 1px var(--brand-500, #2f5bea); }
+
+/* Timetable validation failing (workload, clashes, hours) */
+.invalid { color: var(--danger-600, #b42318); font-weight: 500; }

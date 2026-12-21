@@ -11,7 +11,7 @@ import { PublishedExamsCard } from './PublishedExams';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
-import { EXAM_TODAY, coverage, examPapers, readiness, studyWeek, totalExamMinutes } from '@/data/student/exams.sample';
+import { EXAM_TODAY, coverage, daysUntil, examPapers, readiness, studyWeek, totalExamMinutes } from '@/data/student/exams.sample';
 import { PrepareView } from './PrepareView';
 import { KaiChat } from '@/screens/student/kai/KaiChat';
 import { useLearn } from '@/screens/student/learn/store';
@@ -107,7 +107,8 @@ function ExamSchedule({ tab, setTab }: { tab: ExamTab; setTab: (v: ExamTab) => v
         label="End-sem summary"
         variant="compact"
         stats={[
-          { label: 'Next exam', value: 'In 7 days', meta: 'Data Structures · Wed 27 Jan' },
+          // Counted from today (EXAM_TODAY), the same countdown as the student's Today
+          { label: 'Next exam', value: `In ${daysUntil(examPapers[0].iso)} days`, meta: `${examPapers[0].title} · ${examPapers[0].date}` },
           { label: 'Registered', value: `${examPapers.length} of ${examPapers.length}`, meta: 'Closed 16 Nov' },
           { label: 'Hall ticket', value: 'Ready', tone: 'success', meta: HALL_TICKET },
           plan === 'ready'
@@ -361,7 +362,7 @@ function ScheduleTab({ selected, onPick }: { selected: string; onPick: (id: stri
       <Card aria-labelledby="ex-cal" className={s.left}>
         <div className={s.headRow}>
           <h2 id="ex-cal" className="heading-sm text-primary">
-            December 2026
+            {new Date(`${(examPapers.find((x) => x.id === selected) ?? examPapers[0]).iso}T00:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
           </h2>
           <span className="body-xs text-tertiary">
             {examPapers.length} papers · {hours}

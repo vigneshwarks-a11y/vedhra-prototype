@@ -16,7 +16,7 @@ import { useProactive } from '@/screens/admin/proactive/proactiveStore';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { prefsOf, useBrief } from '@/screens/admin/brief/briefStore';
 import { GOAL_SUGGESTIONS, PERSONA_GOALS } from '@/data/admin/goals.sample';
-import { inFocus } from '@/screens/admin/roleAccess';
+import { hasModule, inFocus } from '@/screens/admin/roleAccess';
 import { greetingFor, type HomeModel } from './kaiHomeData';
 import { groupCollections, nirfKu, seatFill } from '@/screens/admin/proactive/metrics';
 import { WeeklyBrief } from './WeeklyBrief';
@@ -243,6 +243,21 @@ const STARTERS: Record<HomeModel['portal'], string[]> = {
   admin: ['What needs my decision today?', 'Which requests are past SLA?', 'What is overdue in fees?', 'How is attendance this week?'],
 };
 
+/**
+ * Admin starters follow the persona: the role's own two questions (HomeModel.suggestions, e.g. the Placement Head's
+ * placement goal and coaching, the Dean of Research's publications and NIRF gap), then generic ones only for modules the
+ * role has (no fee or attendance questions for a role without Fees or Academic).
+ */
+function startersFor(model: HomeModel, roleKey: string): string[] {
+  if (model.portal !== 'admin') return STARTERS[model.portal];
+  const extra = [
+    ...(hasModule(roleKey, 'support') ? ['Which requests are past SLA?'] : []),
+    ...(hasModule(roleKey, 'fees') ? ['What is overdue in fees?'] : []),
+    ...(hasModule(roleKey, 'academic') ? ['How is attendance this week?'] : []),
+  ];
+  return [...new Set(['What needs my decision today?', ...model.suggestions, ...extra])].slice(0, 4);
+}
+
 type HomeTab = 'kai' | 'today' | 'work' | 'overdue';
 /**
  * Admin Home, below the goals: KAI insights, For you today, work assigned and overdue work as tabs of compact tables
@@ -306,7 +321,7 @@ export function KaiHome({ model, onOpenBrief, work }: { model: HomeModel; onOpen
         <Composer placeholder="Ask anything" label="Ask KAI" onSend={(q) => ask(q)} />
         {/* Starter questions: one tap sends the question to KAI */}
         <div className={s.starters} role="group" aria-label="Suggested questions">
-          {STARTERS[model.portal].map((q) => (
+          {startersFor(model, adminRole.key).map((q) => (
             <button key={q} type="button" className={`label-sm ${s.starter}`} onClick={() => ask(q)}>
               {q}
             </button>

@@ -13,6 +13,8 @@ import { ROUTINE_KINDS, resetRoutinePrefs, setRoutinePrefs, useRoutinePrefs } fr
 import { BRIEF_CHANNELS, catLabel, passesPrefs, prefsOf, rankedFor, resetPersonaChannel, resetPrefs, setPersonaChannel, setPrefs, undoLowered, useBrief, usePersonaChannel, type Prefs } from './briefStore';
 import { attentionFeed } from '@/screens/admin/chair/cockpitFeed';
 import { cx, Panel } from './parts';
+import { goalSubjects } from '@/data/admin/followSubjects';
+import { follows, useFollows } from '@/store/follows';
 import s from './brief.module.css';
 
 const TIMES = ['06:00', '07:00', '08:00', '09:00', '18:00'];
@@ -47,10 +49,17 @@ export function TuneBrief() {
   const suggestions = PERSONA_GOALS[role.key] ?? (GOAL_SUGGESTIONS[role.id as keyof typeof GOAL_SUGGESTIONS] ?? []).filter((g) => inFocus(role.key, g.cat));
   const goals = p.goals ?? [];
   const toggleGoal = (g: GoalSuggestion) => {
-    if (goals.includes(g.id)) return patch({ goals: goals.filter((x) => x !== g.id) });
+    // A business priority picked here is also followed (Following, R-4.8): one list of what this person tracks
+    const subject = goalSubjects(role.key, role.id).find((x) => x.id === `goal:${g.id}`);
+    if (goals.includes(g.id)) {
+      follows.unfollow(role.key, `goal:${g.id}`);
+      return patch({ goals: goals.filter((x) => x !== g.id) });
+    }
+    if (subject) follows.add(role.key, { id: subject.id, title: subject.title, subjectType: subject.subjectType, latestSignal: subject.signal(), targetRoute: subject.targetRoute, source: subject.source });
     // Picking a priority lifts its category to the top, so its recommendations rank first
     patch({ goals: [...goals, g.id], priorities: [g.cat, ...p.priorities.filter((c) => c !== g.cat)] });
   };
+  const followed = useFollows(role.key).filter((f) => f.status === 'active');
   const pickedFor = (c: Category) => suggestions.filter((g) => g.cat === c && goals.includes(g.id));
 
   return (
@@ -125,6 +134,14 @@ export function TuneBrief() {
                 );
               })}
             </div>
+          </Panel>
+
+          <Panel title="Following" icon="eye" link={{ label: 'Manage', to: '/admin/following' }}>
+            <p className="body-sm text-secondary" style={{ margin: 0 }}>
+              {followed.length === 0
+                ? 'You follow nothing yet. Business priorities you pick above are followed too.'
+                : `You follow ${followed.length} ${followed.length === 1 ? 'subject' : 'subjects'}; ${followed.filter((f) => f.pinnedToToday).length} pinned to Today. KAI tells you about each at the cadence you set (Permanent, Semester or Material change).`}
+            </p>
           </Panel>
 
           <Panel

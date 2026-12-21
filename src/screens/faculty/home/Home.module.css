@@ -717,3 +717,10 @@
 /* Text-light alert rows: course code chip, a small bar and the count instead of a sentence */
 .alertMeta { display: flex; align-items: center; gap: var(--space-8); }
 .alertCode { padding: 0 var(--space-6); border: 1px solid var(--border-default); border-radius: var(--radius-xs); color: var(--text-secondary); font: var(--type-label-sm); }
+
+/* Today tab: the command centre scrolls with the page (no fixed-height fit) */
+.todayWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-gap);
+}

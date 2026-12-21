@@ -5,7 +5,7 @@ import { Icon } from '@/components/Icon';
 import { Badge } from '@/components/primitives';
 import { Card } from '@/components/composites';
 import { BackLink, Input, SelectField, Toast } from '@/components/controls';
-import { ROOMS, TERM_LAST_DAY, TT_TODAY } from '@/data/admin/academics.sample';
+import { CS_ROOMS, ROOMS, TERM_LAST_DAY, TT_TODAY, isCsClass } from '@/data/admin/academics.sample';
 import { usePageBreadcrumb } from '@/layout/BreadcrumbContext';
 import { facultyById } from '@/store/campus';
 import { addDaysIso, checkMove, classesOn, dateOf, dayLabel, publishMove, slotLabel, undoMove, useTimetable } from '@/store/timetable';
@@ -42,7 +42,7 @@ export function ClassRecord() {
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
   const days = moveDays();
   const len = o ? mins(o.end) - mins(o.start) : 60;
-  const [to, setTo] = useState({ date: days.find((d) => d > date) ?? days[0], start: o?.start ?? '09:00', room: o?.room ?? ROOMS[0] });
+  const [to, setTo] = useState({ date: days.find((d) => d > date) ?? days[0], start: o?.start ?? '09:00', room: o?.room ?? (isCsClass(classId ?? '') ? CS_ROOMS : ROOMS)[0] });
   const [reason, setReason] = useState('');
   if (!o) return <Navigate to="/admin/academics/timetable" replace />;
 
@@ -136,7 +136,7 @@ export function ClassRecord() {
                 </Field>
               </div>
               <Field label="Room">
-                <SelectField<string> label="Room" value={to.room} onChange={(v) => setTo((x) => ({ ...x, room: v }))} options={ROOMS.map((r) => ({ value: r, label: r }))} />
+                <SelectField<string> label="Room" value={to.room} onChange={(v) => setTo((x) => ({ ...x, room: v }))} options={(isCsClass(o.id) ? CS_ROOMS : ROOMS).map((r) => ({ value: r, label: r }))} />
               </Field>
               <Field label="Reason" hint="The teacher and students see this">
                 <Input aria-label="Reason" placeholder="e.g. Teacher on exam duty" value={reason} onChange={(e) => setReason(e.target.value)} />
@@ -167,7 +167,7 @@ export function ClassRecord() {
             </div>
             <div>
               <dt>Students</dt>
-              <dd>{o.students ? `${o.students} · BA Psychology Semester ${o.semester}, told when a move is published` : 'Enrolment still open'}</dd>
+              <dd>{o.students ? `${o.students} · ${isCsClass(o.id) ? 'B.Tech CS' : 'BA Psychology'} Semester ${o.semester}, told when a move is published` : 'Enrolment still open'}</dd>
             </div>
           </dl>
           {o.teacher === 'mallika' && (

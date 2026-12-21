@@ -22,6 +22,8 @@ function openAskFull(openPanel: () => void) {
   openPanel();
 }
 import { studentNav } from '@/layout/studentNav';
+import { SegmentedControl } from '@/components/controls';
+import { StudentOverview } from '@/screens/student/home/StudentHome';
 import { MobileAttendance, MobileFees, MobileHome, MobileTimetable } from './MobileScreens';
 import s from './mobile.module.css';
 
@@ -88,6 +90,9 @@ export function MobileShell() {
   const { set } = usePortal();
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [pathname]);
+  // Phone Home: the existing mobile home first, with Today (the command centre: KPIs, reports, brief) one tap away.
+  // Not remembered: Home always opens on the mobile home.
+  const [homeView, setHomeView] = useState<'home' | 'today'>('home');
   const { openPanel, panelOpen } = useKai();
   /** Ask KAI on a phone is the Ask KAI panel in its full view (fills the screen), not a separate page. */
   const openAsk = () => {
@@ -130,7 +135,30 @@ export function MobileShell() {
           </button>
         </header>
         <main className={s.content} id="main">
-          {screen ? screen.el() : <div className={s.reflow}><Outlet /></div>}
+          {pathname === '/student' && screen && (
+            <div className={s.homeSwitch}>
+              <SegmentedControl<'home' | 'today'>
+                label="Home view"
+                value={homeView}
+                onChange={setHomeView}
+                items={[
+                  { id: 'home', label: 'Home' },
+                  { id: 'today', label: 'Today' },
+                ]}
+              />
+            </div>
+          )}
+          {screen && pathname === '/student' && homeView === 'today' ? (
+            <div className={s.reflow}>
+              <StudentOverview />
+            </div>
+          ) : screen ? (
+            screen.el()
+          ) : (
+            <div className={s.reflow}>
+              <Outlet />
+            </div>
+          )}
         </main>
         <nav className={s.tabBar} aria-label="Student">
           {TABS.map((t) =>

@@ -49,8 +49,18 @@ export function Assignments() {
       .slice(0, r.sent)
       .map((x) => inScope.find((o) => o.code === x.prog))
       .filter((o): o is (typeof inScope)[number] => !!o);
-    const before = done.map((o) => [o.id, o.teacher] as const);
-    done.forEach((o) => assignTeacher(o.id, to, 'Action'));
+    // Never over the teacher's weekly cap: courses are moved while they fit; the rest stay with their current teacher
+    const f = facultyById(to, campus)!;
+    let h = loadOf(to, termId, campus);
+    const fits = done.filter((o) => {
+      const add = o.teacher === to ? 0 : o.hours;
+      if (h + add > f.cap) return false;
+      h += add;
+      return true;
+    });
+    if (fits.length < done.length) setToast(`${done.length - fits.length} of ${done.length} not moved: ${f.name} would go over ${f.cap} h a week (now ${h} of ${f.cap} h)`);
+    const before = fits.map((o) => [o.id, o.teacher] as const);
+    fits.forEach((o) => assignTeacher(o.id, to, 'Action'));
     return () => before.forEach(([id, t]) => assignTeacher(id, t, 'Undo'));
   });
   const ctl = useRowActions(host);
@@ -189,6 +199,9 @@ export function Assignments() {
                           value={o.teacher ?? NONE}
                           onChange={(v) => {
                             const id = v === NONE ? null : v;
+                            const f = id ? facultyById(id, campus) : undefined;
+                            const after = f ? loadOf(f.id, termId, campus) + (o.teacher === f.id ? 0 : o.hours) : 0;
+                            if (f && after > f.cap) return setToast(`${o.code} not assigned: ${f.name} would be ${after} of ${f.cap} h a week, over their hours. Pick someone with room.`);
                             assignTeacher(o.id, id);
                             setToast(id ? `${o.code} assigned to ${facultyById(id)?.name}` : `${o.code} has no teacher now`);
                           }}

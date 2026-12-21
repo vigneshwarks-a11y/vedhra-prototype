@@ -4,6 +4,8 @@ import { Button } from '@/components/Button';
 import { Checkbox } from '@/components/Checkbox';
 import { Badge } from '@/components/primitives';
 import { KaiNote } from '@/components/composites';
+import { KpiCards } from '@/components/KpiCards';
+import { CAMPUS } from '@/data/admin/group.sample';
 import { InfoTip } from '@/components/InfoTip';
 import { Dialog, EmptyState, Input, PageHeader, SelectField, SidePanel, Tabs, TextArea } from '@/components/controls';
 import t from '@/components/table.module.css';
@@ -85,9 +87,11 @@ export function Readiness() {
         }
       />
       <KaiNote>
-        {`Of ${nf(tot.unplaced)} not yet placed: ${tot.ready} ready · ${tot.nearly} nearly ready · ${tot.coach} need coaching (below ${COACH_BELOW})`}
+        {`Average readiness ${students.length ? Math.round(students.map(readinessOf).reduce((a, b) => a + b, 0) / students.length) : 0} of 100. Of ${nf(tot.unplaced)} not yet placed: ${tot.ready} ready · ${tot.nearly} nearly ready · ${tot.coach} need coaching (below ${COACH_BELOW})`}
         <InfoTip label="How readiness is scored" size={14}>{`Out of 100: aptitude ${WEIGHTS.aptitude * 100}%, CGPA ${WEIGHTS.cgpa * 100}%, résumé ${WEIGHTS.resume * 100}%, mock interviews ${WEIGHTS.mock * 100}%, internships ${WEIGHTS.internship * 100}%.`}</InfoTip>
       </KaiNote>
+      {/* Outcomes (Explore · Graduate outcomes, R-4.2.11): placed, offers and median CTC, not only readiness */}
+      <ReadinessOutcomes placed={tot.placed} pct={tot.pct} offers={tot.offers} need={tot.need} />
       <Tabs
         label="Readiness views"
         value={tab}
@@ -380,5 +384,25 @@ export function CoachDialog({ open, picked, onClose, onSent }: { open: boolean; 
         <TextArea aria-label="Note to mentors" placeholder="Note to mentors (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
     </Dialog>
+  );
+}
+
+/** Outcomes so far: the same totals as the Placement Head's home, plus median CTC from the campus figures */
+function ReadinessOutcomes({ placed, pct, offers, need }: { placed: number; pct: number; offers: number; need: number }) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const ku = (CAMPUS as any[]).filter((c) => c.inst === 'ku');
+  const w = ku.reduce((a, c) => a + c.placed, 0);
+  const ctc = ku.reduce((a, c) => a + c.placed * c.ctc, 0) / w;
+  const ctcPrev = ku.reduce((a, c) => a + c.placed * c.ctcPrev, 0) / w;
+  return (
+    <KpiCards
+      label="Placement outcomes"
+      items={[
+        { label: 'Placed so far', icon: 'briefcase', value: `${pct}%`, meta: `${nf(placed)} of ${nf(FINAL_YEAR)} · goal 90%`, ring: pct },
+        { label: 'Offers made', icon: 'check', value: nf(offers), meta: 'Including multiple offers' },
+        { label: 'Median CTC', icon: 'wallet', value: `₹${ctc.toFixed(1)} LPA`, meta: `₹${ctcPrev.toFixed(1)} LPA last year`, metaTone: ctc >= ctcPrev ? 'success' : 'danger' },
+        { label: 'Still to place for 90%', icon: 'target', value: nf(Math.max(0, need)), meta: 'Compare campuses in Explore', to: '/admin/explore/domain/graduate-outcomes' },
+      ]}
+    />
   );
 }

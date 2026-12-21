@@ -51,13 +51,13 @@ export function scopeLineFor(ctx: AskContext): string {
 /* ───────────── Faculty ───────────── */
 
 const CAL = A(
-  'The odd semester runs Mon 19 Oct 2026 to Fri 19 Feb 2027. Mid-semester exams are Wed 9 to Fri 18 Dec (the PSY-301 paper is Fri 11 Dec, 17 days away); no teaching those days. Holidays with no classes: Tue 1 Dec (Foundation Day), Fri 25 Dec (Christmas), Fri 1 Jan (New Year’s Day) and Tue 26 Jan (Republic Day).',
+  'The odd semester runs Mon 19 Oct 2026 to Fri 19 Feb 2027. End-semester exams are Wed 27 Jan to Fri 5 Feb 2027 (the PSY-301 paper is Fri 29 Jan); no teaching those days. Holidays with no classes: Tue 1 Dec (Foundation Day), Fri 25 Dec (Christmas), Fri 1 Jan (New Year’s Day) and Tue 26 Jan (Republic Day).',
   'Academic calendar · Odd 2026',
   ['Plan the next unit with KAI'],
   ['Reading the academic calendar'],
 );
 const STU_CAL = A(
-  'Mid-semester exams are Wed 9 to Fri 18 Dec: 6 papers and 2 lab exams, one a day. Holidays with no classes: Tue 1 Dec (Foundation Day), Fri 25 Dec (Christmas), Fri 1 Jan (New Year’s Day) and Tue 26 Jan (Republic Day). On an exam day Ask KAI is paused and reopens after the exam.',
+  'End-semester exams are Wed 27 Jan to Fri 5 Feb 2027: 6 papers and 2 lab exams, one a day. Holidays with no classes: Tue 1 Dec (Foundation Day), Fri 25 Dec (Christmas), Fri 1 Jan (New Year’s Day) and Tue 26 Jan (Republic Day). On an exam day Ask KAI is paused and reopens after the exam.',
   'Academic calendar · Odd 2026',
   ['Add a study goal'],
   ['Reading the academic calendar'],

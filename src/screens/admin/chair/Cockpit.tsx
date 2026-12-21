@@ -1,11 +1,10 @@
-import { useCallback, useState, type ComponentType } from 'react';
+import { useCallback, useMemo, useState, type ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/composites';
 import { Button } from '@/components/Button';
 import { Dialog, SelectField, Tabs, TextArea, Toast } from '@/components/controls';
 import { Icon } from '@/components/Icon';
 import { BriefHero } from '@/components/kai/BriefHero';
-import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { Badge, Progress } from '@/components/primitives';
 import tb from '@/components/table.module.css';
 import { useBrief } from '@/screens/admin/brief/briefStore';
@@ -16,6 +15,13 @@ import { assign, forItem, useAssignments, whereLabel } from '@/screens/admin/ass
 import { ObjectiveTrackers } from '@/screens/admin/journeys/ObjectiveJourney';
 import { ProgrammeOutcome } from '@/screens/admin/journeys/retention/Progress';
 import { useJourney } from '@/data/shared/retentionJourney';
+import { useAdminRole } from '@/screens/admin/adminRole';
+import { useLinkGuard } from '@/layout/linkGuard';
+import { superToday } from '@/screens/admin/today/roles/super';
+import { useFollows } from '@/store/follows';
+import { useSavedViews } from '@/store/savedViews';
+import { adminHooks } from '@/screens/admin/today/roles/common';
+import { Today } from '@/screens/shared/today/Today';
 import s from './cockpit.module.css';
 
 /**
@@ -27,8 +33,31 @@ import s from './cockpit.module.css';
  * the board review, decisions in motion, past decisions) sit in the bottom tabs. Only the cockpit is taken from her file
  * (Rubina: "pick the vice chairperson's cockpit"), so her links to her other pages open this app's modules.
  */
+/*
+ * Enhanced with Rubina's VC Today capabilities (21 Dec 2026: "enhance the Cockpit, do not create a separate Today"):
+ * the Today engine runs inside the cockpit (roles/super.tsx) with an institution selector that rescopes the measures,
+ * attention, brief and reports; her four measures keep their wording and evidence drawer and gain target, progress,
+ * traffic light and source; a leadership brief; the reports catalog with Edit (add, search, AI custom reports, drag,
+ * resize, display mode, rename, remove, reset), saved per user and institution; and Ask Vedhra with Save view, Follow,
+ * Add to Today, Set as a priority and Investigate. Everything the cockpit had stays where it was.
+ */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Parts = Record<string, any>;
+
+/** Which attention items belong to the selected institution: those naming it, and group-wide ones naming none */
+const INST_RE: Record<string, RegExp> = { ku: /Ken42 University|Bengaluru|Pune|\bKU\b/, sod: /School of Design|\bDesign\b/, onl: /Ken42 Online|\bOnline\b/ };
+const CAMPUS_RE: Record<string, RegExp> = { 'ku-blr': /Bengaluru/, 'ku-pune': /Pune/ };
+function inScope(a: AttItem, scope: string) {
+  if (scope === 'group') return true;
+  const text = `${a.title} ${a.happened} ${a.area}`;
+  const named = Object.keys(INST_RE).filter((i) => INST_RE[i].test(text));
+  if (!named.length) return true;
+  const inst = CAMPUS_RE[scope] ? 'ku' : scope;
+  if (!named.includes(inst)) return false;
+  if (!CAMPUS_RE[scope]) return true;
+  const campuses = Object.keys(CAMPUS_RE).filter((c) => CAMPUS_RE[c].test(text));
+  return !campuses.length || campuses.includes(scope);
+}
 
 type Low = 'scorecard' | 'insights' | 'motion' | 'outcomes';
 
@@ -43,10 +72,7 @@ const LOW_TITLE: Record<Low, [string, string]> = {
 export function Cockpit({ parts: P }: { parts: Parts }) {
   const st = P.useST();
   const go = P.useGo();
-  // Live sources: re-render when a decision, target or budget step moves anywhere in the app
-  useBrief();
-  useTargets();
-  useBudget();
+  // Live sources: re-render when a decision, target or budget step moves anywhere in the app (read below)
   const [ev, setEv] = useState<string | null>(null);
   const [cat, setCat] = useState('all');
   const [allAtt, setAllAtt] = useState(false);
@@ -60,14 +86,20 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
     setANote('');
   }, []);
   const ast = useAssignments();
-  useJourney();
+  const jst = useJourney();
+  const role = useAdminRole();
+  const canOpen = useLinkGuard();
+  const fl = useFollows(role.key);
+  const sv = useSavedViews(role.key);
+  const brSt = useBrief();
+  const tSt = useTargets();
+  const bSt = useBudget();
   const closeAllAtt = useCallback(() => setAllAtt(false), []);
   const closeItem = useCallback(() => setOpen(null), []);
   const closeAllDec = useCallback(() => setAllDec(false), []);
   const [toast, setToast] = useState<string | null>(null);
   const [low, setLow] = useState<Low>('scorecard');
 
-  const k = P.kpis();
   const b = P.brief(st);
   // From the app's flows (cockpitFeed), not typed for the cockpit
   const att: AttItem[] = attentionFeed();
@@ -78,23 +110,28 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
     ...pend.slice(0, 2).map((d) => ({ title: d.title, icon: 'check' as const, action: { label: 'Review and decide', to: d.link } })),
     ...att.filter((a) => !a.decision).map((a) => ({ title: a.title, icon: 'alert' as const, action: { label: `Open ${a.area}`, to: a.link } })),
   ].slice(0, 3);
+  // The Today engine, as the cockpit's command centre (his config; his layout and reports saved per user and institution).
+  // Rebuilt when the live sources move so the brief and reports read the latest figures.
+  const config = useMemo(
+    () =>
+      superToday(
+        role,
+        {
+          canOpen,
+          // Ask actions go to the shared stores: Priorities (active at once for the Chairman), Following and saved views
+          // Follow, Save view, Add to Today (pinned follow) and the Following state: the same shared hooks as every admin role
+          ...adminHooks(role),
+        },
+        { openEvidence: setEv },
+      ),
+    [role, canOpen, brSt, tSt, bSt, ast, jst, fl, sv], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const isDecision = (a: AttItem) => !!a.decision;
   const cats: [string, string][] = [...new Set(att.map((a) => a.cat))].map((c) => [c, c]);
   const count = (id: string) => (id === 'all' ? att.length : id === 'decisions' ? att.filter(isDecision).length : att.filter((a) => a.cat === id).length);
   const items = cat === 'all' ? att : cat === 'decisions' ? att.filter(isDecision) : att.filter((a) => a.cat === cat);
   const hr = new Date().getHours();
   const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-
-  // Her labels, word for word
-  const kpis: Kpi[] = k.strategic.map((x: any) => ({
-    label: x.label,
-    icon: ({ enrolment: 'student', financial: 'wallet', collections: 'bank', reputation: 'trophy' } as const)[x.id as 'enrolment'] ?? 'chart',
-    value: String(x.value),
-    meta: x.change,
-    metaTone: x.tone === 'success' ? 'success' : x.tone === 'danger' ? 'danger' : 'warning',
-    onClick: () => setEv(x.metric),
-  }));
-
 
   const EvidenceDrawer = P.EvidenceDrawer as ComponentType<any>;
 
@@ -162,146 +199,169 @@ export function Cockpit({ parts: P }: { parts: Parts }) {
                 </li>
   );
 
+  const RD = P.REPORT_DATE;
+  // Since the board review: the change in the selected institution that most needs him (her changes(), now shown)
+  const sinceLine = (scope: string) => {
+    const ch = (P.changes() as any[]).filter((c) => scope === 'group' || c.inst === 'group' || c.inst === scope || (scope.startsWith('ku-') && c.inst === 'ku'));
+    const worst = ch.find((c) => c.bad) ?? ch[0];
+    return worst ? `Since the ${RD.lastReview}: ${worst.text}${ch.length > 1 ? ` (${ch.length} changes in the brief below)` : ''}.` : null;
+  };
+
   return (
     <div className={`chx ${s.inner}`}>
       <div className={s.page}>
-        <BriefHero
-          label="KAI executive brief"
-          text={`${greet}, Dr. Raghav. ${pend.length} ${pend.length === 1 ? "decision waits" : "decisions wait"} for you, ${pend.filter((d) => d.urgency <= 2).length} this week.`}
-          points={b.lines.slice(0, 2)}
-          source={`${P.REPORT_DATE.label} · ${P.REPORT_DATE.term} · ${P.REPORT_DATE.asOf}. From the institution scorecard, finance ledger, fee module and decision log (demonstration data).`}
-          tasks={focus}
-          tune={{ label: 'Tune KAI brief', to: '/admin/settings/brief' }}
-        />
-
-        <KpiCards items={kpis} label="Group performance" className={s.kpis} wrap />
-
-        <div className={s.cols}>
-          <Card className={s.flush}>
-            <div className={s.head}>
-              <div>
-                <h2 className={`heading-sm ${s.secTitle}`}>What requires your attention</h2>
-                <p className="body-sm text-secondary">Prioritised by KAI · department-level exceptions stay with operational teams</p>
-              </div>
-              {att.length > 3 && (
-                <button type="button" className={`label-sm ${s.viewAll}`} onClick={() => setAllAtt(true)}>
-                  {`View all ${att.length}`}
-                </button>
-              )}
-            </div>
-            <ul className={s.rows}>
-              {att.slice(0, 3).map(attRow)}
-            </ul>
-          </Card>
-
-          <Card className={s.flush}>
-            <div className={s.head}>
-              <div>
-                <h2 className={`heading-sm ${s.secTitle}`}>Decisions awaiting you</h2>
-                <p className="body-sm text-secondary">{`${pend.length} pending · ${pend.filter((d) => d.urgency <= 2).length} due this week`}</p>
-              </div>
-              {pend.length > 3 && (
-                <button type="button" className={`label-sm ${s.viewAll}`} onClick={() => setAllDec(true)}>
-                  {`View all ${pend.length}`}
-                </button>
-              )}
-            </div>
-            <ul className={s.rows}>
-              {pend.slice(0, 3).map(decRow)}
-            </ul>
-          </Card>
-        </div>
-
-        <Card className={s.flush}>
-          <div className={s.tabsHead}>
-            <Tabs
-              label="Institutions and outcomes"
-              value={low}
-              onChange={setLow}
-              items={[
-                { id: 'scorecard', label: 'Institutions' },
-                { id: 'insights', label: `KAI insights (${P.scoreInsights().length})` },
-                { id: 'motion', label: `Decisions in motion (${motion.length})` },
-                { id: 'outcomes', label: 'Decision outcomes' },
-              ]}
-            />
-          </div>
-          <div className={s.panel}>
-            <p className="body-xs text-tertiary">{LOW_TITLE[low][1]}</p>
-            {low === 'scorecard' && <InstitutionTable P={P} />}
-            {low === 'insights' && (
-              <>
-                <ul className={s.insights}>
-                  {P.scoreInsights().map((x: any, i: number) => (
-                    <li key={i} className="body-sm">
-                      <Badge tone={x.kind === 'best' || x.kind === 'replicate' ? 'success' : x.kind === 'support' || x.kind === 'deteriorating' ? 'danger' : 'warning'}>
-                        {({ best: 'Best performing', deteriorating: 'Deteriorating', behind: 'Falling behind', replicate: 'Replicate', support: 'Needs support' } as Record<string, string>)[x.kind]}
-                      </Badge>{' '}
-                      {x.text}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {low === 'outcomes' && <ObjectiveTrackers />}
-            {low === 'outcomes' && (
-              <div className={s.scWrap}>
-                <table className={`${tb.table} ${s.sc}`}>
-                  <thead>
-                    <tr>
-                      <th>Decision</th>
-                      <th>Approved</th>
-                      <th>Expected</th>
-                      <th>Observed</th>
-                      <th>Delivered?</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {outcomesFeed(P.PAST_DECISIONS).map((o) => (
-                      <tr key={o.id}>
-                        <td className="label-md">{o.link ? <Link to={o.link}>{o.title}</Link> : o.title}</td>
-                        <td className="body-sm">{o.approved}</td>
-                        <td className="body-sm">{o.expected}</td>
-                        <td className={`body-sm ${s.wrapCell}`}>{o.observed}</td>
-                        <td>
-                          <Badge tone={o.tone}>{o.status}</Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            {low === 'motion' && (
-              <ul className={s.grid2}>
-                {motion.map((i) => (
-                  <li key={i.id} className={s.init}>
-                    <span className={s.initTop}>
-                      {i.link ? (
-                        <Link to={i.link} className="label-md">
-                          {i.title}
-                        </Link>
-                      ) : (
-                        <span className="label-md">{i.title}</span>
+        <Today
+          config={config}
+          embedded={{ title: 'Command centre', sub: `${RD.term} · ${RD.asOf} · choose an institution to rescope the cockpit` }}
+          slots={{
+            top: (scope) => (
+              <BriefHero
+                label="KAI executive brief"
+                text={`${greet}, Dr. Raghav. ${pend.length} ${pend.length === 1 ? 'decision waits' : 'decisions wait'} for you, ${pend.filter((d) => d.urgency <= 2).length} this week.`}
+                points={[...b.lines.slice(0, 2), ...(sinceLine(scope) ? [sinceLine(scope)!] : [])]}
+                source={`${RD.label} · ${RD.term} · ${RD.asOf}. From the institution scorecard, finance ledger, fee module and decision log (demonstration data).`}
+                tasks={focus}
+                tune={{ label: 'Tune KAI brief', to: '/admin/settings/brief' }}
+              />
+            ),
+            briefTop: (scope) => {
+              const scoped = att.filter((a) => inScope(a, scope));
+              return (
+                <div className={s.cols}>
+                  <Card className={s.flush}>
+                    <div className={s.head}>
+                      <div>
+                        <h2 className={`heading-sm ${s.secTitle}`}>What requires your attention</h2>
+                        <p className="body-sm text-secondary">
+                          {scope === 'group' ? 'Prioritised by KAI · department-level exceptions stay with operational teams' : `${scoped.length} of ${att.length} concern this institution or the whole group`}
+                        </p>
+                      </div>
+                      {att.length > 3 && (
+                        <button type="button" className={`label-sm ${s.viewAll}`} onClick={() => setAllAtt(true)}>
+                          {`View all ${att.length}`}
+                        </button>
                       )}
-                      <Badge tone={i.tone}>{i.status}</Badge>
-                    </span>
-                    <span className="body-xs text-tertiary">{i.owner}</span>
-                    {i.progress != null && <Progress value={i.progress} tone={i.tone === 'warning' ? 'danger' : i.tone === 'success' ? 'success' : 'neutral'} label={`${i.title} progress`} />}
-                    <span className="body-xs">{i.detail}</span>
-                  </li>
-                ))}
-                {motion.length === 0 && <li className="body-sm text-secondary">Nothing approved yet this term.</li>}
-              </ul>
-            )}
-            {/* Journey 1: the programme's real outcome and which interventions worked (not tasks ticked) */}
-            {low === 'motion' && <ProgrammeOutcome />}
-          </div>
-        </Card>
+                    </div>
+                    <ul className={s.rows}>
+                      {scoped.slice(0, 3).map(attRow)}
+                      {!scoped.length && <li className={`body-sm text-secondary ${s.emptyRow}`}>Nothing needs you for this institution.</li>}
+                    </ul>
+                  </Card>
 
-        <p className={`body-xs text-tertiary ${s.foot}`}>
-          Ken42 Group · 3 institutions · 4 campuses · {P.REPORT_DATE.term} · {P.REPORT_DATE.asOf} · Demonstration data
-        </p>
+                  <Card className={s.flush}>
+                    <div className={s.head}>
+                      <div>
+                        <h2 className={`heading-sm ${s.secTitle}`}>Decisions awaiting you</h2>
+                        <p className="body-sm text-secondary">{`${pend.length} pending · ${pend.filter((d) => d.urgency <= 2).length} due this week${scope === 'group' ? '' : ' · group-wide'}`}</p>
+                      </div>
+                      {pend.length > 3 && (
+                        <button type="button" className={`label-sm ${s.viewAll}`} onClick={() => setAllDec(true)}>
+                          {`View all ${pend.length}`}
+                        </button>
+                      )}
+                    </div>
+                    <ul className={s.rows}>
+                      {pend.slice(0, 3).map(decRow)}
+                      {!pend.length && <li className={`body-sm text-secondary ${s.emptyRow}`}>No decisions waiting for you.</li>}
+                    </ul>
+                  </Card>
+                </div>
+              );
+            },
+            end: (scope) => (
+              <>
+                <Card className={s.flush}>
+                  <div className={s.tabsHead}>
+                    <Tabs
+                      label="Institutions and outcomes"
+                      value={low}
+                      onChange={setLow}
+                      items={[
+                        { id: 'scorecard', label: 'Institutions' },
+                        { id: 'insights', label: `KAI insights (${P.scoreInsights().length})` },
+                        { id: 'motion', label: `Decisions in motion (${motion.length})` },
+                        { id: 'outcomes', label: 'Decision outcomes' },
+                      ]}
+                    />
+                  </div>
+                  <div className={s.panel}>
+                    <p className="body-xs text-tertiary">{LOW_TITLE[low][1]}</p>
+                    {low === 'scorecard' && <InstitutionTable P={P} scope={scope} />}
+                    {low === 'insights' && (
+                      <ul className={s.insights}>
+                        {P.scoreInsights().map((x: any, i: number) => (
+                          <li key={i} className="body-sm">
+                            <Badge tone={x.kind === 'best' || x.kind === 'replicate' ? 'success' : x.kind === 'support' || x.kind === 'deteriorating' ? 'danger' : 'warning'}>
+                              {({ best: 'Best performing', deteriorating: 'Deteriorating', behind: 'Falling behind', replicate: 'Replicate', support: 'Needs support' } as Record<string, string>)[x.kind]}
+                            </Badge>{' '}
+                            {x.text}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {low === 'outcomes' && <ObjectiveTrackers />}
+                    {low === 'outcomes' && (
+                      <div className={s.scWrap}>
+                        <table className={`${tb.table} ${s.sc}`}>
+                          <thead>
+                            <tr>
+                              <th>Decision</th>
+                              <th>Approved</th>
+                              <th>Expected</th>
+                              <th>Observed</th>
+                              <th>Delivered?</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {outcomesFeed(P.PAST_DECISIONS).map((o) => (
+                              <tr key={o.id}>
+                                <td className="label-md">{o.link ? <Link to={o.link}>{o.title}</Link> : o.title}</td>
+                                <td className="body-sm">{o.approved}</td>
+                                <td className="body-sm">{o.expected}</td>
+                                <td className={`body-sm ${s.wrapCell}`}>{o.observed}</td>
+                                <td>
+                                  <Badge tone={o.tone}>{o.status}</Badge>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    {low === 'motion' && (
+                      <ul className={s.grid2}>
+                        {motion.map((i) => (
+                          <li key={i.id} className={s.init}>
+                            <span className={s.initTop}>
+                              {i.link ? (
+                                <Link to={i.link} className="label-md">
+                                  {i.title}
+                                </Link>
+                              ) : (
+                                <span className="label-md">{i.title}</span>
+                              )}
+                              <Badge tone={i.tone}>{i.status}</Badge>
+                            </span>
+                            <span className="body-xs text-tertiary">{i.owner}</span>
+                            {i.progress != null && <Progress value={i.progress} tone={i.tone === 'warning' ? 'danger' : i.tone === 'success' ? 'success' : 'neutral'} label={`${i.title} progress`} />}
+                            <span className="body-xs">{i.detail}</span>
+                          </li>
+                        ))}
+                        {motion.length === 0 && <li className="body-sm text-secondary">Nothing approved yet this term.</li>}
+                      </ul>
+                    )}
+                    {/* Journey 1: the programme's real outcome and which interventions worked (not tasks ticked) */}
+                    {low === 'motion' && <ProgrammeOutcome />}
+                  </div>
+                </Card>
+
+                <p className={`body-xs text-tertiary ${s.foot}`}>
+                  Ken42 Group · 3 institutions · 4 campuses · {RD.term} · {RD.asOf} · Demonstration data
+                </p>
+              </>
+            ),
+          }}
+        />
       </div>
       <EvidenceDrawer metric={ev} onClose={() => setEv(null)} />
       {/* Her Ask KAI panel and notices, for "Investigate with KAI" (the floating button stays hidden) */}
@@ -403,7 +463,9 @@ const LIVE_TARGET: Record<string, TargetId> = { coll: 'collection', retention: '
  * The institution scorecard: one row per institution (more institutions are more rows), the group total last, each
  * measure against its target. Green at or above target, amber within 5%, red further behind.
  */
-function InstitutionTable({ P }: { P: Parts }) {
+function InstitutionTable({ P, scope = 'group' }: { P: Parts; scope?: string }) {
+  // The institution chosen in the command centre is highlighted (campuses highlight their institution)
+  const sel = scope.startsWith('ku-') ? 'ku' : scope;
   const tst = useTargets();
   const ms: any[] = P.SC_METRICS.filter((m: any) => m.id !== 'students');
   const targetOf = (m: any): number | undefined => (LIVE_TARGET[m.id] ? tst[LIVE_TARGET[m.id]].value : m.target);
@@ -430,7 +492,7 @@ function InstitutionTable({ P }: { P: Parts }) {
   });
   const rows: { id: string; name: string; sub: string; cells: Record<string, { v: number | null; d: number | null }>; link: string }[] = [
     ...P.scoreRows('inst').map((r: any) => ({ id: r.id, name: r.name, sub: P.fmt.n(P.agg(r.id).students), cells: r.cells, link: r.inst === 'onl' ? '/admin/intel/fees' : '/admin/intel/academic' })),
-    { id: 'group', name: 'Ken42 Group', sub: P.fmt.n(g.students), cells: groupCells, link: '/admin/intel/academic' },
+    { id: 'group', name: 'Group (3 institutions)', sub: P.fmt.n(g.students), cells: groupCells, link: '/admin/intel/academic' },
   ];
   const metOf = (r: (typeof rows)[number]) => {
     const scored = ms.filter((m) => targetOf(m) != null && r.cells[m.id]?.v != null);
@@ -462,7 +524,7 @@ function InstitutionTable({ P }: { P: Parts }) {
           {rows.map((r) => {
             const { met, of } = metOf(r);
             return (
-              <tr key={r.id} className={r.id === 'group' ? s.scTotal : undefined}>
+              <tr key={r.id} className={[r.id === 'group' ? s.scTotal : '', r.id === sel ? s.scSel : ''].join(' ') || undefined} aria-current={r.id === sel ? 'true' : undefined}>
                 <th scope="row">
                   <Link to={r.link} className={`label-md ${s.scName}`}>
                     {r.name}

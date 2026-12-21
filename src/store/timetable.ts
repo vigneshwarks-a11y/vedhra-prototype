@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from 'react';
-import { APPROVAL_MOVES, BUSY, DEPT_CLASSES, type ClassKind, type DeptClass } from '@/data/admin/academics.sample';
+import { APPROVAL_MOVES, BUSY, CS_CLASSES, DEPT_CLASSES, type ClassKind, type DeptClass } from '@/data/admin/academics.sample';
+
+/** Psychology (the faculty portal's own classes) and School of Computing (the HOD's By week view) */
+const ALL_CLASSES: DeptClass[] = [...DEPT_CLASSES, ...CS_CLASSES];
 import { logAudit } from './audit';
 
 /**
@@ -57,16 +60,16 @@ const nowLabel = () => {
 /* ── Reads ── */
 export type Occurrence = DeptClass & { date: string; occId: string; change?: ClassChange; movedAway?: ClassChange };
 /** Every class on a date, with published moves applied (a moved-away class stays listed, marked, so the HOD sees both ends) */
-export function classesOn(date: string, s = state): Occurrence[] {
+export function classesOn(date: string, s = state, list: DeptClass[] = ALL_CLASSES): Occurrence[] {
   const wd = dateOf(date).getDay();
-  const base: Occurrence[] = DEPT_CLASSES.filter((c) => c.day === wd).map((c) => {
+  const base: Occurrence[] = list.filter((c) => c.day === wd).map((c) => {
     const movedAway = s.changes.find((x) => x.classId === c.id && x.from.date === date);
     return { ...c, date, occId: `${date}:${c.id}`, movedAway };
   });
   const movedIn: Occurrence[] = s.changes
-    .filter((x) => x.to.date === date)
+    .filter((x) => x.to.date === date && list.some((k) => k.id === x.classId))
     .map((x) => {
-      const c = DEPT_CLASSES.find((k) => k.id === x.classId)!;
+      const c = list.find((k) => k.id === x.classId)!;
       return { ...c, date, start: x.to.start, end: x.to.end, room: x.to.room, occId: `${date}:${c.id}:moved`, change: x };
     });
   return [...base, ...movedIn].sort((a, b) => mins(a.start) - mins(b.start) || a.code.localeCompare(b.code));
@@ -104,7 +107,7 @@ export function undoMove(id: string) {
   const ch = state.changes.find((x) => x.id === id);
   if (!ch) return;
   set({ changes: state.changes.filter((x) => x.id !== id) });
-  const c = DEPT_CLASSES.find((k) => k.id === ch.classId)!;
+  const c = ALL_CLASSES.find((k) => k.id === ch.classId)!;
   logAudit({ area: 'Timetable', action: 'Undid a class move', record: `${c.code} ${c.title} · ${slotLabel(ch.from)}` });
 }
 

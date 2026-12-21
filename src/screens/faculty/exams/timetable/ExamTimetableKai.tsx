@@ -63,7 +63,7 @@ const PLACEHOLDER: Partial<Record<Flow['step'], string>> = {
   scope: 'Or type your answer, e.g. “MBA first year only”',
   cohort: 'Or describe it, e.g. “all fourth years”',
   prev: 'Or tell me what to change',
-  rules: 'Type a rule in your own words, e.g. “No exams on 16 Dec · convocation”',
+  rules: 'Type a rule in your own words, e.g. “No exams on 3 Feb · convocation”',
   conf: 'Ask about a conflict or add a rule',
   busy: 'KAI is checking…',
   gen: 'KAI is building the draft…',
@@ -398,7 +398,7 @@ export function ExamTimetableKai() {
           disabled={F.step !== 'scope'}
           onChange={(e) => {
             const v = e.target.value;
-            if (v !== CYCLE.id) push({ k: 'kai', text: v === 'new' ? 'New exam cycles are set up by the exam cell with their dates, then they appear here for me to schedule.' : 'This prototype has data for the December cycle only, so I’ll stay on End-semester examinations · December 2026.' });
+            if (v !== CYCLE.id) push({ k: 'kai', text: v === 'new' ? 'New exam cycles are set up by the exam cell with their dates, then they appear here for me to schedule.' : 'This prototype has data for the January cycle only, so I’ll stay on End-semester examinations · January 2027.' });
           }}
         >
           {CYCLES.map((c) => (
@@ -711,8 +711,8 @@ export function ExamTimetableKai() {
           value={week}
           onChange={setWeek}
           items={[
-            { id: 'w1', label: 'Wed 09 – Mon 14 Dec' },
-            { id: 'w2', label: 'Tue 15 – Fri 18 Dec' },
+            { id: 'w1', label: 'Wed 27 Jan – Mon 01 Feb' },
+            { id: 'w2', label: 'Tue 02 – Fri 05 Feb' },
           ]}
         />
         <span className={cx('body-xs text-secondary', s.legend)}>

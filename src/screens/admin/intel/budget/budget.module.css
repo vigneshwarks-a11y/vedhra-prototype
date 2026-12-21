@@ -124,3 +124,22 @@ button.pipeStep:focus-visible { outline: 2px solid var(--brand-600); outline-off
 .review { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: var(--brand-50); border: 1px solid var(--brand-100); }
 .review ul { margin: 0; padding-left: var(--space-16); display: flex; flex-direction: column; gap: var(--space-4); }
 .reviewHead { display: inline-flex; align-items: center; gap: var(--space-6, 6px); color: var(--brand-600); }
+
+/* Budget & utilization (R-4.4) */
+.swC, .fillC { background: #0ea5e9; }
+.cPick { cursor: pointer; border-radius: var(--radius-md); }
+.cPick:hover { background: var(--bg-subtle); }
+.cPick[data-on] { background: var(--bg-info, #eef4ff); }
+.utilHead { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-12); flex-wrap: wrap; }
+.pills { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.flagOver { color: var(--text-danger); }
+.charts2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); }
+@media (max-width: 1100px) { .charts2 { grid-template-columns: minmax(0, 1fr); } }
+.kpis4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+@media (max-width: 1100px) { .kpis4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.c_plan { background: var(--neutral-300); }
+.c_act { background: var(--green-500); }
+/* UI pass: compact KPI tiles and detail tabs on Budget & utilization */
+.kpis5 > li > *, .kpis4 > li > *, .kpis6 > li > * { padding: var(--space-8) var(--space-16) !important; }
+.kpis5 :global(.numeric-lg), .kpis4 :global(.numeric-lg), .kpis6 :global(.numeric-lg) { font-size: 22px; line-height: 26px; }
+.detailTabs { display: flex; flex-direction: column; gap: var(--space-12); scroll-margin-top: 72px; }

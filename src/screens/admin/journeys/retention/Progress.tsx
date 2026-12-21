@@ -7,7 +7,8 @@ import { Badge, Progress, type BadgeTone } from '@/components/primitives';
 import tb from '@/components/table.module.css';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { assign, childrenOf, dueLabel, metricProgress, setProgress, shortName, timeAgoShort, useAssignments, type Assignment } from '@/screens/admin/assign/assignStore';
-import { COHORT, MENTOR, RETENTION_TARGET, RETENTION_TOPIC, effectivenessByCause, hodAction, menteeTask, outcomeOf, retentionActions, syncRetention, retentionObjective, retentionPlan, useJourney } from '@/data/shared/retentionJourney';
+import { COHORT, MENTOR, RETENTION_TARGET, effectivenessByCause, hodAction, menteeTask, outcomeOf, retentionActions, syncRetention, retentionObjective, retentionPlan, useJourney } from '@/data/shared/retentionJourney';
+import { useRiskRows } from '@/store/atRisk';
 import s from './retention.module.css';
 
 const DAY = 86400000;
@@ -19,8 +20,20 @@ export function flagsOf(items: Assignment[], now = Date.now()) {
   return items
     .filter((a) => a.status === 'open' && a.kind !== 'approval')
     .map((a) => {
-      if (a.due < now) return { a, tone: 'danger' as BadgeTone, label: `Overdue since ${dueLabel(a.due)}`, escalate: true };
-      if (a.due - now < 2 * DAY && (metricProgress(a) ?? 0) === 0) return { a, tone: 'warning' as BadgeTone, label: `Due ${dueLabel(a.due)}, no progress yet`, escalate: false };
+      if (a.due < now)
+        return {
+          a,
+          tone: 'danger' as BadgeTone,
+          label: `Overdue since ${dueLabel(a.due)}`,
+          escalate: true,
+        };
+      if (a.due - now < 2 * DAY && (metricProgress(a) ?? 0) === 0)
+        return {
+          a,
+          tone: 'warning' as BadgeTone,
+          label: `Due ${dueLabel(a.due)}, no progress yet`,
+          escalate: false,
+        };
       return null;
     })
     .filter((x): x is NonNullable<typeof x> => !!x);
@@ -67,7 +80,21 @@ export function KaiFlags({ items, by }: { items: Assignment[]; by: string }) {
                       variant={escalate ? 'primary' : 'secondary'}
                       onClick={() => {
                         const to = escalate ? aboveOf(a.holder) : a.holder;
-                        assign({ itemId: `follow-${a.id}`, kind: 'task', topic: a.topic, parentId: a.id, title: `${escalate ? 'Escalated' : 'Follow-up'}: ${a.title}`, area: a.area, happened: `KAI flagged: ${label}.`, recommend: escalate ? `Get it back on track with ${shortName(a.holder)} and report here.` : 'Report progress on this action.', link: `/admin/assigned/${a.id}` }, by, to);
+                        assign(
+                          {
+                            itemId: `follow-${a.id}`,
+                            kind: 'task',
+                            topic: a.topic,
+                            parentId: a.id,
+                            title: `${escalate ? 'Escalated' : 'Follow-up'}: ${a.title}`,
+                            area: a.area,
+                            happened: `KAI flagged: ${label}.`,
+                            recommend: escalate ? `Get it back on track with ${shortName(a.holder)} and report here.` : 'Report progress on this action.',
+                            link: `/admin/assigned/${a.id}`,
+                          },
+                          by,
+                          to,
+                        );
                         setToast(`${escalate ? 'Escalated' : 'Follow-up sent'} to ${shortName(to)}.`);
                       }}
                     >
@@ -89,6 +116,7 @@ export function KaiFlags({ items, by }: { items: Assignment[]; by: string }) {
 export function StudentRecovery() {
   const st = useJourney();
   const ast = useAssignments();
+  const risk = useRiskRows();
   const out = outcomeOf(st);
   return (
     <div className={s.tableWrap}>
@@ -102,10 +130,12 @@ export function StudentRecovery() {
             <th>Plan</th>
             <th className={s.num}>Attendance</th>
             <th>Status</th>
+            <th>Intervention</th>
           </tr>
         </thead>
         <tbody>
           {out.rows.map((r) => {
+            const iv = risk.find((x) => x.id === r.id);
             const ses = st.sessions[r.id] ?? [];
             const t = menteeTask(r.id, ast);
             const rec = r.attendance < 75 ? r.now >= 75 : r.now > r.attendance;
@@ -127,6 +157,7 @@ export function StudentRecovery() {
                 <td>
                   <Badge tone={rec ? 'success' : r.supported ? 'info' : t ? 'warning' : 'neutral'}>{rec ? 'Recovering' : r.supported ? 'Supported' : t ? 'Waiting for a session' : 'Not assigned'}</Badge>
                 </td>
+                <td>{iv ? <Badge tone={iv.status === 'Resolved' ? 'success' : iv.status === 'Unassigned' ? 'neutral' : 'info'}>{iv.status}</Badge> : '—'}</td>
               </tr>
             );
           })}
@@ -182,11 +213,33 @@ function MetricFacts({ a, report }: { a: Assignment; report?: { who: string; at:
   const out = outcomeOf();
   const m = a.metric!;
   const items: Kpi[] = [
-    { label: m.label, icon: 'target', value: `${m.current}${m.unit ?? ''}`, meta: `Target ${m.target}${m.unit ?? ''} · from ${m.baseline}${m.unit ?? ''} (KAI estimate)`, ring: pct(a) },
-    { label: 'Students supported', icon: 'users', value: `${out.supported} of ${COHORT.length}`, meta: `${out.sessions} sessions held` },
-    { label: 'Back above 75%', icon: 'trend-up', value: String(out.recovered), meta: `Attendance +${out.gainSupported} pts among supported` },
+    {
+      label: m.label,
+      icon: 'target',
+      value: `${m.current}${m.unit ?? ''}`,
+      meta: `Target ${m.target}${m.unit ?? ''} · from ${m.baseline}${m.unit ?? ''} (KAI estimate)`,
+      ring: pct(a),
+    },
+    {
+      label: 'Students supported',
+      icon: 'users',
+      value: `${out.supported} of ${COHORT.length}`,
+      meta: `${out.sessions} sessions held`,
+    },
+    {
+      label: 'Back above 75%',
+      icon: 'trend-up',
+      value: String(out.recovered),
+      meta: `Attendance +${out.gainSupported} pts among supported`,
+    },
   ];
-  if (report) items.push({ label: `Latest report · ${report.who}`, icon: 'send', value: timeAgoShort(report.at), meta: report.note });
+  if (report)
+    items.push({
+      label: `Latest report · ${report.who}`,
+      icon: 'send',
+      value: timeAgoShort(report.at),
+      meta: report.note,
+    });
   return <KpiCards items={items} label="Retention outcome" className={items.length > 3 ? s.kpis : s.kpis3} />;
 }
 
@@ -260,7 +313,13 @@ const NoPlan = ({ role }: { role: string }) => {
       icon="target"
       title="The plan is not assigned yet"
       body={`With ${shortName(obj.holder)}. Progress shows once the plan is assigned.`}
-      action={role === 'vc' ? <Button variant="ai" to={`/admin/plan/${obj.id}`}>Plan with KAI</Button> : undefined}
+      action={
+        role === 'vc' ? (
+          <Button variant="ai" to={`/admin/plan/${obj.id}`}>
+            Plan with KAI
+          </Button>
+        ) : undefined
+      }
     />
   );
 };
@@ -376,7 +435,13 @@ export function RecoveryProgress() {
   const act = hodAction(st);
   const out = outcomeOf(j);
   const logs = Object.entries(j.sessions)
-    .flatMap(([id, ses]) => ses.map((x) => ({ ...x, id, name: COHORT.find((m) => m.id === id)?.name ?? id })))
+    .flatMap(([id, ses]) =>
+      ses.map((x) => ({
+        ...x,
+        id,
+        name: COHORT.find((m) => m.id === id)?.name ?? id,
+      })),
+    )
     .sort((a, b) => b.at - a.at);
   const sent = act && lastProgress(act, 'dept');
   const note = `${out.sessions} sessions held; ${out.supported} of ${COHORT.length} students supported; ${out.recovered} back above 75%; attendance +${out.gainSupported} pts among supported.`;
@@ -385,7 +450,11 @@ export function RecoveryProgress() {
       <TabCard
         label="Recovery progress"
         items={[
-          { id: 'students', label: act ? `Students · ${act.metric?.current}% recovered` : 'Students', count: COHORT.length },
+          {
+            id: 'students',
+            label: act ? `Students · ${act.metric?.current}% recovered` : 'Students',
+            count: COHORT.length,
+          },
           { id: 'log', label: 'Session log', count: logs.length },
         ]}
       >
@@ -455,10 +524,11 @@ export function ProgrammeOutcome() {
   return (
     <div className={s.card}>
       <div className={s.head}>
+        {/* Detail of the retention row above (one row per programme): which interventions work, not a second row */}
         <Link to="/admin/retention?tab=goal" className="label-md">
-          {RETENTION_TOPIC}: first-year retention {obj.metric.current}% against {obj.metric.target}%
+          Which retention interventions are working
         </Link>
-        <span className="body-xs text-tertiary">Owner {shortName(obj.holder)} · executed by the Dean · interventions by cohort</span>
+        <span className="body-xs text-tertiary">By cohort, measured on the students · owner {shortName(obj.holder)}, executed by the Dean</span>
       </div>
       <Effectiveness />
     </div>

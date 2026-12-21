@@ -155,6 +155,22 @@ export function decide(id: string, by: string, decision: 'approved' | 'returned'
   const a = state[id];
   if (!a) return;
   save({ ...state, [id]: { ...a, status: 'done', decision, steps: [...a.steps, { by, what: decision === 'approved' ? 'Approved' : 'Returned', note: note?.trim() || undefined, at: Date.now() }] } });
+  // The final FY 2027-28 budget (fy28.ts sendFinal), approved from Tasks, Decisions or the budget page: an institutional
+  // decision, so it goes to History and the audit log (loaded on demand: history reads the cockpit, which reads this store)
+  const fd = a.data as { fy28?: string; finalTotal?: number; surplus?: number; holds?: string[]; scenario?: string } | undefined;
+  if (fd?.fy28 === 'final' && decision === 'approved')
+    void import('@/store/history').then(({ history }) =>
+      history.record({
+        id: `fy28-final-${id}`,
+        eventDate: new Date().toISOString().slice(0, 10),
+        title: 'FY 2027-28 budget approved',
+        category: 'Faculty & Finance',
+        summary: `${personName(by)} approved the consolidated FY 2027-28 budget${fd.finalTotal ? ` of ₹${fd.finalTotal.toFixed(2)} Cr` : ''}${fd.holds?.length ? `, with ${fd.holds.length} departments held at the draft` : ''}${note?.trim() ? `: “${note.trim()}”` : ''}.`,
+        decisionMakers: ['Department heads', 'Ms. Priya Nair, Finance Head', personName(by)].join(' · '),
+        assumptions: [fd.scenario ? `${fd.scenario} scenario` : '', fd.surplus !== undefined ? `Projected surplus ₹${fd.surplus.toFixed(2)} Cr` : ''].filter(Boolean),
+        relatedRoute: '/admin/budget?tab=fy28',
+      }),
+    );
 }
 /** The latest decision on an item sent up (by its itemId), if any */
 export const decisionOf = (itemId: string, st = state) =>
@@ -165,23 +181,53 @@ export const decisionOf = (itemId: string, st = state) =>
 export const copiesOf = (itemId: string, st = state) => Object.values(st).filter((a) => a.itemId === itemId).sort((a, b) => b.steps[0].at - a.steps[0].at);
 
 const progressOf = (m: Metric) => (m.target === m.baseline ? 1 : Math.max(0, Math.min(1, (m.current - m.baseline) / (m.target - m.baseline))));
-/** Move an item's outcome metric; parents with a metric follow the average progress of their children, up to the top */
-export function setProgress(id: string, current: number, by: string, note?: string) {
+/** Same measure: the same label and unit (an objective and the plan that carries its KPI) */
+const sameMeasure = (a?: Metric, b?: Metric) => !!a && !!b && a.label === b.label && (a.unit ?? '') === (b.unit ?? '');
+/**
+ * Move an item's outcome metric. Three measures stay apart (Gap 1, 21 Dec): task completion (tasks done of assigned,
+ * see taskCompletion), objective achievement (the KPI moving from baseline to target, metricProgress) and actual
+ * performance (the measured KPI). So a parent follows a child only when both measure the SAME thing (a plan and its
+ * objective both on first-year retention): the value is copied, never averaged from children that measure something
+ * else (a mentee's attendance, a department's tasks). `rollup: false` keeps even a same-measure parent as it is.
+ */
+export function setProgress(id: string, current: number, by: string, note?: string, rollup = true) {
   const next: State = { ...state };
   const a = next[id];
   if (!a?.metric) return;
   next[id] = { ...a, metric: { ...a.metric, current }, steps: [...a.steps, { by, what: 'Progress', note: note ?? `${a.metric.label}: ${current}${a.metric.unit ?? ''}`, at: Date.now() }] };
-  let p = a.parentId ? next[a.parentId] : undefined;
-  while (p) {
-    const kids = Object.values(next).filter((k) => k.parentId === p!.id && k.metric);
-    if (p.metric && kids.length) {
-      const avg = kids.reduce((s, k) => s + progressOf(k.metric!), 0) / kids.length;
-      const cur = Math.round((p.metric.baseline + avg * (p.metric.target - p.metric.baseline)) * 10) / 10;
-      next[p.id] = { ...p, metric: { ...p.metric, current: cur } };
-    }
+  let p = rollup && a.parentId ? next[a.parentId] : undefined;
+  while (p && sameMeasure(p.metric, a.metric)) {
+    if (p.metric!.current !== current) next[p.id] = { ...p, metric: { ...p.metric!, current } };
     p = p.parentId ? next[p.parentId] : undefined;
   }
   save(next);
+}
+/**
+ * A measured (or, in this prototype, simulated) outcome for a KPI: every item in the same chain that carries the same
+ * measure gets the value, so the objective, its plan and the cockpit show one figure.
+ */
+export function recordOutcome(id: string, current: number, by: string, note?: string) {
+  const a = state[id];
+  if (!a?.metric) return;
+  let root = a;
+  for (let i = 0; root.parentId && state[root.parentId] && i < 8; i++) root = state[root.parentId];
+  const tree = [root, ...descendantsOf(root.id)].filter((x) => sameMeasure(x.metric, a.metric));
+  const at = Date.now();
+  const next: State = { ...state };
+  for (const x of tree)
+    next[x.id] = { ...x, metric: { ...x.metric!, current }, steps: [...x.steps, { by, what: 'Progress', note: note ?? `${a.metric.label}: ${current}${a.metric.unit ?? ''} (outcome recorded)`, at }] };
+  save(next);
+}
+/** Every item under an item, any depth */
+export function descendantsOf(id: string, st = state): Assignment[] {
+  const kids = Object.values(st).filter((a) => a.parentId === id);
+  return [...kids, ...kids.flatMap((k) => descendantsOf(k.id, st))];
+}
+/** Task completion under an item: work items (tasks and actions, not approvals) done of those assigned. Never a KPI. */
+export function taskCompletion(id: string, st = state) {
+  const items = descendantsOf(id, st).filter((x) => x.kind !== 'approval');
+  const done = items.filter((x) => x.status === 'done').length;
+  return { done, total: items.length, pct: items.length ? Math.round((done / items.length) * 100) : 0 };
 }
 export const metricProgress = (a: Assignment) => (a.metric ? progressOf(a.metric) : undefined);
 /** Short level of a holder for chains and chips: "Chairman", "VC", "HOD" */

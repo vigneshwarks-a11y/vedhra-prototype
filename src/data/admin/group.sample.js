@@ -72,7 +72,7 @@ export const CAMPUS = [
   {
     id: "sod",
     inst: "sod",
-    name: "Main campus",
+    name: "School of Design",
     full: "Ken42 School of Design",
     students: 937,
     studentsPrev: 871,

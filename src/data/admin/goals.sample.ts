@@ -1,4 +1,7 @@
 import type { Category } from './brief.sample';
+import { COACH_BELOW, FINAL_YEAR, PLACEMENT_GOAL, READY, programmeItem, totals as placementTotals } from '@/data/shared/placement';
+import { RESEARCH, RESEARCH_RPC } from '@/screens/admin/journeys/ranking/researchData';
+import { researchMeasures } from '@/screens/admin/journeys/ranking/rankingJourney';
 
 /**
  * The institution's business plan for the year, as goals KAI can track. Each has a target, where it stands today and
@@ -47,4 +50,34 @@ export const PERSONA_GOALS: Record<string, GoalSuggestion[]> = {
     { id: 'nirf-clean', area: 'Data quality', label: 'Pass every NIRF data check by January', cat: 'rankings', why: '3 fields fail checks', now: '42 of 45', target: '45 of 45', pct: 93 },
     { id: 'access-review', area: 'Access', label: 'Review who sees what every quarter', cat: 'support', why: '6 access requests are waiting', now: 'Due 31 Dec', target: 'Every quarter', pct: 50 },
   ],
+  // Placement Head and Dean of Research (KAI home, 21 Dec 2026): read live from the one placement and research sources
+  placement: [
+    live({ id: 'place-goal', area: 'Placements', cat: 'student' }, () => {
+      const t = placementTotals();
+      const target = programmeItem()?.metric?.target ?? PLACEMENT_GOAL;
+      return { label: `Place ${target}% of final-year students`, why: `${t.placed} of ${FINAL_YEAR} placed; most drives run January to March`, now: `${t.pct}%`, target: `${target}%`, pct: Math.min(100, Math.round((t.pct / target) * 100)) };
+    }),
+    live({ id: 'readiness-ready', area: 'Readiness', cat: 'student' }, () => {
+      const t = placementTotals();
+      return { label: `Bring every unplaced student to readiness ${READY}`, why: `${t.coach} are below ${COACH_BELOW} and need coaching`, now: `${t.ready} of ${t.unplaced}`, target: `${t.unplaced} of ${t.unplaced}`, pct: Math.round((t.ready / Math.max(1, t.unplaced)) * 100) };
+    }),
+  ],
+  research: [
+    live({ id: 'pubs-target', area: 'Publications', cat: 'rankings' }, () => {
+      const { pubs, target } = researchMeasures();
+      return { label: `${target} Scopus-indexed publications a year`, why: `${RESEARCH.pubsPrev} last year`, now: `${pubs}`, target: `${target}`, pct: Math.min(100, Math.round((pubs / target) * 100)) };
+    }),
+    live({ id: 'rpc-target', area: 'NIRF research', cat: 'rankings' }, () => ({ label: `NIRF research to ${RESEARCH_RPC.target} of 30`, why: 'Research and professional practice, 30 marks', now: `${RESEARCH_RPC.today}`, target: `${RESEARCH_RPC.target}`, pct: Math.round((RESEARCH_RPC.today / RESEARCH_RPC.target) * 100) })),
+    live({ id: 'link-all', area: 'Data quality', cat: 'rankings' }, () => {
+      const { linked, unlinked, pubs, readyPct } = researchMeasures();
+      return { label: 'Link every paper to a Scopus author ID', why: `${unlinked} not linked before the NIRF data window`, now: `${linked} of ${pubs}`, target: `${pubs} of ${pubs}`, pct: readyPct };
+    }),
+  ],
 };
+
+/** A goal whose figures are read when shown (getters), so it follows the live source */
+function live(base: Pick<GoalSuggestion, 'id' | 'area' | 'cat'>, read: () => Omit<GoalSuggestion, 'id' | 'area' | 'cat'>): GoalSuggestion {
+  const g = { ...base } as GoalSuggestion;
+  (['label', 'why', 'now', 'target', 'pct'] as const).forEach((k) => Object.defineProperty(g, k, { enumerable: true, get: () => read()[k] }));
+  return g;
+}

@@ -274,6 +274,17 @@ const FacultyTuneBrief = page(() => import('@/screens/faculty/brief/FacultyTuneB
 const StudentTuneBrief = page(() => import('@/screens/student/brief/StudentTuneBrief'), 'StudentTuneBrief');
 const AdminConnectors = page(() => import('@/screens/admin/settings/Connectors'), 'Connectors');
 const AdminGoogleSetup = page(() => import('@/screens/admin/settings/GoogleSetup'), 'GoogleSetup');
+// Command & Decision Dashboard (Rubina, 21 Dec 2026): Priorities, Explore, Rankings deep pages, Following, History
+const AdminPriorities = page(() => import('@/screens/admin/priorities/Priorities'), 'default');
+const AdminPriorityDetail = page(() => import('@/screens/admin/priorities/PriorityDetail'), 'default');
+const AdminExplore = page(() => import('@/screens/admin/explore/ExploreHub'), 'default');
+const AdminDomainPage = page(() => import('@/screens/admin/explore/DomainPage'), 'default');
+const AdminFwDeepDive = page(() => import('@/screens/admin/rankings/FwDeepDive'), 'default');
+const AdminIndicator = page(() => import('@/screens/admin/rankings/Indicator'), 'default');
+const AdminCapacity = page(() => import('@/screens/admin/rankings/Capacity'), 'default');
+const AdminScenarios = page(() => import('@/screens/admin/rankings/Scenarios'), 'default');
+const AdminFollowing = page(() => import('@/screens/admin/following/Following'), 'default');
+const AdminHistory = page(() => import('@/screens/admin/history/History'), 'default');
 const ConnectedAccounts = page(() => import('@/screens/shared/connectors/ConnectedAccounts'), 'ConnectedAccounts');
 const ConnectConsent = page(() => import('@/screens/shared/connectors/ConnectedAccounts'), 'ConnectConsent');
 const StudentKaiSettings = page(() => import('@/screens/student/settings/StudentKaiSettings'), 'StudentKaiSettings');
@@ -391,6 +402,8 @@ const router = createHashRouter([
       { path: 'settings/connectors', element: <ConnectedAccounts portal="faculty" /> },
       { path: 'settings/connectors/google', element: <ConnectConsent portal="faculty" /> },
       { path: 'brief/tune', element: <FacultyTuneBrief /> },
+      // WP-11: Professional growth (CAS) as the faculty member's priorities; Today's "Add to my goals" lands here too
+      { path: 'priorities', element: createElement(page(() => import('@/screens/faculty/growth/Growth'), 'Growth')) },
       { path: 'profile', element: <FacultyProfile /> },
       { path: 'foundations', element: <Foundations /> },
       // Student portal (DESIGN §11, Figma 04 Student Screens). Same shell; sidebar, profile and brief switch on /student.
@@ -483,6 +496,16 @@ const router = createHashRouter([
       // Old address, from when Budget sat under Intelligence
       { path: 'admin/intel/budget', element: HOD_PORTAL_VISIBLE ? <BudgetIntel /> : <Navigate to="/" replace /> },
       { path: 'admin/rankings', element: HOD_PORTAL_VISIBLE ? <Rankings /> : <Navigate to="/" replace /> },
+      { path: 'admin/rankings/fw/:slug', element: HOD_PORTAL_VISIBLE ? <AdminFwDeepDive /> : <Navigate to="/" replace /> },
+      { path: 'admin/rankings/indicator/:slug', element: HOD_PORTAL_VISIBLE ? <AdminIndicator /> : <Navigate to="/" replace /> },
+      { path: 'admin/rankings/capacity', element: HOD_PORTAL_VISIBLE ? <AdminCapacity /> : <Navigate to="/" replace /> },
+      { path: 'admin/rankings/scenarios', element: HOD_PORTAL_VISIBLE ? <AdminScenarios /> : <Navigate to="/" replace /> },
+      { path: 'admin/priorities', element: HOD_PORTAL_VISIBLE ? <AdminPriorities /> : <Navigate to="/" replace /> },
+      { path: 'admin/priorities/:id', element: HOD_PORTAL_VISIBLE ? <AdminPriorityDetail /> : <Navigate to="/" replace /> },
+      { path: 'admin/explore', element: HOD_PORTAL_VISIBLE ? <AdminExplore /> : <Navigate to="/" replace /> },
+      { path: 'admin/explore/domain/:slug', element: HOD_PORTAL_VISIBLE ? <AdminDomainPage /> : <Navigate to="/" replace /> },
+      { path: 'admin/following', element: HOD_PORTAL_VISIBLE ? <AdminFollowing /> : <Navigate to="/" replace /> },
+      { path: 'admin/history', element: HOD_PORTAL_VISIBLE ? <AdminHistory /> : <Navigate to="/" replace /> },
       { path: 'admin/approvals', element: HOD_PORTAL_VISIBLE ? <Approvals /> : <Navigate to="/" replace /> },
       { path: 'admin/approvals/:approvalId', element: HOD_PORTAL_VISIBLE ? <Approvals /> : <Navigate to="/" replace /> },
       { path: 'admin/audit', element: HOD_PORTAL_VISIBLE ? <AuditLog /> : <Navigate to="/" replace /> },

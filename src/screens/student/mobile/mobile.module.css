@@ -75,3 +75,5 @@
 .sheetItem { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-6); padding: var(--space-12) var(--space-4); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); text-align: center; color: var(--icon-primary); text-decoration: none; }
 .count { position: absolute; top: 6px; right: 8px; color: var(--text-warning); }
 .desktopLink { align-self: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.homeSwitch { display: flex; margin-bottom: var(--space-12); }
+.homeSwitch > * { flex: 1; }

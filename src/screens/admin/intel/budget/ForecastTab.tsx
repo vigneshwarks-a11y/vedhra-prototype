@@ -9,6 +9,7 @@ import { useAdminRole } from '@/screens/admin/adminRole';
 import { KaiBrief, type BriefItem } from '../IntelKit';
 import { proposedOf, useBudget } from './budgetStore';
 import { amt, PairBars, scopedHeads, scopeLines, sum, type ScopedHead } from './budgetKit';
+import { GroupedBars } from '@/screens/admin/intel/risk/riskCharts';
 import t from '@/components/table.module.css';
 import s from './budget.module.css';
 
@@ -39,7 +40,7 @@ const VOL: Record<HeadName, number> = {
   'Research grants (matching)': 0.3,
   'Events, admissions and outreach': 0.18,
 };
-const DRIVER: Record<HeadName, string> = {
+export const DRIVER: Record<HeadName, string> = {
   'Salaries and benefits': 'Flat monthly payroll; 4 posts vacant',
   'Labs and equipment': 'Q4 orders bunch up in Feb and March',
   'Buildings and maintenance': 'Repairs before the March inspection',
@@ -295,6 +296,28 @@ export function ForecastTab() {
           )}
         </div>
         <SpendChart cum={cum} band={band} budget={budget} />
+      </Card>
+
+      <Card>
+        <div className={s.utilHead}>
+          <h2 className="heading-sm">Quarterly burn vs plan (₹ Cr)</h2>
+          <span className="body-xs text-tertiary">FY 2026-27 · plan is each head’s budget spread by last year’s monthly pattern{on.size ? ' · with your what-ifs' : ''}</span>
+        </div>
+        <GroupedBars
+          label="Quarterly burn vs plan"
+          fmt={(v) => v.toFixed(2)}
+          series={[
+            { key: 'plan', label: 'Planned', cls: s.c_plan, color: 'var(--neutral-300)' },
+            { key: 'actual', label: 'Actual spend (Q3 part and Q4 KAI estimate)', cls: s.c_act, color: 'var(--green-500)' },
+          ]}
+          groups={['Q1 (Apr–Jun)', 'Q2 (Jul–Sep)', 'Q3 (Oct–Dec, est.)', 'Q4 (Jan–Mar, est.)'].map((label, q) => ({
+            label,
+            values: {
+              plan: sum(heads, (h) => (h.budget * sum(SHAPE[h.head].slice(q * 3, q * 3 + 3), (v) => v)) / sum(SHAPE[h.head], (v) => v)),
+              actual: sum(heads, (h) => sum(h.monthly.slice(q * 3, q * 3 + 3), (v) => v)),
+            },
+          }))}
+        />
       </Card>
 
       <Card className={s.tableCard}>

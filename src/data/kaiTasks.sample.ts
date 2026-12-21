@@ -1947,7 +1947,7 @@ const PSY301_TASKS: KaiTask[] = [
         forAction: 'replan',
         options: [
           { id: 'fri', label: 'Fri 27 Nov · exam duty', kai: true, fill: { lost: 'Fri 27 Nov (exam duty)' } },
-          { id: 'exam', label: '4 sessions on exam days, 9 to 18 Dec', kai: true, fill: { lost: '4 sessions on exam days (9 to 18 Dec)' } },
+          { id: 'exam', label: '4 sessions on exam days, 27 Jan to 5 Feb', kai: true, fill: { lost: '4 sessions on exam days (27 Jan to 5 Feb)' } },
           { id: 'conf', label: 'Mon 30 Nov · conference leave', fill: { lost: 'Mon 30 Nov (conference leave)' } },
         ],
       },

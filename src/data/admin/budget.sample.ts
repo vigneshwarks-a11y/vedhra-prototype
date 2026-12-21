@@ -27,6 +27,21 @@ export const HEADS: { head: HeadName; budget: number; spent: number; committed: 
   { head: 'Events, admissions and outreach', budget: 2.1, spent: 1.6, committed: 0.3, forecast: 2.2, kind: 'Operating' },
 ];
 
+/**
+ * Who owns each 2026-27 head (Rubina's Budget & utilization, "Owner" column), named by the app's own personas and
+ * offices: the Finance Head (Ms. Priya Nair) holds payroll and scholarships, the CIO IT, the Dean of Research the
+ * research grants, the Admissions Head outreach, the Dean and HODs the labs, Campus and facilities the buildings.
+ */
+export const HEAD_OWNER: Record<HeadName, string> = {
+  'Salaries and benefits': 'Finance Head with HR',
+  'Labs and equipment': 'Dean with the HODs',
+  'Buildings and maintenance': 'Campus and facilities',
+  'IT and software': 'CIO with the Finance Head',
+  Scholarships: 'Finance Head',
+  'Research grants (matching)': 'Dean of Research',
+  'Events, admissions and outreach': 'Admissions Head',
+};
+
 /** Line items under each head (share of the head, capital or operating). */
 const LINE_DEFS: { id: string; name: string; head: HeadName; share: number; kind: Kind }[] = [
   { id: 'fac', name: 'Faculty salaries', head: 'Salaries and benefits', share: 0.72, kind: 'Operating' },

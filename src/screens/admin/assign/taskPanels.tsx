@@ -17,7 +17,7 @@ export type TaskPanel = { id: string; match: (a: Assignment) => boolean; Panel: 
 export const TASK_PANELS: TaskPanel[] = [
   // Any objective the Chairman sends (Strategic Goals): its holder opens Plan with KAI from here
   { id: 'objective', match: isObjective, Panel: ObjectivePanel },
-  // Any other objective (e.g. Place 92% of graduating students): the same journey, from its own plan, owners and measure
+  // Any other objective (e.g. Place 90% of graduating students, target from g-place): the same journey, from its own plan, owners and measure
   { id: 'journey', match: isObjectiveJourney, Panel: ObjectiveJourney },
   // Retention to 96% (section 7): the VC asks KAI for the plan; the HOD hands the cohort to a mentor
   { id: 'retention', match: isRetentionTask, Panel: JourneyPanel },

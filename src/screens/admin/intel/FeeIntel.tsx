@@ -10,6 +10,7 @@ import { useActionDrawer } from '@/screens/admin/kit/ActionDrawer';
 import { AGEING, FEE, OVER90_CR, FEE_CATEGORIES, FEE_PROGRAMMES, MONTHS, RECON, REFUNDS, RISK_RULES, SCHEMES } from '@/data/admin/intel.sample';
 import { ActionPlan, HBar, KaiBrief, N, ScopeChips, IntelTabs, StackBar, TCard, Table, VBars, useScale, useTab, cr, nf, pc, type BriefItem } from './IntelKit';
 import { makeAction, type ActionKey } from './actions';
+import { FeeRiskSlice } from './riskSlices';
 import s from './intel.module.css';
 
 const TABS = ['command', 'forecast', 'collections', 'risk', 'schemes', 'recon', 'voice'] as const;
@@ -129,7 +130,7 @@ export function FeeIntel() {
   return (
     <div className={s.page}>
       <PageHeader title="Fees and Collections" subtitle="Demand, collections, risk and reconciliation" kaiLine={false} />
-      <ScopeChips extra={<Badge tone="neutral">Outstanding and overdue are separate</Badge>} />
+      <ScopeChips scaled extra={<Badge tone="neutral">Outstanding and overdue are separate</Badge>} />
       <IntelTabs items={tabItems} value={tab} onChange={setTab} label="Fees and Collections sections" />
 
       {tab === 'command' && (
@@ -213,6 +214,8 @@ export function FeeIntel() {
               { title: 'Decide on hall-ticket holds', detail: 'Hold, waive or defer, with KAI’s recommendation for each group.', cta: 'Open decisions', to: '/admin/decisions' },
             ]}
           />
+          {/* Fee-driven slice of KAI's early warning (no Students at risk access needed) */}
+          <FeeRiskSlice scope="group" />
           <div className={s.cols}>
             <Card>
               <CardHeader
@@ -264,8 +267,9 @@ export function FeeIntel() {
             stats={[
               { label: 'Scholarships and adjustments', value: cr(C(FEE.adj)) },
               { label: 'Applications', value: nf(S(923)) },
-              { label: 'Refunds pending', value: nf(S(31)), meta: cr(C(0.38)), tone: 'warning' },
-              { label: 'Refunds paid', value: nf(S(112)), meta: cr(C(0.71)) },
+              // Every refund not yet paid (requested, pending approval, approved to pay out): the Finance Head's Today figure
+              { label: 'Refunds pending', value: nf(S(REFUNDS.filter((x) => x.status !== 'Paid this term').reduce((a, x) => a + x.count, 0))), meta: `${cr(C(REFUNDS.filter((x) => x.status !== 'Paid this term').reduce((a, x) => a + x.amount, 0)))} · ${nf(S(REFUNDS[1].count))} awaiting approval`, tone: 'warning' },
+              { label: 'Refunds paid', value: nf(S(REFUNDS[3].count)), meta: cr(C(REFUNDS[3].amount)) },
             ]}
           />
           <ActionPlan

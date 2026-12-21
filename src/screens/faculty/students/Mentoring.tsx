@@ -16,7 +16,9 @@ import { TASKS_PATH } from '@/screens/shared/journey/PortalWork';
 import { fmtDate } from '@/screens/shared/journey/PublishedWeek';
 import s from '@/screens/shared/journey/journey.module.css';
 import f from '@/screens/shared/journey/work.module.css';
-import { LogSessionDialog, PlanAgentDialog, splitNote } from './mentoringParts';
+import { InterventionDialog, LogSessionDialog, PlanAgentDialog, nextStep, splitNote, statusTone, type InterventionMode } from './mentoringParts';
+import { menteesOf, useRiskRows, type RiskRow } from '@/store/atRisk';
+import { MENTOR as MENTOR_NAME } from '@/data/shared/retentionJourney';
 
 const initials = (name: string) =>
   name
@@ -53,8 +55,13 @@ function MenteeList() {
   const closeToast = useCallback(() => setToast(null), []);
   const fromHod = hodTasks(st);
   const out = outcomeOf(journey);
+  const risk = useRiskRows();
+  const [iv, setIv] = useState<{ row: RiskRow; mode: InterventionMode } | null>(null);
+  // At-risk students handed to me from Students at risk (beyond the HOD's retention cohort)
+  const others = menteesOf(MENTOR_NAME, risk).filter((r) => !r.journey && r.status !== 'Unassigned');
+  const ivOf = (id: string) => risk.find((r) => r.id === id);
 
-  if (!journey.facultyAt && !fromHod.length)
+  if (!journey.facultyAt && !fromHod.length && !others.length)
     return (
       <div className={f.page}>
         <BackLink to="/students">My Students</BackLink>
@@ -118,6 +125,7 @@ function MenteeList() {
                 <th scope="col">Student</th>
                 <th scope="col">Attendance</th>
                 <th scope="col">Plan</th>
+                <th scope="col">Intervention</th>
                 <th scope="col">
                   <span className="visually-hidden">Action</span>
                 </th>
@@ -129,6 +137,8 @@ function MenteeList() {
                 const planSent = journey.planSent[m.id];
                 const plan = planOf(m.id, learning.plans);
                 const done = journey.steps[m.id]?.length ?? 0;
+                const r = ivOf(m.id);
+                const step = r && r.status !== 'Unassigned' ? nextStep(r) : null;
                 return (
                   <tr key={m.id}>
                     <td>
@@ -148,8 +158,14 @@ function MenteeList() {
                     <td>
                       <Badge tone={planSent ? (done ? 'success' : 'info') : 'warning'}>{planSent ? (done ? `${done} of ${plan.steps.length} done` : 'Sent') : 'To review'}</Badge>
                     </td>
-                    <td style={{ textAlign: 'right' }}>
-                      {planSent ? (
+                    <td>{r ? <Badge tone={statusTone(r.status)}>{r.status}</Badge> : '—'}</td>
+                    <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      {step === 'resolve' && (
+                        <Button size="sm" variant="secondary" icon="check" onClick={() => setIv({ row: r!, mode: 'resolve' })}>
+                          Resolve
+                        </Button>
+                      )}{' '}
+                      {r?.status === 'Resolved' ? null : planSent ? (
                         <Button size="sm" variant="secondary" icon="edit" onClick={() => setLogFor(m.id)}>
                           Log session
                         </Button>
@@ -168,6 +184,60 @@ function MenteeList() {
       ) : (
         <SessionLog onToast={setToast} />
       )}
+      {tab === 'mentees' && others.length > 0 && (
+        <Card>
+          <CardHeader title="Other at-risk students assigned to you" />
+          <p className="body-xs text-tertiary">From Students at risk (KAI early warning). Start, log and resolve here; your HOD and the Dean see each change.</p>
+          <div className={t.wrap}>
+            <table className={t.table}>
+              <thead>
+                <tr>
+                  <th scope="col">Student</th>
+                  <th scope="col">Why</th>
+                  <th scope="col">Attendance</th>
+                  <th scope="col">Intervention</th>
+                  <th scope="col">
+                    <span className="visually-hidden">Action</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {others.map((r) => {
+                  const step = nextStep(r);
+                  return (
+                    <tr key={r.id}>
+                      <td>
+                        <span className="label-md text-primary">{r.name}</span>
+                        <span className="body-xs text-tertiary" style={{ display: 'block' }}>
+                          {r.id} · {r.tier === 'High' ? 'High' : 'Moderate'} risk
+                        </span>
+                      </td>
+                      <td className="body-sm text-secondary">{r.reason}</td>
+                      <td className="tabular">{r.attendance}%</td>
+                      <td>
+                        <Badge tone={statusTone(r.status)}>{r.status}</Badge>
+                      </td>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        {r.status === 'In progress' && (
+                          <Button size="sm" variant="secondary" onClick={() => setIv({ row: r, mode: 'log' })}>
+                            Log
+                          </Button>
+                        )}{' '}
+                        {step && (
+                          <Button size="sm" variant={step === 'start' ? 'primary' : 'secondary'} icon={step === 'resolve' ? 'check' : undefined} onClick={() => setIv({ row: r, mode: step })}>
+                            {step === 'start' ? 'Start' : 'Resolve'}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+      {iv && <InterventionDialog row={iv.row} mode={iv.mode} onClose={() => setIv(null)} onDone={setToast} />}
       <PlanAgentDialog open={!!menteeOpen} mentee={menteeOpen ?? COHORT[0]} current={menteeOpen ? learning.plans[menteeOpen.id] : undefined} onClose={() => setPlanFor(null)} onSent={setToast} />
       <LogSessionDialog open={logFor !== undefined} preset={logFor ?? undefined} onClose={() => setLogFor(undefined)} onLogged={setToast} />
       {toast && <Toast tone="success" message={toast} onClose={closeToast} />}
@@ -285,6 +355,9 @@ function MenteeDetail({ id }: { id: string }) {
   const [logOpen, setLogOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
+  const risk = useRiskRows();
+  const [ivMode, setIvMode] = useState<InterventionMode | null>(null);
+  const iv = risk.find((x) => x.id === id);
   if (!m)
     return (
       <div className={f.page}>
@@ -328,8 +401,25 @@ function MenteeDetail({ id }: { id: string }) {
           { label: 'Attendance', value: `${row.now}%`, meta: row.supported ? `${m.attendance}% when flagged` : 'Needs 75%', tone: row.now >= 75 ? 'success' : 'danger' },
           { label: r.co, value: `${r.coNow}%`, meta: 'Target 60%', tone: 'warning' },
           { label: 'Plan', value: sent ? `${done.length} of ${plan.steps.length}` : 'Not sent', meta: sent ? `Sent ${fmtDate(sent)}` : 'KAI draft ready' },
+          ...(iv ? [{ label: 'Intervention', value: iv.status, meta: iv.status === 'Unassigned' ? 'Waiting for the HOD' : `Owner ${iv.owner || MENTOR_NAME}`, tone: iv.status === 'Resolved' ? ('success' as const) : undefined }] : []),
         ]}
       />
+      {iv && iv.status !== 'Unassigned' && iv.status !== 'Resolved' && (
+        <div style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'center' }}>
+          <span className="body-sm text-secondary">Students at risk:</span>
+          {iv.status === 'Assigned' && (
+            <Button size="sm" variant="primary" onClick={() => setIvMode('start')}>
+              Start intervention
+            </Button>
+          )}
+          {iv.status === 'In progress' && (
+            <Button size="sm" variant="secondary" icon="check" onClick={() => setIvMode('resolve')}>
+              Resolve
+            </Button>
+          )}
+        </div>
+      )}
+      {iv && ivMode && <InterventionDialog row={iv} mode={ivMode} onClose={() => setIvMode(null)} onDone={setToast} />}
       <KaiNote source="Attendance, marks, course outcomes, LMS">{m.reason}</KaiNote>
       <Tabs<DetailTab>
         label={m.name}

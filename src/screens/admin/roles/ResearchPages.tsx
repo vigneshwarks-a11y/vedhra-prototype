@@ -31,11 +31,13 @@ import {
   programmeOf,
   reportResearchUp,
   researchAction,
+  researchMeasures,
   researchPlan,
   researchTasks,
 } from "@/screens/admin/journeys/ranking/rankingJourney";
 import {
   CITES,
+  FACULTY,
   PUB_TARGET,
   RESEARCH,
   RESEARCH_DEPTS,
@@ -47,6 +49,7 @@ import {
 } from "@/screens/admin/journeys/ranking/researchData";
 import s from "@/screens/admin/journeys/ranking/ranking.module.css";
 import r from "./research.module.css";
+import { CitationBreakdown } from "@/screens/admin/rankings/CitationBreakdown";
 
 /**
  * Dean of Research (overall user flow, 18 Dec 2026; journey 3 and the Research Productivity Agent). Home: publications,
@@ -55,15 +58,16 @@ import r from "./research.module.css";
  * faculty and departments with due dates), Progress (against 300 papers and the NIRF target; reports up to the VC).
  */
 const DAY = 86400000;
-const unlinked = RESEARCH.pubs - RESEARCH.linked;
 
-/** Papers this year, moved by the research tasks faculty and HODs report (sample base 212) */
-function usePubsNow() {
-  const st = useAssignments();
-  const plan = researchPlan(st);
-  return plan?.metric?.current ?? RESEARCH.pubs;
+/** Task completion, publication output and evidence readiness (one source: researchMeasures) */
+export function useResearchMeasures() {
+  return researchMeasures(useAssignments());
 }
-function startAgent(go: (to: string) => void) {
+/** Publication output: published papers this year (212 base). Completing research tasks never changes it. */
+export function usePubsNow() {
+  return useResearchMeasures().pubs;
+}
+export function startAgent(go: (to: string) => void) {
   void import("@/screens/admin/chair/Chair").then((m) =>
     m.startAgentTask(
       "How do we raise research output and grants next year?",
@@ -73,17 +77,19 @@ function startAgent(go: (to: string) => void) {
   );
 }
 
-export function ResearchHome() {
+/** The Dean of Research's KAI insights: KAI's alerts for the role, then the unlinked-papers and output insights */
+export function useResearchInsightRows(max = 4) {
   const role = useAdminRole();
   const go = useNavigate();
   const st = useAssignments();
-  const pubs = usePubsNow();
+  const m = researchMeasures(st);
+  const pubs = m.pubs;
   const plan = researchPlan(st);
   const insights: InsightRow[] = [
     {
       id: "rs-unlinked",
-      title: `${unlinked} papers are not linked to Scopus author IDs`,
-      evidence: `${RESEARCH.linked} of ${RESEARCH.pubs} papers linked; ${RESEARCH_DEPTS.filter(
+      title: `${m.unlinked} papers are not linked to Scopus author IDs`,
+      evidence: `Evidence readiness: ${m.linked} of ${pubs} papers linked; ${RESEARCH_DEPTS.filter(
         (d) => d.unlinked >= 5,
       )
         .map((d) => d.name)
@@ -106,7 +112,7 @@ export function ResearchHome() {
       ? {
           id: "rs-plan",
           title: "Research plan approved: track the 300-paper target",
-          evidence: `${pubs} publications this year against ${PUB_TARGET}; ${researchTasks(st).length} tasks with faculty and departments.`,
+          evidence: `Publication output: ${pubs} published against ${PUB_TARGET}. Task completion: ${m.tasksDone} of ${m.tasks.length} tasks done (tasks do not add papers).`,
           source: "Research Productivity Agent",
           impact: `${PUB_TARGET - pubs} papers still to go; each department has its share.`,
           action: { label: "Open progress", to: "/admin/research/progress" },
@@ -134,8 +140,19 @@ export function ResearchHome() {
           origin: "Research dashboard",
         },
   ];
-  const alerts = useInsightRows("research", [], 4);
-  const rows = [...alerts.rows, ...insights];
+  const alerts = useInsightRows("research", [], max);
+  return { rows: [...alerts.rows, ...insights], toast: alerts.toast };
+}
+
+/**
+ * Dean of Research's former Home. Home is now KAI home and Today (admin/today/roles/research.tsx), which carry all of
+ * this; kept for reference and reuse.
+ */
+export function ResearchHome() {
+  const role = useAdminRole();
+  const pubs = usePubsNow();
+  const alerts = useResearchInsightRows(4);
+  const rows = alerts.rows;
   return (
     <div className={s.page}>
       <PageHeader
@@ -213,6 +230,7 @@ export function ResearchPages() {
 /* ───────── Research dashboard ───────── */
 function Dashboard() {
   const go = useNavigate();
+  const m = useResearchMeasures();
   const [dept, setDept] = useState<string | null>(null);
   const rows = [...RESEARCH_DEPTS].sort(
     (a, b) => a.pubs / a.faculty - b.pubs / b.faculty,
@@ -235,17 +253,18 @@ function Dashboard() {
         className={r.kpi4}
         items={[
           {
-            label: "Publications",
+            label: "Publication output",
             icon: "book",
-            value: `${RESEARCH.pubs}`,
-            meta: `target ${PUB_TARGET}`,
+            value: `${m.pubs}`,
+            // Papers per faculty: the Dean of Research's Today figure, from the same publications and faculty count
+            meta: `published · target ${PUB_TARGET} · ${(m.pubs / FACULTY).toFixed(2)} per faculty`,
           },
           {
-            label: "Not linked to author IDs",
+            label: "Evidence readiness",
             icon: "file",
-            value: `${unlinked}`,
-            meta: "Papers to link",
-            tone: "warning",
+            value: `${m.linked} of ${m.pubs}`,
+            meta: `linked to author IDs · ${m.unlinked} not linked`,
+            tone: m.unlinked ? "warning" : "success",
           },
           {
             label: "Grants",
@@ -384,6 +403,7 @@ function Dashboard() {
           </div>
         )}
       </Card>
+      <CitationBreakdown context="research" />
     </div>
   );
 }
@@ -419,7 +439,7 @@ function Gaps() {
       )}
       <Card>
         <CardHeader
-          title="Gap by part of the research parameter"
+          title={`Gap by part of the research parameter · ${RESEARCH_RPC.today} of 30`}
           action={<Badge tone="ai">KAI estimate</Badge>}
         />
         <div className={s.tableWrap}>
@@ -659,13 +679,11 @@ function ProgressPage() {
   const st = useAssignments();
   const go = useNavigate();
   const plan = researchPlan(st);
-  const act = researchAction(st);
   const prog = programmeOf(undefined, st);
   const tasks = researchTasks(st);
-  const pubs = usePubsNow();
-  const [linked, setLinked] = useState(
-    String(act?.metric?.current ?? RESEARCH.linked),
-  );
+  const m = researchMeasures(st);
+  const pubs = m.pubs;
+  const [linked, setLinked] = useState(String(m.linked));
   const [toast, setToast] = useState<string | null>(null);
   const close = useCallback(() => setToast(null), []);
   const sentUp = useMemo(
@@ -681,8 +699,8 @@ function ProgressPage() {
     ? tasks.reduce((x, t) => x + (metricProgress(t) ?? 0), 0) / tasks.length
     : 0;
   const report = () => {
-    const n = Number(linked) || RESEARCH.linked;
-    const summary = `${pubs} publications this year against ${PUB_TARGET}; ${n} of ${RESEARCH.pubs} papers linked to author IDs; ${tasks.filter((t) => (metricProgress(t) ?? 0) >= 1 || t.status === "done").length} of ${tasks.length} faculty and department tasks delivered.`;
+    const n = Number(linked) || m.linked;
+    const summary = `Publication output: ${pubs} published against ${PUB_TARGET}. Evidence readiness: ${n} of ${pubs} papers linked to author IDs. Task completion: ${m.tasksDone} of ${tasks.length} faculty and department tasks done.`;
     reportResearchUp(summary, n);
     setToast(
       "Sent to the Vice-Chancellor. It is in the VC’s Decisions; the NIRF programme moved with it.",
@@ -695,9 +713,36 @@ function ProgressPage() {
         subtitle={`Against the ${PUB_TARGET}-paper target and NIRF research`}
         kaiLine={false}
       />
+      <KpiCards
+        label="Research measures"
+        items={[
+          {
+            label: "Task completion",
+            icon: "task",
+            value: `${m.tasksDone} of ${tasks.length}`,
+            meta: "research tasks done · does not add papers",
+            ring: m.tasksPct,
+          },
+          {
+            label: "Publication output",
+            icon: "book",
+            value: `${pubs}`,
+            meta: `published · target ${PUB_TARGET}`,
+            ring: (pubs / PUB_TARGET) * 100,
+          },
+          {
+            label: "Evidence readiness",
+            icon: "file",
+            value: `${m.linked} of ${pubs}`,
+            meta: `linked to author IDs · ${m.unlinked} not linked`,
+            ring: m.readyPct,
+            tone: m.unlinked ? "warning" : "success",
+          },
+        ]}
+      />
       <div className={s.grid2}>
         <Card>
-          <CardHeader title="Publications this year" />
+          <CardHeader title="Publication output · published papers" />
           <span className={s.big}>
             <span className="numeric-xl tabular text-primary">{pubs}</span>
             <span className="body-sm text-secondary">
@@ -709,6 +754,10 @@ function ProgressPage() {
             tone={pubs >= PUB_TARGET ? "success" : "warning"}
             label="Publications against target"
           />
+          <p className="body-xs text-tertiary">
+            Moves only when publications are recorded (Scopus and faculty
+            records); completing tasks does not add papers.
+          </p>
           {plan ? (
             <p className="body-xs text-tertiary">
               {plan.title} · {originChip(plan, st)}
@@ -750,7 +799,7 @@ function ProgressPage() {
       </div>
       <Card>
         <CardHeader
-          title={`Tasks with faculty and departments · ${Math.round(taskP * 100)}% delivered`}
+          title={`Task completion · ${m.tasksDone} of ${tasks.length} done · ${Math.round(taskP * 100)}% delivered`}
           link={{ label: "Assign more", to: "/admin/research/assign" }}
         />
         <TaskList />

@@ -67,6 +67,18 @@ export function Connectors() {
                     </tr>
                   );
                 })}
+                {(() => {
+                  // Total across the allowed audiences: the CIO's Today "Mailboxes connected" figure
+                  const c = AUD.filter((a) => w.audiences[a.key]).map((a) => CONNECTED_COUNTS[a.portal]);
+                  const done = c.reduce((x, k) => x + k.done, 0);
+                  const total = c.reduce((x, k) => x + k.total, 0);
+                  return total ? (
+                    <tr>
+                      <td className="label-md text-primary">All allowed</td>
+                      <td className="body-md text-secondary">{`${done.toLocaleString()} of ${total.toLocaleString()} · ${((done / total) * 100).toFixed(0)}%`}</td>
+                    </tr>
+                  ) : null;
+                })()}
               </tbody>
             </table>
             <div className={s.row} style={{ marginTop: 'var(--space-16)' }}>

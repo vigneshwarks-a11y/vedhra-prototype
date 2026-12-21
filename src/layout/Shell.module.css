@@ -719,3 +719,7 @@
 .sidebar[data-collapsed] .navItem { position: relative; width: 40px; height: 40px; margin: 0 auto; }
 .sidebar[data-collapsed] .navItem .navCount { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; font: 600 10px/16px var(--font-sans); background: var(--red-500, #e5484d); color: var(--neutral-0); border-radius: var(--radius-full); text-align: center; }
 .sidebar[data-collapsed] .navNested { margin: 0; padding: 0; border: 0; }
+
+/* Module caption inside a sidebar group (admin People, Settings): same quiet tone as the section captions */
+.navItemCaption { list-style: none; padding: var(--space-8) 10px 2px; font: 500 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand-200); }
+.navItemCaption:first-child { padding-top: 2px; }

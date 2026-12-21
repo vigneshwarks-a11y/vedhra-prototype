@@ -2,13 +2,14 @@ import { PageHeader } from '@/components/controls';
 import { Card, CardHeader } from '@/components/composites';
 import { Button } from '@/components/Button';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
-import { EVAL, EXAM_NOT_FIT } from '@/data/admin/intel.sample';
+import { EVAL, EXAM_NOT_FIT, PAPERS, ROLE_K } from '@/data/admin/intel.sample';
 import { EXAM_FACTS as F } from '@/data/admin/examFacts';
 import { FULL_CYCLE } from '@/data/admin/examSchedule.sample';
 import { allPlacements, useExamSchedule } from '@/store/examSchedule';
 import { useActionDrawer } from '@/screens/admin/kit/ActionDrawer';
 import { HBar, KaiBrief, SectionTabs, useScale, nf, type BriefItem } from './IntelKit';
 import { makeAction, type ActionKey } from './actions';
+import { ExamRiskSlice } from './riskSlices';
 import s from './intel.module.css';
 
 /**
@@ -17,8 +18,15 @@ import s from './intel.module.css';
  * Exam timetable, Internal marks, Eligibility and Results are the section's working pages (SectionTabs).
  */
 export function ExamIntel() {
-  const { role, k, S } = useScale();
+  const { role, k: kGroup } = useScale();
   const dept = role.id === 'dept';
+  // Exam facts are Ken42 University's own schedule (examFacts.ts derives the group figure from it), so institution roles
+  // read the University's figures, as the Controller's Today does (ctl); the Chairman reads the group's
+  const k = role.id === 'admin' ? ROLE_K.admin : kGroup;
+  const S = (v: number) => Math.round(v * k);
+  // The department's own papers (B.Tech CSE, CSE AI&ML, BCA): the same rows the HOD's Today reads
+  const csPapers = PAPERS.filter((p) => ['B.Tech CSE', 'B.Tech CSE (AI&ML)', 'BCA'].includes(p.name));
+  const papers = dept ? { approved: csPapers.reduce((a, p) => a + p.approved, 0), total: csPapers.reduce((a, p) => a + p.total, 0), late: csPapers.reduce((a, p) => a + p.late, 0) } : { approved: S(F.papersApproved), total: S(F.exams), late: S(F.papersLate) };
   const drawer = useActionDrawer();
   const A = (key: ActionKey) => makeAction(key, { S, k, role });
   // Placed exams come from the scheduler itself (END-ODD-26): none until the Controller builds the timetable with KAI
@@ -29,7 +37,7 @@ export function ExamIntel() {
 
   const kpis: Kpi[] = [
     { label: 'Exam timetable', icon: 'calendar', value: `${nf(placed)}/${nf(S(F.exams))}`, meta: placed ? 'exams placed' : 'exams placed · not scheduled yet', metaTone: placed ? undefined : 'danger', ring: Math.round((placed / Math.max(1, S(F.exams))) * 100), to: '/admin/exams/cycles' },
-    { label: 'Question papers approved', icon: 'file', value: `${nf(S(F.papersApproved))}/${nf(S(F.exams))}`, meta: `${nf(S(F.papersLate))} late by ${F.daysLate} days`, metaTone: 'danger', ring: Math.round((F.papersApproved / F.exams) * 100), tone: 'warning' },
+    { label: 'Question papers approved', icon: 'file', value: `${nf(papers.approved)}/${nf(papers.total)}`, meta: `${nf(papers.late)} late by ${F.daysLate} days`, metaTone: 'danger', ring: Math.round((papers.approved / papers.total) * 100), tone: 'warning' },
     { label: 'Eligible so far', icon: 'check', value: `${F.eligiblePct}%`, meta: `${nf(S(F.toDecide))} to decide by ${F.hallTickets}`, ring: F.eligiblePct, to: '/admin/exams/eligibility' },
     { label: 'Results ready by 20 Dec', icon: 'exam', value: dept ? '3/3' : '13/16', meta: dept ? 'all on track' : '3 programmes will miss', metaTone: dept ? 'success' : 'danger', to: '/admin/exams/results' },
   ];
@@ -42,7 +50,7 @@ export function ExamIntel() {
       more: { label: 'Open draft', to: '/admin/exams/cycles' },
     },
     {
-      title: `${nf(S(F.papersLate))} question papers are not approved, ${F.daysLate} days late`,
+      title: `${nf(papers.total - papers.approved)} question papers are not approved, ${F.daysLate} days late`,
       line: 'Law 17, ECE 10, Mechanical 10. Printing needs them 14 days before the first exam.',
       tone: 'danger',
       cta: { label: 'Remind paper setters', action: A('exPapers') },
@@ -75,9 +83,12 @@ export function ExamIntel() {
         kaiLine={false}
         actions={
           // Overall user flow: Examination intelligence opens the scheduling agent
-          <Button variant="ai" to="/admin/kai/exam-schedule">
-            Open the scheduling agent
-          </Button>
+          <>
+            <Button to="/admin/explore/domain/academic-performance">Compare institutions</Button>
+            <Button variant="ai" to="/admin/kai/exam-schedule">
+              Open the scheduling agent
+            </Button>
+          </>
         }
       />
       <KpiCards items={kpis} label="Examination key figures" className={`${s.kpis} ${s.kpiHi}`} />
@@ -113,6 +124,8 @@ export function ExamIntel() {
           />
         </Card>
       </div>
+      {/* Exam-eligibility slice of KAI's early warning: the Controller's own view (no Students at risk access) */}
+      {role.key === 'exams' && <ExamRiskSlice scope="ku" />}
       {drawer.node}
     </div>
   );

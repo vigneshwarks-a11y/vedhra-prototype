@@ -7,6 +7,7 @@ import { useAdminRole } from '@/screens/admin/adminRole';
 import { useAssignments } from '@/screens/admin/assign/assignStore';
 import { CAUSE_OF, COHORT, DEFAULT_SLOT, MENTOR, assignMentees, menteeTask, riskOf, useJourney, type Slot } from '@/data/shared/retentionJourney';
 import { runCheck, useWorkload } from './workload';
+import { useRiskRows } from '@/store/atRisk';
 import s from './retention.module.css';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -22,6 +23,7 @@ export function CohortAssign() {
   const st = useAssignments();
   useJourney();
   const w = useWorkload();
+  const risk = useRiskRows();
   const [slots, setSlots] = useState<Record<string, Slot>>(DEFAULT_SLOT);
   const [picked, setPicked] = useState<string[]>(COHORT.map((m) => m.id));
   const [result, setResult] = useState<ReturnType<typeof runCheck> | null>(null);
@@ -45,8 +47,8 @@ export function CohortAssign() {
           {COHORT.length} students · mentor {MENTOR} · scored 06:00 today
         </span>
         <span className={s.grow} />
-        <Link to="/admin/intel/academic?tab=risk" className="label-sm">
-          Students at risk
+        <Link to="/admin/intel/academic?tab=risk&dept=comp" className="label-sm">
+          Students at risk ({risk.filter((x) => x.dept === 'comp' && x.status !== 'Resolved').length} in the department)
         </Link>
       </div>
       <div className={s.tableWrap}>
@@ -59,6 +61,7 @@ export function CohortAssign() {
               <th className={s.num}>Risk</th>
               <th>Remedial slot</th>
               <th>Status</th>
+              <th>Intervention</th>
             </tr>
           </thead>
           <tbody>
@@ -66,6 +69,7 @@ export function CohortAssign() {
               const t = menteeTask(m.id, st);
               const sl = t ? (t.data as { slot: Slot }).slot : slots[m.id];
               const r = riskOf(m.id);
+              const iv = risk.find((x) => x.id === m.id);
               return (
                 <tr key={m.id}>
                   {can && open.length > 0 && <td>{!t && <input type="checkbox" aria-label={`Include ${m.name}`} checked={picked.includes(m.id)} onChange={() => setPicked((p) => (p.includes(m.id) ? p.filter((x) => x !== m.id) : [...p, m.id]))} />}</td>}
@@ -106,6 +110,7 @@ export function CohortAssign() {
                     )}
                   </td>
                   <td className={s.nowrap}>{t ? <Badge tone="success">Sent to mentor</Badge> : <Badge tone="neutral">Not assigned</Badge>}</td>
+                  <td className={s.nowrap}>{iv ? <Badge tone={iv.status === 'Resolved' ? 'success' : iv.status === 'Unassigned' ? 'neutral' : 'info'}>{iv.status}</Badge> : '—'}</td>
                 </tr>
               );
             })}

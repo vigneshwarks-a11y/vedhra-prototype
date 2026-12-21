@@ -346,7 +346,7 @@ function AssignmentChat({ course, onClose, onForm }: { course: Course; onClose: 
       {
         id: 'due',
         label: 'Due date',
-        ask: 'When is it due? I checked the term calendar and your other deadlines; exams start on 7 Dec.',
+        ask: 'When is it due? I checked the term calendar and your other deadlines; exams start on 27 Jan.',
         options: [
           ...Object.entries(DUES),
           ...(due && !DUES[due]
@@ -471,7 +471,7 @@ function AssignmentChat({ course, onClose, onForm }: { course: Course; onClose: 
         '14 published sessions; Unit 4 (long-term memory) starts with Session 15 and has a lab on Fri 4 Dec',
         `${assignments.length} assignments so far: ${assignments.map((x) => `${x.label} · ${x.topic}`).join('; ')}`,
         'Past rubrics: Assignment 1 (3 criteria, 15 marks, 8 submissions); most marks were lost on applying theory',
-        `Assessment plan: assignments carry 20% · ${students} students · end-semester exams from 7 Dec`,
+        `Assessment plan: assignments carry 20% · ${students} students · end-semester exams from 27 Jan`,
       ]}
       questions={questions}
       parse={parse}

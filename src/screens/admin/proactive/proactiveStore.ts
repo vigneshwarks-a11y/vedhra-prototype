@@ -1,12 +1,15 @@
 import { useSyncExternalStore } from 'react';
 import type { Category } from '@/data/admin/brief.sample';
-import { DEPTS, HEADS, LINES } from '@/data/admin/budget.sample';
+import { DEPTS, HEADS, LINES, SPEND_ALERTS } from '@/data/admin/budget.sample';
+import { budgetNow } from '@/screens/admin/intel/budget/budgetStore';
+import { riskRowsNow } from '@/store/atRisk';
+import { COACH_BELOW, kaiPicks, placementNow, totals as placementTotals } from '@/data/shared/placement';
 import { groupCollections, nirfKu, seatFill } from './metrics';
 import { ADMISSIONS, CAMPUS, HISTORY, INSTX } from '@/data/admin/group.sample';
 import { incomeOf } from '@/data/admin/groupFinance';
 import { AGEING, FEE, ROLE_K } from '@/data/admin/intel.sample';
 import { EXAM_FACTS as XF, ctl } from '@/data/admin/examFacts';
-import { COHORT, GROUP_AT_RISK, MENTOR, journeyNow } from '@/data/shared/retentionJourney';
+import { COHORT, GROUP_AT_RISK, MENTOR, journeyNow, outcomeOf } from '@/data/shared/retentionJourney';
 import { assignmentsNow, holderIsMe, person, shortName, type Assignment } from '@/screens/admin/assign/assignStore';
 import { targetDef, targetsNow } from '@/screens/admin/targets/targetStore';
 
@@ -56,6 +59,11 @@ export type ProactiveAlert = {
   linkLabel: string;
   raisedAt: number;
   ladder: Level[];
+  /** Someone acted on it outside the alert (e.g. the HOD gave the cohort to a mentor): escalation stops then */
+  actedAt?: number;
+  actedLabel?: string;
+  /** The underlying data no longer shows the problem: the alert closes with this line */
+  resolved?: string;
 };
 
 /**
@@ -168,29 +176,48 @@ function build(): ProactiveAlert[] {
 
   // 3 · Student success: the HOD's B.Tech CS students on KAI's early-warning list
   {
-    const cs = COHORT.filter((m) => m.programme.startsWith('B.Tech CS'));
-    const below = cs.filter((m) => m.attendance < 75);
+    // Live: the at-risk store (intervention status) and the journey (sessions, plans) move the evidence and impact
+    const live = outcomeOf(journeyNow()).rows;
+    const risk = riskRowsNow();
+    const cs = COHORT.filter((m) => m.programme.startsWith('B.Tech CS')).map((m) => {
+      const r = risk.find((x) => x.id === m.id);
+      const o = live.find((x) => x.id === m.id);
+      return { ...m, now: o?.now ?? m.attendance, status: r?.status ?? 'Unassigned' };
+    });
+    const open = cs.filter((m) => m.status !== 'Resolved');
+    const below = open.filter((m) => m.now < 75);
+    const fixed = cs.length - open.length;
+    const j = journeyNow();
+    const handed = risk.filter((r) => cs.some((m) => m.id === r.id) && r.status !== 'Unassigned').flatMap((r) => r.history.filter((h) => h.what === 'Assigned').map((h) => h.at));
+    const actedAt = [j.facultyAt, ...handed].filter((x): x is number => !!x).sort((a, b) => a - b)[0];
     out.push({
       id: 'cohort-btech-cs',
       kind: 3,
       kindLabel: 'Student disengagement',
-      fact: `${below.length} of ${cs.length} B.Tech CS students on KAI’s list are below 75% attendance; 2 have late or missed work`,
+      fact: `${below.length} of ${cs.length} B.Tech CS students on KAI’s list are below 75% attendance${fixed ? `; ${fixed} resolved by their mentor` : '; 2 have late or missed work'}`,
       source: 'Attendance and LMS · early-warning list',
       acts: { dept: { label: 'Assign a mentor', go: '/admin/intel/academic?tab=risk' } },
       area: 'Academic',
       cat: 'student',
       title: 'B.Tech Computer Science students are showing early signs of disengagement',
       evidence: [
-        ...cs.map((m) => ({ label: `${m.name} · ${m.programme.replace('B.Tech CS · ', '')}`, value: m.reason })),
+        ...cs.map((m) => ({ label: `${m.name} · ${m.programme.replace('B.Tech CS · ', '')}`, value: m.status === 'Resolved' ? `Resolved · attendance ${m.now}%` : m.now !== m.attendance ? `${m.reason} · now ${m.now}%` : m.reason })),
         { label: 'Early-warning list, all institutions', value: `${nf(GROUP_AT_RISK)} students` },
       ],
-      impact: `${below.length} of ${cs.length} are already below the 75% attendance needed to sit the end-semester exams; hall tickets are issued on 15 Jan. Students who drift like this are the ones who do not return for the next year.`,
+      impact: below.length
+        ? `${below.length} of ${cs.length} are below the 75% attendance needed to sit the end-semester exams; hall tickets are issued on 15 Jan. Students who drift like this are the ones who do not return for the next year.`
+        : open.length
+          ? `None of the ${cs.length} is below 75% now; ${open.length} still being supported. KAI keeps watching attendance until hall tickets on 15 Jan.`
+          : `All ${cs.length} interventions are resolved by their mentor. KAI keeps watching attendance until hall tickets on 15 Jan.`,
       action: `Give these students to a faculty mentor this week (KAI suggests ${MENTOR}), book remedial sessions and send each a personal plan.`,
       holder: 'dept:cse',
       link: '/admin/intel/academic?tab=risk',
       linkLabel: 'Academic · Students at risk',
       raisedAt: ago(1),
       ladder: [lv('dept', 0), lv('dean', 3), lv('vc', 7)],
+      actedAt,
+      actedLabel: `Students given to ${MENTOR}`,
+      resolved: open.length === 0 ? `All ${cs.length} students resolved by their mentor` : undefined,
     });
   }
 
@@ -202,15 +229,22 @@ function build(): ProactiveAlert[] {
     const rows = DEPTS.filter((d) => d.instId === 'ku').map((d) => {
       const ls = LINES.filter((l) => l.deptId === d.id);
       const budget = sum(ls, (l) => l.approved26);
-      const spent = sum(ls, (l) => l.actual26);
-      const year = sum(ls, (l) => {
-        const h = H.get(l.head)!;
-        return l.approved26 * (h.forecast / h.budget) * (l.actual26 / l.approved26 / (h.spent / h.budget));
-      });
-      return { d, ls, budget, spent, year };
+      // Spend recorded in Budgeting: payments Finance held after KAI's spend alerts come off this year's spend
+      const held = SPEND_ALERTS.filter((x) => x.deptId === d.id && budgetNow().alerts[x.id]?.state === 'held');
+      const back = sum(held, (x) => x.atRisk);
+      const heldAt = held.map((x) => budgetNow().alerts[x.id]!.at).sort((a, b) => a - b)[0];
+      const spent = sum(ls, (l) => l.actual26) - back;
+      const year =
+        sum(ls, (l) => {
+          const h = H.get(l.head)!;
+          return l.approved26 * (h.forecast / h.budget) * (l.actual26 / l.approved26 / (h.spent / h.budget));
+        }) - back;
+      return { d, ls, budget, spent, year, back, heldAt };
     });
     const over = rows.filter((r) => r.year > r.budget).sort((a, b) => b.year / b.budget - a.year / a.budget);
-    const w = over[0] ?? rows.sort((a, b) => b.year / b.budget - a.year / a.budget)[0];
+    // Which department the alert is about is fixed by the ledger forecast before any held payment (a stable alert)
+    const raw = (r: (typeof rows)[number]) => (r.year + r.back) / r.budget;
+    const w = [...rows].sort((a, b) => raw(b) - raw(a))[0];
     const spare = rows.filter((r) => r.d.academic && r.year < r.budget).sort((a, b) => b.budget - b.year - (a.budget - a.year))[0];
     const top = [...w.ls].sort((a, b) => b.actual26 / b.approved26 - a.actual26 / a.approved26)[0];
     const hod = `the Head of ${w.d.name}`;
@@ -230,6 +264,7 @@ function build(): ProactiveAlert[] {
         { label: 'Expected by now', value: 'About 67% (8 of 12 months gone)' },
         { label: 'KAI forecast to 31 March', value: `${money(w.year)} (${pct((w.year / w.budget) * 100)} of budget)` },
         { label: 'Furthest ahead', value: `${top.name}: ${pct((top.actual26 / top.approved26) * 100)} used` },
+        ...(w.back ? [{ label: 'Payments held after KAI’s spend alerts', value: `${money(w.back)} taken off the forecast` }] : []),
         { label: 'Other departments over', value: over.length > 1 ? over.slice(1, 4).map((r) => `${r.d.name} ${pct((r.year / r.budget) * 100)}`).join(', ') : 'None' },
       ],
       impact: `About ${money(w.year - w.budget)} over budget by 31 March, which comes out of the university’s surplus unless it is covered.`,
@@ -240,11 +275,12 @@ function build(): ProactiveAlert[] {
       raisedAt: ago(4),
       // HOD → Dean → Finance Head → Vice-Chancellor (Finance watches from the start)
       ladder: [{ key: `dept:${w.d.id}`, name: `Head of ${w.d.name}`, role: hod, after: 0 }, lv('dean', 2), lv('finance', 5), lv('vc', 7)],
+      resolved: w.year <= w.budget ? `Forecast now ${money(w.year)}, within the ${money(w.budget)} budget` : undefined,
     });
     // The School of Computing HOD (who has a login) also hears about his own department nearest its limit
     const own = rows
-      .filter((r) => r.d.schoolId === 'computing' && r.d.id !== w.d.id && r.year / r.budget >= 0.97)
-      .sort((a, b) => b.year / b.budget - a.year / a.budget)[0];
+      .filter((r) => r.d.schoolId === 'computing' && r.d.id !== w.d.id && raw(r) >= 0.97)
+      .sort((a, b) => raw(b) - raw(a))[0];
     if (own) {
       const t = [...own.ls].sort((a, b) => b.actual26 / b.approved26 - a.actual26 / a.approved26)[0];
       const left = own.budget - own.year;
@@ -263,6 +299,7 @@ function build(): ProactiveAlert[] {
           { label: 'Spent so far', value: `${money(own.spent)} of ${money(own.budget)} (${pct((own.spent / own.budget) * 100)})` },
           { label: 'KAI forecast to 31 March', value: `${money(own.year)} (${pct((own.year / own.budget) * 100)})` },
           { label: 'Room left', value: money(left) },
+          ...(own.back ? [{ label: 'Payments held after KAI’s spend alerts', value: `${money(own.back)} taken off the forecast` }] : []),
           { label: 'Furthest ahead', value: `${t.name}: ${pct((t.actual26 / t.approved26) * 100)} used` },
         ],
         impact: `Only ${money(left)} is left for 4 months; one more order of that size or a late invoice takes the department over budget.`,
@@ -272,6 +309,7 @@ function build(): ProactiveAlert[] {
         linkLabel: 'Budgeting · Budget vs Actuals',
         raisedAt: ago(1),
         ladder: [lv('dept', 0), lv('dean', 2), lv('finance', 5), lv('vc', 7)],
+        resolved: own.year / own.budget < 0.97 ? `Forecast now ${pct((own.year / own.budget) * 100)} of budget after held payments` : undefined,
       });
     }
   }
@@ -592,10 +630,70 @@ function build(): ProactiveAlert[] {
     raisedAt: ago(2),
     ladder: [lv('cio', 0), lv('dean', 2), lv('vc', 4)],
   });
+  // Placement readiness (Rubina's placement readiness and career agent, Placement Head): unplaced final-year
+  // students below readiness with drives in January. Live from the placement store: coaching assigned stops it.
+  {
+    const pst = placementNow();
+    const t = placementTotals(pst);
+    const picks = kaiPicks(pst);
+    const coached = Object.values(pst.coached);
+    const firstCoached = coached.map((c) => c.at).sort((a, b) => a - b)[0];
+    out.push({
+      id: 'placement-readiness',
+      kind: 17,
+      kindLabel: 'Placement readiness',
+      fact: `${nf(picks.length)} unplaced final-year students need coaching (${nf(t.coach)} below readiness ${COACH_BELOW}); ${nf(t.placed)} placed (${pct(t.pct)})${coached.length ? `; ${nf(coached.length)} being coached` : ''}`,
+      source: 'Placements · readiness scores (aptitude, CGPA, résumé, mock interviews, internships)',
+      cards: ['pl-coach'],
+      acts: { placement: { label: 'Pick students to coach', go: '/admin/placement/readiness?coach=1' } },
+      area: 'Placements',
+      cat: 'student',
+      title: `${nf(picks.length)} final-year students need coaching before January drives`,
+      evidence: [
+        { label: 'Placed so far', value: `${nf(t.placed)} (${pct(t.pct)})` },
+        { label: `Below readiness ${COACH_BELOW}`, value: `${nf(t.coach)} unplaced students` },
+        { label: 'Nearly ready', value: `${nf(t.nearly)} students` },
+        { label: 'Being coached', value: nf(coached.length) },
+      ],
+      impact: `Students below readiness ${COACH_BELOW} rarely clear the first round; without coaching before January drives about ${nf(picks.length * 0.6)} of them are likely to stay unplaced, keeping the placement goal out of reach.`,
+      action: 'Give each student a mentor for mock interviews and a résumé review before the January drives.',
+      holder: 'placement',
+      link: '/admin/placement/readiness?coach=1',
+      linkLabel: 'Placements · Readiness',
+      raisedAt: ago(1),
+      ladder: [lv('placement', 0), lv('vc', 2), lv('super', 6)],
+      actedAt: firstCoached,
+      actedLabel: 'Coaching assigned',
+      resolved: picks.length === 0 ? 'Every student KAI picked is being coached' : undefined,
+    });
+  }
   return out;
 }
 
-export const ALERTS: ProactiveAlert[] = build();
+/**
+ * The alerts, rebuilt whenever the data behind them changes (Garima, 21 Dec: resolving at-risk interventions or recording
+ * spend changes the insight, its predicted impact and its escalation). Same array object, refreshed in place.
+ */
+export const ALERTS: ProactiveAlert[] = [];
+let deps: unknown[] = [];
+const depsNow = (): unknown[] => [budgetNow(), journeyNow(), riskRowsNow(), placementNow(), targetsNow(), assignmentsNow()];
+function rebuild() {
+  deps = depsNow();
+  ALERTS.splice(0, ALERTS.length, ...build());
+}
+rebuild();
+/** Re-read the data behind the alerts; true (and subscribers told) when it changed */
+export function refreshAlerts(): boolean {
+  const d = depsNow();
+  if (d.length === deps.length && d.every((x, i) => x === deps[i])) return false;
+  rebuild();
+  stampRaised();
+  queueMicrotask(() => {
+    state = { ...state };
+    subs.forEach((f) => f());
+  });
+  return true;
+}
 export const alertById = (id: string) => ALERTS.find((a) => a.id === id);
 /** The task made from an alert carries this item id */
 export const itemIdOf = (id: string) => `kai-${id}`;
@@ -666,6 +764,8 @@ if (typeof window !== 'undefined') {
     state = { ...state };
     subs.forEach((f) => f());
   }, 60000);
+  // The data behind the alerts (spend, interventions, coaching, targets, tasks) changed: rebuild them
+  window.setInterval(() => void refreshAlerts(), 1000);
 }
 export const useProactive = () =>
   useSyncExternalStore(
@@ -727,8 +827,8 @@ export function viewOf(a: ProactiveAlert, st = state, ast = assignmentsNow()): A
     .filter((x) => x.itemId === itemIdOf(a.id) && !x.parentId)
     .sort((x, y) => y.steps[0].at - x.steps[0].at)[0];
   const ack = st[a.id]?.ack;
-  // The HOD already handed the cohort to a mentor in the retention journey: that is acting on it
-  const mentor = a.kind === 3 ? journeyNow().facultyAt : undefined;
+  // Acted on outside the alert (the HOD handed the cohort to a mentor, the Placement Head assigned coaching)
+  const mentor = a.actedAt;
   const stops = [ack?.at, task?.steps[0].at, mentor].filter((x): x is number => !!x);
   const stoppedAt = stops.length ? Math.min(...stops) : undefined;
   const until = stoppedAt ?? Date.now();
@@ -738,11 +838,11 @@ export function viewOf(a: ProactiveAlert, st = state, ast = assignmentsNow()): A
   });
   const level = reached.reduce<number>((m, t, i) => (t !== undefined ? i : m), 0);
   const at = a.ladder[level];
-  const status: AlertStatus = task?.status === 'done' ? 'done' : task || mentor ? 'task' : ack ? 'ack' : 'open';
+  const status: AlertStatus = task?.status === 'done' || a.resolved ? 'done' : task || mentor ? 'task' : ack ? 'ack' : 'open';
   let label: string;
   let next: string | undefined;
-  if (status === 'done') label = `Done · ${task!.steps[task!.steps.length - 1].note ?? ''}`.replace(/ · $/, '');
-  else if (status === 'task') label = task ? `Task with ${shortName(task.holder)} · escalation stopped` : `Students given to ${MENTOR} · escalation stopped`;
+  if (status === 'done') label = task?.status === 'done' ? `Done · ${task.steps[task.steps.length - 1].note ?? ''}`.replace(/ · $/, '') : `Resolved · ${a.resolved}`;
+  else if (status === 'task') label = task ? `Task with ${shortName(task.holder)} · escalation stopped` : `${a.actedLabel ?? `Students given to ${MENTOR}`} · escalation stopped`;
   else if (status === 'ack') label = `Acknowledged by ${shortName(ack!.by)} ${agoLabel(ack!.at)} · escalation stopped`;
   else {
     label = level === 0 ? `With ${at.role}` : `Escalated to ${at.role} ${agoLabel(reached[level]!)}`;
@@ -760,6 +860,7 @@ export const rungOf = (a: ProactiveAlert, roleKey: string) => a.ladder.findIndex
 
 /** Alerts for this persona: theirs, and the ones escalated to them */
 export function alertsFor(roleKey: string, st = state, ast = assignmentsNow()): AlertView[] {
+  refreshAlerts();
   const rank: Record<AlertStatus, number> = { open: 0, ack: 1, task: 2, done: 3 };
   return ALERTS.map((a) => viewOf(a, st, ast))
     .filter((v) => seesAlert(v, roleKey))
@@ -769,5 +870,5 @@ export function alertsFor(roleKey: string, st = state, ast = assignmentsNow()): 
 export const openCount = (roleKey: string, st = state, ast = assignmentsNow()) => alertsFor(roleKey, st, ast).filter((v) => v.status === 'open' && !snoozedFor(v.alert.id, roleKey, st)).length;
 
 /** Escalated to the Chairman and no one has acted yet, or he made it a task himself: his cockpit lists these */
-export const escalatedToChairman = (st = state, ast = assignmentsNow()) =>
+export const escalatedToChairman = (st = state, ast = assignmentsNow(), _r = refreshAlerts()) =>
   ALERTS.map((a) => viewOf(a, st, ast)).filter((v) => v.alert.ladder[v.level].key === 'super' && v.level > 0 && (v.status === 'open' || (v.status === 'task' && v.task?.steps[0].by === 'super')));

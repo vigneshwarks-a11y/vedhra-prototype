@@ -89,7 +89,7 @@ export const planReasons = [
   'Units follow the syllabus order, one unit a week, with Unit 3 split over two weeks because it carries 2 lab activities.',
   'Quizzes sit after Unit 4 and Unit 9 so each covers two course outcomes, matching the assessment plan.',
   'Mid-semester break (29 Sep to 9 Oct) and the 2 public holidays are skipped. Only the Week 3 lab lands on a holiday.',
-  'Week 16 is kept for revision because the end-semester exams start on 7 Dec.',
+  'Week 16 is kept for revision because the end-semester exams start on 27 Jan.',
 ];
 
 /** Quick change requests for "Regenerate with changes" */

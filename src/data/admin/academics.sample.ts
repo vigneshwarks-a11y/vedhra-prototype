@@ -58,6 +58,30 @@ export const DEPT_CLASSES: DeptClass[] = [
   C('psy305l-fri', 5, '15:00', '17:00', 'PSY-305L', 'Psychometrics Practicum', 'Lab', 'Psych Lab 2', 'mallika', 3, 0, 'psy-fri'),
 ];
 
+/**
+ * The HOD's department, School of Computing: B.Tech CS Semester 6, the same week as the student portal's timetable
+ * (data/student/timetable.sample.ts). Teachers are named in full (no faculty record in this sample).
+ */
+export const CS_CLASSES: DeptClass[] = [
+  C('cs-ds-mon', 1, '09:00', '10:00', 'CS-601', 'Data Structures', 'Lecture', 'Room 304', 'Dr. Meera Iyer', 6, 64),
+  C('cs-os-mon', 1, '10:00', '11:00', 'CS-602', 'Operating Systems', 'Lecture', 'Room 302', 'Prof. Rahul Desai', 6, 64),
+  C('cs-dsl-mon', 1, '14:00', '16:00', 'CS-601L', 'Data Structures Lab', 'Lab', 'Lab 1', 'Dr. Meera Iyer', 6, 32),
+  C('cs-dbms-tue', 2, '09:00', '10:00', 'CS-603', 'Database Management Systems', 'Lecture', 'Room 305', 'Dr. Kavita Menon', 6, 64),
+  C('cs-cn-tue', 2, '10:00', '11:00', 'CS-604', 'Computer Networks', 'Lecture', 'Room 302', 'Prof. Rahul Desai', 6, 64),
+  C('cs-dm-tue', 2, '14:00', '15:00', 'MA-601', 'Discrete Mathematics', 'Tutorial', 'Room 208', 'Dr. Nandini Rao', 6, 64),
+  C('cs-os-wed', 3, '09:00', '10:00', 'CS-602', 'Operating Systems', 'Lecture', 'Room 302', 'Prof. Rahul Desai', 6, 64),
+  C('cs-se-wed', 3, '11:00', '12:00', 'CS-605', 'Software Engineering', 'Lecture', 'Room 304', 'Prof. Anil Shah', 6, 64),
+  C('cs-dbmsl-wed', 3, '14:00', '16:00', 'CS-603L', 'DBMS Lab', 'Lab', 'Lab 3', 'Dr. Kavita Menon', 6, 32),
+  C('cs-ds-thu', 4, '09:00', '10:00', 'CS-601', 'Data Structures', 'Lecture', 'Room 304', 'Dr. Meera Iyer', 6, 64),
+  C('cs-dm-thu', 4, '10:00', '11:00', 'MA-601', 'Discrete Mathematics', 'Lecture', 'Room 208', 'Dr. Nandini Rao', 6, 64),
+  C('cs-cn-thu', 4, '14:00', '15:00', 'CS-604', 'Computer Networks', 'Lecture', 'Room 302', 'Prof. Rahul Desai', 6, 64),
+  C('cs-dbms-fri', 5, '09:00', '10:00', 'CS-603', 'Database Management Systems', 'Lecture', 'Room 305', 'Dr. Kavita Menon', 6, 64),
+  C('cs-se-fri', 5, '10:00', '11:00', 'CS-605', 'Software Engineering', 'Lecture', 'Room 304', 'Prof. Anil Shah', 6, 64),
+  C('cs-osl-fri', 5, '14:00', '16:00', 'CS-602L', 'Operating Systems Lab', 'Lab', 'Lab 2', 'Prof. Rahul Desai', 6, 32),
+];
+export const CS_ROOMS = ['Room 208', 'Room 302', 'Room 304', 'Room 305', 'Lab 1', 'Lab 2', 'Lab 3'];
+export const isCsClass = (id: string) => id.startsWith('cs-');
+
 export const ROOMS = ['Room 114', 'Room 118', 'Room 201', 'Room 205', 'Lab 3B', 'Methods Lab', 'Psych Lab 2'];
 /** Other fixed commitments a teacher has (not classes): a move can't land on these */
 export const BUSY: { teacher: string; day: number; start: string; end: string; what: string }[] = [

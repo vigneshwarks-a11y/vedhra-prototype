@@ -122,12 +122,13 @@ function actFor(v: AlertView, roleKey: string): InsightAct {
 
 function escalationOf(v: AlertView, roleKey: string): string {
   const a = v.alert;
-  if (v.status === "done") return "Done; escalation stopped.";
+  if (v.status === "done")
+    return a.resolved && v.task?.status !== "done" ? `${a.resolved}; KAI closed it and stopped the escalation.` : "Done; escalation stopped.";
   if (v.status === "ack")
     return "Acknowledged; escalation stopped. It stays in Tasks → KAI alerts until done.";
   if (v.status === "task") {
     const t = v.task;
-    if (!t) return "Being handled; escalation stopped.";
+    if (!t) return `${a.actedLabel ?? "Being handled"}; escalation stopped.`;
     const up = upOf(t.holder);
     return `Task with ${shortName(t.holder)}, due ${dueLabel(t.due)}.${up ? ` If the date is missed, KAI escalates it to ${first(personName(up))}.` : ""}`;
   }

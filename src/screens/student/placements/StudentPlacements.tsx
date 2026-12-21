@@ -32,6 +32,12 @@ const composeProfile = (a: Record<string, string[]>) => {
   return `${parts.join('; ')}.`;
 };
 import s from './placements.module.css';
+import { bandOf, readinessOf, studentById, STUDENT_ID } from '@/data/shared/placement';
+
+const readinessNow = () => {
+  const me = studentById(STUDENT_ID);
+  return me ? readinessOf(me) : null;
+};
 
 const LAUNCHER = { context: 'About placements', suggestions: ['Am I eligible for every company?', 'Can I opt in and still apply off-campus?'] as [string, string] };
 const PROFILE_DRAFT = 'Draft my placement profile summary';
@@ -128,6 +134,7 @@ export function StudentPlacements() {
 function ChoiceScreen({ onAsk, notify }: { onAsk: (q: string) => void; onTailor: () => void; notify: (msg: string, undo?: () => void) => void }) {
   const { ask } = useKai();
   const st = usePlacements();
+  const readyNow = readinessNow();
   const previous: Choice | null = st.decidedOn ? (st.cycles.main.registered ? 'in' : 'out') : null;
   const [choice, setChoice] = useState<Choice>(previous ?? 'in');
   const [reason, setReason] = useState<string | null>(st.outReason ?? null);
@@ -168,6 +175,14 @@ function ChoiceScreen({ onAsk, notify }: { onAsk: (q: string) => void; onTailor:
                     <span className="body-sm text-primary tabular">{e.value}</span>
                   </li>
                 ))}
+                {readyNow !== null && (
+                  // Readiness from the Placement Head's model: the same score as the student's Today
+                  <li>
+                    <Icon name="chart" size={16} />
+                    <span className={`body-sm text-primary ${career.grow}`}>Placement readiness (ready at 70%)</span>
+                    <span className="body-sm text-primary tabular">{`${readyNow}% · ${bandOf(readyNow)}`}</span>
+                  </li>
+                )}
               </ul>
             </Card>
           ) : (

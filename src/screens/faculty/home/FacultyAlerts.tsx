@@ -6,6 +6,8 @@ import { homeInsights } from '@/screens/admin/proactive/RoleInsights';
 import { useProactive } from '@/screens/admin/proactive/proactiveStore';
 import { AlertSection, type PortalAlert } from '@/screens/shared/journey/AlertCard';
 import { fmtDate } from '@/screens/shared/journey/PublishedWeek';
+import { loads, useWorkload } from '@/screens/admin/journeys/retention/workload';
+import { loadOf, useCampus } from '@/store/campus';
 
 const DAY = 86400000;
 
@@ -21,6 +23,12 @@ export function FacultyAlerts() {
   const learning = useLearning();
   const tt = usePublishedTimetable();
   const out = outcomeOf(j);
+  // Her load from the same records the HOD and Dean see (Teaching assignments, mentoring, remedial, invigilation roster)
+  const w = useWorkload();
+  const campus = useCampus();
+  const me = loads(ast, w).find((l) => l.id === 'mallika');
+  const meFac = campus.faculty.find((f) => f.id === 'mallika');
+  const nextH = loadOf('mallika', 'even27', campus);
   const sent = Object.keys(j.planSent).length;
   const list: PortalAlert[] = [];
 
@@ -62,11 +70,13 @@ export function FacultyAlerts() {
     status: learning.slots.confirmedAt ? 'Done' : undefined,
     statusTone: learning.slots.confirmedAt ? 'success' : undefined,
     why: {
-      evidence: j.facultyAt ? '6 mentees add 3 hours a week; teaching 12 hours, invigilation 1 duty' : 'Your proposed slots for next semester are waiting',
+      evidence: me
+        ? `This term: teaching ${me.teaching} h, mentoring ${me.mentoring} h, remedial ${me.remedial} h, invigilation ${me.invigilation} h a week. ${tt?.semester ?? 'Even 2027'}: ${nextH} of ${meFac?.cap ?? 16} h teaching assigned.`
+        : 'Your proposed slots for next semester are waiting',
       source: 'Teaching assignments, timetable and invigilation roster',
-      impact: 'Load 16 of 18 hours a week: within the limit.',
+      impact: me ? `Load ${me.total} of ${me.limit} hours a week: ${me.over > 0 ? `${me.over} h over the limit; KAI has proposed moves to your HOD` : 'within the limit'}.` : 'Load not available.',
       responsible: 'You; the Dean decides any clash',
-      escalation: 'Above 18 hours, KAI’s workload check sends a reassignment to your HOD.',
+      escalation: `Above ${me?.limit ?? 20} hours, KAI’s workload check sends a reassignment to your HOD.`,
     },
     action: { label: learning.slots.confirmedAt ? 'Open timetable' : 'Confirm my slots', to: '/timetable' },
   });

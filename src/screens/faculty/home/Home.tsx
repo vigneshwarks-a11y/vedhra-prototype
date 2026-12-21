@@ -9,8 +9,14 @@ import { sourceList, useBriefState, visibleItems } from '@/layout/topbar/briefSt
 import { Card, KaiInsight, KaiNote } from '@/components/composites';
 import { BriefHero, HeroAside, HeroLink } from '@/components/kai/BriefHero';
 import { Toast } from '@/components/controls';
-import { useKaiLauncher } from '@/layout/KaiContext';
-import { FacultyHomeDash } from './FacultyHomeDash';
+import { useKai, useKaiLauncher } from '@/layout/KaiContext';
+import { facultyToday } from './today/facultyToday';
+import { Today } from '@/screens/shared/today/Today';
+import { GlobalSearch, todayAskHandler } from '@/screens/shared/today/search';
+import { useFacultyWatches } from '@/layout/askKai/facultyWatch';
+import { useRiskRows } from '@/store/atRisk';
+import { usePlacement } from '@/data/shared/placement';
+import { useAttendanceState } from '@/screens/faculty/attendance/attendanceStore';
 import { usePortal } from '@/layout/PortalContext';
 import { checklist, countdown, homeHeader, meetKaiPrompts, phaseInsight, statusWorkbench, type DraftKind } from '@/data/home.sample';
 import { BorderlineDialog, DraftDialog } from './HomeDrafts';
@@ -72,6 +78,14 @@ function HomeOverview() {
 
   /* ── Morning brief: shown in the top bar while Home is open (pill, dropdown, once-per-session pop-up) ── */
   usePublishBrief(phase, date);
+  const { settings: briefSettings } = useBriefState();
+  const { openPanel } = useKai();
+  const watches = useFacultyWatches();
+  const [searchOpen, setSearchOpen] = useState(false);
+  // Today re-reads the shared stores when anything moves (mentees, placements, leave decisions)
+  useRiskRows();
+  usePlacement();
+  useAttendanceState();
 
   /* ── Toast ── */
   const [toast, setToast] = useState<HomeToast>(null);
@@ -106,49 +120,54 @@ function HomeOverview() {
   const [phaseInsightState, setPhaseInsightState] = useHomeState<Record<ClosingPhase, 'open' | 'hidden' | 'saved'>>('insights', () => ({ setup: 'open', closure: 'open' }));
   const [borderlineOpen, setBorderlineOpen] = useState(false);
 
-  return (
-    <div className={s.fit}>
-      <div className={s.headerBand}>
-        <header className={s.headerText}>
-          <p className="body-xs text-tertiary">
-            {date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} · {overline}
-          </p>
-          <h1 className="heading-lg text-primary">{header.greeting}</h1>
-        </header>
-        <div className={s.headerActions}>
+  // Today command centre (Rubina's VC prototype adapted to faculty): the old header, date control, brief hero, term
+  // strip, closing checklists and every dashboard card are kept inside it (header actions, notices, catalog reports)
+  const config = facultyToday(
+    { phase, date, settings: briefSettings, watches, firstName: 'Mallika', dateLine: `${date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} · ${overline}` },
+    {
+      headerExtra: (
+        <>
           <DateControl value={date} onChange={setDate} />
           <KaiTaskButton task="plan-day" />
-        </div>
-      </div>
+          <Button icon="search" onClick={() => setSearchOpen(true)} aria-label="Search (students, courses, reports)">
+            Search
+          </Button>
+          <Button icon="settings" to="/brief/tune">
+            Tune my brief
+          </Button>
+        </>
+      ),
+      notices: (
+        <>
+          {!isToday && <ViewingBanner date={date} onToday={() => setDate(HOME_TODAY)} />}
+          <FacultyBriefHero />
+          <TeachingTermStrip />
+          {phase !== 'teaching' && <FacultyBrief />}
+          {phase !== 'teaching' && (
+            <ClosingMain
+              phase={phase}
+              date={date}
+              checks={checks[phase]}
+              drafted={drafted}
+              onToggle={(id, title) => toggleCheck(phase, id, title)}
+              onDraft={openDraft}
+              insight={phaseInsightState[phase]}
+              onInsightAction={() => (phase === 'setup' ? openDraft('week1') : setBorderlineOpen(true))}
+              onInsightLater={() => {
+                setPhaseInsightState((cur) => ({ ...cur, [phase]: 'hidden' }));
+                setToast({ message: 'Insight hidden for today', undo: () => setPhaseInsightState((cur) => ({ ...cur, [phase]: 'open' })) });
+              }}
+            />
+          )}
+        </>
+      ),
+    },
+  );
 
-      {!isToday && <ViewingBanner date={date} onToday={() => setDate(HOME_TODAY)} />}
-
-      <FacultyBriefHero />
-
-      <TeachingTermStrip />
-
-      {phase !== 'teaching' && <FacultyBrief />}
-
-      <div className={s.panel}>
-        {phase === 'teaching' && <FacultyHomeDash />}
-        {phase !== 'teaching' && (
-          <ClosingMain
-            phase={phase}
-            date={date}
-            checks={checks[phase]}
-            drafted={drafted}
-            onToggle={(id, title) => toggleCheck(phase, id, title)}
-            onDraft={openDraft}
-            insight={phaseInsightState[phase]}
-            onInsightAction={() => (phase === 'setup' ? openDraft('week1') : setBorderlineOpen(true))}
-            onInsightLater={() => {
-              setPhaseInsightState((cur) => ({ ...cur, [phase]: 'hidden' }));
-              setToast({ message: 'Insight hidden for today', undo: () => setPhaseInsightState((cur) => ({ ...cur, [phase]: 'open' })) });
-            }}
-          />
-        )}
-      </div>
-
+  return (
+    <div className={s.todayWrap}>
+      <Today config={config} />
+      <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} items={config.search} suggestions={config.askSuggestions} onAsk={(q) => (todayAskHandler() ?? openPanel)(q)} />
       <RecapDialog
         open={recapOpen}
         onClose={closeRecap}
@@ -444,7 +463,7 @@ function FacultyBriefHero() {
   );
 }
 
-/** F01 Home: KAI home (personalised, assistant-first) by default, with the existing dashboard as Overview. */
+/** F01 Home: KAI home (personalised, assistant-first) by default, with Today (the command centre holding the old dashboard) as the second tab. */
 export function Home() {
   const { phase, account } = usePortal();
   // Cards from other portals (HOD's mentoring cohort, the published timetable) refresh the brief when they change
@@ -461,5 +480,6 @@ export function Home() {
       <FacultyAlerts />
     </>
   );
-  return <HomeSwitch kai={<KaiHome model={model} work={extra} />} overview={<HomeOverview />} overviewLabel="Explore" />;
+  // Second tab: the Today command centre (was "Explore"); KAI home stays the landing tab
+  return <HomeSwitch kai={<KaiHome model={model} work={extra} />} overview={<HomeOverview />} overviewLabel="Today" />;
 }

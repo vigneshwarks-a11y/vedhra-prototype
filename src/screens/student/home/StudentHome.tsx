@@ -2,12 +2,17 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { KaiTaskPanel } from '@/components/kai/KaiTaskPanel';
 import { Toast } from '@/components/controls';
-import { KpiCards } from '@/components/KpiCards';
-import { PageHeader } from '@/components/controls';
+import { Button } from '@/components/Button';
 import { useKai, useKaiLauncher } from '@/layout/KaiContext';
-import { heroTiles, homeKpis } from '@/data/student/home.sample';
+import { heroTiles } from '@/data/student/home.sample';
 import { BriefHero, HeroAside, HeroTile } from '@/components/kai/BriefHero';
-import { StudentHomeDash } from './StudentHomeDash';
+import { studentToday } from './today/studentToday';
+import { Today } from '@/screens/shared/today/Today';
+import { GlobalSearch, todayAskHandler } from '@/screens/shared/today/search';
+import { useGoals } from '@/screens/student/goals/useGoals';
+import { useCampus } from '@/screens/student/campus/campusStore';
+import { useRiskRows } from '@/store/atRisk';
+import { usePlacement } from '@/data/shared/placement';
 import { StudentFirstRun } from './StudentFirstRun';
 import { usePortal } from '@/layout/PortalContext';
 import { HomeSwitch, KaiHome } from '@/screens/shared/kaiHome/KaiHome';
@@ -24,39 +29,62 @@ const LAUNCHER = {
 };
 
 /** S01 Student Home (Figma 173:917). No prompt bar on Home (DESIGN §2.3); KAI via the Day brief, insight and Ask KAI card. */
-function StudentOverview() {
+/** The student Today command centre (also the phone's Today view, MobileShell) */
+export function StudentOverview() {
   useKaiLauncher(LAUNCHER);
-  const { ask } = useKai();
+  const { ask, openPanel } = useKai();
+  const { myGoals, ctx } = useGoals();
+  const watches = useCampus((st) => st.watches);
+  const [searchOpen, setSearchOpen] = useState(false);
+  // Today re-reads the shared stores when they move (support plan, placements)
+  useRiskRows();
+  usePlacement();
   const [params, setParams] = useSearchParams();
   const planOpen = params.get('task') === 'plan';
   const setPlan = (open: boolean) => setParams(open ? { task: 'plan' } : {}, { replace: true });
   const [, setPlanned] = useState(false);
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
 
+  // Today command centre (Rubina's VC prototype adapted to a student). The header, day brief, the "Your semester" cards
+  // (now KPIs) and every dashboard card (now catalog reports) are kept inside it
+  const config = studentToday(
+    { goals: myGoals, ctx, watches, firstName: 'Arjun', dateLine: 'Wed 2 Dec · Semester 6 · Two deadlines today and your streak is at 12 days. Keep the momentum going.' },
+    {
+      headerExtra: (
+        <>
+          <Button icon="search" onClick={() => setSearchOpen(true)} aria-label="Search (pages, courses, reports)">
+            Search
+          </Button>
+          <Button icon="settings" to="/student/brief/tune">
+            Tune my brief
+          </Button>
+        </>
+      ),
+      notices: (
+        <BriefHero
+          text="3 things today, about 20 minutes"
+          source="KAI · updated 08:00"
+          tasks={[
+            { title: 'Submit the Data Structures assignment by 23:59', icon: 'file', action: { label: 'Open assignment', to: '/student/courses' } },
+            { title: 'Operating Systems at 09:00, Room 302', icon: 'attendance', action: { label: 'See attendance plan', to: '/student/attendance' } },
+            { title: '12 Computer Networks flashcards before Friday', icon: 'quiz', action: { label: 'Start flashcards', to: '/student/courses/cs-604?kai=cards' } },
+          ]}
+          aside={
+            <HeroAside>
+              {heroTiles.map((t) => (
+                <HeroTile key={t.label} {...t} />
+              ))}
+            </HeroAside>
+          }
+        />
+      ),
+    },
+  );
+
   return (
     <div className={s.page}>
-      <PageHeader overline="Semester 6 · 7 days to end-sems" title="Good to see you, Arjun." subtitle="Two deadlines today and your streak is at 12 days. Keep the momentum going." icon={false} />
-      <BriefHero
-        text="3 things today, about 20 minutes"
-        source="KAI · updated 08:00"
-        tasks={[
-          { title: 'Submit the Data Structures assignment by 23:59', icon: 'file', action: { label: 'Open assignment', to: '/student/courses' } },
-          { title: 'Operating Systems at 09:00, Room 302', icon: 'attendance', action: { label: 'See attendance plan', to: '/student/attendance' } },
-          { title: '12 Computer Networks flashcards before Friday', icon: 'quiz', action: { label: 'Start flashcards', to: '/student/courses/cs-604?kai=cards' } },
-        ]}
-        aside={
-          <HeroAside>
-            {heroTiles.map((t) => (
-              <HeroTile key={t.label} {...t} />
-            ))}
-          </HeroAside>
-        }
-      />
-
-      <KpiCards label="Your semester" items={homeKpis} />
-
-      {/* Ken42 containers in one compact grid: classes, to do, attendance room, estimate, exams, SGPA, dates, quick actions */}
-      <StudentHomeDash />
+      <Today config={config} />
+      <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} items={config.search} suggestions={config.askSuggestions} onAsk={(q) => (todayAskHandler() ?? openPanel)(q)} />
 
       {/* S01.2 KAI task · Plan my week (190:10176) */}
       <KaiTaskPanel
@@ -122,7 +150,7 @@ function StudentOverview() {
   );
 }
 
-/** S01 Student Home: KAI home by default, with the existing dashboard as Overview. */
+/** S01 Student Home: KAI home by default, with Today (the command centre holding the old dashboard) as the second tab. */
 export function StudentHome() {
   const { account } = usePortal();
   // Cards from other portals (the mentor's support plan, the published timetable) refresh the brief when they change
@@ -131,5 +159,5 @@ export function StudentHome() {
   useAssignments();
   // First login: courses exist but nothing else yet, so Home is the setup steps (Rubina, 17 Dec: stages)
   if (account === 'new') return <StudentFirstRun />;
-  return <HomeSwitch kai={<KaiHome model={studentHome()} work={<StudentWork />} />} overview={<StudentOverview />} overviewLabel="Explore" />;
+  return <HomeSwitch kai={<KaiHome model={studentHome()} work={<StudentWork />} />} overview={<StudentOverview />} overviewLabel="Today" />;
 }

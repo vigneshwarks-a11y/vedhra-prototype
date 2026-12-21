@@ -9,9 +9,9 @@ const dateOf = (t: number) =>
 
 /** Status chip for an alert: "Escalated · Chairman", "Open", "Acknowledged", "Task made", "Done" */
 export function alertChip(v: AlertView): string {
-  if (v.status === "done") return "Done";
+  if (v.status === "done") return v.alert.resolved && v.task?.status !== "done" ? "Resolved" : "Done";
   if (v.status === "ack") return "Acknowledged";
-  if (v.status === "task") return "Task made";
+  if (v.status === "task") return v.task ? "Task made" : "Acted on";
   return v.level > 0
     ? `Escalated · ${levelOf(v.alert.ladder[v.level].key)}`
     : "Open";

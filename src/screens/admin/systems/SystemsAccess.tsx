@@ -27,8 +27,12 @@ const MODULE_LABEL: [AdminModule, string][] = [
   ['faculty', 'Faculty'],
   ['events', 'Campus'],
   ['systems', 'Systems'],
+  ['priorities', 'Priorities'],
+  ['explore', 'Explore'],
+  ['following', 'Following'],
+  ['history', 'History'],
 ];
-const SYSTEMS = [
+export const SYSTEMS = [
   { name: 'Student information system', what: 'Students, programmes, enrolment', status: 'ok', last: '06:00 today' },
   { name: 'Learning management system', what: 'Courses, assignments, attendance', status: 'ok', last: '06:05 today' },
   { name: 'Payment gateway (Razorpay)', what: 'Fee payments and refunds', status: 'fail', last: 'Failed 06:10 and 07:10' },
@@ -36,12 +40,12 @@ const SYSTEMS = [
   { name: 'Admissions CRM', what: 'Enquiries and applications', status: 'warn', last: '2 days ago' },
   { name: 'Library and research (Scopus)', what: 'Publications for NIRF', status: 'ok', last: 'Mon 02:00' },
 ];
-const REQUESTS = [
+export const REQUESTS = [
   { rk: 'dept', m: 'fees' as AdminModule, who: 'Dr. Suresh Rao', role: 'Dean & HOD', wants: 'Fees for School of Computing students', why: 'To follow up on students with holds before exams' },
   { rk: 'exams', m: 'academic' as AdminModule, who: 'Dr. Meera Kulkarni', role: 'Exam Controller', wants: 'Attendance', why: 'Eligibility depends on attendance' },
   { rk: 'finance', m: 'admissions' as AdminModule, who: 'Ms. Priya Nair', role: 'Finance Head', wants: 'Admissions', why: 'To forecast next year’s fee income' },
 ];
-const CHECKS = [
+export const CHECKS = [
   { field: 'Students enrolled (NIRF)', issue: 'Portal says 2,265; AISHE return says 2,198', owner: 'Registrar office' },
   { field: 'PhD graduates 2025', issue: '14 records without a thesis date', owner: 'Research office' },
   { field: 'Placement salaries', issue: '61 offers missing a salary figure', owner: 'Placement cell' },

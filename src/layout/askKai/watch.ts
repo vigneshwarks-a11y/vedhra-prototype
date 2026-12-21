@@ -64,3 +64,8 @@ export function watchPost(watchId: string, topic: Topic, text: string, card?: Ca
   campus.post({ who: 'kai', topic, text, card, at, source, chips: o.chips, watchId });
   return true;
 }
+
+/* Following (R-4.8): a subject the student follows is also a KAI watch in the campus store (Stop watching works there) */
+export const followAsStudentWatch = (id: string, title: string) =>
+  campus.addWatch({ id: `follow:${id}`, label: title, kind: 'status', created: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), topic: 'general' });
+export const unfollowStudentWatch = (id: string) => campus.stopWatch(`follow:${id}`);

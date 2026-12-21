@@ -1,56 +1,46 @@
 import { Link } from 'react-router-dom';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
-import { recentSeed } from '@/data/commands.sample';
 import { useKai } from './KaiContext';
-import { CommandPalette } from './topbar/CommandPalette';
+import { GlobalSearch, todayAskHandler, useSearchHotkey } from '@/screens/shared/today/search';
+import { facultySearch } from '@/screens/faculty/home/today/facultyToday';
+import { studentSearch } from '@/screens/student/home/today/studentToday';
 import { useLocation } from 'react-router-dom';
 import { isStudentPath } from './studentNav';
 import { allAdminNavItems, isAdminPath } from './adminNav';
 import { Notifications } from './topbar/Notifications';
 import { AdminRoleSwitch } from '@/screens/admin/AdminRoleSwitch';
+import { AdminSearch } from '@/screens/admin/today/AdminToday';
 import s from './Shell.module.css';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /**
- * KAI Command Bar (7:95). Click, typing, or ⌘K / Ctrl+K from anywhere opens the command palette
- * (F01c, 101:17117); Esc closes it and returns focus here.
+ * KAI Command Bar (7:95), faculty and student portals. Click, ⌘K / Ctrl+K from anywhere, or the sidebar's Quick search
+ * opens global search (the same engine as admin's AdminSearch): pages, courses and actions as before, plus goals,
+ * priorities, follows, saved views and reports, read when the box opens so new ones are found at once. Esc closes it
+ * and returns focus here.
  */
-function KaiCommandBar() {
-  const { inputRef, setQuery, panelOpen, closePanel } = useKai();
+const FAC_SUGGEST = ['Who needs attention this week?', 'How are my mentees doing?', 'What marking is due?'];
+const STU_SUGGEST = ['What is due this week?', 'Can I miss a class this week?', 'How is my support plan going?'];
+function KaiCommandBar({ student }: { student: boolean }) {
+  const { panelOpen, closePanel, openPanel } = useKai();
   const [open, setOpen] = useState(false);
-  const [recents, setRecents] = useState<string[]>(recentSeed);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const openPalette = useCallback(
-    (initial = '') => {
-      if (panelOpen) closePanel();
-      setQuery(initial);
-      setOpen(true);
+  const openSearch = useCallback(
+    (o: boolean) => {
+      if (o && panelOpen) closePanel();
+      setOpen(o);
     },
-    [panelOpen, closePanel, setQuery],
+    [panelOpen, closePanel],
   );
+  useSearchHotkey(openSearch);
 
   const close = useCallback(() => {
     setOpen(false);
-    setQuery('');
     triggerRef.current?.focus();
-  }, [setQuery]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        if (open) {
-          inputRef.current?.focus();
-          inputRef.current?.select();
-        } else openPalette();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [inputRef, open, openPalette]);
+  }, []);
 
   return (
     <>
@@ -63,11 +53,17 @@ function KaiCommandBar() {
         aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
         aria-label={`Search (${isMac ? '⌘K' : 'Ctrl K'})`}
         title={`Search · ${isMac ? '⌘K' : 'Ctrl K'}`}
-        onClick={() => openPalette()}
+        onClick={() => openSearch(true)}
       >
         <Icon name="search" size={20} />
       </button>
-      {open && <CommandPalette onClose={close} recents={recents} onOpened={(id) => setRecents((r) => [id, ...r.filter((x) => x !== id)].slice(0, 5))} />}
+      <GlobalSearch
+        open={open}
+        onClose={close}
+        items={student ? studentSearch : facultySearch}
+        suggestions={student ? STU_SUGGEST : FAC_SUGGEST}
+        onAsk={(q) => (todayAskHandler() ?? openPanel)(q)}
+      />
     </>
   );
 }
@@ -101,6 +97,8 @@ export function TopBar({ breadcrumb }: { breadcrumb: string }) {
           ))}
         </nav>
         <div className={s.topActions}>
+          {/* Global search (⌘K, sidebar Quick search): students, departments, projects, frameworks, indicators, priorities */}
+          <AdminSearch />
           <AdminRoleSwitch />
           <span className={s.topDivider} aria-hidden="true" />
           <Link to="/admin/academics/timetable" className={s.topIconBtn} aria-label="Timetable" title="Timetable">
@@ -128,7 +126,7 @@ export function TopBar({ breadcrumb }: { breadcrumb: string }) {
         </nav>
       </div>
       <div className={s.topActions}>
-        <KaiCommandBar />
+        <KaiCommandBar student={student} />
         <Link to={student ? '/student/timetable' : '/timetable'} className={s.topIconBtn} aria-label="Timetable" title="Timetable">
           <Icon name="calendar" size={20} />
         </Link>

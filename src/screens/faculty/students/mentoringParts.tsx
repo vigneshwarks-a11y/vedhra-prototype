@@ -9,6 +9,7 @@ import { COHORT, logSession, type Mentee, type Session } from '@/data/shared/ret
 import { DEFAULT_ANSWERS, MENTOR, QUESTIONS, draftPlan, recordOf, targetsOf } from '@/data/shared/learning/learnerData';
 import type { AdjustedPlan, PlanAnswers } from '@/data/shared/learning/learningStore';
 import { sendAdjustedPlan, trackPlan } from '@/data/shared/learning/actions';
+import { logIntervention, resolveIntervention, startIntervention, type RiskRow } from '@/store/atRisk';
 import f from '@/screens/shared/journey/work.module.css';
 
 /**
@@ -229,3 +230,54 @@ export const splitNote = (note?: string) => {
   const i = note.indexOf('Next: ');
   return i < 0 ? { notes: note, next: '' } : { notes: note.slice(0, i).replace(/ · $/, ''), next: note.slice(i + 6) };
 };
+
+/* ── At-risk interventions (shared Students at risk store: the HOD, Dean and VC see every change) ── */
+export type InterventionMode = 'start' | 'log' | 'resolve';
+const MODE_TEXT: Record<InterventionMode, { title: string; cta: string; hint: string }> = {
+  start: { title: 'Start the intervention', cta: 'Start', hint: 'What you agreed at the first meeting' },
+  log: { title: 'Log progress', cta: 'Log', hint: 'What happened since the last note' },
+  resolve: { title: 'Resolve', cta: 'Resolve', hint: 'The outcome: why the student is no longer at risk' },
+};
+/**
+ * Start, log or resolve one at-risk mentee's intervention. Writes to the shared store (src/store/atRisk.ts): status and
+ * owner history for the admin "Students at risk" page and the student's own support status. For a retention-journey
+ * mentee, Start and Log also record a mentoring session (the HOD's recovery progress and the cockpit read it).
+ */
+export function InterventionDialog({ row, mode, onClose, onDone }: { row: RiskRow | null; mode: InterventionMode; onClose: () => void; onDone: (msg: string) => void }) {
+  const [note, setNote] = useState('');
+  useEffect(() => setNote(''), [row?.id, mode]);
+  if (!row) return null;
+  const m = MODE_TEXT[mode];
+  const save = () => {
+    if (mode === 'start') startIntervention(row.id, MENTOR, note, { session: 'Mentoring' });
+    else if (mode === 'log') logIntervention(row.id, MENTOR, note, { session: row.journey ? 'Mentoring' : undefined });
+    else resolveIntervention(row.id, MENTOR, note);
+    onDone(mode === 'resolve' ? `${row.name} resolved. Your HOD and the Dean see it on Students at risk.` : mode === 'start' ? `Intervention for ${row.name} started.` : `Progress logged for ${row.name}.`);
+    onClose();
+  };
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={`${m.title}: ${row.name}`}
+      description={`${row.id} · ${row.reason}`}
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" onClick={save} disabled={mode !== 'start' && !note.trim()}>
+            {m.cta}
+          </Button>
+        </>
+      }
+    >
+      <label className={f.field}>
+        <span className="label-sm text-secondary">{m.hint}</span>
+        <TextArea aria-label="Note" className={f.textarea} value={note} onChange={(e) => setNote(e.target.value)} />
+      </label>
+    </Dialog>
+  );
+}
+
+/** The next intervention step for a mentee row */
+export const nextStep = (r: RiskRow): InterventionMode | null => (r.status === 'Resolved' ? null : r.status === 'In progress' ? 'resolve' : 'start');
+export const statusTone = (x: RiskRow['status']) => (x === 'Resolved' ? 'success' : x === 'In progress' ? 'info' : x === 'Assigned' ? 'neutral' : 'warning');

@@ -182,6 +182,12 @@ export function submitDept(id: string, figures: Record<string, number>, by: stri
   patch(id, (x) => ({ data: { ...x.data, submitted: figures, reasons: why, note: reply } }));
   setProgress(id, 1, by, 'Proposal submitted');
   complete(id, by, reply);
+  // The Finance Head's "Departments submitted" is a count of submitted proposals (task completion), set as a count
+  const draft0 = assignmentsNow()[dd.draftId];
+  if (draft0?.metric) {
+    const n = deptTasks(dd.draftId).filter((x) => x.status === 'done').length;
+    if (draft0.metric.current !== n) save({ ...assignmentsNow(), [draft0.id]: { ...draft0, metric: { ...draft0.metric, current: n } } });
+  }
   // The HOD's "plan within the approved envelope" task closes once all his departments have submitted
   const st = assignmentsNow();
   const mine = deptTasks(dd.draftId, st).filter((x) => holderIsMe(x.holder, by));

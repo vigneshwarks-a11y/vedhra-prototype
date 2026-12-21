@@ -13,10 +13,21 @@ import {
   affectedBy,
   buildGrid,
   checkGrid,
+  ELECTIVES,
+  LOAD_CAP,
+  SECTIONS,
+  electiveTimes,
   issuesLeft,
   keyOf,
+  pinnedClashes,
   regenerateAffected,
+  resolvePinned,
+  rulesOf,
+  workloadOf,
+  COMPUTED_SCOPE,
+  COURSES,
   type Cell,
+  type Rules,
   type TT,
 } from "./timetableModel";
 import { ISSUES } from "@/screens/admin/academics/timetableActions";
@@ -101,10 +112,20 @@ export function ExtraDeliverable({
 }
 
 /* ───────── Timetable: alternatives, checks, a week with locks, moves and partial regeneration ───────── */
-export const ttOf = (t: any): TT & { grid: Record<string, Cell> } => {
-  const tt: TT = t.params.tt ?? { option: "A", seed: 1, locks: [] };
+export const ttOf = (t: any): TT & { grid: Record<string, Cell>; rules: Rules } => {
+  const tt0: TT = t.params.tt ?? { option: "A", seed: 1, locks: [] };
+  // The agent's inputs (Most teaching hours, Labs in two-hour blocks) drive the engine and the checks
+  const tt = { ...tt0, rules: tt0.rules ?? rulesOf(t.params) };
   return { ...tt, grid: tt.grid ?? buildGrid(tt) };
 };
+/** Free periods between two classes on the same day (section A) */
+const gapsOf = (g: Record<string, Cell>) =>
+  DAYS.reduce((n, d) => {
+    const on = TIMES.map((x) => !!g[`${d} ${x}`]);
+    const first = on.indexOf(true);
+    const last = on.lastIndexOf(true);
+    return first < 0 ? n : n + on.slice(first, last + 1).filter((x) => !x).length;
+  }, 0);
 function TimetableDraft({
   t,
   update,
@@ -117,8 +138,27 @@ function TimetableDraft({
   const affected: string[] = (t.params.tt?.affected as string[]) ?? [];
   const changed: string[] = (t.params.tt?.changed as string[]) ?? [];
   const moved: string | undefined = t.params.tt?.moved;
+  /** Another section's class moved out of the way of a period placed by hand (set on regeneration) */
+  const shifted: { faculty: string; from: string; to: string }[] =
+    t.params.tt?.shifted ?? [];
   const [sel, setSel] = useState<string | null>(null);
-  const check = useMemo(() => checkGrid(tt.grid), [tt.grid]);
+  const rules = tt.rules;
+  const check = useMemo(() => checkGrid(tt.grid, tt.busy, rules), [tt.grid, tt.busy, rules]);
+  // Periods placed by hand whose teacher teaches another section then: they stay; the other section moves
+  const held = pinnedClashes(tt.grid, pinned, tt.busy, rules);
+  const heldWho = held.map((k) => `${tt.grid[k]!.faculty} at ${k}`).join(", ");
+  const unresolvable = resolvePinned(tt.grid, pinned, tt.busy, rules).unresolved;
+  // Each alternative computed for section A under the current rules (not sample figures)
+  const alts = useMemo(
+    () =>
+      TT_OPTIONS.map((o) => {
+        const g = o.id === tt.option ? tt.grid : buildGrid({ option: o.id, seed: tt.seed, locks: [], rules });
+        const c = checkGrid(g, o.id === tt.option ? tt.busy : undefined, rules);
+        const load = workloadOf(g, rules);
+        return { id: o.id, issues: c.clashes.length + c.electives.length + c.rooms.length + c.labs.length + c.overloaded.length, short: c.short.length, gaps: gapsOf(g), max: load[0] ? Math.max(...load.map((x) => x.hours)) : 0 };
+      }),
+    [tt.option, tt.grid, tt.busy, tt.seed, rules],
+  );
   const done = ["approved", "delegated"].includes(t.status);
   const save = (next: Record<string, unknown>, log: string) =>
     update((x: any) => ({
@@ -137,10 +177,28 @@ function TimetableDraft({
         affected: [],
         changed: [],
         moved: undefined,
-        grid: buildGrid({ option: id, seed: tt.seed, locks: [] }),
+        shifted: [],
+        busy: undefined,
+        rules,
+        grid: buildGrid({ option: id, seed: tt.seed, locks: [], rules }),
       },
       `Chose schedule ${id}`,
     );
+  // Changing an input re-runs the engine for this schedule (locked periods are kept) and the checks follow
+  const setRules = (next: Rules) => {
+    const lockedNow = tt.locks;
+    const grid = buildGrid({ ...tt, rules: next, locks: lockedNow, grid: tt.grid });
+    update((x: any) => ({
+      params: {
+        ...x.params,
+        maxLoad: next.maxLoad,
+        labBlocks: next.labBlocks ? "Yes" : "No",
+        tt: { ...tt, pinned, rules: next, grid, affected: [], changed: [], moved: undefined },
+      },
+      log: [...x.log, { at: "now", who: "You", what: `Rules: up to ${next.maxLoad} h a week (Assistant Professor); labs ${next.labBlocks ? "in two-hour blocks" : "as single periods"}. Regenerated section A (${lockedNow.length} locked kept)` }],
+    }));
+  };
+  const [loadDraft, setLoadDraft] = useState(String(rules.maxLoad));
   const toggleLock = (k: string) =>
     save(
       {
@@ -158,52 +216,113 @@ function TimetableDraft({
     if (tt.locks.includes(sel) || tt.locks.includes(k)) return setSel(null);
     const g = { ...tt.grid, [sel]: tt.grid[k], [k]: tt.grid[sel] };
     const pin = [...pinned.filter((x) => x !== sel), k];
-    const aff = affectedBy(g, sel, k, pin);
+    const aff = affectedBy(g, sel, k, pin, tt.busy, rules);
+    const clash = pinnedClashes(g, pin, tt.busy, rules).length > 0;
     save(
       {
         grid: g,
         pinned: pin,
+        // The period you placed is locked: regeneration never moves it
+        locks: [...tt.locks.filter((x) => x !== sel), k],
         affected: aff,
         changed: [],
-        moved: aff.length ? undefined : k,
+        shifted: [],
+        moved: aff.length || clash ? undefined : k,
       },
       `Moved ${tt.grid[sel]?.course} from ${sel} to ${k}`,
     );
     setSel(null);
   };
   const regenAffected = () => {
+    // The hand-placed period wins: the other section's class at that time moves instead
+    const rp = resolvePinned(tt.grid, pinned, tt.busy, rules);
     const free = ALL_KEYS.filter((x) => !tt.grid[x]);
     const r = regenerateAffected(
       {
         ...tt,
+        busy: rp.busy,
         locks: [...tt.locks, ...pinned.filter((x) => !affected.includes(x))],
       },
       [...affected, ...free],
     );
+    const other = rp.moves.map((m) => `${m.faculty}'s other-section class moved from ${m.from} to ${m.to}`);
     save(
       {
         seed: tt.seed + 1,
         grid: r.grid,
+        busy: rp.busy,
         affected: [],
         changed: r.changed,
+        shifted: rp.moves,
         moved: undefined,
       },
-      `Regenerated ${r.changed.length} affected period${r.changed.length === 1 ? "" : "s"}; ${ALL_KEYS.length - r.changed.length} unchanged`,
+      `Regenerated ${r.changed.length} affected period${r.changed.length === 1 ? "" : "s"}; ${ALL_KEYS.length - r.changed.length} unchanged${other.length ? `; ${other.join("; ")}` : ""}`,
     );
   };
   const opt = TT_OPTIONS.find((o) => o.id === tt.option)!;
   const left = issuesLeft(tt.option);
   const PUNE = ["72%", "68%", "76%"];
+  const credits = COURSES.reduce((n, c) => n + c.credits, 0);
+  const contact = COURSES.reduce((n, c) => n + c.hours, 0);
+  const neha = check.load.find((x) => x.faculty === "Dr. Neha Gupta");
   return (
     <div className={s.doc}>
       <p className="body-md">
-        KAI built the Even 2027 timetable for 118 sections from the curriculum
-        and academic regulations, faculty availability and workload, course
-        credits and contact hours, room capacity, student electives and
-        laboratory requirements. Compare the alternative schedules, adjust a
-        period by hand and regenerate only what it affects. Approving publishes
-        it to faculty and students.
+        KAI schedules the Even 2027 timetable from the curriculum and academic
+        regulations, faculty availability and workload, course credits and
+        contact hours, room capacity, student electives and laboratory
+        requirements. Compare the alternative schedules, adjust a period by hand
+        and regenerate only what it affects. Approving publishes it to faculty
+        and students.
       </p>
+      <p className="body-sm" data-testid="tt-scope">
+        <b>Computed for {COMPUTED_SCOPE}.</b> The other sections of the school,
+        the room and lab use by campus and the open items from Academic →
+        Timetable are sample data; scheduling every section needs the
+        full-scale scheduler (backend).
+      </p>
+      <div className={s.sec}>
+        <h3 className="heading-sm">Scheduling inputs</h3>
+        <div className={s.row}>
+          <label className="body-sm">
+            Most teaching hours a week (Assistant Professor){" "}
+            <input
+              type="number"
+              min={4}
+              max={30}
+              value={loadDraft}
+              disabled={done}
+              aria-label="Most teaching hours a week (Assistant Professor)"
+              data-testid="tt-max-load"
+              style={{ width: 64 }}
+              onChange={(e) => setLoadDraft(e.target.value)}
+              onBlur={() => {
+                const n = Math.round(Number(loadDraft));
+                if (Number.isFinite(n) && n >= 4 && n <= 30 && n !== rules.maxLoad) setRules({ ...rules, maxLoad: n });
+                else setLoadDraft(String(rules.maxLoad));
+              }}
+              onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+            />{" "}
+            h
+          </label>
+          <label className="body-sm">
+            Hold labs in two-hour blocks?{" "}
+            <select
+              value={rules.labBlocks ? "Yes" : "No"}
+              disabled={done}
+              aria-label="Hold labs in two-hour blocks?"
+              data-testid="tt-lab-blocks"
+              onChange={(e) => setRules({ ...rules, labBlocks: e.target.value === "Yes" })}
+            >
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+          </label>
+        </div>
+        <p className="body-xs text-secondary">
+          The workload rule keeps {LOAD_CAP["Associate Professor"]} h for an Associate Professor, {LOAD_CAP.Professor} h for a Professor and {LOAD_CAP.HOD} h for an HOD. Changing an input regenerates section A (locked periods stay) and re-runs the checks.
+        </p>
+      </div>
       <div className={s.sec}>
         <h3 className="heading-sm">Alternative schedules</h3>
         <div className={s.tableWrap}>
@@ -214,10 +333,10 @@ function TimetableDraft({
             <thead>
               <tr>
                 <th>Schedule</th>
-                <th className={s.num}>Clashes left</th>
-                <th className={s.num}>Free-period gaps</th>
+                <th className={s.num}>Issues left (section A)</th>
+                <th className={s.num}>Free-period gaps (section A)</th>
                 <th className={s.num}>Most faculty hours</th>
-                <th className={s.num}>Pune lab use</th>
+                <th className={s.num}>Pune lab use (sample estimate)</th>
                 <th>
                   <span className="visually-hidden">Choose</span>
                 </th>
@@ -233,9 +352,9 @@ function TimetableDraft({
                     <br />
                     <span className="body-xs text-secondary">{o.note}</span>
                   </td>
-                  <td className={s.num}>{o.clashes}</td>
-                  <td className={s.num}>{o.gaps}</td>
-                  <td className={s.num}>{o.facultyMax} h</td>
+                  <td className={s.num}>{alts[i].issues + alts[i].short}</td>
+                  <td className={s.num}>{alts[i].gaps}</td>
+                  <td className={s.num}>{alts[i].max} h</td>
                   <td className={s.num}>{PUNE[i]}</td>
                   <td>
                     {tt.option === o.id ? (
@@ -259,6 +378,7 @@ function TimetableDraft({
       </div>
       <div className={s.sec}>
         <h3 className="heading-sm">Clashes and gaps</h3>
+        <p className="body-xs text-secondary">Open items on Academic → Timetable (sample data for those classes) and how each schedule plans to resolve them.</p>
         <Table
           cols={["Class", "Issue", `Schedule ${tt.option}`]}
           rows={ISSUES.map((x) => [
@@ -266,35 +386,63 @@ function TimetableDraft({
             `${x.kind}: ${x.detail}`,
             left.includes(x.id)
               ? "Left: elective overlap for 22 students"
-              : `Resolved · ${ISSUE_FIX[x.id].fix}`,
+              : x.id === 2 && neha
+                ? `Resolved · Dr. Neha Gupta assigned (${neha.hours} h a week, ${neha.hours <= neha.cap ? "within" : "over"} the ${neha.cap} h limit)`
+                : `Resolved · ${ISSUE_FIX[x.id].fix}`,
           ])}
         />
       </div>
       <div className={s.sec}>
         <h3 className="heading-sm">Checks</h3>
+        {/* Validation status: the week is valid only when every check below is met, workload limits included */}
+        <p
+          className={`body-sm ${check.ok ? "text-secondary" : s.invalid}`}
+          role={check.ok ? "status" : "alert"}
+          data-testid="tt-validation"
+          data-valid={check.ok ? "yes" : "no"}
+        >
+          {check.ok
+            ? "Validated: every check below is met, including each teacher's weekly workload limit."
+            : `Not validated: ${check.failing.length} check${check.failing.length === 1 ? "" : "s"} failing. ${check.failing.join(". ")}. Fix ${check.failing.length === 1 ? "it" : "them"} (move or unlock the periods, or change the rules) before approving; approval and publishing are blocked until then.`}
+        </p>
         <Table
           cols={["Rule", "Result"]}
           rows={[
             [
-              "Curriculum and regulations: 90 teaching days, lunch 13:00 to 14:00, labs in 2-hour blocks",
-              "Met",
+              `Curriculum and regulations: lunch 13:00 to 14:00${rules.labBlocks ? ", labs in 2-hour blocks" : ", labs as single periods"}`,
+              check.labs.length ? `${check.labs.length}: ${check.labs[0]}` : "Met",
             ],
             [
-              "Credits to contact hours (1,248 credits → 3,960 hours a week)",
+              `Credits to contact hours (section A: ${credits} credits → ${contact} hours a week)`,
               check.short.length
-                ? `${check.short.length} short in this section`
+                ? `${check.short.length} short in this section: ${check.short.join("; ")}`
                 : "Met",
             ],
             [
-              `Faculty availability and workload (workload rule: up to ${t.params.maxLoad ?? 16} h teaching a week for an Assistant Professor, 14 h Associate, 12 h Professor, 8 h HOD)`,
-              opt.facultyMax > (t.params.maxLoad ?? 16)
-                ? `3 faculty at ${opt.facultyMax} h`
-                : "Met",
+              `Faculty availability and workload (workload rule: up to ${rules.maxLoad} h teaching a week for an Assistant Professor, ${LOAD_CAP["Associate Professor"]} h Associate, ${LOAD_CAP.Professor} h Professor, ${LOAD_CAP.HOD} h HOD; sections A and B and other teaching counted)`,
+              check.overloaded.length
+                ? `${check.overloaded.length} over: ${check.overloaded.map((x) => `${x.faculty} ${x.hours} of ${x.cap} h`).join(", ")}`
+                : `Met · highest ${check.load[0].faculty} ${check.load[0].hours} of ${check.load[0].cap} h`,
             ],
-            ["Classrooms and laboratories by capacity and type", "Met"],
             [
-              "Student elective clashes",
-              opt.clashes ? `${opt.clashes} left for 31 students` : "None",
+              `Classrooms and laboratories by capacity and type (section A ${SECTIONS.A.students} students; labs in two batches; lab equipment matched)`,
+              check.rooms.length ? `${check.rooms.length}: ${check.rooms[0]}` : "Met",
+            ],
+            [
+              rules.labBlocks ? "Laboratory requirements: 2-hour blocks in labs with the right equipment" : "Laboratory requirements: one lab period a day in labs with the right equipment",
+              check.labs.length ? `${check.labs.length}: ${check.labs[0]}` : "Met",
+            ],
+            [
+              `Student elective clashes (Cloud Computing ${ELECTIVES[0].students} and NLP ${ELECTIVES[1].students} students across sections A and B, at the joint times ${electiveTimes(rules).join(", ")})`,
+              check.electives.length
+                ? `${check.electives.length} in this section: ${check.electives[0]}`
+                : opt.clashes
+                  ? `None in this section · ${opt.clashes} left in other sections (sample)`
+                  : "None",
+            ],
+            [
+              `Multi-section: section B (${SECTIONS.B.students} students) shares Dr. Kavya Menon, Prof. Rahul Shetty, rooms and labs`,
+              check.clashes.some((x) => /another section|booked/.test(x)) ? "Clash, see below" : "No clash with section B",
             ],
             [
               "Faculty and room clashes in this section",
@@ -303,7 +451,7 @@ function TimetableDraft({
                 : "None",
             ],
             [
-              "Rooms and labs used (Bengaluru · Pune · School of Design)",
+              "Rooms and labs used (Bengaluru · Pune · School of Design; sample estimate)",
               `${["86%", "84%", "83%"][opt.util]} · ${PUNE[opt.util]} · ${["79%", "80%", "77%"][opt.util]} (today 81% · 57% · 74%)`,
             ],
           ]}
@@ -316,12 +464,16 @@ function TimetableDraft({
             ? "Published."
             : sel
               ? `Moving ${tt.grid[sel]?.course} from ${sel}: click the period to move it to.`
-              : affected.length
+              : unresolvable.length
+                ? `Clash kept: your period at ${unresolvable.join(", ")} stays where you put it, but ${heldWho} has no other free time to move the other section to. Move it yourself or ask the other section's timetable owner.`
+                : held.length
+                  ? `Your period stays locked. ${heldWho} teaches another section then; regenerating moves that section's class to a free time${affected.length ? ` and the ${affected.length} other affected period${affected.length === 1 ? "" : "s"} (marked)` : ""}.`
+                  : affected.length
                 ? `${affected.length} period${affected.length === 1 ? "" : "s"} affected by your change (marked). Regenerate them; every other period stays where it is.`
                 : moved
                   ? `Your change to ${moved} causes no clash; nothing else needs to move.`
-                  : changed.length
-                    ? `KAI regenerated ${changed.length} affected period${changed.length === 1 ? "" : "s"} (marked); ${ALL_KEYS.length - changed.length} are unchanged.`
+                  : changed.length || shifted.length
+                    ? `${shifted.length ? `Your period stays locked; ${shifted.map((m) => `${m.faculty}'s other-section class moved from ${m.from} to ${m.to}`).join("; ")}. ` : ""}${changed.length ? `KAI regenerated ${changed.length} affected period${changed.length === 1 ? "" : "s"} (marked); ${ALL_KEYS.length - changed.length} are unchanged.` : "Nothing else in this section moved."}`
                     : "Click a class, then another period, to move it. The lock keeps a period when you regenerate."}
         </p>
         <div className={s.gridWrap}>
@@ -394,11 +546,11 @@ function TimetableDraft({
             <Button
               size="sm"
               variant="secondary"
-              disabled={!affected.length}
+              disabled={!affected.length && !(held.length > unresolvable.length)}
               onClick={regenAffected}
             >
-              {affected.length
-                ? `Regenerate the ${affected.length} affected period${affected.length === 1 ? "" : "s"}`
+              {affected.length + held.length - unresolvable.length
+                ? `Regenerate the ${affected.length + held.length - unresolvable.length} affected period${affected.length + held.length - unresolvable.length === 1 ? "" : "s"}`
                 : "Regenerate affected periods"}
             </Button>
             <span className="body-xs text-secondary">

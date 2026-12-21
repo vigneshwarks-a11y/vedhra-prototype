@@ -57,7 +57,7 @@ export function screenAnswer(l: string): boolean {
   }
   // Hostel: opening and closing around the holidays, staying over, laundry, hostel fee (before the exam calendar answer)
   if (/hostel/.test(l) && /(open|reopen|come back|return|after the).*(holiday|vacation|break|semester)|(holiday|vacation|break).*(open|reopen)/.test(l)) {
-    postKai('campus', 'The hostel reopens on Sun 3 Jan 2027 from 09:00, the day before Semester 7 classes start (Mon 4 Jan). It closes for the winter break on Sun 20 Dec at 12:00, after the end-sems. Check in at the warden desk with your ID; your Room C-214 stays yours.', undefined, { source: 'Hostel office notice · academic calendar 2026–27', chips: ['Can I stay in the hostel during the holidays?', 'I’m going home Friday to Sunday', 'Who’s the warden?'] });
+    postKai('campus', 'The hostel reopens on Sun 3 Jan 2027 from 09:00, the day before Semester 7 classes start (Mon 4 Jan). It closes for the winter break on Sun 20 Dec at 12:00. Check in at the warden desk with your ID; your Room C-214 stays yours.', undefined, { source: 'Hostel office notice · academic calendar 2026–27', chips: ['Can I stay in the hostel during the holidays?', 'I’m going home Friday to Sunday', 'Who’s the warden?'] });
     return true;
   }
   if (/(stay|remain|live).*(hostel|campus).*(holiday|vacation|break)|(holiday|vacation|break).*(stay|remain) (in|on)/.test(l)) {

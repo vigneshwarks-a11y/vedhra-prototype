@@ -26,7 +26,15 @@ export type AdminModule =
   /** Placement Head's own screens */
   | 'placement'
   /** Dean of Research's own screens */
-  | 'research';
+  | 'research'
+  /** Command & Decision Dashboard (Rubina, 21 Dec 2026): institutional priorities (extends Strategic Goals) */
+  | 'priorities'
+  /** Explore hub over the Intelligence pages; domains per role inside it */
+  | 'explore'
+  /** Personal follows, pins to Today and saved views */
+  | 'following'
+  /** Institutional history: decisions, assumptions, documents and outcomes */
+  | 'history';
 
 /** Tabbed areas: the tab ids each persona gets (missing = every tab). */
 export type TabArea = 'academic' | 'exams' | 'fees' | 'rankings' | 'budget';
@@ -35,45 +43,52 @@ type Access = { modules: AdminModule[]; tabs?: Partial<Record<TabArea, string[]>
 
 const EVERYTHING: AdminModule[] = ['brief', 'academic', 'exams', 'fees', 'budget', 'admissions', 'rankings', 'support', 'systems', 'students', 'faculty', 'assignments', 'events'];
 
+/**
+ * Command & Decision Dashboard pages (requirements §C). Priorities, Following and History: every admin role (History
+ * and Priorities are scoped to the role's own area inside the page). Explore: every role but the CIO / CDO (N/A:
+ * owns systems, not institutional domains), so the CIO entry lists the other three only.
+ */
+const DASHBOARD: AdminModule[] = ['priorities', 'explore', 'following', 'history'];
+
 export const ROLE_ACCESS: Record<string, Access> = {
-  super: { modules: [...EVERYTHING, 'chair', 'agents'], focus: 'all', why: 'Chairman: every module across the group.' },
+  super: { modules: [...EVERYTHING, 'chair', 'agents', ...DASHBOARD], focus: 'all', why: 'Chairman: every module across the group.' },
   vc: {
-    modules: ['brief', 'academic', 'exams', 'fees', 'budget', 'admissions', 'rankings', 'support', 'students', 'faculty', 'events', 'systems', 'agents'],
+    modules: ['brief', 'academic', 'exams', 'fees', 'budget', 'admissions', 'rankings', 'support', 'students', 'faculty', 'events', 'systems', 'agents', ...DASHBOARD],
     tabs: { academic: ['overview', 'risk'], exams: ['overview', 'results'], fees: ['command', 'forecast', 'collections', 'risk'] },
     focus: 'all',
     why: 'Vice-Chancellor cockpit: outcomes and risks, not the working pages.',
   },
   dean: {
-    modules: ['brief', 'academic', 'exams', 'budget', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events', 'agents'],
+    modules: ['brief', 'academic', 'exams', 'budget', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events', 'agents', ...DASHBOARD],
     tabs: { exams: ['overview', 'timetable', 'results'] },
     focus: ['student', 'exams', 'faculty', 'rankings', 'risk'],
     why: 'Dean: academics across every school. Builds the class timetable with KAI and sees the exam timetable the Controller of Examinations publishes, owns outcomes, NAAC and NIRF, reviews the schools’ budget proposals, and the HODs report here.',
   },
   dept: {
-    modules: ['brief', 'academic', 'exams', 'budget', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events', 'agents'],
+    modules: ['brief', 'academic', 'exams', 'budget', 'rankings', 'support', 'students', 'faculty', 'assignments', 'events', 'agents', ...DASHBOARD],
     tabs: { exams: ['overview', 'internal', 'eligibility', 'results'], rankings: ['overview', 'naac', 'plans', 'gaps'] },
     focus: ['student', 'exams', 'faculty', 'support', 'risk'],
     why: 'HOD: one department. Its students, faculty, internal marks, eligibility, NAAC evidence and its budget proposal.',
   },
   finance: {
-    modules: ['brief', 'fees', 'budget', 'support', 'students', 'faculty', 'agents'],
+    modules: ['brief', 'fees', 'budget', 'support', 'students', 'faculty', 'agents', ...DASHBOARD],
     focus: ['fees'],
     why: 'Finance Head: fees, collections, refunds, the budget and faculty pay.',
   },
   exams: {
-    modules: ['brief', 'exams', 'support', 'students', 'agents'],
+    modules: ['brief', 'exams', 'support', 'students', 'agents', ...DASHBOARD],
     focus: ['exams', 'risk'],
     why: 'Exam Controller: exam timetables, marks, eligibility and results.',
   },
   admissions: {
-    modules: ['brief', 'admissions', 'agents'],
+    modules: ['brief', 'admissions', 'agents', ...DASHBOARD],
     focus: [],
     why: 'Admissions Head: enquiries, applications, offers and seats.',
   },
-  placement: { modules: ['brief', 'placement', 'agents'], focus: [], why: 'Placement Head: readiness, drives, employers and offers against the 90% goal.' },
-  research: { modules: ['brief', 'research', 'rankings', 'agents'], focus: [], why: 'Dean of Research: publications, grants, citations and the NIRF research parameters.' },
+  placement: { modules: ['brief', 'placement', 'agents', ...DASHBOARD], focus: [], why: 'Placement Head: readiness, drives, employers and offers against the 90% goal.' },
+  research: { modules: ['brief', 'research', 'rankings', 'agents', ...DASHBOARD], focus: [], why: 'Dean of Research: publications, grants, citations and the NIRF research parameters.' },
   cio: {
-    modules: ['brief', 'systems', 'support'],
+    modules: ['brief', 'systems', 'support', 'priorities', 'following', 'history'],
     focus: [],
     why: 'CIO / CDO: systems, data quality, integrations and access.',
   },
@@ -149,6 +164,10 @@ export const NAV_MODULE: Record<string, AdminModule> = {
   '/admin/placement': 'placement',
   '/admin/research': 'research',
   '/admin/chair/tasks': 'agents',
+  '/admin/priorities': 'priorities',
+  '/admin/explore': 'explore',
+  '/admin/following': 'following',
+  '/admin/history': 'history',
   // Journey 1: VC, Dean, HOD (and the Chairman) have Academic
   '/admin/retention': 'academic',
 };
@@ -200,6 +219,13 @@ export const schedulesExams = (roleKey: string) => roleKey === 'exams' || roleKe
  * Returns null when it can, or the reason when it cannot.
  */
 export function blockedReason(roleKey: string, pathname: string, navPath: string): string | null {
+  // §C: connected capacity and scenarios are also read by Finance (finance impact) and Admissions (intake impact),
+  // who have no Rankings module; the Dean of Research has Rankings but scenarios are not their decision (N/A)
+  const cs = pathname.match(/^\/admin\/rankings\/(capacity|scenarios)(\/|$)/);
+  if (cs) {
+    if (roleKey === 'finance' || roleKey === 'admissions') return null;
+    if (cs[1] === 'scenarios' && roleKey === 'research') return 'tab';
+  }
   const m = moduleOf(navPath);
   if (m && !hasModule(roleKey, m)) return 'module';
   if ((pathname.startsWith('/admin/people/assignments') || pathname === '/admin/kai/assign') && !hasModule(roleKey, 'assignments')) return 'tab';

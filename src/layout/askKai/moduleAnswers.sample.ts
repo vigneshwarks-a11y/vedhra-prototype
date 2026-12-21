@@ -692,7 +692,7 @@ const STUDENT: ChatModule[] = [
       },
       {
         re: /demo day|e.?cell|pitch/,
-        t: 'The E-Cell demo day is Sat 19 Dec: a 5-minute pitch to alumni founders and Ken Alumni Angels. Apply by Thu 10 Dec with a working prototype; your payments app qualifies. It’s the day after mid-sems end.',
+        t: 'The E-Cell demo day is Sat 19 Dec: a 5-minute pitch to alumni founders and Ken Alumni Angels. Apply by Thu 10 Dec with a working prototype; your payments app qualifies.',
         src: 'Entrepreneurship Cell',
         g: true,
       },
@@ -939,7 +939,7 @@ const STUDENT: ChatModule[] = [
       },
       {
         re: /seat|room|hall ticket/,
-        t: 'Seating is published 3 days before each paper on the Exams page. For Data Structures on Wed 27 Jan, that’s Sun 6 Dec. Hall tickets are out on Fri 4 Dec.',
+        t: 'Seating is published 3 days before each paper on the Exams page. For Data Structures on Wed 27 Jan, that’s Sun 24 Jan. Hall tickets are out on Fri 15 Jan.',
         src: 'Exam cell notices',
       },
     ],
@@ -1595,7 +1595,7 @@ const STUDENT_COURSE: Record<string, Insight[]> = {
   'cs-602': [
     {
       title: 'You’re below 75% in this course',
-      body: '71.4% (20 of 28) and Quiz 3 · Deadlocks was 4/10. Attend the next 4 classes and practise deadlocks before Thu 10 Dec.',
+      body: '71.4% (20 of 28) and Quiz 3 · Deadlocks was 4/10. Attend the next 4 classes and practise deadlocks before the Operating Systems end-sem on Thu 28 Jan.',
       ask: 'If I miss Friday, where does Operating Systems land?',
       tone: 'danger',
       source: 'from attendance and released marks',

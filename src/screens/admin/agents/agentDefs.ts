@@ -9,12 +9,12 @@ import { WORKLOAD_METRIC, WORKLOAD_RULE, approveMoves, loads as facultyLoads, ov
 import { publishTimetable } from '@/data/shared/publishedTimetable';
 import * as PL from '@/data/shared/placement';
 import { adminRoleNow } from '@/screens/admin/adminRole';
-import { buildGrid, facultyWeek, weekOf, type TT } from './timetableModel';
+import { COMPUTED_SCOPE, buildGrid, checkGrid, facultyWeek, rulesOf, weekOf, type TT } from './timetableModel';
 // Admissions and Exams agents (overall user flow): intake model, counsellor log, exam scheduler and publishing
 import { INTAKE_CHAIR_ITEM, PROGRAMMES, SEATS_NOW, defaultProposal, forecastOf, isBehind, type TargetLine } from '@/screens/admin/journeys/admissions/intakeModel';
-import { assignmentsNow, decisionOf, forItem, save as saveAssignments } from '@/screens/admin/assign/assignStore';
+import { assign, assignmentsNow, decisionOf, forItem, save as saveAssignments } from '@/screens/admin/assign/assignStore';
 import { COUNSELLORS, sendPlan } from '@/screens/admin/journeys/admissions/admissionsStore';
-import { proposeTarget, targetsNow } from '@/screens/admin/targets/targetStore';
+import { proposeTarget, targetDef, targetsNow } from '@/screens/admin/targets/targetStore';
 import { COHORTS, CYCLES, EXAMS, FACULTY, FULL_CYCLE, ROOMS as EXAM_ROOMS, UNFIT, type Level } from '@/data/admin/examSchedule.sample';
 import { DEFAULT_CFG, buildSchedule, statsOf, type SchedCfg } from '@/screens/admin/examScheduler/engine';
 import { allPlacements, createDrafts, partOf, publishCycle } from '@/store/examSchedule';
@@ -54,6 +54,8 @@ export type XAgent = {
   link: string;
   approveLabel?: string;
   onApprove?: (p: any, t?: any) => void;
+  /** Why approval is blocked right now (a failing validation), or null; the approve button stays disabled until fixed */
+  blocked?: (p: any) => string | null;
   /** Rendered by its own component instead of the generic deliverable */
   custom?: 'timetable';
 };
@@ -91,15 +93,23 @@ const timetable: XAgent = {
   ],
   plan: ['Read the curriculum, credits and regulations for Even 2027', 'Turn credits into weekly contact hours by section', 'Check faculty availability, leave and the load limit', 'Allocate rooms and labs by capacity and type', 'Resolve student, faculty and room clashes', 'Optimise room and lab use; prepare three alternative schedules'],
   toolLines: (p) => [
-    'Regulations: 90 teaching days, 75% attendance rule, labs in 2-hour blocks, a lunch break 13:00 to 14:00',
-    '412 courses · 1,248 credits → 3,960 contact hours a week across 118 sections',
-    `211 faculty available; 6 on leave in Feb; limit ${p.maxLoad ?? 16} h a week`,
+    `Regulations: lunch break 13:00 to 14:00; labs ${rulesOf(p).labBlocks ? 'in 2-hour blocks' : 'as single periods'}`,
+    `Computed in this prototype: ${COMPUTED_SCOPE}. The school's other sections are sample data (full-scale scheduling needs the backend scheduler)`,
+    `Workload limit ${rulesOf(p).maxLoad} h a week for an Assistant Professor (14 h Associate, 12 h Professor, 8 h HOD); no period is given to a teacher it would take over the limit`,
     '92 rooms and 42 labs across 3 campuses; capacities matched to section sizes',
-    'Found 19 clashes (11 student elective, 5 faculty, 3 room); resolved 19 in options A and B',
-    'Pune lab use 57% → up to 76%; Bengaluru stays under 86%',
+    'Faculty, room, lab and elective clashes checked for sections A and B',
+    'Room and lab use by campus: sample estimates (Pune 57% today → up to 76%)',
     'Composed 3 alternative schedules with per-section weeks',
   ],
-  findings: () => ['19 clashes in the current draft can all be removed (options A and B).', 'Pune labs are the slack: 57% used today; moving 4 Bengaluru CS lab batches there raises use to 72 to 76%.', 'No faculty member goes over the load limit in options A and B; option C needs 3 people at 18 h.'],
+  findings: (p) => {
+    const r = rulesOf(p);
+    const c = checkGrid(buildGrid({ option: 'A', seed: 1, locks: [], rules: r }), undefined, r);
+    return [
+      `Computed for ${COMPUTED_SCOPE}: schedule A has ${c.clashes.length} faculty or room clashes, ${c.short.length} courses short of their hours and ${c.overloaded.length} teachers over the limit${c.ok ? '; every check is met' : '; not validated until these are fixed'}.`,
+      'Pune labs are the slack (sample estimate): 57% used today.',
+      `Workload limit applied: ${r.maxLoad} h a week for an Assistant Professor; labs ${r.labBlocks ? 'in two-hour blocks' : 'as single periods'}.`,
+    ];
+  },
   title: (p) => `${String(p.semester ?? 'Even 2027').split(' (')[0]} timetable`,
   deliverable: () => ({
     title: 'Timetable',
@@ -117,9 +127,17 @@ const timetable: XAgent = {
   link: '/admin/academics/timetable',
   approveLabel: 'Approve and publish',
   custom: 'timetable',
+  // An invalid week (a failing check, a teacher over their workload limit included) is never approved or published
+  blocked: (p) => {
+    const tt0: TT = p.tt ?? { option: 'A', seed: 1, locks: [] };
+    const tt: TT = { ...tt0, rules: tt0.rules ?? rulesOf(p) };
+    const c = checkGrid((p.tt?.grid as ReturnType<typeof buildGrid>) ?? buildGrid(tt), tt.busy, tt.rules);
+    return c.ok ? null : `Not validated, so it cannot be approved or published: ${c.failing.join('. ')}.`;
+  },
   // Publishing: faculty and students see their week in their timetable and a KAI home card
   onApprove: (p) => {
-    const tt: TT = p.tt ?? { option: 'A', seed: 1, locks: [] };
+    const tt0: TT = p.tt ?? { option: 'A', seed: 1, locks: [] };
+    const tt: TT = { ...tt0, rules: tt0.rules ?? rulesOf(p) };
     const grid = (p.tt?.grid as ReturnType<typeof buildGrid>) ?? buildGrid(tt);
     const o = TT_OPTIONS.find((x) => x.id === tt.option)!;
     const who = adminRoleNow();
@@ -130,7 +148,10 @@ const timetable: XAgent = {
       by: `${who.name}, ${who.level}`,
       studentWeek: weekOf(grid),
       facultyWeek: facultyWeek(grid),
-      summary: `118 sections, ${o.clashes} clashes, rooms and labs within capacity`,
+      summary: (() => {
+        const c = checkGrid(grid, tt.busy, tt.rules ?? rulesOf(p));
+        return `Computed for ${COMPUTED_SCOPE}: ${c.clashes.length} clashes, ${c.short.length} courses short, ${c.overloaded.length} over the workload limit; other sections are sample data`;
+      })(),
     });
   },
 };
@@ -228,8 +249,29 @@ const fees: XAgent = {
   assign: () => [
     ['Ms. Priya Nair, Finance Head', 'Owns the 95% target; weekly forecast'],
     ['Dr. Kavitha Iyer, Registrar', 'Named follow-up owners for 90+ day dues'],
+    ['Dr. Meera Kulkarni, Controller of Examinations', 'Hall-ticket hold rule after 15 Feb for unpaid dues'],
   ],
   link: '/admin/intel/fees?tab=collections',
+  // The Finance Head owns the target: her own task carries the outcome (collected against amounts due), so the plan
+  // is tracked on the collection rate, not on the task being ticked
+  onApprove: (p) => {
+    if (forItem('fee-recovery-plan')) return;
+    const now = targetDef('collection').now();
+    assign(
+      {
+        itemId: 'fee-recovery-plan',
+        title: `Fee recovery plan · ${p.target ?? 95}% by 31 March`,
+        area: 'Fees',
+        recommend: 'Reconcile ₹4.12 Cr paid-but-unmatched by 31 Dec, personal follow-up on 90+ day dues in January, instalment plans for 186 high-risk students; report the collection rate weekly.',
+        link: '/admin/intel/fees?tab=collections',
+        topic: `Collections to ${p.target ?? 95}%`,
+        metric: { label: 'Collected against amounts due', unit: '%', baseline: Math.round(now * 10) / 10, target: Number(p.target ?? 95), current: Math.round(now * 10) / 10 },
+        approved: true,
+      },
+      'kai',
+      'finance',
+    );
+  },
 };
 
 /* ───────── 3 Admissions growth and enrolment planning ───────── */

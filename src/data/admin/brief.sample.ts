@@ -872,7 +872,7 @@ export const INTEL: Record<RoleKey, IntelTile[]> = {
       to: '/admin/intel/academic',
       icon: 'attendance',
     },
-    { id: 'exams', label: 'Examination', status: 'Watch', a: { label: 'Question papers approved', value: '39 of 50' }, b: { label: 'Seating shortfalls', value: '0' }, to: '/admin/intel/exams', icon: 'exam' },
+    { id: 'exams', label: 'Examination', status: 'Watch', a: { label: 'Question papers approved', value: '83 of 88' }, b: { label: 'Seating shortfalls', value: '0' }, to: '/admin/intel/exams', icon: 'exam' },
     { id: 'fees', label: 'Fees and Collections', status: 'On track', a: { label: 'Overdue', value: '₹1.48 Cr' }, b: { label: 'Collection due to date', value: '91.5%' }, to: '/admin/intel/fees', icon: 'wallet' },
   ],
 };
@@ -894,7 +894,7 @@ export const CHANGES: Record<RoleKey, Change[]> = {
   ],
   dept: [
     { metric: 'Average attendance', value: '84.0%', delta: '0.9 pts', dir: 'up', good: true, note: 'Year 2 improving' },
-    { metric: 'Question papers approved', value: '39', delta: '3', dir: 'up', good: true, note: '11 still open' },
+    { metric: 'Question papers approved', value: '83', delta: '3', dir: 'up', good: true, note: '5 still open' },
     { metric: 'Overdue fees', value: '₹1.48 Cr', delta: '₹0.05 Cr', dir: 'up', good: false, note: 'Unreconciled payments' },
     { metric: 'Escalated to admin', value: '4', delta: '1', dir: 'down', good: true, note: 'School tickets' },
   ],

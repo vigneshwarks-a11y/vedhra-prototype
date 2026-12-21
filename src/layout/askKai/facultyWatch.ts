@@ -38,3 +38,9 @@ export const useFacultyWatches = () =>
     (f) => (subs.add(f), () => subs.delete(f)),
     () => state,
   );
+
+/* Following (R-4.8): a subject the faculty member follows is also a KAI watch, so KAI tells them when it changes */
+const today = () => new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+export const followAsFacultyWatch = (id: string, title: string) =>
+  facultyWatch.add({ id: `follow:${id}`, label: title, follow: `I’ll tell you when “${title}” changes.`, created: today() });
+export const unfollowFacultyWatch = (id: string) => facultyWatch.stop(`follow:${id}`);

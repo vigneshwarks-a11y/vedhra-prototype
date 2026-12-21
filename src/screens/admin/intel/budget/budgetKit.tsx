@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useChartTip } from '@/components/ChartTip';
-import { DEPTS, HEADS, INSTITUTIONS, LINES, SCHOOLS, SPEND_ALERTS, type Dept, type Line } from '@/data/admin/budget.sample';
+import { DEPTS, HEADS, HEAD_OWNER, INSTITUTIONS, LINES, SCHOOLS, SPEND_ALERTS, type Dept, type HeadName, type Line } from '@/data/admin/budget.sample';
 import s from './budget.module.css';
 
 /** ₹ Cr above 1 Cr, ₹ lakh below. */
@@ -102,9 +102,9 @@ const nice = (max: number) => {
   return { step, top: Math.ceil(max / step) * step };
 };
 const tick = (v: number) => (v === 0 ? '0' : v >= 1 ? `${+v.toFixed(1)}Cr` : `${+(v * 100).toFixed(0)}L`);
-export function PairBars({ rows, a, b }: { rows: { label: string; a: number; b?: number; over?: boolean }[]; a: string; b: string }) {
+export function PairBars({ rows, a, b, c, onPick, picked }: { rows: { id?: string; label: string; a: number; b?: number; c?: number; over?: boolean }[]; a: string; b: string; /** Optional third series (Committed) */ c?: string; /** Click a bar to filter by it */ onPick?: (id: string) => void; picked?: string }) {
   const { bind, tipEl } = useChartTip();
-  const { step, top } = nice(Math.max(...rows.map((r) => Math.max(r.a, r.b ?? 0)), 0.01));
+  const { step, top } = nice(Math.max(...rows.map((r) => Math.max(r.a, r.b ?? 0, r.c ?? 0)), 0.01));
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
   const w = (v: number) => `${(v / top) * 100}%`;
   return (
@@ -119,10 +119,23 @@ export function PairBars({ rows, a, b }: { rows: { label: string; a: number; b?:
           <span className={`${s.sw} ${s.swB}`} />
           <span className="body-sm text-secondary">{b}</span>
         </span>
+        {c && (
+          <span className={s.legendItem}>
+            <span className={`${s.sw} ${s.swC}`} />
+            <span className="body-sm text-secondary">{c}</span>
+          </span>
+        )}
+        {onPick && <span className="body-xs text-tertiary">Click a bar to filter</span>}
       </div>
       <div className={s.plot}>
         {rows.map((r) => (
-          <div key={r.label} className={s.cRow} {...bind(r.label, { title: r.label, rows: [{ label: a, value: amt(r.a), color: '#9db8ee' }, { label: b, value: r.b === undefined ? 'Not set yet' : amt(r.b), color: r.over ? 'var(--red-500)' : 'var(--brand-600)' }] })}>
+          <div
+            key={r.label}
+            className={`${s.cRow} ${onPick ? s.cPick : ''}`}
+            data-on={picked !== undefined && picked === (r.id ?? r.label) ? '' : undefined}
+            {...bind(r.label, { title: r.label, rows: [{ label: a, value: amt(r.a), color: '#9db8ee' }, { label: b, value: r.b === undefined ? 'Not set yet' : amt(r.b), color: r.over ? 'var(--red-500)' : 'var(--brand-600)' }, ...(c && r.c !== undefined ? [{ label: c, value: amt(r.c), color: 'var(--sky-500, #0ea5e9)' }] : [])] })}
+            {...(onPick ? { onClick: () => onPick(r.id ?? r.label), role: 'button', 'aria-label': `${r.label}: filter to it` } : {})}
+          >
             <span className={`body-sm ${s.cLabel}`}>{r.label}</span>
             <span className={s.cArea}>
               {ticks.map((x) => (
@@ -130,6 +143,7 @@ export function PairBars({ rows, a, b }: { rows: { label: string; a: number; b?:
               ))}
               <span className={`${s.cBar} ${s.fillA}`} style={{ width: w(r.a) }} />
               <span className={`${s.cBar} ${r.over ? s.fillOver : s.fillB}`} style={{ width: w(r.b ?? 0) }} />
+              {c && <span className={`${s.cBar} ${s.fillC}`} style={{ width: w(r.c ?? 0) }} />}
             </span>
           </div>
         ))}
@@ -192,3 +206,53 @@ export function scopedAlerts(roleKey: string) {
   const ids = new Set(scopeDepts(roleKey).map((d) => d.id));
   return SPEND_ALERTS.filter((a) => ids.has(a.deptId));
 }
+
+/* ── Budget & utilization (Rubina, R-4.4): pills, committed and available, variance flags, heads with owners ── */
+export type Pill = 'all' | 'opex' | 'capex' | 'research' | 'scholarships';
+export const PILLS: { id: Pill; label: string }[] = [
+  { id: 'all', label: 'All heads' },
+  { id: 'opex', label: 'OpEx' },
+  { id: 'capex', label: 'CapEx' },
+  { id: 'research', label: 'Research' },
+  { id: 'scholarships', label: 'Scholarships' },
+];
+export const inPill = (l: Line, p: Pill) =>
+  p === 'all' || (p === 'opex' ? l.kind === 'Operating' : p === 'capex' ? l.kind === 'Capital' : p === 'research' ? l.head === 'Research grants (matching)' : l.head === 'Scholarships');
+/** Rubina's head type pill */
+export const headType = (h: HeadName, kind: Line['kind']) => (h === 'Research grants (matching)' ? 'Research' : h === 'Scholarships' ? 'Scholarships' : kind === 'Capital' ? 'CapEx' : 'OpEx');
+export const instOfLine = (l: Line) => deptById(l.deptId).instId;
+const headOf = (h: HeadName) => HEADS.find((x) => x.head === h)!;
+/** Orders placed (POs) against a line: the head's committed pace on the line's own spend (as scopedHeads does) */
+export const committedOf = (l: Line) => (l.actual26 * headOf(l.head).committed) / headOf(l.head).spent;
+/** Where the line lands at 31 March at its head's pace */
+export const forecastOf = (l: Line) => (l.actual26 * headOf(l.head).forecast) / headOf(l.head).spent;
+export type Util = { approved: number; spent: number; committed: number; available: number; forecast: number; used: number; variance: number };
+export function utilOf(ls: Line[]): Util {
+  const approved = sum(ls, (l) => l.approved26);
+  const spent = sum(ls, (l) => l.actual26);
+  const committed = sum(ls, committedOf);
+  const forecast = sum(ls, forecastOf);
+  return { approved, spent, committed, available: approved - spent - committed, forecast, used: approved ? (spent / approved) * 100 : 0, variance: approved ? (forecast / approved - 1) * 100 : 0 };
+}
+/** Overrun: heading over its budget by 31 March. Low: heading for under 90% of it (money that may lapse). */
+export const flagOf = (u: Util): 'overrun' | 'low' | null => (u.variance > 0 ? 'overrun' : u.variance < -10 ? 'low' : null);
+export function headRows(ls: Line[]) {
+  return HEADS.map((h) => {
+    const hl = ls.filter((l) => l.head === h.head);
+    const u = utilOf(hl);
+    return { head: h.head, type: headType(h.head, h.kind), owner: HEAD_OWNER[h.head], lines: hl, ...u, flag: flagOf(u) };
+  }).filter((r) => r.lines.length);
+}
+export function instRows(ls: Line[]) {
+  return INSTITUTIONS.map((i) => {
+    const il = ls.filter((l) => instOfLine(l) === i.id);
+    const u = utilOf(il);
+    const op = utilOf(il.filter((l) => l.kind === 'Operating'));
+    const cap = utilOf(il.filter((l) => l.kind === 'Capital'));
+    const worst = headRows(il).sort((a, b) => b.variance - a.variance)[0];
+    const low = headRows(il).sort((a, b) => a.variance - b.variance)[0];
+    const note = worst && worst.variance > 0 ? `${worst.head} heading ${pct(worst.variance)} over` : low && low.variance < -10 ? `${low.head} under-used (${pct(low.variance)})` : 'On plan';
+    return { id: i.id, name: i.name, lines: il, ...u, opex: op.used, capex: cap.used, note };
+  }).filter((r) => r.lines.length);
+}
+export const varianceTone = (v: number) => (v > 0 ? 'danger' : v < -10 ? 'warning' : 'success');
