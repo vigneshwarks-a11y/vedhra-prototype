@@ -70,7 +70,8 @@ export type Prefs = {
 };
 /** Where the brief and KAI's alerts reach a person, so nothing depends on them logging in (Rubina, section 9) */
 export type BriefChannel = 'In app' | 'Email' | 'WhatsApp';
-export const BRIEF_CHANNELS: BriefChannel[] = ['In app', 'Email', 'WhatsApp'];
+// Email and in-app only (no WhatsApp / SMS); 'WhatsApp' stays in the type only so older saved choices still load
+export const BRIEF_CHANNELS: BriefChannel[] = ['In app', 'Email'];
 type State = { decisions: Record<string, Decision>; history: HistoryEntry[]; prefs: Partial<Record<AdminRoleId, Prefs>> };
 
 export const defaultPrefs = (): Prefs => ({
@@ -300,7 +301,7 @@ export function resetPrefs(role: AdminRoleId) {
 /*
  * The channel each persona picked under Delivery, by persona key ('finance', 'vc'). Brief prefs are saved per rights
  * tier (every institution admin shares 'admin'), so the person's own choice is kept here too: KAI pushes their alerts
- * there. Nobody has chosen yet → undefined, and proactive alerts go on WhatsApp.
+ * there. Nobody has chosen yet → undefined, and proactive alerts go in-app.
  */
 const CKEY = 'vedhra.admin.channel.v1';
 let personaChannels: Record<string, BriefChannel> = (() => {

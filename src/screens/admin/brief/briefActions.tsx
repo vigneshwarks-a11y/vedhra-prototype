@@ -180,7 +180,7 @@ export function RoutinePanel({ items, role, ba, onClose }: { items: ActionItem[]
         ))}
       </ul>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
-        <SegmentedControl<Channel> label="Channel" items={(['email', 'inapp', 'both', 'whatsapp'] as Channel[]).map((id) => ({ id, label: CH_LABEL[id] }))} value={channel} onChange={setChannel} />
+        <SegmentedControl<Channel> label="Channel" items={(['email', 'inapp', 'both'] as Channel[]).map((id) => ({ id, label: CH_LABEL[id] }))} value={channel} onChange={setChannel} />
         <span style={{ flex: 1 }} />
         <Button onClick={onClose}>Cancel</Button>
         <Button variant="primary" icon="send" disabled={!chosen.length} onClick={() => ba.doneMany(chosen, channel)}>

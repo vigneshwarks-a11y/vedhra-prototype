@@ -492,7 +492,7 @@ function seedDecisions() {
       amount: 0.12,
       status: "pending",
       summary: "Sent up by the Vice-Chancellor because it reaches more than 400 students. Named owners and an instalment offer for students and parents with amounts beyond 90 days.",
-      impact: [["Overdue beyond 90 days", `${OVER90()} of ${fmt.cr(agg("group").overdue)} overdue`], ["Students reached", "over 400"], ["Cost", "\u2248 \u20B90.12 Cr (calls and SMS)"], ["Hall-ticket holds avoided", "> 80% (fee model)"]],
+      impact: [["Overdue beyond 90 days", `${OVER90()} of ${fmt.cr(agg("group").overdue)} overdue`], ["Students reached", "over 400"], ["Cost", "\u2248 \u20B90.12 Cr (calls and email)"], ["Hall-ticket holds avoided", "> 80% (fee model)"]],
       evidence: ["Fee module overdue ageing", "Fees workspace scenario comparison"],
       alternatives: [["Approve", "Fast; consistent message."], ["Institution-by-institution", "Slower; uneven treatment."]],
       kai: "Approve; it is consistent with the Online recovery programme.",
@@ -2230,6 +2230,54 @@ function DecisionDetail({ d, go }) {
   );
 }
 const TASK_EXAMPLES = ["Create the institutional budget for FY 2027\u201328.", "Develop a strategy to improve our NIRF ranking.", "Evaluate whether we should launch three new academic programmes.", "Identify opportunities to improve institutional profitability without compromising academic quality.", "Prepare an institutional growth plan for the next three years.", "Analyse why student retention is declining.", "Identify opportunities to improve placement outcomes.", "Evaluate infrastructure requirements for a 20% increase in student intake.", "Prepare a consolidated governing board report.", "Identify which institutions require leadership intervention."];
+/** What each suggested objective is about, shown as a short title and current → target instead of a cut-off sentence */
+const DELEGATE_META = [
+  [/budget/i, { icon: "bank", title: "FY 2027\u201328 budget" }],
+  [/NIRF|ranking/i, { icon: "trophy", title: "NIRF rank", from: "18", to: "10", when: "in 2 years" }],
+  [/retention/i, { icon: "users", title: "First-year retention", from: "90.3%", to: "96%" }],
+  [/fee|collection/i, { icon: "wallet", title: "Fee collection", from: "89%", to: "95%", when: "by 31 Mar" }],
+  [/intake|admission|programme for/i, { icon: "student", title: "2027 intake", to: "1,580 students" }],
+  [/timetable/i, { icon: "calendar", title: "Next-semester timetable" }],
+  [/workload/i, { icon: "briefcase", title: "Faculty workload" }],
+  [/exam/i, { icon: "exam", title: "End-semester exams" }],
+  [/placement/i, { icon: "briefcase", title: "Placement drives" }],
+  [/research/i, { icon: "idea", title: "Research output" }]
+];
+const delegateMeta = (x) => {
+  const m = DELEGATE_META.find(([re]) => re.test(x));
+  return m ? m[1] : { icon: "target", title: x.split(" ").slice(0, 4).join(" ") };
+};
+/** Delegate to KAI: plain white card, one-line ask, the three objectives with a target as cards, the rest as links */
+function DelegateBox({ text, setText, onSend }) {
+  const ex = (D.examplesFor ? D.examplesFor(roleNow()) : TASK_EXAMPLES).map((x) => ({ x, ...delegateMeta(x) }));
+  const pick = (x) => {
+    setText(x);
+    const el = document.querySelector('input[aria-label="Task for KAI"]');
+    if (el) el.focus();
+  };
+  return h(
+    "section",
+    { className: "chx-del2 blue", "aria-labelledby": "chx-del2-h" },
+    h("div", { className: "chx-del2-head" }, h("span", { className: "chx-del2-ic", "aria-hidden": true }, h(Icon, { name: "sparkles", size: 16 })), h("h2", { id: "chx-del2-h", className: "heading-sm" }, "What should KAI work on?")),
+    h(
+      "form",
+      { className: "chx-del2-f", onSubmit: (e) => {
+        e.preventDefault();
+        onSend();
+      } },
+      h("input", { type: "text", value: text, onChange: (e) => setText(e.target.value), placeholder: "Describe an objective in your own words", "aria-label": "Task for KAI" }),
+      h(Btn, { variant: "ai", type: "submit", icon: "send", disabled: !text.trim() }, "Delegate")
+    ),
+    h("p", { className: "chx-del2-l" }, "Try one of these"),
+    h("div", { className: "chx-del2-pills" }, ex.map((e) => h(
+      "button",
+      { key: e.x, type: "button", className: "chx-del2-p", onClick: () => pick(e.x) },
+      h("span", { className: "chx-del2-pi", "aria-hidden": true }, h(Icon, { name: e.icon, size: 14 })),
+      h("span", { className: "chx-del2-px" }, e.x),
+      h("span", { className: "chx-del2-go", "aria-hidden": true }, h(Icon, { name: "arrow-right", size: 14 }))
+    )))
+  );
+}
 const COLS = [["intervention", "Requires your intervention"], ["clarify", "Awaiting clarification"], ["running", "Active"], ["review", "Drafts awaiting review"], ["analysis", "Completed analyses"], ["approved", "Approved initiatives"], ["delegated", "Delegated initiatives"]];
 function Tasks({ id }) {
   const st = useST(), go = useGo(), [text, setText] = useState(""), me = D.useRole();
@@ -2244,28 +2292,12 @@ function Tasks({ id }) {
     Frame,
     null,
     h(PageHead, { over: `${me.level} \xB7 ${me.scopeShort || "Ken42 Group"}`, title: "Agentic Tasks", sub: "Delegate institutional work to KAI and review what it returns." }),
-    h(
-      "section",
-      { className: "chx-delegate" },
-      h("p", { className: "chx-brief-l" }, h(Icon, { name: "sparkles", size: 14 }), " Delegate to KAI"),
-      h("h2", { className: "heading-md" }, "What would you like KAI to work on?"),
-      h("form", { className: "chx-del-f", onSubmit: (e) => {
-        e.preventDefault();
-        if (text.trim()) {
-          createTask(text, go);
-          setText("");
-        }
-      } }, h("textarea", { value: text, onChange: (e) => setText(e.target.value), placeholder: "Describe the objective in your own words \u2014 no need to choose an agent or system.", rows: 2, "aria-label": "Task for KAI", onKeyDown: (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-          e.preventDefault();
-          if (text.trim()) {
-            createTask(text, go);
-            setText("");
-          }
-        }
-      } }), h(Btn, { variant: "ai", type: "submit", icon: "send" }, "Delegate")),
-      h("div", { className: "chx-chips chx-chips-1" }, (D.examplesFor ? D.examplesFor(roleNow()) : TASK_EXAMPLES).map((x) => h("button", { key: x, type: "button", className: "chx-chip light", title: x, onClick: () => setText(x) }, x)))
-    ),
+    h(DelegateBox, { text, setText, onSend: () => {
+      if (text.trim()) {
+        createTask(text, go);
+        setText("");
+      }
+    } }),
     h("div", { className: "chx-board" }, COLS.map(([s, l]) => {
       const ts = st.tasks.filter((t) => t.status === s && (t.owner || "super") === roleNow());
       return h(

@@ -222,7 +222,7 @@ export function TuneBrief() {
                   label="Default channel"
                   value={rp.channel}
                   onChange={(v) => setRoutinePrefs(role.id, { channel: v })}
-                  items={(['email', 'inapp', 'both', 'whatsapp'] as Channel[]).map((id) => ({ id, label: CH_LABEL[id] }))}
+                  items={(['email', 'inapp', 'both'] as Channel[]).map((id) => ({ id, label: CH_LABEL[id] }))}
                 />
               </div>
             </div>
@@ -261,7 +261,7 @@ export function TuneBrief() {
             title={
               <>
                 Delivery
-                <InfoTip label="About delivery">KAI sends {chair ? 'your cockpit brief and its alerts' : 'your brief and the alerts you are responsible for'} here, so you do not need to log in to see them. Alerts go on WhatsApp until you choose.</InfoTip>
+                <InfoTip label="About delivery">KAI sends {chair ? 'your cockpit brief and its alerts' : 'your brief and the alerts you are responsible for'} here, so you do not need to log in to see them. Alerts come in-app until you choose.</InfoTip>
               </>
             }
             icon="mail"

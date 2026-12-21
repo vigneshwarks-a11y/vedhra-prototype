@@ -305,7 +305,7 @@
 .chx-del-f textarea::placeholder{color:rgba(255,255,255,.5)}
 .chx-board{display:grid;grid-template-columns:repeat(7,minmax(190px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
 .chx-bcol{background:var(--bg-subtle,#f6f7f9);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
-.chx-bcol.intervention{background:color-mix(in srgb,var(--bad) 7%,var(--bg-subtle,#f6f7f9))}
+.chx-bcol.intervention .chx-bcol-h{color:var(--text-danger)}
 .chx-bcol-h{margin:2px 4px 4px;font-size:12px;font-weight:600;color:var(--text-secondary);display:flex;justify-content:space-between}
 .chx-bcol-h span{color:var(--text-tertiary)}
 .chx-bempty{margin:4px}
@@ -404,3 +404,60 @@
 .chx-delegate{padding:20px 24px;gap:12px}
 .chx-chips-1 .chx-chip{max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chx-board{grid-template-columns:repeat(7,minmax(148px,1fr))}
+
+/* Delegate to KAI (redesign): plain white card, one-line ask, three target cards with tinted icon tiles, the rest as links */
+.chx-del2{border:1px solid var(--border-default);border-radius:var(--radius-lg,12px);background:var(--bg-surface,#fff);padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.chx-del2-head{display:flex;align-items:center;gap:10px}.chx-del2-head h2{margin:0}
+.chx-del2-ic{width:28px;height:28px;border-radius:var(--radius-md,8px);background:var(--bg-ai-subtle);color:var(--text-ai);display:inline-flex;align-items:center;justify-content:center}
+.chx-del2-f{display:flex;gap:8px;align-items:center}
+.chx-del2-f input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--border-default);border-radius:var(--radius-md,8px);font:inherit;font-size:14px;color:var(--text-primary);background:var(--bg-surface,#fff)}
+.chx-del2-f input:focus{outline:2px solid var(--focus-ring,var(--brand-500));outline-offset:1px;border-color:var(--brand-500)}
+.chx-del2-l{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--text-secondary)}
+.chx-del2-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.chx-del2-c{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--border-default);border-radius:var(--radius-lg,12px);background:var(--bg-surface,#fff);font:inherit;text-align:left;cursor:pointer;color:inherit}
+.chx-del2-c:hover{border-color:var(--brand-500)}
+.chx-del2-c:focus-visible{outline:2px solid var(--brand-500);outline-offset:2px}
+.chx-del2-t{flex:none;width:36px;height:36px;border-radius:var(--radius-md,8px);background:var(--bg-info);color:var(--icon-brand,var(--brand-600));display:inline-flex;align-items:center;justify-content:center}
+.chx-del2-tx{display:flex;flex-direction:column;gap:2px;min-width:0}.chx-del2-tx b{font-size:14px;font-weight:600;color:var(--text-primary)}
+.chx-del2-n{font-size:14px;color:var(--text-primary);font-variant-numeric:tabular-nums}.chx-del2-w{font-size:13px;color:var(--text-secondary)}
+.chx-del2-more{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:13px;color:var(--text-secondary)}
+.chx-del2-more button{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:500;color:var(--brand-600);cursor:pointer}
+.chx-del2-more button:hover{text-decoration:underline}
+@media (max-width:1100px){.chx-del2-g{grid-template-columns:1fr}}
+
+/* Delegate to KAI · blue variant: brand blue gradient panel, white ask bar with the button inside, glass target cards */
+.chx-del2.blue{position:relative;overflow:hidden;border:0;border-radius:20px;padding:28px 32px;gap:16px;color:#fff;background:radial-gradient(90% 140% at 100% 0%,rgba(77,141,255,.35) 0%,transparent 55%),linear-gradient(135deg,#1a3a63 0%,#0e2038 70%)}
+.chx-del2.blue .chx-del2-head h2{color:#fff;font-size:20px;line-height:28px}
+.chx-del2.blue .chx-del2-ic{width:32px;height:32px;background:rgba(255,255,255,.12);color:#9cc3ff}
+.chx-del2.blue .chx-del2-f{gap:0;padding:6px 6px 6px 16px;background:#fff;border-radius:14px;box-shadow:0 8px 24px -12px rgba(0,0,0,.5)}
+.chx-del2.blue .chx-del2-f input{height:44px;border:0;padding:0;background:transparent;font-size:15px}
+.chx-del2.blue .chx-del2-f input:focus{outline:0}
+.chx-del2.blue .chx-del2-f:focus-within{box-shadow:0 0 0 3px rgba(156,195,255,.6),0 8px 24px -12px rgba(0,0,0,.5)}
+.chx-del2.blue .chx-del2-l{margin-top:4px;color:rgba(255,255,255,.72);font-size:13px;font-weight:600;letter-spacing:.02em}
+.chx-del2.blue .chx-del2-c{position:relative;padding:16px 18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;color:#fff;transition:background .15s,border-color .15s,transform .15s}
+.chx-del2.blue .chx-del2-c:hover{background:rgba(255,255,255,.13);border-color:rgba(156,195,255,.6);transform:translateY(-1px)}
+.chx-del2.blue .chx-del2-c:focus-visible{outline:2px solid #9cc3ff;outline-offset:2px}
+.chx-del2.blue .chx-del2-t{width:40px;height:40px;background:rgba(156,195,255,.16);color:#9cc3ff}
+.chx-del2.blue .chx-del2-tx{flex:1}
+.chx-del2.blue .chx-del2-tx b{color:rgba(255,255,255,.8);font-size:13px;font-weight:500}
+.chx-del2.blue .chx-del2-n{color:#fff;font-size:18px;font-weight:600;line-height:26px}
+.chx-del2.blue .chx-del2-w{color:rgba(255,255,255,.7);font-size:13px;font-weight:400}
+.chx-del2-go{display:none}
+.chx-del2.blue .chx-del2-go{display:inline-flex;color:rgba(255,255,255,.5);transition:color .15s,transform .15s}
+.chx-del2.blue .chx-del2-c:hover .chx-del2-go{color:#fff;transform:translateX(2px)}
+.chx-del2.blue .chx-del2-more{color:rgba(255,255,255,.72)}
+.chx-del2.blue .chx-del2-more button{color:#9cc3ff}
+.chx-del2.blue .chx-del2-more button:hover{color:#fff}
+
+/* Delegate · suggestion pills: the full sentence (never cut off), a small topic icon, two per row */
+.chx-del2-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chx-del2-p{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px 10px 10px;border-radius:999px;font:inherit;text-align:left;cursor:pointer;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;transition:background .15s,border-color .15s}
+.chx-del2-p:hover{background:rgba(255,255,255,.14);border-color:rgba(156,195,255,.6)}
+.chx-del2-p:focus-visible{outline:2px solid #9cc3ff;outline-offset:2px}
+.chx-del2-pi{flex:none;width:32px;height:32px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(156,195,255,.16);color:#9cc3ff}
+.chx-del2-px{flex:1;min-width:0;font-size:14px;line-height:20px;color:rgba(255,255,255,.92)}
+.chx-del2-p .chx-del2-go{display:inline-flex;color:rgba(255,255,255,.45);transition:color .15s,transform .15s}
+.chx-del2-p:hover .chx-del2-go{color:#fff;transform:translateX(2px)}
+@media (max-width:1100px){.chx-del2-pills{grid-template-columns:1fr}}
+.chx-del2-p{border-radius:14px;padding:12px 16px 12px 12px}
+.chx-del2-pi{border-radius:10px}

@@ -101,6 +101,8 @@ export function TopBar({ breadcrumb }: { breadcrumb: string }) {
           ))}
         </nav>
         <div className={s.topActions}>
+          {/* Hidden trigger: ⌘K / Ctrl K and the sidebar "Quick search…" open the admin search */}
+          <KaiCommandBar />
           <AdminRoleSwitch />
           <span className={s.topDivider} aria-hidden="true" />
           <Link to="/admin/academics/timetable" className={s.topIconBtn} aria-label="Timetable" title="Timetable">

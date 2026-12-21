@@ -53,8 +53,8 @@ const nudge: Param = {
   def: 'both',
   options: [
     { value: 'app', label: 'App message only', factor: 0.8 },
-    { value: 'both', label: 'App and SMS', factor: 1 },
-    { value: 'call', label: 'App, SMS and mentor call', factor: 1.15 },
+    { value: 'both', label: 'App and email', factor: 1 },
+    { value: 'call', label: 'App, email and mentor call', factor: 1.15 },
   ],
 };
 const slots: Param = {
@@ -82,8 +82,8 @@ const channel: Param = {
   def: 'sms',
   options: [
     { value: 'none', label: 'No notice', factor: 0.7 },
-    { value: 'sms', label: 'SMS and app', factor: 1 },
-    { value: 'letter', label: 'SMS, app and letter', factor: 1.1 },
+    { value: 'sms', label: 'Email and app', factor: 1 },
+    { value: 'letter', label: 'Email, app and letter', factor: 1.1 },
   ],
 };
 
