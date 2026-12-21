@@ -155,7 +155,11 @@ function ShellFrame() {
         </main>
       </div>
       {admin ? (
-        <AskKaiPanel />
+        <>
+          {/* Floating Ask KAI, bottom right, as on the faculty and student portals */}
+          <KaiLauncher />
+          <AskKaiPanel />
+        </>
       ) : (
         <>
           <KaiLauncher />

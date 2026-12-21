@@ -8,8 +8,8 @@ import s from "./InsightCard.module.css";
 
 /**
  * Where KAI pushed a proactive alert (Rubina, section 9: nothing depends on the Chairman or VC logging in). One line,
- * "Sent on WhatsApp to Ms. Priya Nair, 08:00": the responsible person's chosen channel (Tune my brief → Delivery), else
- * WhatsApp. Clicking it previews the message; nothing is sent in the prototype.
+ * "Sent in Vedhra to Ms. Priya Nair, 08:00": the responsible person's chosen channel (Tune my brief → Delivery), else
+ * in-app. Clicking it previews the message; nothing is sent in the prototype.
  */
 const ON: Record<BriefChannel, string> = { WhatsApp: "on WhatsApp", Email: "by email", "In app": "in Vedhra" };
 
@@ -28,7 +28,8 @@ export function PushedLine({ id, className }: { id: string; className?: string }
   if (!a) return null;
   const to = a.ladder[0];
   const name = to.name.split(",")[0];
-  const channel: BriefChannel = chosen ?? "WhatsApp";
+  // Email or in-app only: no choice yet (or an older WhatsApp choice) shows as in-app
+  const channel: BriefChannel = chosen && chosen !== "WhatsApp" ? chosen : "In app";
   const line = `Sent ${ON[channel]} to ${name}, ${whenLabel(a.raisedAt)}`;
   const ev = a.evidence[0];
   return (

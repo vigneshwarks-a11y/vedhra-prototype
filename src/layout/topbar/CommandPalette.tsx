@@ -6,6 +6,8 @@ import { Kbd } from '@/components/primitives';
 import { allCommands, suggestedCommandIds, type CommandItem, type CommandKind } from '@/data/commands.sample';
 import { useKai } from '../KaiContext';
 import { isStudentPath } from '../studentNav';
+import { adminNavFor, isAdminPath } from '../adminNav';
+import { useAdminRole } from '@/screens/admin/adminRole';
 import { studentCommands, studentRecentSeed, studentSuggestedIds } from './studentCommands';
 import { launcherDefaultFor } from '../launcherPrompts';
 import s from './topbar.module.css';
@@ -23,6 +25,13 @@ const ORDER: CommandKind[] = ['page', 'student', 'course', 'action'];
 
 /** The palette's sources for this portal: students search their own pages, courses and actions, never faculty data. */
 const facultySet = { all: allCommands, byId: new Map(allCommands.map((c) => [c.id, c])), suggested: suggestedCommandIds, recentSeed: [] as string[] };
+/** Admin: only the pages in this role's own sidebar (same names and grouping), so search never shows faculty or student data. */
+function adminSetFor(roleKey: string) {
+  const all: CommandItem[] = adminNavFor(roleKey).flatMap((g) =>
+    g.items.map((n) => ({ id: `ap-${n.to}`, kind: 'page' as const, icon: n.icon, title: n.label, meta: g.label && g.label !== n.label ? g.label : undefined, to: n.to, keywords: `${g.label ?? ''} ${n.to.replace(/[/_-]/g, ' ')}`.toLowerCase() })),
+  );
+  return { all, byId: new Map(all.map((c) => [c.id, c])), suggested: [] as string[], recentSeed: all.slice(0, 3).map((c) => c.id) };
+}
 const studentSet = { all: studentCommands, byId: new Map(studentCommands.map((c) => [c.id, c])), suggested: studentSuggestedIds, recentSeed: studentRecentSeed };
 const itemOption = (item: CommandItem): Option => ({ key: item.id, type: 'item', item, icon: item.icon, title: item.title, meta: item.meta });
 
@@ -67,7 +76,10 @@ export function CommandPalette({ onClose, recents, onOpened }: { onClose: () => 
   const bodyRef = useRef<HTMLDivElement>(null);
   const trimmed = query.trim();
 
-  const set = isStudentPath(pathname) ? studentSet : facultySet;
+  const role = useAdminRole();
+  const adminSet = useMemo(() => adminSetFor(role.key), [role.key]);
+  const admin = isAdminPath(pathname);
+  const set = admin ? adminSet : isStudentPath(pathname) ? studentSet : facultySet;
   const sections = useMemo<Section[]>(() => {
     const { all, byId } = set;
     if (!trimmed) {
@@ -112,7 +124,7 @@ export function CommandPalette({ onClose, recents, onOpened }: { onClose: () => 
       );
     const student = results.find((r) => r.kind === 'student') ?? all.find((c) => c.kind === 'student' && named(c));
     const course = results.find((r) => r.kind === 'course') ?? all.find((c) => c.kind === 'course' && named(c));
-    const askMeta = student ? `Attendance, submissions and notes about ${student.title}` : course ? `Sessions, material and students in ${course.title}` : 'Answers from your courses, attendance and timetable';
+    const askMeta = student ? `Attendance, submissions and notes about ${student.title}` : course ? `Sessions, material and students in ${course.title}` : admin ? 'Answers from your institution’s data' : 'Answers from your courses, attendance and timetable';
     const out: Section[] = [{ id: 'ask', label: 'Ask KAI', options: [{ key: 'ask-free', type: 'ask', text: trimmed, icon: 'sparkles', title: `Ask KAI: “${trimmed}”`, meta: askMeta }] }];
     for (const kind of ORDER) {
       const opts = results
@@ -203,7 +215,7 @@ export function CommandPalette({ onClose, recents, onOpened }: { onClose: () => 
             aria-autocomplete="list"
             aria-activedescendant={flat.length ? optionId(active) : undefined}
             aria-label="Search pages, students, courses and actions, or ask KAI"
-            placeholder={set === studentSet ? 'Search or ask KAI. Try “pay fees” or “gate pass”' : 'Search or ask KAI. Try “message Aarav” or “mark attendance”'}
+            placeholder={admin ? 'Search pages or ask KAI' : set === studentSet ? 'Search or ask KAI. Try “pay fees” or “gate pass”' : 'Search or ask KAI. Try “message Aarav” or “mark attendance”'}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}

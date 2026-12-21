@@ -97,7 +97,7 @@ const ProfileMenu = forwardRef<HTMLDivElement, { user: SidebarUser; onClose: () 
         <Icon name="user" size={16} />
         My profile
       </Link>
-      <Link className={`label-md ${s.menuItem}`} to={isStudentPath(pathname) ? '/student/settings/kai' : '/settings/kai'} onClick={onClose}>
+      <Link className={`label-md ${s.menuItem}`} to={isAdminPath(pathname) ? '/admin/settings/brief' : isStudentPath(pathname) ? '/student/settings/kai' : '/settings/kai'} onClick={onClose}>
         <Icon name="settings" size={16} />
         KAI settings
       </Link>
@@ -375,7 +375,7 @@ export function Sidebar({ collapsed, onToggle, user, nav = facultyNav, collapsib
           </button>
           {/* Hidden when the nav already carries a Settings section (admin) */}
           {!nav.some((g) => g.label === 'Settings') && (
-            <Link to={isStudentPath(currentPath) ? '/student/settings/kai' : '/settings/kai'} className={s.sideFootIcon} aria-label="Settings" title="Settings">
+            <Link to={isAdminPath(currentPath) ? '/admin/settings/brief' : isStudentPath(currentPath) ? '/student/settings/kai' : '/settings/kai'} className={s.sideFootIcon} aria-label="Settings" title="Settings">
               <Icon name="settings" size={20} />
             </Link>
           )}

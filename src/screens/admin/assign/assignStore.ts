@@ -253,6 +253,8 @@ export function whereLabel(a: Assignment, st = state) {
   return `With ${shortName(a.holder)} · ${kids.filter((k) => k.status === 'done').length} of ${kids.length} replied`;
 }
 export const timeAgoShort = (t: number) => {
+  // No date (e.g. an escalation step not reached yet): show nothing rather than “NaN days ago”
+  if (typeof t !== 'number' || !Number.isFinite(t)) return '';
   const d = Math.floor((Date.now() - t) / DAY);
   return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`;
 };

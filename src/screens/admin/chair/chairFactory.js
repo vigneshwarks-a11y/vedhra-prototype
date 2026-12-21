@@ -492,7 +492,7 @@ function seedDecisions() {
       amount: 0.12,
       status: "pending",
       summary: "Sent up by the Vice-Chancellor because it reaches more than 400 students. Named owners and an instalment offer for students and parents with amounts beyond 90 days.",
-      impact: [["Overdue beyond 90 days", `${OVER90()} of ${fmt.cr(agg("group").overdue)} overdue`], ["Students reached", "over 400"], ["Cost", "\u2248 \u20B90.12 Cr (calls and SMS)"], ["Hall-ticket holds avoided", "> 80% (fee model)"]],
+      impact: [["Overdue beyond 90 days", `${OVER90()} of ${fmt.cr(agg("group").overdue)} overdue`], ["Students reached", "over 400"], ["Cost", "\u2248 \u20B90.12 Cr (calls and email)"], ["Hall-ticket holds avoided", "> 80% (fee model)"]],
       evidence: ["Fee module overdue ageing", "Fees workspace scenario comparison"],
       alternatives: [["Approve", "Fast; consistent message."], ["Institution-by-institution", "Slower; uneven treatment."]],
       kai: "Approve; it is consistent with the Online recovery programme.",
