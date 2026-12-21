@@ -27,10 +27,5 @@
 .ring { position: absolute; right: var(--space-12); bottom: var(--space-12); width: 40px; height: 40px; }
 .hasRing .value, .hasRing .meta { margin-right: 44px; }
 
-/* Admin portal: plain KPI cards get a light blue fill and an even 1px blue edge (no top accent border, 17 Dec review).
-   Warning and danger cards keep their own colour. */
-:global([data-portal='admin']) .card:not(.tone_warning):not(.tone_danger) {
-  background: var(--brand-50);
-  border-color: var(--brand-100);
-}
+/* KPI cards are plain white on every portal; tone shows only in the icon tile and figure (design system) */
 .linkBtn { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }

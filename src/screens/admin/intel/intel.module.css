@@ -69,13 +69,13 @@
 .heroText { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .heroCta { display: flex; gap: var(--space-8); flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 1100px) { .hero { grid-template-columns: 44px minmax(0, 1fr); } .heroCta { grid-column: 1 / -1; justify-content: flex-start; } }
-/* KAI brief: the blue card */
-.kb { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16) var(--space-20, 20px); border-radius: var(--radius-xl, 16px); border: 1px solid var(--brand-300, var(--brand-200)); background: linear-gradient(135deg, var(--brand-50, var(--bg-ai)) 0%, var(--bg-ai) 100%); }
+/* KAI brief: a plain white card like every other; the blue icon tile carries the KAI identity */
+.kb { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16) var(--space-20, 20px); border-radius: var(--radius-lg); border: 1px solid var(--border-default); background: var(--bg-surface); }
 .kbHead { display: flex; align-items: center; gap: var(--space-10, 10px); color: var(--brand-700, var(--text-ai)); flex-wrap: wrap; }
 .kbIcon { width: 28px; height: 28px; border-radius: var(--radius-md); background: var(--brand-600, var(--brand-500)); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
 .kbNote { color: var(--text-secondary); }
-.kbList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
-.kbItem { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding: var(--space-12) var(--space-16); background: var(--bg-surface, #fff); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle); }
+.kbList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.kbItem { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding: var(--space-12) 0; border-top: 1px solid var(--border-subtle); }
 .kbNum { width: 24px; height: 24px; border-radius: 50%; background: var(--bg-ai); color: var(--text-ai); display: inline-flex; align-items: center; justify-content: center; font: 600 12px/1 var(--font-sans); }
 .kb_danger { background: var(--bg-danger); color: var(--text-danger); }
 .kb_warning { background: var(--bg-warning); color: var(--text-warning); }
