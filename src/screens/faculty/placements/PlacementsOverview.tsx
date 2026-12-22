@@ -49,7 +49,7 @@ export function PlacementsOverview() {
               </span>
               <span className="label-sm text-secondary">{st.label}</span>
             </span>
-            <span className={cx('numeric-lg tabular', st.tone === 'danger' ? 'text-danger' : 'text-primary')}>{st.value}</span>
+            <span className="numeric-lg tabular text-primary">{st.value}</span>
           </Link>
         ))}
       </div>

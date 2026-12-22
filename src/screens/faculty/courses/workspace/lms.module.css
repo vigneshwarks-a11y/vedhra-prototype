@@ -24,8 +24,8 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-16);
-  background: var(--bg-info);
-  border: 1px solid var(--border-info);
+  background: var(--brand-50);
+  border: 1px solid var(--brand-100, #dbe5fb);
   border-radius: var(--radius-lg);
   min-width: 0;
 }
@@ -45,7 +45,7 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-md);
-  background: var(--bg-info);
+  background: var(--bg-surface);
   color: var(--icon-brand);
 }
 

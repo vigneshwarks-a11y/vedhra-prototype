@@ -8,8 +8,8 @@
 
 /* ── KPI cards ── */
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); }
-.kpi { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: var(--space-12) var(--space-16); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg); cursor: pointer; font: inherit; color: inherit; }
-.kpi:hover { border-color: var(--border-strong); }
+.kpi { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: var(--space-12) var(--space-16); background: var(--brand-50); border: 1px solid var(--brand-100, #dbe5fb); border-radius: var(--radius-lg); cursor: pointer; font: inherit; color: inherit; }
+.kpi:hover { border-color: var(--brand-400); }
 .kpi:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .kpiOn { border-color: var(--border-brand); box-shadow: 0 0 0 1px var(--border-brand); background: var(--brand-50); }
 .kpiN { font: var(--type-numeric-lg); letter-spacing: var(--tracking-numeric-lg); }

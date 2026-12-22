@@ -2,35 +2,33 @@
 .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
 @media (max-width: 1279px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 719px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.card { min-width: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
-.card:has(a):hover { border-color: var(--border-ai); }
-.link { display: flex; align-items: center; gap: var(--space-8); height: 100%; padding: var(--space-12) var(--space-16); color: inherit; text-decoration: none; border-radius: inherit; }
+.card { min-width: 0; border: 1px solid var(--brand-100, #dbe5fb); border-radius: var(--radius-lg); background: var(--brand-50); transition: border-color 0.15s, transform 0.15s; }
+.card:has(a):hover, .card:has(button):hover { border-color: var(--brand-400); transform: translateY(-1px); }
+.link { display: flex; align-items: center; gap: var(--space-8); height: 100%; padding: 9px 12px; color: inherit; text-decoration: none; border-radius: inherit; }
 .link:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
-.text { display: flex; flex: 1; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.label { display: flex; align-items: center; gap: var(--space-8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--bg-info); color: var(--icon-brand); }
-.value { color: var(--text-primary); }
-.wrap .label, .wrap .meta { white-space: normal; }
+.text { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+.label { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.labelText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--brand-600); }
+.dot_success { background: var(--status-success, #2e9a59); }
+.dot_warning { background: var(--status-warning, #d98a07); }
+.dot_danger { background: var(--status-danger, #d4402f); }
+.icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 20px; height: 20px; margin-left: auto; border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--icon-brand); }
+.value { color: var(--text-primary); font-size: 21px; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wrap .labelText, .wrap .meta { white-space: normal; }
 .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ring { flex-shrink: 0; }
 .ringTrack { fill: none; stroke: var(--bg-muted); stroke-width: 5; }
 .ringValue { fill: none; stroke: var(--brand-600); stroke-width: 5; stroke-linecap: round; }
-/* Tone: plain white card (no tinted fill, no coloured border); only the icon tile, figure and ring take the colour */
-.tone_warning .value { color: var(--text-warning); }
-.tone_warning .icon { background: color-mix(in srgb, var(--status-warning) 18%, transparent); color: var(--text-warning); }
+/* Tone: same blue tile on every card (matches the Today pulse tiles); the dot, icon, detail line and ring take the colour, the figure stays dark */
+.tone_warning .icon { background: var(--bg-surface); color: var(--text-warning); }
 .tone_warning .ringValue { stroke: var(--status-warning); }
-.tone_danger .value { color: var(--text-danger); }
-.tone_danger .icon { background: color-mix(in srgb, var(--status-danger) 14%, transparent); color: var(--text-danger); }
-.tone_success .icon { background: var(--bg-success); color: var(--text-success); }
+.tone_danger .icon { background: var(--bg-surface); color: var(--text-danger); }
+.tone_success .icon { background: var(--bg-surface); color: var(--text-success); }
 /* Ring sits beside the figure and detail line, under the label, so the label keeps the full card width */
 .link { position: relative; }
 .ring { position: absolute; right: var(--space-12); bottom: var(--space-12); width: 40px; height: 40px; }
 .hasRing .value, .hasRing .meta { margin-right: 44px; }
 
-/* Admin portal: plain KPI cards get a light blue fill and an even 1px blue edge (no top accent border, 17 Dec review).
-   Warning and danger cards keep their own colour. */
-:global([data-portal='admin']) .card:not(.tone_warning):not(.tone_danger) {
-  background: var(--brand-50);
-  border-color: var(--brand-100);
-}
+/* One KPI card on all three portals: the blue tile from Garima's Today pulse (22 Dec) */
 .linkBtn { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }

@@ -26,13 +26,16 @@ const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).jo
 export function StatCard({ value, label, meta, icon, bar }: { value: string; label: string; meta?: string; icon: IconName; bar?: number }) {
   return (
     <div className={s.stat}>
-      <span className={s.statIcon} aria-hidden="true">
-        <Icon name={icon} size={16} />
-      </span>
+      <p className={`body-sm text-secondary ${s.statHead}`}>
+        <span className={s.statDot} aria-hidden="true" />
+        <span className={s.statLabel}>{label}</span>
+        <span className={s.statIcon} aria-hidden="true">
+          <Icon name={icon} size={14} />
+        </span>
+      </p>
       <p className="numeric-lg text-primary">{value}</p>
-      <p className="label-md text-primary">{label}</p>
       {bar !== undefined && <Progress className={s.statBar} value={bar} label={label} />}
-      {meta && <p className="body-xs text-tertiary">{meta}</p>}
+      {meta && <p className="body-xs text-secondary">{meta}</p>}
     </div>
   );
 }

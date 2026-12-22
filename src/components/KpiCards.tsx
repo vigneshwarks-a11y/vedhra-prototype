@@ -5,8 +5,8 @@ import { Sparkline } from './composites';
 import s from './kpiCards.module.css';
 
 /**
- * KPI card row (Ken42-style Home): icon + label, the figure, one detail line, an optional progress ring.
- * `tone: 'warning'` gives the card a warm tint for figures that need action (To mark, Fees due). Colour is support only:
+ * KPI card row, laid out like the Today pulse tile: status dot + label with the icon on the right, the figure, one detail line,
+ * an optional progress ring. `tone` colours the dot, icon and detail line (the figure stays dark). Colour is support only:
  * the detail line always says it in words.
  */
 export type Kpi = {
@@ -44,18 +44,20 @@ export function KpiCards({ items, label, className, wrap }: { items: Kpi[]; labe
   return (
     <ul className={`${s.grid} ${wrap ? s.wrap : ''} ${className ?? ''}`} aria-label={label}>
       {items.map((k) => {
+        const tone = k.tone ?? k.metaTone;
         const body = (
           <>
             <div className={s.text}>
               <span className={`body-sm text-secondary ${s.label}`}>
+                <span className={`${s.dot} ${tone ? s[`dot_${tone}`] : ''}`} aria-hidden="true" />
+                <span className={s.labelText}>{k.label}</span>
                 <span className={s.icon} aria-hidden="true">
                   <Icon name={k.icon} size={14} />
                 </span>
-                {k.label}
               </span>
               <span className={`numeric-lg tabular ${s.value}`}>{k.value}</span>
               {k.meta && (
-                <span className={`body-xs ${k.metaTone ? `text-${k.metaTone}` : 'text-tertiary'} ${s.meta}`} title={k.meta}>
+                <span className={`body-xs ${tone ? `text-${tone}` : 'text-secondary'} ${s.meta}`} title={k.meta}>
                   {k.meta}
                 </span>
               )}

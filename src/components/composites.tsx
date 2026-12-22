@@ -106,15 +106,18 @@ export function StatStrip({
     <dl className={cx(s.statStrip, metaInline && s.statStripInline, className)} aria-label={label}>
       {stats.map((st) => (
         <div key={st.label} className={s.statCell} data-tone={st.tone}>
-          <dt className="body-sm text-secondary">{st.label}</dt>
+          <dt className={cx('body-sm text-secondary', s.statLabel)}>
+            <span className={s.statDot} aria-hidden="true" />
+            <span className={s.statLabelText}>{st.label}</span>
+          </dt>
           <dd className={s.statValueWrap}>
-            <span className={cx(compact ? 'numeric-md' : 'numeric-lg', st.tone ? `text-${st.tone}` : 'text-primary')}>{st.value}</span>
+            <span className={cx(compact ? 'numeric-md' : 'numeric-lg', 'text-primary')}>{st.value}</span>
             {st.bar !== undefined && (
               <span className={s.statBar} aria-hidden="true">
                 <span className={s.statBarFill} style={{ width: `${Math.max(0, Math.min(100, st.bar))}%` }} />
               </span>
             )}
-            {st.meta && <span className="body-xs text-secondary">{st.meta}</span>}
+            {st.meta && <span className={cx('body-xs', st.tone ? `text-${st.tone}` : 'text-secondary')}>{st.meta}</span>}
             {st.trend && <Sparkline values={st.trend} />}
           </dd>
         </div>

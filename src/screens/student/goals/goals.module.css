@@ -168,7 +168,7 @@ a.goalCard:focus-visible { outline: 2px solid var(--border-focus); outline-offse
 
 .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-12); margin: 0; }
 @media (max-width: 899px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.kpi { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-12) var(--space-16); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+.kpi { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-12) var(--space-16); border: 1px solid var(--brand-100, #dbe5fb); border-radius: var(--radius-lg); background: var(--brand-50); }
 .kpi dd { margin: 0; }
 .rule { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); background: var(--bg-info); color: var(--text-primary); }
 .notes { display: flex; flex-direction: column; gap: var(--space-8); }
@@ -227,3 +227,7 @@ a.goalCard:focus-visible { outline: 2px solid var(--border-focus); outline-offse
 .weekBarHit { background: var(--status-success); }
 .weekTarget { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--border-strong); pointer-events: none; }
 .weekTarget > span { position: absolute; right: 0; top: -18px; }
+/* KPI tiles match the Today pulse tile (22 Dec): status dot before the label */
+.kpi { gap: 3px; padding: 9px 12px; }
+.kpi dt { display: flex; align-items: center; gap: 6px; }
+.kpi dt::before { content: ''; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--brand-600); }
