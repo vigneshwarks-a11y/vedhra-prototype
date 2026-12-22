@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { CAMPUS, INSTX } from '@/data/admin/group.sample';
-import { RETENTION_NOW, outcomeOf } from '@/data/shared/retentionJourney';
+import { retainedExtra } from '@/data/shared/retentionJourney';
 import { assign, assignmentsNow, decide, decisionOf, forItem, sendUp, subscribeAssignments } from '@/screens/admin/assign/assignStore';
 import { ACCEPTED_NOW, INTAKE_CHAIR_ITEM, INTAKE_TOPIC, INTAKE_VC_ITEM, SEATFILL_ITEM, defaultProposal, type TargetLine } from '@/screens/admin/journeys/admissions/intakeModel';
 
@@ -81,8 +81,8 @@ export const TARGETS: TargetDef[] = [
     owner: 'dean',
     ownerName: 'Prof. Lakshmi Rao, Dean of Academics',
     unit: '%',
-    // Plus the effect of the retention journey's interventions (KAI estimate until year-two registration)
-    now: () => (sum(C, (c) => c.retained) / sum(C, (c) => c.cohort)) * 100 + (outcomeOf().retention - RETENTION_NOW),
+    // Plus the students the retention journey's interventions kept, MEASURED (recorded weeks), never KAI's prediction
+    now: () => (sum(C, (c) => c.retained + retainedExtra(c.id)) / sum(C, (c) => c.cohort)) * 100,
     hint: 'Students from last year’s intake still enrolled in year two',
   },
   {
@@ -225,6 +225,12 @@ export function approveTarget(id: TargetId, who: string) {
     closeOpen(INTAKE_CHAIR_ITEM, 'approved');
     ensureSeatFill();
   }
+}
+/** The Chairman (or VC) changed an approved goal's target in Strategic Goals or Priorities: the same target everywhere */
+export function setTargetValue(id: TargetId, value: number, who: string) {
+  const e = state[id];
+  if (!Number.isFinite(value) || e.value === value) return;
+  save({ ...state, [id]: stamp({ ...e, value, approvedBy: who, approvedAt: Date.now() }, who, `Set ${fmtTarget(id, value)} in Strategic Goals`) });
 }
 export function returnTarget(id: TargetId, who: string, note: string) {
   save({ ...state, [id]: stamp({ ...state[id], status: 'returned', note }, who, `Sent back: ${note}`) });

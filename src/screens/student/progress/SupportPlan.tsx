@@ -127,7 +127,7 @@ export function SupportPlan() {
         label="My plan"
         stats={[
           { label: 'Steps done', value: `${done.length} of ${plan.steps.length}`, tone: pct === 100 ? 'success' : undefined },
-          { label: 'Attendance now', value: `${row.now}%`, meta: row.now >= 75 ? 'Above the 75% you need' : `${Math.round((75 - row.now) * 10) / 10} points to 75%`, tone: row.now >= 75 ? 'success' : 'warning' },
+          { label: 'Attendance now', value: `${row.now}%`, meta: `${row.now >= 75 ? 'Above the 75% you need' : `${Math.round((75 - row.now) * 10) / 10} points to 75%`}${row.predicted > row.now ? ` · ${row.predicted}% expected if you keep going` : ''}`, tone: row.now >= 75 ? 'success' : 'warning' },
           { label: 'Mentor sessions', value: String(sessions.length), meta: sessions.length ? `Last ${fmtDate(sessions[sessions.length - 1].at)}` : 'None yet' },
         ]}
       />

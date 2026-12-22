@@ -4,7 +4,7 @@ import { Card } from '@/components/composites';
 import { Badge } from '@/components/primitives';
 import tb from '@/components/table.module.css';
 import { useAdminRole } from '@/screens/admin/adminRole';
-import { holderIsMe, levelOf, metricProgress, setProgress, shortName, useAssignments, type Assignment } from '@/screens/admin/assign/assignStore';
+import { holderIsMe, levelOf, metricProgress, recordOutcome, setProgress, shortName, taskCompletion, useAssignments, type Assignment } from '@/screens/admin/assign/assignStore';
 import { JourneyTracker, isRetentionTask } from '@/screens/admin/agents/JourneyPanel';
 import { draftFor, statusOf, usePlans } from '@/screens/admin/journeys/retention/planStore';
 import s from '@/screens/admin/agents/agents.module.css';
@@ -27,6 +27,8 @@ export const isObjectiveJourney = (a: Assignment) => {
   return a.kind === 'objective' || ['plan', 'action'].includes((a.data as { journey?: string } | undefined)?.journey ?? '') || (a.kind === 'task' && a.area === 'Strategic objective');
 };
 
+/** Measures read from shared records, not recorded by hand */
+const SOURCED: Record<string, string> = { 'Final-year placed': 'Measured from placement records (offers confirmed by the Placement Head); tasks and contributions do not move it.' };
 const fmt = (v: number, unit?: string) => `${Math.round(v * 10) / 10}${unit ?? ''}`;
 
 /**
@@ -40,7 +42,19 @@ export function ObjectiveJourney({ a }: { a: Assignment }) {
   const role = useAdminRole();
   const obj = objectiveOf(a, st);
   const [val, setVal] = useState<Record<string, string>>({});
+  const [outcome, setOutcome] = useState('');
   if (!obj?.metric) return null;
+  const tc = taskCompletion(obj.id, st);
+  // Who records the measured outcome: the accountable owner, the VC or the Chairman (simulated in this prototype)
+  // A measure with a shared source (placement records) is never typed: it follows the source
+  const sourced = SOURCED[obj.metric.label];
+  const canRecord = !sourced && (holderIsMe(obj.holder, role.key) || role.key === 'vc' || role.key === 'super');
+  const record = () => {
+    const n = +outcome;
+    if (!outcome.trim() || !Number.isFinite(n)) return;
+    recordOutcome(obj.id, n, role.key, `${obj.metric!.label}: ${fmt(n, obj.metric!.unit)} measured this week (simulated)`);
+    setOutcome('');
+  };
   const m = obj.metric;
   const status = statusOf(obj, st, ps);
   const plan = Object.values(st).find((x) => x.parentId === obj.id && x.kind === 'plan');
@@ -51,7 +65,7 @@ export function ObjectiveJourney({ a }: { a: Assignment }) {
     { who: 'Chairman', what: `Sets ${m.label.toLowerCase()} to ${fmt(m.target, m.unit)}`, done: true },
     { who: levelOf(obj.holder), what: 'Plans with KAI, approves and assigns', done: status === 'assigned' },
     { who: 'Departments and offices', what: plan ? `${actions.length} actions · ${reported} reporting progress` : `${rows.length} actions in KAI’s plan`, done: reported > 0 },
-    { who: 'Chairman’s Cockpit', what: `Tracks ${m.label.toLowerCase()}: ${fmt(m.current, m.unit)} of ${fmt(m.target, m.unit)}`, done: reported > 0 },
+    { who: 'Chairman’s Cockpit', what: `Tracks ${m.label.toLowerCase()}: ${fmt(m.current, m.unit)} of ${fmt(m.target, m.unit)}`, done: m.current !== m.baseline },
   ];
   const report = (x: Assignment) => {
     const n = +(val[x.id] ?? '');
@@ -68,6 +82,31 @@ export function ObjectiveJourney({ a }: { a: Assignment }) {
             {obj.title} · {m.label} {fmt(m.current, m.unit)} against {fmt(m.target, m.unit)} (from {fmt(m.baseline, m.unit)})
           </p>
         </div>
+        {/* Three measures kept apart (Gap 1): tasks done never move the KPI; only a recorded outcome does */}
+        <dl className={s.measures}>
+          {(
+            [
+              ['Task completion', `${tc.done} of ${tc.total} done`],
+              ['Objective achievement', `${Math.round((metricProgress(obj) ?? 0) * 100)}% of the way`],
+              [`${m.label} (measured)`, fmt(m.current, m.unit)],
+            ] as const
+          ).map(([l, v]) => (
+            <div key={l}>
+              <dt className="body-xs text-secondary">{l}</dt>
+              <dd className="label-md tabular">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {sourced && <p className="body-xs text-secondary">{sourced}</p>}
+        {canRecord && (
+          <span className={s.row}>
+            <input type="number" step="0.1" aria-label={`This week’s ${m.label}`} value={outcome} placeholder={String(m.current)} onChange={(e) => setOutcome(e.target.value)} style={{ width: 90 }} data-testid="outcome-input" />
+            <Button size="sm" variant="secondary" onClick={record} disabled={!outcome.trim()} data-testid="record-outcome">
+              Record this week’s outcome (simulated)
+            </Button>
+            <span className="body-xs text-tertiary">Moves the KPI on the objective, its plan, Strategic Goals, Priorities and the cockpit</span>
+          </span>
+        )}
         <ol className={s.stages}>
           {stages.map((x, i) => (
             <li key={x.who} data-done={x.done || undefined}>
@@ -86,7 +125,7 @@ export function ObjectiveJourney({ a }: { a: Assignment }) {
                 <tr>
                   <th>Owner</th>
                   <th>Action</th>
-                  <th className={s.num}>Contribution</th>
+                  <th className={s.num}>Contribution reported (does not move the KPI)</th>
                   <th>Status</th>
                   <th />
                 </tr>
@@ -150,6 +189,7 @@ function ObjectiveTrackerRow({ obj, st, ps }: { obj: Assignment; st: St; ps: Ret
   const actions = plan ? Object.values(st).filter((x) => x.parentId === plan.id && x.kind === 'action') : [];
   const reported = actions.filter((x) => (x.metric?.current ?? 0) > 0).length;
   const delivered = actions.filter((x) => (metricProgress(x) ?? 0) >= 1).length;
+  const tc = taskCompletion(obj.id, st);
   const stages = [
     { who: 'Chairman', what: `Sets ${m.label.toLowerCase()} to ${fmt(m.target, m.unit)}`, done: true },
     { who: levelOf(obj.holder), what: 'Plans with KAI, approves and assigns', done: status === 'assigned' },
@@ -181,7 +221,8 @@ function ObjectiveTrackerRow({ obj, st, ps }: { obj: Assignment; st: St; ps: Ret
             [m.label, fmt(m.current, m.unit)],
             ['Target', fmt(m.target, m.unit)],
             ['Baseline', fmt(m.baseline, m.unit)],
-            ['Owners reporting', `${reported} of ${actions.length}`],
+            ['Objective achievement', `${Math.round((metricProgress(obj) ?? 0) * 100)}%`],
+            ['Task completion', `${tc.done} of ${tc.total}`],
             ['Actions delivered', `${delivered} of ${actions.length}`],
           ] as const
         ).map(([l, v]) => (

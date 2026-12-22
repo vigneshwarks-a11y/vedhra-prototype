@@ -8,6 +8,8 @@ import { Badge } from '@/components/primitives';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { rowScale } from '@/data/admin/intel.sample';
 import { INTEL } from '@/data/admin/brief.sample';
+import { outcomeOf, useJourney } from '@/data/shared/retentionJourney';
+import { targetDef } from '@/screens/admin/targets/targetStore';
 import { useActionDrawer } from '@/screens/admin/kit/ActionDrawer';
 import { HBar, KaiBrief, SectionTabs, useScale, useTab, nf, pc, type BriefItem } from './IntelKit';
 import { makeAction, type ActionKey } from './actions';
@@ -35,6 +37,7 @@ export function AcademicIntel() {
 
 function Overview() {
   const { role, k, S, scope } = useScale();
+  const journey = useJourney();
   const { rows } = rowScale(role.id);
   const drawer = useActionDrawer();
   const A = (key: ActionKey) => makeAction(key, { S, k, role });
@@ -46,9 +49,12 @@ function Overview() {
 
   // The department head's school figures: the same tile his Today and KAI brief read (brief.sample INTEL.dept)
   const deptTile = role.id === 'dept' ? INTEL.dept[0] : null;
+  const retOut = outcomeOf(journey);
+  const retNow = Math.round(targetDef('retention').now() * 10) / 10;
   const kpis: Kpi[] = [
     { label: 'Active learners', icon: 'users', value: nf(S(3905)), meta: `${rows.length} programmes` },
-    { label: 'Retention', icon: 'refresh', value: '94.2%', meta: 'first year to second · ▲ 0.8 pts', metaTone: 'success', ring: 94.2 },
+    // One retention figure with the targets, Strategic Goals and the cockpit (measured; KAI's prediction is not added)
+    { label: 'Retention', icon: 'refresh', value: `${retNow.toFixed(1)}%`, meta: retOut.retentionDelta > 0 ? `first year to second · +${retOut.retentionDelta} pts from the recovery plan (measured)` : 'first year to second · ▲ 0.8 pts', metaTone: 'success', ring: retNow },
     { label: 'Average attendance', icon: 'attendance', value: deptTile ? deptTile.a.value : '82.2%', meta: deptTile ? 'School of Computing · 75% minimum' : '▼ 0.7 pts in 4 weeks', metaTone: deptTile ? undefined : 'danger', ring: deptTile ? parseFloat(deptTile.a.value) : 82.2, to: '/admin/academics/attendance' },
     // Attendance attention (the KAI brief's 'Students needing attention'), not the early-warning cohort on the Students at risk tab
     { label: 'Students needing attention', icon: 'alert', value: deptTile ? deptTile.b.value : nf(S(699)), meta: deptTile ? 'attendance · your school' : `up from ${nf(S(519))} · attendance`, metaTone: 'danger', tone: 'warning', to: '/admin/academics/attendance' },

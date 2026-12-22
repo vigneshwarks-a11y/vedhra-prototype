@@ -12,6 +12,7 @@ import { EXAM_FACTS as XF, ctl } from '@/data/admin/examFacts';
 import { COHORT, GROUP_AT_RISK, MENTOR, journeyNow, outcomeOf } from '@/data/shared/retentionJourney';
 import { assignmentsNow, holderIsMe, person, shortName, type Assignment } from '@/screens/admin/assign/assignStore';
 import { targetDef, targetsNow } from '@/screens/admin/targets/targetStore';
+import { gatewayFailing, systemsVersion, unmatchedNow } from '@/screens/admin/systems/systemsStore';
 
 /**
  * Make Vedhra proactive (review, 18 Dec 2026): KAI watches the app's own figures and raises an alert without anyone
@@ -583,11 +584,12 @@ function build(): ProactiveAlert[] {
     raisedAt: ago(1),
     ladder: [lv('dept', 0), lv('dean', 2), lv('vc', 5)],
   });
-  out.push({
+  // Raised only while the gateway sync is failing (Systems and Access → Retry clears it); the count is Finance's unmatched payments
+  if (gatewayFailing()) out.push({
     id: 'gateway-sync',
     kind: 15,
     kindLabel: 'Data sync',
-    fact: 'The payment gateway sync failed twice since 06:10; 361 payments are not matched',
+    fact: `The payment gateway sync failed twice since 06:10; ${unmatchedNow().txns} payments are not matched`,
     source: 'Systems · connector log',
     watchers: ['finance'],
     cards: ['cio-sync'],
@@ -597,10 +599,10 @@ function build(): ProactiveAlert[] {
     title: 'Payment gateway sync is failing',
     evidence: [
       { label: 'Failed runs', value: '2 since 06:10' },
-      { label: 'Payments not matched', value: '361' },
+      { label: 'Payments not matched', value: String(unmatchedNow().txns) },
     ],
     impact: 'Students who have paid keep getting reminders, and Finance cannot close the day.',
-    action: 'Rotate the gateway key and re-run the sync; KAI then matches the 361 payments.',
+    action: `Rotate the gateway key and re-run the sync; KAI then matches the ${unmatchedNow().txns} payments.`,
     holder: 'cio',
     link: '/admin/systems',
     linkLabel: 'Systems and Access',
@@ -676,7 +678,7 @@ function build(): ProactiveAlert[] {
  */
 export const ALERTS: ProactiveAlert[] = [];
 let deps: unknown[] = [];
-const depsNow = (): unknown[] => [budgetNow(), journeyNow(), riskRowsNow(), placementNow(), targetsNow(), assignmentsNow()];
+const depsNow = (): unknown[] => [budgetNow(), journeyNow(), riskRowsNow(), placementNow(), targetsNow(), assignmentsNow(), systemsVersion()];
 function rebuild() {
   deps = depsNow();
   ALERTS.splice(0, ALERTS.length, ...build());

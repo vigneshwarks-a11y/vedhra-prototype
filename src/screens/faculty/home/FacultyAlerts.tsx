@@ -36,7 +36,7 @@ export function FacultyAlerts() {
     list.push({
       id: 'mentee-plans',
       title: sent < COHORT.length ? `${COHORT.length - sent} mentee plans still to send` : `${out.supported} of ${COHORT.length} mentees supported`,
-      line: sent < COHORT.length ? 'KAI drafted each one. Review and send.' : `Attendance +${out.gainSupported} points among them (KAI estimate)`,
+      line: sent < COHORT.length ? 'KAI drafted each one. Review and send.' : `Attendance +${out.gainSupported} points among them measured (KAI predicts +${out.predictedGain})`,
       why: {
         evidence: `${COHORT.filter((m) => m.attendance < 75).length} of ${COHORT.length} mentees below 75%; plans sent ${sent}; sessions logged ${out.sessions}`,
         source: 'Attendance, LMS logins and submissions · mentoring log',

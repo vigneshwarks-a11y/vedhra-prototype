@@ -10,6 +10,12 @@ import { editsAccess, accessChanged, hasModule, resetAccess, ROLE_ACCESS, setMod
 import { Checkbox } from '@/components/Checkbox';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import s from '@/screens/admin/intel/intel.module.css';
+import { ALL_CHECKS, CHECKS, GATEWAY, SYSTEMS, checkHistory, checkStatus, gatewayFailing, retrySync, sendCheck, sysLog, taskOf, unmatchedNow, useSystems, verifyCheck } from './systemsStore';
+import { shortName } from '@/screens/admin/assign/assignStore';
+import { timeOf } from '@/screens/admin/targets/targetStore';
+
+/* Live (simulated) systems and data checks: one source in systemsStore; the CIO's Today reads the same lists */
+export { CHECKS, SYSTEMS };
 
 /**
  * Admin · Systems and Access (CIO / CDO persona, Rubina's persona map, 17 Dec 2026). Who sees what (read straight from
@@ -32,23 +38,10 @@ const MODULE_LABEL: [AdminModule, string][] = [
   ['following', 'Following'],
   ['history', 'History'],
 ];
-export const SYSTEMS = [
-  { name: 'Student information system', what: 'Students, programmes, enrolment', status: 'ok', last: '06:00 today' },
-  { name: 'Learning management system', what: 'Courses, assignments, attendance', status: 'ok', last: '06:05 today' },
-  { name: 'Payment gateway (Razorpay)', what: 'Fee payments and refunds', status: 'fail', last: 'Failed 06:10 and 07:10' },
-  { name: 'Finance ledger (Tally)', what: 'Budget and spend', status: 'ok', last: 'Yesterday 23:00' },
-  { name: 'Admissions CRM', what: 'Enquiries and applications', status: 'warn', last: '2 days ago' },
-  { name: 'Library and research (Scopus)', what: 'Publications for NIRF', status: 'ok', last: 'Mon 02:00' },
-];
 export const REQUESTS = [
   { rk: 'dept', m: 'fees' as AdminModule, who: 'Dr. Suresh Rao', role: 'Dean & HOD', wants: 'Fees for School of Computing students', why: 'To follow up on students with holds before exams' },
   { rk: 'exams', m: 'academic' as AdminModule, who: 'Dr. Meera Kulkarni', role: 'Exam Controller', wants: 'Attendance', why: 'Eligibility depends on attendance' },
   { rk: 'finance', m: 'admissions' as AdminModule, who: 'Ms. Priya Nair', role: 'Finance Head', wants: 'Admissions', why: 'To forecast next year’s fee income' },
-];
-export const CHECKS = [
-  { field: 'Students enrolled (NIRF)', issue: 'Portal says 2,265; AISHE return says 2,198', owner: 'Registrar office' },
-  { field: 'PhD graduates 2025', issue: '14 records without a thesis date', owner: 'Research office' },
-  { field: 'Placement salaries', issue: '61 offers missing a salary figure', owner: 'Placement cell' },
 ];
 const TABS = [
   { id: 'access' as const, label: 'Who sees what' },
@@ -64,6 +57,13 @@ export function SystemsAccess() {
   const [editing, setEditing] = useState(false);
   useAccessVersion();
   const me = useAdminRole();
+  useSystems();
+  const failing = SYSTEMS.filter((x) => x.status === 'fail' || x.status === 'warn' || x.status === 'retrying');
+  const um = unmatchedNow();
+  const retry = (name: string) => {
+    retrySync(name, me.name);
+    setToast(name === GATEWAY ? `Sync started for ${name}. When it succeeds KAI matches ${um.txns} payments and Finance’s figures update.` : `Sync started for ${name}.`);
+  };
   const canEdit = editsAccess(me.key);
   const anyChanged = ADMIN_ROLES.some((r) => accessChanged(r.key));
   const act = (id: string, msg: string) => {
@@ -73,14 +73,16 @@ export function SystemsAccess() {
 
   const kpis: Kpi[] = [
     { label: 'Roles set up', icon: 'users', value: String(ADMIN_ROLES.length), meta: 'from Chairman to CIO' },
-    { label: 'Systems connected', icon: 'refresh', value: `${SYSTEMS.length}`, meta: '1 failing', metaTone: 'danger', tone: 'warning' },
+    { label: 'Systems connected', icon: 'refresh', value: `${SYSTEMS.length}`, meta: failing.length ? `${failing.length} failing or late` : 'All syncing', metaTone: failing.length ? 'danger' : 'success', tone: failing.length ? 'warning' : undefined },
     { label: 'Access requests', icon: 'shield', value: String(REQUESTS.length - done.filter((d) => d.startsWith('r')).length), meta: 'waiting for you' },
-    { label: 'Data checks failing', icon: 'alert', value: String(CHECKS.length), meta: 'blocks NIRF upload' },
+    { label: 'Data checks failing', icon: 'alert', value: String(CHECKS.length), meta: CHECKS.length ? 'blocks NIRF upload' : 'All checks pass' },
   ];
   const brief: BriefItem[] = [
-    { title: 'Payment gateway sync failed twice this morning', line: '361 payments since 06:10 are not matched to students, so Finance sees them as overdue.', tone: 'danger', cta: { label: 'Retry the sync', onClick: () => setToast('Sync started. KAI will tell Finance once payments are matched.') } },
+    ...(gatewayFailing()
+      ? [{ title: 'Payment gateway sync failed twice this morning', line: `${um.txns} payments since 06:10 are not matched to students, so Finance sees them as overdue.`, tone: 'danger' as const, cta: { label: 'Retry the sync', onClick: () => retry(GATEWAY) } }]
+      : []),
     { title: `${REQUESTS.length} people asked for more access`, line: 'Each is checked against what their role needs. KAI suggests approving two and a narrower view for one.', tone: 'warning', cta: { label: 'Review requests', onClick: () => setTab('access') } },
-    { title: 'Students enrolled differs between the portal and AISHE', line: 'NIRF uses this number; a mismatch is a common reason for a lower score.', cta: { label: 'See data checks', onClick: () => setTab('data') } },
+    ...(CHECKS.length ? [{ title: CHECKS[0].field === 'Students enrolled (NIRF)' ? 'Students enrolled differs between the portal and AISHE' : `${CHECKS.length} data check${CHECKS.length > 1 ? 's' : ''} still failing`, line: CHECKS[0].field === 'Students enrolled (NIRF)' ? 'NIRF uses this number; a mismatch is a common reason for a lower score.' : CHECKS.map((c) => c.field).join(', '), cta: { label: 'See data checks', onClick: () => setTab('data') } }] : []),
   ];
 
   return (
@@ -169,13 +171,16 @@ export function SystemsAccess() {
           <Table head={['System', 'Brings in', 'Last sync', 'Status', '']} label="Connected systems">
             {SYSTEMS.map((x) => (
               <tr key={x.name}>
-                <td>{x.name}</td>
+                <td>
+                  {x.name}
+                  {sysLog(x.name).length > 0 && <div className="body-xs text-tertiary">{sysLog(x.name).map((e) => `${timeOf(e.at)} · ${e.who.split(',')[0]}: ${e.what}`).join(' · ')}</div>}
+                </td>
                 <td className="body-sm">{x.what}</td>
                 <td className="body-sm">{x.last}</td>
                 <td>
-                  <Badge tone={x.status === 'ok' ? 'success' : x.status === 'fail' ? 'danger' : 'warning'}>{x.status === 'ok' ? 'Working' : x.status === 'fail' ? 'Failing' : 'Late'}</Badge>
+                  <Badge tone={x.status === 'ok' ? 'success' : x.status === 'fail' ? 'danger' : x.status === 'retrying' ? 'info' : 'warning'}>{x.status === 'ok' ? 'Working' : x.status === 'fail' ? 'Failing' : x.status === 'retrying' ? 'Retrying…' : 'Late'}</Badge>
                 </td>
-                <td>{x.status !== 'ok' && <Button size="sm" onClick={() => setToast(`Sync started for ${x.name}.`)}>Retry</Button>}</td>
+                <td>{(x.status === 'fail' || x.status === 'warn') && <Button size="sm" onClick={() => retry(x.name)}>Retry</Button>}</td>
               </tr>
             ))}
           </Table>
@@ -183,22 +188,52 @@ export function SystemsAccess() {
       )}
 
       {tab === 'data' && (
-        <TCard title="Data checks failing">
-          <Table head={['Field', 'What is wrong', 'Owner', '']} label="Data checks">
-            {CHECKS.map((c, i) => {
-              const id = `c${i}`;
+        <TCard title="Data checks" info="Send to owner creates a task in the owner’s Tasks. When they mark it fixed, Verify data re-runs the check; a passing check updates the figures it was holding back.">
+          <Table head={['Field', 'What is wrong', 'Owner', 'Status', '']} label="Data checks">
+            {ALL_CHECKS.map((c) => {
+              const st = checkStatus(c.id);
+              const t = taskOf(c.id);
+              const hist = checkHistory(c.id);
               return (
-                <tr key={c.field}>
+                <tr key={c.id}>
                   <td>{c.field}</td>
-                  <td className="body-sm">{c.issue}</td>
-                  <td>{c.owner}</td>
+                  <td className="body-sm">
+                    {st === 'resolved' ? <s>{c.issue}</s> : c.issue}
+                    {hist.length > 0 && (
+                      <details>
+                        <summary className="body-xs text-secondary">{`History (${hist.length})`}</summary>
+                        <ul className="body-xs text-tertiary">
+                          {hist.map((e, i) => (
+                            <li key={i}>{`${timeOf(e.at)} · ${e.who.split(',')[0]}: ${e.what}`}</li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </td>
                   <td>
-                    {done.includes(id) ? (
-                      <Badge tone="success">Sent</Badge>
-                    ) : (
-                      <Button size="sm" onClick={() => act(id, `Sent to ${c.owner} with the records to fix.`)}>
-                        Send to owner
-                      </Button>
+                    {c.owner}
+                    <div className="body-xs text-tertiary">{shortName(c.ownerKey)}</div>
+                  </td>
+                  <td>
+                    <Badge tone={st === 'resolved' ? 'success' : st === 'fixed' ? 'info' : st === 'sent' ? 'warning' : 'danger'}>{st === 'resolved' ? 'Resolved' : st === 'fixed' ? 'Fixed by owner · verify' : st === 'sent' ? `In ${shortName(c.ownerKey).split(' ').slice(-1)[0]}’s Tasks` : 'Failing'}</Badge>
+                  </td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    {st === 'resolved' ? null : (
+                      <>
+                        {st === 'open' && (
+                          <Button size="sm" onClick={() => { sendCheck(c.id, me.key); setToast(`Sent to ${shortName(c.ownerKey)} as a task in Tasks, with the records to fix.`); }}>
+                            Send to owner
+                          </Button>
+                        )}
+                        {t && st === 'sent' && (
+                          <Button size="sm" variant="secondary" to={`/admin/assigned/${t.id}`}>
+                            Open task
+                          </Button>
+                        )}{' '}
+                        <Button size="sm" variant={st === 'fixed' ? 'primary' : 'secondary'} onClick={() => setToast(verifyCheck(c.id, me.name) ? `Check passes. ${c.fixed}.` : 'Still failing: the records are not fixed yet. See the history.')}>
+                          Verify data
+                        </Button>
+                      </>
                     )}
                   </td>
                 </tr>

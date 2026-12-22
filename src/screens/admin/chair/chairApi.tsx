@@ -21,6 +21,7 @@ import { AgentCatalogue, ExtraDeliverable, RankingFrameworks } from '@/screens/a
 import { rankingFw } from '@/screens/admin/agents/rankingFw';
 import { resetDemonstration } from '@/screens/admin/demoReset';
 import { PLACEMENT_GOAL, totals as placementTotals } from '@/data/shared/placement';
+import { retainedExtra } from '@/data/shared/retentionJourney';
 import { nirfScoreNow } from '@/screens/admin/rankings/rankingModel';
 import { researchMeasures } from '@/screens/admin/journeys/ranking/rankingJourney';
 import { OVER90_CR } from '@/data/admin/intel.sample';
@@ -113,6 +114,8 @@ export const chair = () =>
     },
     // One placement figure everywhere: Ken42 University final-year placed, from the shared placement data (59.4%)
     placementPct: () => placementTotals().pct,
+    // First-year retention: students the retention journey kept (measured weeks only), added to their campus
+    retainedExtra: (campusId: string) => retainedExtra(campusId),
     // Ken42 University research: publication output (tasks never add papers) and evidence readiness, as the Dean of Research sees them
     researchKu: () => {
       const m = researchMeasures();

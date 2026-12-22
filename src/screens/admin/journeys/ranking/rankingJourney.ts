@@ -1,5 +1,5 @@
 import { adminRoleNow } from '@/screens/admin/adminRole';
-import { assign, assignmentsNow, forItem, metricProgress, save, sendUp, setProgress, type Assignment, type Metric } from '@/screens/admin/assign/assignStore';
+import { assign, assignmentsNow, forItem, metricProgress, save, sendUp, setProgress, subscribeAssignments, type Assignment, type Metric } from '@/screens/admin/assign/assignStore';
 import { PUB_TARGET, RESEARCH } from './researchData';
 import { addsOf, indicatorNow, setAdds, verifiedIds } from '@/store/indicators';
 import { accreditationNow, addUpdate, linkTask, type PlanAction } from '@/screens/admin/rankings/accreditationStore';
@@ -207,7 +207,8 @@ export function researchMeasures(st = assignmentsNow()) {
   // Evidence verification: research records verified in Rankings (affiliation checks, citation fixes, patents)
   const recs = RESEARCH_INDICATORS.flatMap((slug) => indicatorNow(slug)?.records ?? []).filter((r) => r.kind !== 'vacant');
   const ver = new Set(verifiedIds());
-  const fromTasks = tasks.filter(isEvidenceTask).reduce((x, t) => x + Math.max(0, Math.min(t.metric!.target, t.metric!.current)), 0);
+  // A done evidence task counts at its target (the holder marked the papers linked)
+  const fromTasks = tasks.filter(isEvidenceTask).reduce((x, t) => x + (t.status === 'done' ? t.metric!.target : Math.max(0, Math.min(t.metric!.target, t.metric!.current))), 0);
   const linked = Math.min(pubs, Math.max(act?.metric?.current ?? RESEARCH.linked, RESEARCH.linked + fromTasks));
   return {
     plan,
@@ -228,11 +229,26 @@ export function researchMeasures(st = assignmentsNow()) {
 }
 const RESEARCH_INDICATORS = ['publications', 'research-citations', 'patents'];
 /** Papers linked to author IDs feed Rankings (NIRF research estimate) through the indicator store */
+let syncing = false;
 function syncLinked(by: string) {
-  const m = researchMeasures();
-  setAdds('linked-papers', Math.max(0, m.linked - RESEARCH.linked), by, `Papers linked to author IDs: ${m.linked} of ${m.pubs}`);
-  if (m.act?.metric && m.act.metric.current !== m.linked) setProgress(m.act.id, m.linked, by, `Papers linked to author IDs: ${m.linked} of ${m.pubs}`);
+  if (syncing) return;
+  syncing = true;
+  try {
+    const m = researchMeasures();
+    setAdds('linked-papers', Math.max(0, m.linked - RESEARCH.linked), by, `Papers linked to author IDs: ${m.linked} of ${m.pubs}`);
+    if (m.act?.metric && m.act.metric.current !== m.linked) {
+      setProgress(m.act.id, m.linked, by, `Papers linked to author IDs: ${m.linked} of ${m.pubs}`);
+      syncPredicted();
+    }
+  } finally {
+    syncing = false;
+  }
 }
+// An evidence task marked done anywhere (admin Tasks or the faculty portal) moves linking and the NIRF estimate
+subscribeAssignments(() => {
+  const m = researchMeasures();
+  if (Math.max(0, m.linked - RESEARCH.linked) !== addsOf('linked-papers')) syncLinked(adminRoleNow().key);
+});
 /**
  * A newly published paper (simulated): publication output rises on every screen (Research pages, Today, KAI home,
  * Cockpit, Rankings 'publications' indicator and the NIRF research estimate). Linking an existing paper never does.

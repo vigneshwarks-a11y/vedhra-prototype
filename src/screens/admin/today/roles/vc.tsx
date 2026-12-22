@@ -8,7 +8,7 @@ import { EXAM_FACTS } from '@/data/admin/examFacts';
 import { ADM_FUNNEL, HISTORY, INSTX } from '@/data/admin/group.sample';
 import { CAPITAL_PROJECTS, SCHOLARSHIP_SOURCE, STATUTORY } from '@/data/admin/institutionOps.sample';
 import { OVER90_CR } from '@/data/admin/intel.sample';
-import { CAUSE_GROUPS, RETENTION_TARGET } from '@/data/shared/retentionJourney';
+import { CAUSE_GROUPS } from '@/data/shared/retentionJourney';
 import type { AdminRole } from '@/screens/admin/adminRole';
 import { awaitingMe, briefFor, getBriefState, impactLabel, SUPPORT } from '@/screens/admin/brief/briefStore';
 import { ApprovalRow, SupportSummary } from '@/screens/admin/brief/briefWidgets';
@@ -23,6 +23,8 @@ import tb from '@/components/table.module.css';
 import { heldBy } from '@/screens/admin/assign/assignStore';
 import { adminHooks, alertsReport, followedItems, savedViewsTab } from './common';
 import { history } from '@/store/history';
+// The retention target is the approved one (Strategic Goals and targets), read live
+const RET_T = () => targetsNow().retention.value;
 
 /**
  * Vice-Chancellor's Today (Rubina's VC prototype, Dec 2026), with this app's data. Every figure reads an existing
@@ -91,7 +93,7 @@ const KPIS: KpiDef[] = [
     get: (s) => {
       const r = atRisk(s);
       const a = agg(s);
-      return { value: n(r.total), change: `${r.byYear[0]} in Year 1`, changeTone: 'danger', target: `${((r.total / a.students) * 100).toFixed(1)}% of students · retention ${pct(a.retention)} (target ${RETENTION_TARGET}%)`, progress: (a.retention / RETENTION_TARGET) * 100, light: a.retention >= RETENTION_TARGET ? 'green' : a.retention >= RETENTION_TARGET - 2 ? 'amber' : 'red', source: 'KAI early warning · retention journey', updated: UPDATED, to: riskTo(s) };
+      return { value: n(r.total), change: `${r.byYear[0]} in Year 1`, changeTone: 'danger', target: `${((r.total / a.students) * 100).toFixed(1)}% of students · retention ${pct(a.retention)} (target ${RET_T()}%)`, progress: (a.retention / RET_T()) * 100, light: a.retention >= RET_T() ? 'green' : a.retention >= RET_T() - 2 ? 'amber' : 'red', source: 'KAI early warning · retention journey', updated: UPDATED, to: riskTo(s) };
     },
   },
   {
@@ -361,7 +363,7 @@ function reports(role: AdminRole): ReportDef[] {
         const cs = campusesOf(s);
         cs.forEach((c) => {
           const a = agg(c);
-          if (a.retention < RETENTION_TARGET) rows.push({ title: 'Retention below target', sub: `${campusName(c)} · target ${RETENTION_TARGET}%`, metric: pct(a.retention), tone: a.retention < RETENTION_TARGET - 3 ? 'danger' : 'warning', to: R.retention, gap: RETENTION_TARGET - a.retention });
+          if (a.retention < RET_T()) rows.push({ title: 'Retention below target', sub: `${campusName(c)} · target ${RET_T()}%`, metric: pct(a.retention), tone: a.retention < RET_T() - 3 ? 'danger' : 'warning', to: R.retention, gap: RET_T() - a.retention });
           if (a.collRate < 88) rows.push({ title: 'Fee collection below 88%', sub: `${campusName(c)} · ${cr(a.overdue)} overdue`, metric: pct(a.collRate), tone: 'danger', to: R.fees, gap: 92 - a.collRate });
           if (a.intake / a.intakeTarget < 0.95) rows.push({ title: 'Intake behind plan', sub: `${campusName(c)} · ${a.intake} of ${a.intakeTarget}`, metric: pct((a.intake / a.intakeTarget) * 100, 0), tone: 'warning', to: R.admissions, gap: 100 - (a.intake / a.intakeTarget) * 100 });
         });
@@ -405,7 +407,7 @@ function reports(role: AdminRole): ReportDef[] {
       defaultSpan: 2,
       get: (s) => {
         const ids = instsOf(s);
-        const rs = ids.map((i) => (INSTX as any)[i].research);
+        const rs = ids.map((i) => research(i));
         return {
           sub: isCampus(s) ? 'Ken42 University figures (not split by campus)' : undefined,
           summary: `${n(rs.reduce((x: number, r: any) => x + r.pubs, 0))} Scopus publications and ${cr(rs.reduce((x: number, r: any) => x + r.grants, 0), 1)} in grants in the last 12 months.`,
@@ -740,7 +742,7 @@ const METRICS: MetricDef[] = [
     defaultVisual: 'bar',
     compute: ({ scope }) => {
       const r = research(scope);
-      return { headline: `${n(r.pubs)} publications`, headlineSub: `${cr(r.grants, 1)} grants · ${r.patents} patents`, rows: byInst(scope, (i) => ({ value: (INSTX as any)[i].research.pubs, display: `${(INSTX as any)[i].research.pubs} pubs · ₹${(INSTX as any)[i].research.grants} Cr`, to: R.rankings })), to: R.rankings, source: 'Scopus sync · research office', updated: UPDATED };
+      return { headline: `${n(r.pubs)} publications`, headlineSub: `${cr(r.grants, 1)} grants · ${r.patents} patents`, rows: byInst(scope, (i) => ({ value: research(i).pubs, display: `${research(i).pubs} pubs · ₹${research(i).grants} Cr`, to: R.rankings })), to: R.rankings, source: 'Scopus sync · research office', updated: UPDATED };
     },
   },
   {
@@ -766,7 +768,7 @@ const ASK_RULES: AskRule[] = [
       const top = [...r.campuses].sort((a, b) => b.total / agg(b.c).students - a.total / agg(a.c).students);
       return {
         headline: `${r.total} students are at risk in ${sl}; ${campusName(top[0].c)} has the highest rate`,
-        body: `${campusName(top[0].c)} has ${top[0].total} flagged (${((top[0].total / agg(top[0].c).students) * 100).toFixed(1)}% of its students). Attendance is the biggest cause (${r.byCause['Attendance falling'] ?? 0}) and ${r.byYear[0]} are in Year 1. Retention stands at ${pct(agg(scope).retention)} against the ${RETENTION_TARGET}% target.`,
+        body: `${campusName(top[0].c)} has ${top[0].total} flagged (${((top[0].total / agg(top[0].c).students) * 100).toFixed(1)}% of its students). Attendance is the biggest cause (${r.byCause['Attendance falling'] ?? 0}) and ${r.byYear[0]} are in Year 1. Retention stands at ${pct(agg(scope).retention)} against the ${RET_T()}% target.`,
         table: { title: 'Students at risk by campus', columns: ['Campus', 'Students', 'At risk', 'Risk %', 'Main cause'], rows: top.map((c) => [campusName(c.c), n(agg(c.c).students), c.total, `${((c.total / agg(c.c).students) * 100).toFixed(1)}%`, Object.entries(c.causes).sort((a, b) => b[1] - a[1])[0][0]]), rowTo: top.map(() => R.retention) },
         sources: ['KAI early warning · retention journey', 'Attendance register (biometric and class)'],
         period: 'Odd semester 2026-27, week 21',
@@ -880,7 +882,7 @@ function brief(role: AdminRole): (scope: string) => BriefCard[] {
             items: [
               ...followedItems(role),
               { id: 'f-nirf', title: 'NIRF score · Ken42 University', tag: 'Rankings', sub: `NIRF ${NIRF_NOW.rank} (score ${nirfScoreNow()}, estimate); top 10 needs ${NIRF_NOW.goal}`, to: R.rankings },
-              { id: 'f-ret', title: `Retention to ${RETENTION_TARGET}%`, tag: 'Journey', sub: `Now ${pct(agg(scope).retention)} in ${scopeLabel(scope)}; ${atRisk(scope).total} students flagged`, to: R.retention },
+              { id: 'f-ret', title: `Retention to ${RET_T()}%`, tag: 'Journey', sub: `Now ${pct(agg(scope).retention)} in ${scopeLabel(scope)}; ${atRisk(scope).total} students flagged`, to: R.retention },
               { id: 'f-place', title: `Placement to ${placementGoalNow().target}%`, tag: 'Journey', sub: `${p.placed} of ${p.finalYear} placed at Ken42 University (${pct(p.pct)})`, to: R.outcomes },
             ],
           },

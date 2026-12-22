@@ -1,14 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { researchMeasures } from '@/screens/admin/journeys/ranking/rankingJourney';
 import { chairParts, chairState } from '@/screens/admin/chair/chairApi';
 import { adminRoleNow } from '@/screens/admin/adminRole';
-import { assign, assignmentsNow, decide, sendUp, shortName, useAssignments, type Assignment } from '@/screens/admin/assign/assignStore';
+import { assign, assignmentsNow, decide, recordOutcome, save as saveAssignments, sendUp, shortName, useAssignments, type Assignment } from '@/screens/admin/assign/assignStore';
+import { setTargetValue, type TargetId } from '@/screens/admin/targets/targetStore';
 import { logAudit } from '@/store/audit';
+import { outcomeOf, useJourney } from '@/data/shared/retentionJourney';
+import { totals as placedTotals } from '@/data/shared/placement';
 // History reads the cockpit and the brief: loaded on demand, so no import cycle through the cockpit
 const toHistory = (f: (h: typeof import('@/store/history')) => void) => void import('@/store/history').then(f);
 import { registerSearch, unregisterSearch } from '@/components/dataTrust';
 import { scopeLabel, scopeString, type ScopeParts } from '@/store/scope';
 import { CATEGORIES, PILLAR_OF_CATEGORY, categoryOfGoal, seedGoals, topicOfCategory, type Option, type TopicId } from './priorityData';
+/** Strategic Goals that carry a group target (targetStore): editing the goal's target edits that target */
+const GOAL_TARGET: Record<string, TargetId> = { 'g-ret': 'retention', 'g-coll': 'collection' };
 
 /**
  * Priorities store (Rubina's /priorities over our Strategic Goals). ONE list of objectives:
@@ -260,24 +266,37 @@ function fromManual(m: Manual, st: Record<string, Assignment>, s: State): Object
   };
 }
 
+/**
+ * The measured value of each goal, the same figure on Strategic Goals, Priorities and the cockpit (Gap 1): an approved
+ * objective's KPI (moved only by measured or simulated outcomes, never by tasks done), and first-year retention from the
+ * retention journey's measured weeks even before an objective exists.
+ */
+export function liveGoalValues(st: Record<string, Assignment>): Record<string, number> {
+  // Publication output follows the Dean of Research's recorded papers (research tasks never add to it)
+  const live: Record<string, number> = { 'g-ret': outcomeOf().retention, 'g-pubs': researchMeasures().pubs };
+  Object.values(st).forEach((a) => {
+    const gid = (a.data as { goalId?: string } | undefined)?.goalId;
+    if (gid && a.kind === 'objective' && a.metric) live[gid] = a.metric.current;
+  });
+  // Measures with a shared source win over a stored copy: retention (measured weeks), placement (placement records)
+  live['g-ret'] = outcomeOf().retention;
+  live['g-place'] = placedTotals().pct;
+  return live;
+}
 /** Every objective, for the page that renders (reads the chair goals, assignments and this store) */
 export function useObjectives(): Objective[] {
   const P = chairParts();
+  const journey = useJourney();
   const ch = P.useST();
   const st = useAssignments();
   const s = usePriorityState();
   const list = useMemo(() => {
-    // An approved objective's outcome metric moves as the work under it delivers (as Strategic Goals shows it)
-    const live: Record<string, number> = {};
-    Object.values(st).forEach((a) => {
-      const gid = (a.data as { goalId?: string } | undefined)?.goalId;
-      if (gid && a.kind === 'objective' && a.metric) live[gid] = a.metric.current;
-    });
+    const live = liveGoalValues(st);
     const goals = (ch.goals as any[]).filter((g) => g.status !== 'proposed').map((g) => fromNumeric(g, 'goal', P, st, s, live));
     const seeds = seedGoals().map((g) => fromNumeric(g, 'seed', P, st, s, live));
     const manual = s.manual.map((m) => fromManual(m, st, s));
     return [...goals, ...seeds, ...manual];
-  }, [ch, st, s, P]);
+  }, [ch, st, s, P, journey]);
   // Global search (R-3.19): every priority, by title, category and owner
   useEffect(() => {
     unregisterSearch('Priority');
@@ -309,6 +328,28 @@ export function findPriority(title: string, scope?: ScopeParts | string): { id: 
   const manual = state.manual.map((m) => ({ id: m.id, title: state.edits[m.id]?.title ?? m.title, scope: scopeString(m.scope) }));
   return [...goals, ...seeds, ...manual].find((x) => objectiveKey(x.title, x.scope) === k);
 }
+/** Measures that are one objective whatever the wording (a goal already carries them): the subject of the duplicate check */
+const SUBJECTS: RegExp[] = [/retention|retain/, /\bplace\b|\bplacement|\bplaced\b/, /collect/, /nirf.*\brank|\brank.*nirf/];
+const subjectOf = (title: string) => SUBJECTS.findIndex((re) => re.test(priorityKey(title)));
+/**
+ * The ONE duplicate check for both creation doors (Strategic Goals' "New objective with KAI" and "Add priority"):
+ * the same normalised title in the same institutional scope, or the same measure (retention, placement, collections,
+ * NIRF) in the same scope. Returns the existing record to open instead of creating another.
+ */
+export function findEquivalent(title: string, scope?: ScopeParts | string): { id: string; title: string; scope: string; goal: boolean } | undefined {
+  const exact = findPriority(title, scope);
+  const goalIds = new Set(((chairState().goals ?? []) as any[]).map((g) => g.id as string));
+  if (exact) return { ...exact, goal: goalIds.has(exact.id) };
+  const sub = subjectOf(title);
+  if (sub < 0) return undefined;
+  const sc = scopeString(scope);
+  // A title that names one institution or campus ("Raise Online retention to 92%") is not the group's measure
+  if (sc === 'group' && /\bonline\b|school of design|\bsod\b|\bpune\b|bengaluru|ken42 university/i.test(title)) return undefined;
+  const goals = ((chairState().goals ?? []) as any[]).filter((g) => g.status !== 'proposed').map((g) => ({ id: g.id as string, title: (state.edits[g.id]?.title ?? g.title) as string, scope: scopeOfGoal(g), goal: true }));
+  const seeds = seedGoals().map((g) => ({ id: g.id, title: state.edits[g.id]?.title ?? g.title, scope: scopeOfGoal(g), goal: false }));
+  const manual = state.manual.map((m) => ({ id: m.id, title: state.edits[m.id]?.title ?? m.title, scope: scopeString(m.scope), goal: false }));
+  return [...goals, ...seeds, ...manual].find((x) => x.scope === sc && subjectOf(x.title) === sub);
+}
 /**
  * Add a priority. Chairman and Vice-Chancellor: it is active at once. Anyone else: a proposal to the Vice-Chancellor,
  * who sends it on to the Chairman (Tasks → Decisions). Returns its id and page.
@@ -316,7 +357,7 @@ export function findPriority(title: string, scope?: ScopeParts | string): { id: 
 export function addPriority(p: NewPriority, by = adminRoleNow().key): { id: string; to: string; proposed: boolean; existing?: boolean } {
   // One record per subject: the same priority set from Today, Ask, Explore or here again opens the one already there
   const scope = scopeString(p.scope);
-  const dup = findPriority(p.title, scope);
+  const dup = findEquivalent(p.title, scope);
   if (dup) {
     audit('Opened an existing priority instead of adding a duplicate', dup.title);
     return { id: dup.id, to: `/admin/priorities/${dup.id}`, proposed: false, existing: true };
@@ -381,8 +422,22 @@ export function updatePriority(o: Objective, patch: Edit) {
     if (num(patch.baseline)) g.baseline = patch.baseline;
     if (num(patch.current)) g.current = patch.current;
     if (num(patch.target)) g.target = patch.target;
+    // The goal's title names its target ("Collect 95% of fees due"): keep it saying the new one
+    const cur = ((chairState().goals ?? []) as any[]).find((y) => y.id === o.id);
+    if (num(patch.target) && !patch.title && cur && typeof cur.title === 'string' && cur.target != null) g.title = cur.title.replace(new RegExp(`\\b${cur.target}%`), `${patch.target}%`);
     if (patch.deadline) g.deadline = patch.deadline;
     if (Object.keys(g).length) P.setST((x: any) => ({ goals: x.goals.map((y: any) => (y.id === o.id ? { ...y, ...g, ...(num(patch.current) && Array.isArray(y.history) ? { history: [...y.history.slice(0, -1), patch.current] } : {}) } : y)) }));
+    // One record: the approved objective in Tasks (its owner's KPI) and the group target follow the goal
+    const obj = Object.values(assignmentsNow()).find((a) => a.kind === 'objective' && (a.data as { goalId?: string } | undefined)?.goalId === o.id && a.metric);
+    if (obj?.metric && (num(patch.target) || num(patch.baseline) || patch.owner)) {
+      const ms = Object.values(assignmentsNow()).filter((a) => a.metric && a.metric.label === obj.metric!.label && (a.id === obj.id || a.parentId === obj.id));
+      const next = { ...assignmentsNow() };
+      for (const a of ms) next[a.id] = { ...a, metric: { ...a.metric!, ...(num(patch.target) ? { target: patch.target! } : {}), ...(num(patch.baseline) ? { baseline: patch.baseline! } : {}) } };
+      saveAssignments(next);
+    }
+    if (obj?.metric && num(patch.current)) recordOutcome(obj.id, patch.current!, adminRoleNow().key, `${obj.metric.label}: ${patch.current}${obj.metric.unit ?? ''} (recorded in Strategic Goals)`);
+    const tid = GOAL_TARGET[o.id];
+    if (tid && num(patch.target)) setTargetValue(tid, patch.target!, adminRoleNow().name);
   }
   const keep: Edit = { ...patch };
   if (o.origin === 'goal') {

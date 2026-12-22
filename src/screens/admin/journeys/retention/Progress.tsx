@@ -6,8 +6,8 @@ import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { Badge, Progress, type BadgeTone } from '@/components/primitives';
 import tb from '@/components/table.module.css';
 import { useAdminRole } from '@/screens/admin/adminRole';
-import { assign, childrenOf, dueLabel, metricProgress, setProgress, shortName, timeAgoShort, useAssignments, type Assignment } from '@/screens/admin/assign/assignStore';
-import { COHORT, MENTOR, RETENTION_TARGET, effectivenessByCause, hodAction, menteeTask, outcomeOf, retentionActions, syncRetention, retentionObjective, retentionPlan, useJourney } from '@/data/shared/retentionJourney';
+import { assign, childrenOf, dueLabel, metricProgress, setProgress, shortName, taskCompletion, timeAgoShort, useAssignments, type Assignment } from '@/screens/admin/assign/assignStore';
+import { COHORT, MENTOR, RETENTION_NOW, RETENTION_TARGET, effectivenessByCause, hodAction, menteeTask, outcomeOf, recordWeek, retentionActions, syncRetention, retentionObjective, retentionPlan, useJourney } from '@/data/shared/retentionJourney';
 import { useRiskRows } from '@/store/atRisk';
 import s from './retention.module.css';
 
@@ -128,7 +128,7 @@ export function StudentRecovery() {
             <th className={s.num}>Mentoring</th>
             <th className={s.num}>Remedial</th>
             <th>Plan</th>
-            <th className={s.num}>Attendance</th>
+            <th className={s.num}>Attendance (measured)</th>
             <th>Status</th>
             <th>Intervention</th>
           </tr>
@@ -138,7 +138,7 @@ export function StudentRecovery() {
             const iv = risk.find((x) => x.id === r.id);
             const ses = st.sessions[r.id] ?? [];
             const t = menteeTask(r.id, ast);
-            const rec = r.attendance < 75 ? r.now >= 75 : r.now > r.attendance;
+            const rec = r.resolved;
             return (
               <tr key={r.id}>
                 <td>
@@ -152,10 +152,10 @@ export function StudentRecovery() {
                 <td className={s.num}>{ses.filter((x) => x.kind === 'Remedial').length}</td>
                 <td className={`body-xs ${s.nowrap}`}>{r.planSent ? `Sent · ${r.stepsDone} of ${COHORT.find((m) => m.id === r.id)!.plan.length} steps` : 'Not sent'}</td>
                 <td className={`${s.num} ${s.nowrap}`}>
-                  {r.attendance}% → {r.now}%
+                  {r.attendance}% → <b>{r.now}%</b> <span className={`body-xs ${s.predicted}`}>(predicted {r.predicted}%)</span>
                 </td>
                 <td>
-                  <Badge tone={rec ? 'success' : r.supported ? 'info' : t ? 'warning' : 'neutral'}>{rec ? 'Recovering' : r.supported ? 'Supported' : t ? 'Waiting for a session' : 'Not assigned'}</Badge>
+                  <Badge tone={rec ? 'success' : r.supported ? 'info' : t ? 'warning' : 'neutral'}>{rec ? 'Resolved (measured)' : r.now > r.attendance ? 'Improving (measured)' : r.supported ? 'Supported · not yet measured' : t ? 'Waiting for a session' : 'Not assigned'}</Badge>
                 </td>
                 <td>{iv ? <Badge tone={iv.status === 'Resolved' ? 'success' : iv.status === 'Unassigned' ? 'neutral' : 'info'}>{iv.status}</Badge> : '—'}</td>
               </tr>
@@ -181,8 +181,9 @@ export function Effectiveness() {
             <th className={s.num}>Cohort shown</th>
             <th className={s.num}>Remedial attended</th>
             <th className={s.num}>Mentoring held</th>
-            <th className={s.num}>Attendance change</th>
-            <th className={s.num}>Recovered</th>
+            <th className={s.num}>Attendance change (achieved)</th>
+            <th className={s.num}>Predicted</th>
+            <th className={s.num}>Resolved</th>
             <th>Working?</th>
           </tr>
         </thead>
@@ -195,11 +196,12 @@ export function Effectiveness() {
               <td className={s.num}>{g.remedial}</td>
               <td className={s.num}>{g.mentoring}</td>
               <td className={s.num}>{g.gain > 0 ? `+${g.gain}` : g.gain} pts</td>
+              <td className={`${s.num} ${s.predicted}`}>{g.predictedGain > 0 ? `+${g.predictedGain}` : g.predictedGain} pts</td>
               <td className={s.num}>
                 {g.recovered} of {g.cohort}
               </td>
               <td>
-                <Badge tone={g.working === 'Working' ? 'success' : g.working === 'Early signs' ? 'info' : 'neutral'}>{g.working}</Badge>
+                <Badge tone={g.working === 'Working' ? 'success' : g.working === 'Early signs' ? 'info' : g.working === 'Predicted only' ? 'warning' : 'neutral'}>{g.working}</Badge>
               </td>
             </tr>
           ))}
@@ -212,25 +214,26 @@ export function Effectiveness() {
 function MetricFacts({ a, report }: { a: Assignment; report?: { who: string; at: number; note?: string } }) {
   const out = outcomeOf();
   const m = a.metric!;
+  const tc = taskCompletion(a.id);
   const items: Kpi[] = [
     {
-      label: m.label,
+      label: `${m.label} (achieved)`,
       icon: 'target',
       value: `${m.current}${m.unit ?? ''}`,
-      meta: `Target ${m.target}${m.unit ?? ''} · from ${m.baseline}${m.unit ?? ''} (KAI estimate)`,
+      meta: `Target ${m.target}${m.unit ?? ''} · from ${m.baseline}${m.unit ?? ''} · ${pct(a)}% of the way · KAI predicts ${out.predictedRetention}%`,
       ring: pct(a),
     },
     {
-      label: 'Students supported',
-      icon: 'users',
-      value: `${out.supported} of ${COHORT.length}`,
-      meta: `${out.sessions} sessions held`,
+      label: 'Students resolved',
+      icon: 'trend-up',
+      value: `${out.resolved} of ${COHORT.length}`,
+      meta: `${out.recovered} back above 75% · attendance +${out.gainSupported} pts measured`,
     },
     {
-      label: 'Back above 75%',
-      icon: 'trend-up',
-      value: String(out.recovered),
-      meta: `Attendance +${out.gainSupported} pts among supported`,
+      label: 'Task completion',
+      icon: 'check',
+      value: `${tc.done} of ${tc.total}`,
+      meta: `${out.supported} of ${COHORT.length} students supported · ${out.sessions} sessions · does not move retention`,
     },
   ];
   if (report)
@@ -241,6 +244,79 @@ function MetricFacts({ a, report }: { a: Assignment; report?: { who: string; at:
       meta: report.note,
     });
   return <KpiCards items={items} label="Retention outcome" className={items.length > 3 ? s.kpis : s.kpis3} />;
+}
+
+/**
+ * Predicted (KAI's estimate from sessions and plan steps, dashed) against achieved (measured weeks, solid), with the
+ * simulated weekly record that moves the achieved figures. Used by the VC, Dean, HOD and the Chairman's cockpit.
+ */
+export function PredictedVsAchieved({ canRecord = true }: { canRecord?: boolean }) {
+  const role = useAdminRole();
+  const j = useJourney();
+  const [toast, setToast] = useState<string | null>(null);
+  const out = outcomeOf(j);
+  const span = (lo: number, hi: number, v: number) => Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+  const lines = [
+    { label: 'First-year retention', lo: 93, hi: 97, base: RETENTION_NOW, achieved: out.retention, predicted: out.predictedRetention, target: RETENTION_TARGET, unit: '%' },
+    { label: 'Flagged students back above 75%', lo: 0, hi: COHORT.filter((c) => c.attendance < 75).length, base: 0, achieved: out.recovered, predicted: out.predictedRecovered, target: COHORT.filter((c) => c.attendance < 75).length, unit: '' },
+    { label: 'Attendance gain, supported students', lo: 0, hi: 12, base: 0, achieved: out.gainSupported, predicted: out.predictedGain, target: 5, unit: ' pts' },
+  ];
+  return (
+    <section className={s.card} aria-label="Predicted and achieved improvement">
+      <div className={s.head}>
+        <span className="heading-sm">Predicted and achieved improvement</span>
+        <span className={`body-xs text-tertiary ${s.grow}`}>
+          {out.measuredAt ? `Achieved = measured attendance, week recorded ${timeAgoShort(out.measuredAt)} (simulated for the prototype) · ${out.weeks} ${out.weeks === 1 ? 'week' : 'weeks'} recorded` : 'Nothing measured yet: sessions and plan steps change only KAI’s prediction'}
+        </span>
+        {canRecord && (
+          <Button
+            size="sm"
+            variant="secondary"
+            icon="refresh"
+            data-testid="record-week"
+            onClick={() => {
+              recordWeek(role.key);
+              setToast('This week’s attendance recorded (simulated). Retention, the targets and the cockpit now show the achieved figures.');
+            }}
+          >
+            Record this week’s outcome (simulated)
+          </Button>
+        )}
+      </div>
+      <div className={s.legend}>
+        <span className="body-xs">
+          <span className={s.swSolid} />
+          Achieved (measured)
+        </span>
+        <span className="body-xs">
+          <span className={s.swDashed} />
+          Predicted (KAI estimate)
+        </span>
+        <span className="body-xs text-tertiary">| target</span>
+      </div>
+      <div className={s.pva}>
+        {lines.map((l) => (
+          <div key={l.label} className={s.pvaRow} data-testid={`pva-${l.label}`}>
+            <span className="label-sm">{l.label}</span>
+            <span className={s.pvaTrack} aria-hidden>
+              <span className={s.pvaPredicted} style={{ width: `${span(l.lo, l.hi, l.predicted)}%` }} />
+              <span className={s.pvaAchieved} style={{ width: `${span(l.lo, l.hi, l.achieved)}%` }} />
+              <span className={s.pvaTarget} style={{ left: `${span(l.lo, l.hi, l.target)}%` }} />
+            </span>
+            <span className={`body-xs ${s.nowrap}`}>
+              <b data-testid="achieved">
+                {l.achieved}
+                {l.unit}
+              </b>{' '}
+              achieved · <span className={s.predicted}>{l.predicted}{l.unit} predicted</span> · target {l.target}
+              {l.unit}
+            </span>
+          </div>
+        ))}
+      </div>
+      {toast && <Toast message={toast} tone="success" onClose={() => setToast(null)} />}
+    </section>
+  );
 }
 
 function ByDepartment({ actions }: { actions: Assignment[] }) {
@@ -373,6 +449,7 @@ export function GoalProgress() {
   return (
     <div className={s.page}>
       <MetricFacts a={obj} report={deanNote ? { who: 'Dean', at: deanNote.at, note: deanNote.note } : undefined} />
+      <PredictedVsAchieved />
       <TabCard
         label="Goal progress"
         items={[
@@ -398,10 +475,11 @@ export function ProgressReport() {
   const actions = retentionActions(st);
   const out = outcomeOf();
   const sent = lastProgress(plan, 'dean');
-  const note = `${actions.filter((a) => pct(a) > 0).length} of ${actions.length} departments moving; ${out.supported} of ${COHORT.length} Computing students supported, ${out.recovered} back above 75%; retention estimate ${plan.metric?.current}% against ${RETENTION_TARGET}%.`;
+  const note = `${actions.filter((a) => pct(a) > 0).length} of ${actions.length} departments moving; ${out.supported} of ${COHORT.length} Computing students supported, ${out.recovered} back above 75% (measured); retention ${plan.metric?.current}% achieved against ${RETENTION_TARGET}% (KAI predicts ${out.predictedRetention}%).`;
   return (
     <div className={s.page}>
       <MetricFacts a={plan} />
+      <PredictedVsAchieved />
       <TabCard
         label="Progress report"
         items={[
@@ -444,9 +522,10 @@ export function RecoveryProgress() {
     )
     .sort((a, b) => b.at - a.at);
   const sent = act && lastProgress(act, 'dept');
-  const note = `${out.sessions} sessions held; ${out.supported} of ${COHORT.length} students supported; ${out.recovered} back above 75%; attendance +${out.gainSupported} pts among supported.`;
+  const note = `${out.sessions} sessions held; ${out.supported} of ${COHORT.length} students supported; ${out.resolved} resolved and ${out.recovered} back above 75% (measured); attendance +${out.gainSupported} pts measured, +${out.predictedGain} pts predicted.`;
   return (
     <div className={s.page}>
+      <PredictedVsAchieved />
       <TabCard
         label="Recovery progress"
         items={[
@@ -505,7 +584,7 @@ export function RecoveryProgress() {
         waiting={act ? undefined : 'Starts once the VC’s plan gives your department its action.'}
         onSend={() => {
           setProgress(act!.id, act!.metric!.current, 'dept', note);
-          // Keep the plan and objective on the retention estimate (the roll-up averages the departments)
+          // The plan and objective stay on measured retention (never an average of the departments' work)
           syncRetention();
           setToast('Sent to the Dean. It shows in her Progress report.');
         }}
@@ -530,6 +609,7 @@ export function ProgrammeOutcome() {
         </Link>
         <span className="body-xs text-tertiary">By cohort, measured on the students · owner {shortName(obj.holder)}, executed by the Dean</span>
       </div>
+      <PredictedVsAchieved canRecord={false} />
       <Effectiveness />
     </div>
   );

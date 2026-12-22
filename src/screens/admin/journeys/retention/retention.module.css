@@ -54,3 +54,17 @@ ul.kpis3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--space-16); align-items: stretch; }
 .split .bar { grid-template-columns: 150px minmax(0, 1fr) 110px; }
 @media (max-width: 1100px) { .split { grid-template-columns: minmax(0, 1fr); } }
+
+/* Gap 2 (21 Dec): predicted (KAI estimate, dashed) and achieved (measured, solid) kept visibly apart */
+.pva { display: flex; flex-direction: column; gap: var(--space-8); }
+.pvaRow { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; }
+@media (max-width: 900px) { .pvaRow { grid-template-columns: minmax(0, 1fr); } }
+.pvaTrack { position: relative; height: 12px; border-radius: var(--radius-full); background: var(--bg-muted); overflow: visible; }
+.pvaAchieved { position: absolute; top: 0; bottom: 0; left: 0; border-radius: var(--radius-full); background: var(--bg-brand); }
+.pvaPredicted { position: absolute; top: -3px; bottom: -3px; left: 0; border: 2px dashed var(--border-strong); border-radius: var(--radius-full); background: transparent; }
+.pvaTarget { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--text-primary); }
+.legend { display: flex; gap: var(--space-16); flex-wrap: wrap; align-items: center; }
+.swSolid, .swDashed { display: inline-block; width: 18px; height: 8px; border-radius: var(--radius-full); margin-right: 6px; vertical-align: middle; }
+.swSolid { background: var(--bg-brand); }
+.swDashed { border: 2px dashed var(--border-strong); }
+.predicted { font-style: italic; color: var(--text-secondary); }

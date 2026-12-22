@@ -169,10 +169,11 @@ export function DeptTimetable() {
             size="sm"
             icon="calendar"
             aria-expanded={publishOpen}
-            disabled={live || !!published}
+            disabled={live || !!published || open.length > 0}
+            title={!live && !published && open.length ? `Not validated: ${open.length} clash${open.length === 1 ? "" : "es"} or gap${open.length === 1 ? "" : "s"} to fix first (${open[0].kind}, ${open[0].code} ${open[0].slot})` : undefined}
             onClick={() => setPublishOpen(!publishOpen)}
           >
-            {live || published ? "Timetable published" : "Publish timetable"}
+            {live || published ? "Timetable published" : open.length ? `Fix ${open.length} to publish` : "Publish timetable"}
           </Button>
         </div>
         {publishOpen && (

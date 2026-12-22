@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ADMISSIONS, ADM_FUNNEL, CAMPUS, INSTX, NIRF_PARAMS, SCHOOLS } from '@/data/admin/group.sample';
 import { FACULTY_POSTS, HOSTELS, SCHOLARSHIPS, CAMPUS_IDS, CAPITAL_PROJECTS, type CampusId } from '@/data/admin/institutionOps.sample';
-import { CAUSE_GROUPS } from '@/data/shared/retentionJourney';
+import { CAUSE_GROUPS, retainedExtra } from '@/data/shared/retentionJourney';
 import { WEIGHTS } from '@/data/shared/placement';
 import { countsByTier } from '@/store/atRisk';
 
@@ -233,7 +233,8 @@ export function intelFor(kind: string): Intel {
   const g = {
     intake: sum(C, (c) => c.intake),
     sanctioned: sum(C, (c) => c.sanctioned),
-    retained: sum(C, (c) => c.retained),
+    // Plus the students the retention journey kept (measured weeks): one figure with the cockpit and targets
+    retained: sum(C, (c) => c.retained + retainedExtra(c.id)),
     cohort: sum(C, (c) => c.cohort),
     placed: sum(C, (c) => c.placed),
     finalYear: sum(C, (c) => c.finalYear),
@@ -308,7 +309,7 @@ export function intelFor(kind: string): Intel {
           },
           online: {
             verdict: `Ken42 Online took ${onl.intake} of a ${onl.intakeTarget} intake target and retains ${pct(onl.retained, onl.cohort)} of its first-years, the lowest in the group.`,
-            chart: camp((c) => (c.intake / c.intakeTarget) * 100, (c) => (c.retained / c.cohort) * 100, 'Intake vs target (%)', 'First-year retention (%)', 'Intake against target and retention by campus'),
+            chart: camp((c) => (c.intake / c.intakeTarget) * 100, (c) => ((c.retained + retainedExtra(c.id)) / c.cohort) * 100, 'Intake vs target (%)', 'First-year retention (%)', 'Intake against target and retention by campus'),
             options: [
               { id: 'opt-a', title: 'Re-engage inactive Online learners', summary: 'KAI flags learners idle for 10+ days; the Online team calls them within a week.', cost: '₹0.05 Cr (calls and SMS)', impact: '+2 to +3 pts Online retention (KAI estimate)', tradeOff: 'Team time moves from new enquiries.', owner: 'Mr. Karthik Rao, Chief Executive, Ken42 Online', ownerKey: 'vc', targetLabel: 'Re-engagement within 7 days of inactivity', recommended: true },
               { id: 'opt-b', title: 'Employer-sponsored Online cohorts', summary: 'Sign two employers to sponsor MBA and MCA cohorts for their staff.', cost: '₹0 (employer-funded)', impact: '+80 to +120 learners a year (KAI estimate)', tradeOff: 'Six-month sales cycle before the first cohort.', owner: 'Mr. Karthik Rao, Chief Executive, Ken42 Online', ownerKey: 'vc', targetLabel: 'Two employer cohorts signed' },
@@ -326,7 +327,7 @@ export function intelFor(kind: string): Intel {
         reads: {
           default: {
             verdict: `First-year retention is ${pct(g.retained, g.cohort)}. ${countsByTier('group').total} students are on KAI’s early warning; ${top[0].cause.toLowerCase()} drives ${top[0].students} of them and Online holds ${atRiskOf('onl')}.`,
-            chart: camp((c) => (c.retained / c.cohort) * 100, (c) => c.retentionPrev, 'Retention (%)', 'Last year (%)', 'First-year retention vs last year by campus'),
+            chart: camp((c) => ((c.retained + retainedExtra(c.id)) / c.cohort) * 100, (c) => c.retentionPrev, 'Retention (%)', 'Last year (%)', 'First-year retention vs last year by campus'),
             options: [
               { id: 'opt-a', title: 'Mentor every flagged student within a week', summary: `Each of the ${countsByTier('group').total} flagged students gets a named mentor and a weekly check-in through the retention journey.`, cost: '₹0 extra (faculty time)', impact: 'Closes about half of the gap to target in two terms (KAI estimate)', tradeOff: 'Mentor load rises for Computing faculty.', owner: 'Prof. Lakshmi Rao, Dean of Academics', ownerKey: 'dean', targetLabel: 'Every flagged student mentored within a week', recommended: true },
               { id: 'opt-b', title: 'Fee-stress relief through instalments', summary: `Offer instalments to the ${CAUSE_GROUPS.find((c) => c.cause === 'Fee stress')?.students ?? 0} students flagged for fee stress before the hall-ticket hold.`, cost: '₹0 (cash-flow timing only)', impact: 'Removes fee stress as a dropout cause (KAI estimate)', tradeOff: 'Collections move later in the year.', owner: 'Ms. Priya Nair, Finance Head', ownerKey: 'finance', targetLabel: 'Instalments for every fee-stress flag' },

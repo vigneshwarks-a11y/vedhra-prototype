@@ -290,8 +290,11 @@ export function ActualsTab() {
   const multiInst = f.insts.length > 1;
   const pillLines = lines.filter((l) => inPill(l, f.pill));
   const schoolNodes = buildTree(f.view, 'school');
-  const schoolP = params.get('school');
-  const school = !multiInst && schoolNodes.some((n) => n.id === schoolP) ? schoolP! : 'all';
+  // ?school= from search links may be the plain school id ('computing') or the tree id ('r/computing'); it applies
+  // whenever one institution is in view (a role with one institution, or ?inst= for the Chairman and Finance)
+  const schoolRaw = params.get('school');
+  const schoolP = schoolRaw && !schoolRaw.startsWith('r/') ? `r/${schoolRaw}` : schoolRaw;
+  const school = (!multiInst || f.inst !== 'all') && schoolNodes.some((n) => n.id === schoolP) ? schoolP! : 'all';
   const setSchool = (v: string) => {
     const n = new URLSearchParams(params);
     if (v === 'all') n.delete('school');

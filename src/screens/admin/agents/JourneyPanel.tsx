@@ -114,7 +114,7 @@ export function JourneyPanel({ a }: { a: Assignment }) {
         )}
 
         <p className="body-xs text-secondary">
-          Effect (KAI estimate): {out.supported}/{COHORT.length} supported · +{out.gainSupported} pts attendance · {out.recovered} back above 75% · retention {out.retention}% of {RETENTION_TARGET}%
+          Effect (measured): {out.supported}/{COHORT.length} supported · +{out.gainSupported} pts attendance · {out.recovered} back above 75% · retention {out.retention}% of {RETENTION_TARGET}% · KAI predicts {out.predictedRetention}%
         </p>
       </div>
     </Card>
@@ -148,9 +148,9 @@ export function JourneyTracker() {
           [
             ['Students supported', `${out.supported} of ${COHORT.length}`, 'A session held and a personalised plan sent (Computing cohort, shown in full)'],
             ['Sessions held', String(out.sessions), 'Mentoring and remedial sessions logged by faculty'],
-            ['Attendance of supported', `+${out.gainSupported} pts`, 'Against attendance when KAI flagged them'],
-            ['Back above 75%', String(out.recovered), 'Students who were below the minimum'],
-            ['First-year retention', `${out.retention}%`, `KAI estimate against ${RETENTION_TARGET}%; confirmed at year-two registration`],
+            ['Attendance of supported', `+${out.gainSupported} pts`, `Measured · KAI predicts +${out.predictedGain} pts`],
+            ['Back above 75%', String(out.recovered), `Measured · KAI predicts ${out.predictedRecovered}`],
+            ['First-year retention', `${out.retention}%`, `Achieved against ${RETENTION_TARGET}% · KAI predicts ${out.predictedRetention}%`],
           ] as const
         ).map(([l, v, how]) => (
           <div key={l} title={how}>

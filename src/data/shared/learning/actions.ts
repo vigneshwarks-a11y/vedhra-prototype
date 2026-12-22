@@ -44,12 +44,12 @@ export function sendAdjustedPlan(m: Mentee, plan: AdjustedPlan) {
   );
 }
 
-/** After a step is ticked: move the plan task's attendance metric to KAI's estimate, so the mentor and HOD see it */
+/** Keep the plan task's attendance metric on the MEASURED attendance (a ticked step changes only KAI's prediction) */
 export function trackPlan(id = STUDENT_ID, by = 'student') {
   const t = planTaskOf(id);
   if (!t || t.status !== 'open') return;
   const row = outcomeOf(journeyNow()).rows.find((r) => r.id === id);
-  if (row && t.metric && t.metric.current !== row.now) setProgress(t.id, row.now, by, `Attendance now ${row.now}% (KAI estimate)`);
+  if (row && t.metric && t.metric.current !== row.now) setProgress(t.id, row.now, by, `Attendance ${row.now}% measured (KAI predicts ${row.predicted}%)`);
 }
 
 /** Student asks the mentor for a plan (before one is sent) */

@@ -94,7 +94,7 @@ function MenteeList() {
         stats={[
           { label: 'Plans sent', value: `${sent} of ${COHORT.length}` },
           { label: 'Sessions held', value: String(out.sessions) },
-          { label: 'Back above 75%', value: `${out.recovered} of ${below75}`, meta: 'KAI estimate', tone: out.recovered ? 'success' : undefined },
+          { label: 'Back above 75%', value: `${out.recovered} of ${below75}`, meta: `measured · KAI predicts ${out.predictedRecovered}`, tone: out.recovered ? 'success' : undefined },
         ]}
       />
       {planReq && !journey.planSent[STUDENT_ID] && (
@@ -153,7 +153,7 @@ function MenteeList() {
                       </button>
                     </td>
                     <td className="tabular">
-                      {m.attendance}%{row.supported && <span className={row.now >= 75 ? 'text-success' : 'text-secondary'}> → {row.now}%</span>}
+                      {m.attendance}%{row.now !== m.attendance && <span className={row.now >= 75 ? 'text-success' : 'text-secondary'}> → {row.now}%</span>}{row.supported && row.predicted !== row.now && <span className="text-tertiary" style={{ fontStyle: 'italic' }}> (predicted {row.predicted}%)</span>}
                     </td>
                     <td>
                       <Badge tone={planSent ? (done ? 'success' : 'info') : 'warning'}>{planSent ? (done ? `${done} of ${plan.steps.length} done` : 'Sent') : 'To review'}</Badge>
@@ -261,7 +261,7 @@ function SessionLog({ onToast }: { onToast: (m: string) => void }) {
   }
   const seen = COHORT.filter((m) => (journey.sessions[m.id] ?? []).length).length;
   const last = learning.summaries[learning.summaries.length - 1];
-  const draft = `${groups.length} sessions with ${seen} of ${COHORT.length} mentees. Plans sent: ${Object.keys(journey.planSent).length}. Attendance +${out.gainSupported} points among supported students (KAI estimate); ${out.recovered} back above 75%.`;
+  const draft = `${groups.length} sessions with ${seen} of ${COHORT.length} mentees. Plans sent: ${Object.keys(journey.planSent).length}. Attendance +${out.gainSupported} points among supported students measured (KAI predicts +${out.predictedGain}); ${out.recovered} back above 75%.`;
   const [summary, setSummary] = useState(draft);
 
   return (
@@ -398,7 +398,7 @@ function MenteeDetail({ id }: { id: string }) {
         variant="compact"
         label="Where the student is"
         stats={[
-          { label: 'Attendance', value: `${row.now}%`, meta: row.supported ? `${m.attendance}% when flagged` : 'Needs 75%', tone: row.now >= 75 ? 'success' : 'danger' },
+          { label: 'Attendance (measured)', value: `${row.now}%`, meta: row.supported ? `${m.attendance}% when flagged · KAI predicts ${row.predicted}%` : 'Needs 75%', tone: row.now >= 75 ? 'success' : 'danger' },
           { label: r.co, value: `${r.coNow}%`, meta: 'Target 60%', tone: 'warning' },
           { label: 'Plan', value: sent ? `${done.length} of ${plan.steps.length}` : 'Not sent', meta: sent ? `Sent ${fmtDate(sent)}` : 'KAI draft ready' },
           ...(iv ? [{ label: 'Intervention', value: iv.status, meta: iv.status === 'Unassigned' ? 'Waiting for the HOD' : `Owner ${iv.owner || MENTOR_NAME}`, tone: iv.status === 'Resolved' ? ('success' as const) : undefined }] : []),

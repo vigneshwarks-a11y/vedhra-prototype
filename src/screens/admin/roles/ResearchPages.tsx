@@ -30,6 +30,7 @@ import {
   assignResearch,
   programmeOf,
   reportResearchUp,
+  recordPublications,
   researchAction,
   researchMeasures,
   researchPlan,
@@ -50,6 +51,8 @@ import {
 import s from "@/screens/admin/journeys/ranking/ranking.module.css";
 import r from "./research.module.css";
 import { CitationBreakdown } from "@/screens/admin/rankings/CitationBreakdown";
+import { rankingNow } from "@/screens/admin/rankings/rankingModel";
+import { useIndicators } from "@/store/indicators";
 
 /**
  * Dean of Research (overall user flow, 18 Dec 2026; journey 3 and the Research Productivity Agent). Home: publications,
@@ -61,6 +64,7 @@ const DAY = 86400000;
 
 /** Task completion, publication output and evidence readiness (one source: researchMeasures) */
 export function useResearchMeasures() {
+  useIndicators();
   return researchMeasures(useAssignments());
 }
 /** Publication output: published papers this year (212 base). Completing research tasks never changes it. */
@@ -260,7 +264,7 @@ function Dashboard() {
             meta: `published · target ${PUB_TARGET} · ${(m.pubs / FACULTY).toFixed(2)} per faculty`,
           },
           {
-            label: "Evidence readiness",
+            label: "Scopus linking",
             icon: "file",
             value: `${m.linked} of ${m.pubs}`,
             meta: `linked to author IDs · ${m.unlinked} not linked`,
@@ -681,9 +685,11 @@ function ProgressPage() {
   const plan = researchPlan(st);
   const prog = programmeOf(undefined, st);
   const tasks = researchTasks(st);
-  const m = researchMeasures(st);
+  const m = useResearchMeasures();
   const pubs = m.pubs;
+  const rpcGain = rankingNow().nirf.rpcBoost;
   const [linked, setLinked] = useState(String(m.linked));
+  const [newPubs, setNewPubs] = useState("1");
   const [toast, setToast] = useState<string | null>(null);
   const close = useCallback(() => setToast(null), []);
   const sentUp = useMemo(
@@ -695,9 +701,6 @@ function ProgressPage() {
         .sort((a, b) => b.steps[0].at - a.steps[0].at)[0],
     [st],
   );
-  const taskP = tasks.length
-    ? tasks.reduce((x, t) => x + (metricProgress(t) ?? 0), 0) / tasks.length
-    : 0;
   const report = () => {
     const n = Number(linked) || m.linked;
     const summary = `Publication output: ${pubs} published against ${PUB_TARGET}. Evidence readiness: ${n} of ${pubs} papers linked to author IDs. Task completion: ${m.tasksDone} of ${tasks.length} faculty and department tasks done.`;
@@ -715,6 +718,8 @@ function ProgressPage() {
       />
       <KpiCards
         label="Research measures"
+        className={r.kpi5}
+        wrap
         items={[
           {
             label: "Task completion",
@@ -727,16 +732,30 @@ function ProgressPage() {
             label: "Publication output",
             icon: "book",
             value: `${pubs}`,
-            meta: `published · target ${PUB_TARGET}`,
+            meta: `published · target ${PUB_TARGET} · ${m.growth >= 0 ? "+" : "−"}${Math.abs(m.growth)} on last year`,
             ring: (pubs / PUB_TARGET) * 100,
           },
           {
-            label: "Evidence readiness",
+            label: "Scopus linking",
             icon: "file",
             value: `${m.linked} of ${pubs}`,
             meta: `linked to author IDs · ${m.unlinked} not linked`,
             ring: m.readyPct,
             tone: m.unlinked ? "warning" : "success",
+          },
+          {
+            label: "Evidence verified",
+            icon: "check",
+            value: `${m.verified} of ${m.toVerify}`,
+            meta: "research records verified in Rankings",
+            to: "/admin/rankings",
+          },
+          {
+            label: "NIRF research gain",
+            icon: "trophy",
+            value: `+${rpcGain.toFixed(2)}`,
+            meta: `KAI estimate on ${RESEARCH_RPC.today} of 30 · from linking, new papers and verified records`,
+            to: "/admin/rankings",
           },
         ]}
       />
@@ -755,9 +774,32 @@ function ProgressPage() {
             label="Publications against target"
           />
           <p className="body-xs text-tertiary">
-            Moves only when publications are recorded (Scopus and faculty
-            records); completing tasks does not add papers.
+            Moves only when a new paper is recorded or an eligible paper is
+            verified in Rankings; completing tasks or linking existing papers
+            does not add papers.
           </p>
+          <div className={s.row}>
+            <Input
+              aria-label="New papers published"
+              type="number"
+              width={100}
+              value={newPubs}
+              onChange={(e) => setNewPubs(e.target.value)}
+            />
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={!(Number(newPubs) > 0)}
+              onClick={() => {
+                recordPublications(Number(newPubs), "research");
+                setToast(
+                  `${Number(newPubs)} new publication${Number(newPubs) === 1 ? "" : "s"} recorded. Publication output and the Rankings indicator moved.`,
+                );
+              }}
+            >
+              Record new publication
+            </Button>
+          </div>
           {plan ? (
             <p className="body-xs text-tertiary">
               {plan.title} · {originChip(plan, st)}
@@ -799,7 +841,7 @@ function ProgressPage() {
       </div>
       <Card>
         <CardHeader
-          title={`Task completion · ${m.tasksDone} of ${tasks.length} done · ${Math.round(taskP * 100)}% delivered`}
+          title={`Task completion · ${m.tasksDone} of ${tasks.length} done`}
           link={{ label: "Assign more", to: "/admin/research/assign" }}
         />
         <TaskList />

@@ -36,7 +36,8 @@ function agg(scope) {
   const cs = campusesOf(scope);
   const students = sum(cs, "students"), studentsPrev = sum(cs, "studentsPrev");
   const intake = sum(cs, "intake"), intakeTarget = sum(cs, "intakeTarget"), intakePrev = sum(cs, "intakePrev"), sanctioned = sum(cs, "sanctioned");
-  const cohort = sum(cs, "cohort"), retained = sum(cs, "retained");
+  // Retained students include those the retention journey kept, measured (recorded weeks): one figure with the targets
+  const cohort = sum(cs, "cohort"), retained = sum(cs, (c) => c.retained + (D.retainedExtra ? D.retainedExtra(c.id) : 0));
   const retPrev = sum(cs, (c) => c.cohort * c.retentionPrev) / cohort;
   const attendance = sum(cs, (c) => c.students * c.attendance) / students;
   const pass = sum(cs, (c) => c.students * c.pass) / students, passPrev = sum(cs, (c) => c.studentsPrev * c.passPrev) / studentsPrev;
@@ -946,7 +947,7 @@ function seedTasks() {
 function analysisFor(task) {
   const t = task.text.toLowerCase();
   if (/retention/.test(t)) {
-    const rows = CAMPUS.map((c) => [c.full, fmt.pct(c.retained / c.cohort * 100), fmt.pct(c.retentionPrev), fmt.pts(c.retained / c.cohort * 100 - c.retentionPrev), fmt.pct(c.attendance)]);
+    const rows = CAMPUS.map((c) => [c.full, fmt.pct(agg(c.id).retention), fmt.pct(c.retentionPrev), fmt.pts(agg(c.id).retention - c.retentionPrev), fmt.pct(c.attendance)]);
     return {
       title: "Why retention is declining at Ken42 Online",
       summary: `Online first-year retention is ${fmt.pct(agg("onl").retention)}, ${fmt.pts(agg("onl").retention - agg("onl").retentionPrev)} on last year, while the rest of the group improved. The decline concentrates in learners who fell behind on fees and live-session attendance in their first 8 weeks.`,
@@ -1038,7 +1039,7 @@ function askKai(q, ctx = {}, state = {}) {
   if (/initiative/.test(t)) {
     const inits = state.initiatives || [];
     const late = inits.filter((i) => i.tone === "danger" || i.status === "Behind");
-    const goalsLate = (state.goals || []).filter((g2) => goalStatus(g2).tone === "danger");
+    const goalsLate = (state.goals || []).map(liveGoal).filter((g2) => goalStatus(g2).tone === "danger");
     return A({
       metric: "initiatives",
       scopeId: "group",
@@ -1147,7 +1148,7 @@ function askKai(q, ctx = {}, state = {}) {
     });
   }
   if (is(/retention|retain|dropout|drop-out|withdraw/)) {
-    const rows = CAMPUS.map((c) => ({ c, r: c.retained / c.cohort * 100 })).sort((a, b) => a.r - b.r);
+    const rows = CAMPUS.map((c) => ({ c, r: agg(c.id).retention })).sort((a, b) => a.r - b.r);
     return A({
       metric: "retention",
       scopeId: "group",
@@ -1246,7 +1247,7 @@ function boardReport(opts, state) {
     const a = agg(i.id), fi = finance(i.id);
     return [i.name, fmt.n(a.students), fmt.pct(a.intake / a.intakeTarget * 100, 0), fmt.pct(a.collRate), fmt.pct(a.retention), fmt.crs(fi.surplusVar), INSTX[i.id].nirf.goal ? `${INSTX[i.id].nirf.today} (est.)` : "\u2014"];
   }) } };
-  S.goals = { table: { cols: ["Objective", "Current", "Target", "Status", "Owner"], rows: (state.goals || []).filter((x) => x.status !== "proposed").map((x) => [x.title, fmtGoal(x, x.current), fmtGoal(x, x.target), goalStatus(x).label, x.owner.split(",")[0]]) } };
+  S.goals = { table: { cols: ["Objective", "Current", "Target", "Status", "Owner"], rows: (state.goals || []).map(liveGoal).filter((x) => x.status !== "proposed").map((x) => [x.title, fmtGoal(x, x.current), fmtGoal(x, x.target), goalStatus(x).label, x.owner.split(",")[0]]) } };
   S.finance = { text: `Forecast revenue ${fmt.cr(f.revForecast)} against ${fmt.cr(f.revBudget)}; operating cost ${fmt.cr(f.opexForecast)} against ${fmt.cr(f.opexBudget)}; capital ${fmt.cr(f.capexForecast)} against ${fmt.cr(f.capexBudget)}. Operating surplus ${fmt.cr(f.surplusForecast)} (${fmt.pct(f.marginForecast)}) against a budgeted ${fmt.cr(f.surplusBudget)}. Fee collections (Ken42 fee module) ${fmt.cr(g.collected)} of ${fmt.cr(g.due)} fallen due. Ledger figures are illustrative.` };
   S.risks = { bullets: attention().filter((a) => a.cat === "risk" || a.cat === "financial" || a.cat === "emerging").filter((a) => a.inst === "group" || inst.includes(a.inst)).map((a) => `${a.title}. ${a.why}`) };
   S.opps = { bullets: attention().filter((a) => a.cat === "growth").map((a) => `${a.title}. ${a.recommend}`) };
@@ -1685,7 +1686,7 @@ const KPI_EVIDENCE = {
   }), num: [1, 2, 3, 4, 5] }, chart: { data: CAMPUS.map((c) => ({ label: c.full.replace("Ken42 University \xB7 ", "KU ").replace("Ken42 ", ""), v: agg(c.id).collRate, tone: agg(c.id).collRate < 88 ? "danger" : agg(c.id).collRate < 92 ? "warning" : "success" })), max: 100, refLine: 95, unit: "%" }, link: "/admin/intel/fees", linkLabel: "Open fee records" }),
   nirf: () => ({ title: "Rankings and accreditation", def: "KAI estimates of the NIRF score from current evidence, and NAAC CGPA estimates. These are not official scores; rank also depends on other institutions.", source: "Ranking and Accreditation workspace", table: { cols: ["Institution", "Framework", "Last", "Estimate today", "Goal", "NAAC"], rows: INST.map((i) => [i.name, INSTX[i.id].nirf.framework, INSTX[i.id].nirf.last ?? "\u2014", INSTX[i.id].nirf.today, INSTX[i.id].nirf.goal ? `${INSTX[i.id].nirf.goalLabel} \xB7 ${INSTX[i.id].nirf.goal}` : "Not set", `${INSTX[i.id].naac.grade} \xB7 ${INSTX[i.id].naac.cycle}`]) }, chart: { data: NIRF_PARAMS.map((p) => ({ label: `${p.id} (KU)`, v: p.today / p.weight * 100, tone: p.peer < 80 ? "danger" : "warning" })), max: 100, unit: "%", title: "KU score as % of parameter weight" }, link: "/admin/rankings", linkLabel: "Open ranking evidence" }),
   students: () => KPI_EVIDENCE.enrolment(),
-  retention: () => ({ title: "Retention (first to second year)", def: "Students from the 2025 intake still enrolled at the start of year two.", source: "Ken42 student records", table: { cols: ["Campus", "Cohort", "Retained", "Rate", "Last year"], rows: CAMPUS.map((c) => [c.full, c.cohort, c.retained, fmt.pct(c.retained / c.cohort * 100), fmt.pct(c.retentionPrev)]), num: [1, 2, 3, 4] }, link: "/admin/intel/academic", linkLabel: "Open academic records" }),
+  retention: () => ({ title: "Retention (first to second year)", def: "Students from the 2025 intake still enrolled at the start of year two.", source: "Ken42 student records", table: { cols: ["Campus", "Cohort", "Retained", "Rate", "Last year"], rows: CAMPUS.map((c) => [c.full, c.cohort, c.retained + (D.retainedExtra ? D.retainedExtra(c.id) : 0), fmt.pct(agg(c.id).retention), fmt.pct(c.retentionPrev)]), num: [1, 2, 3, 4] }, link: "/admin/intel/academic", linkLabel: "Open academic records" }),
   progression: () => ({ title: "Progression without backlog", def: "Students moving to the next year with no pending courses.", source: "Examination results", table: { cols: ["Campus", "Now", "Last year"], rows: CAMPUS.map((c) => [c.full, fmt.pct(c.progression), fmt.pct(c.progressionPrev)]) }, link: "/admin/intel/academic", linkLabel: "Open academic records" }),
   pass: () => ({ title: "End-semester pass rate", def: "Students passing all end-semester examinations in the last published cycle.", source: "Examination results", table: { cols: ["Campus", "Pass rate", "Last year"], rows: CAMPUS.map((c) => [c.full, fmt.pct(c.pass), fmt.pct(c.passPrev)]) }, link: "/admin/intel/exams", linkLabel: "Open examination records" }),
   placement: () => ({ title: "Final-year placed", def: "Final-year students who opted for placement and hold an offer, compared with the same week last year.", source: "Placement cell records", table: { cols: ["Campus", "Placed", "Rate", "Same week LY", "Median CTC"], rows: CAMPUS.map((c) => [c.full, `${c.placed} / ${c.finalYear}`, fmt.pct(c.placed / c.finalYear * 100, 0), fmt.pct(c.placedPrevPct, 0), `\u20B9${c.ctc.toFixed(1)} LPA`]) }, link: "/admin/chair/performance", linkLabel: "Open institutional performance" }),
@@ -2000,8 +2001,10 @@ function Performance() {
 function Slider({ label, unit = "", min, max, step = 1, value, onChange, fmtv }) {
   return h("label", { className: "chx-slider" }, h("span", { className: "chx-slider-l" }, label, h("b", null, fmtv ? fmtv(value) : `${value}${unit}`)), h("input", { type: "range", min, max, step, value, onChange: (e) => onChange(+e.target.value), "aria-label": label }));
 }
+/** Goals whose current value follows a live source (publication output, as the Dean of Research records it) */
+function liveGoal(g) { return g.id === "g-pubs" ? { ...g, current: research("ku").pubs } : g; }
 function Goals() {
-  const st = useST(), go = useGo(), [sel, setSel] = useState(null), [text, setText] = useState(""), [prop, setProp] = useState(null);
+  const st0 = useST(), st = { ...st0, goals: st0.goals.map(liveGoal) }, go = useGo(), [sel, setSel] = useState(null), [text, setText] = useState(""), [prop, setProp] = useState(null);
   const goal = st.goals.find((g) => g.id === sel);
   const summary = st.goals.filter((g) => g.status !== "proposed").map(goalStatus).reduce((a, s) => (a[s.label] = (a[s.label] || 0) + 1, a), {});
   return h(

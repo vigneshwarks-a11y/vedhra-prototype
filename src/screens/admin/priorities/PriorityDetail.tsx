@@ -10,6 +10,7 @@ import { DataSource, EmptyState, Skeleton, WidgetError } from '@/components/data
 import { useKai } from '@/layout/KaiContext';
 import { useLinkGuard } from '@/layout/linkGuard';
 import { useAdminRole } from '@/screens/admin/adminRole';
+import { hasModule } from '@/screens/admin/roleAccess';
 import { CAMPUS, HISTORY } from '@/data/admin/group.sample';
 import { DATA_AS_OF } from '@/data/admin/institutionOps.sample';
 import { FollowButton } from '@/screens/admin/following/FollowButton';
@@ -36,6 +37,9 @@ const sum = (xs: any[], f: (x: any) => number) => xs.reduce((a, x) => a + f(x), 
 export default function PriorityDetail() {
   const { id = '' } = useParams();
   const role = useAdminRole();
+  // The Chairman's Priorities are a view of Strategic Goals; everyone else has the Priorities page
+  const chairCrumb = hasModule(role.key, 'chair');
+  const listTo = chairCrumb ? '/admin/chair/goals?view=priorities' : '/admin/priorities';
   const { openPanel } = useKai();
   const canOpen = useLinkGuard();
   const list = useObjectives();
@@ -72,11 +76,11 @@ export default function PriorityDetail() {
   if (!o)
     return (
       <div className={s.page}>
-        <Crumbs items={[{ label: 'Priorities', to: '/admin/priorities' }, { label: 'Not found' }]} />
+        <Crumbs items={[{ label: chairCrumb ? 'Strategic Goals · Priorities' : 'Priorities', to: listTo }, { label: 'Not found' }]} />
         <Card>
           <EmptyState title="This priority does not exist" hint="It may have been removed, or the link is from another browser." />
           <div>
-            <Button to="/admin/priorities">Back to Priorities</Button>
+            <Button to={listTo}>Back to Priorities</Button>
           </div>
         </Card>
       </div>
@@ -172,7 +176,7 @@ export default function PriorityDetail() {
   return (
     <div className={s.page}>
       <div className={s.stack}>
-        <Crumbs items={[{ label: 'Priorities', to: '/admin/priorities' }, { label: o.title }]} />
+        <Crumbs items={[{ label: chairCrumb ? 'Strategic Goals · Priorities' : 'Priorities', to: listTo }, { label: o.title }]} />
         <p className={s.overline}>
           {o.category} · {o.scopeLabel} · Owner: {o.owner}
         </p>

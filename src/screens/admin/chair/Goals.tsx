@@ -7,11 +7,12 @@ import { Icon } from '@/components/Icon';
 import { KpiCards, type Kpi } from '@/components/KpiCards';
 import { Badge, Progress, type BadgeTone } from '@/components/primitives';
 import t from '@/components/table.module.css';
-import { RETENTION_NOW, markObjective } from '@/data/shared/retentionJourney';
+import { RETENTION_NOW, markObjective, useJourney } from '@/data/shared/retentionJourney';
 import { PLACEMENT_GOAL } from '@/data/shared/placement';
 import { assign, shortName, useAssignments } from '@/screens/admin/assign/assignStore';
-import { STATUS as PSTATUS, pillarOf, useObjectives } from '@/screens/admin/priorities/priorityStore';
+import { STATUS as PSTATUS, findEquivalent, liveGoalValues, pillarOf, useObjectives } from '@/screens/admin/priorities/priorityStore';
 import { categoryOfGoal } from '@/screens/admin/priorities/priorityData';
+import Priorities from '@/screens/admin/priorities/Priorities';
 import s from './cockpit.module.css';
 
 /**
@@ -50,6 +51,14 @@ export function Goals({ parts: P }: { parts: Parts }) {
   const [prop, setProp] = useState<any>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
+  const view = params.get('view') === 'priorities' ? 'priorities' : 'goals';
+  const setView = (v: string, add = false) => {
+    const next = new URLSearchParams(params);
+    if (v === 'priorities') next.set('view', 'priorities');
+    else next.delete('view');
+    if (add) next.set('add', '1');
+    setParams(next, { replace: true });
+  };
   // Priorities' "Prepare with KAI instead" opens the KAI pop-up here
   useEffect(() => {
     if (params.get('kai') === '1') {
@@ -63,11 +72,8 @@ export function Goals({ parts: P }: { parts: Parts }) {
 
   // An approved objective's outcome metric moves as the work under it delivers (shared work model): show it live
   const ast = useAssignments();
-  const live: Record<string, number> = {};
-  Object.values(ast).forEach((a) => {
-    const gid = (a.data as { goalId?: string } | undefined)?.goalId;
-    if (gid && a.kind === 'objective' && a.metric) live[gid] = a.metric.current;
-  });
+  useJourney();
+  const live = liveGoalValues(ast);
   const goals: any[] = st.goals.filter((g: any) => g.status !== 'proposed').map((g: any) => (live[g.id] != null ? { ...g, current: live[g.id] } : g));
   const summary = [...goals.map(P.goalStatus), ...extra.filter((o) => o.goal).map((o) => P.goalStatus(o.goal))].reduce((a: Record<string, number>, x: any) => ((a[x.label] = (a[x.label] || 0) + 1), a), {});
   const pillars: [string, string][] = P.PILLARS;
@@ -98,6 +104,21 @@ export function Goals({ parts: P }: { parts: Parts }) {
   };
   const approve = () => {
     const p = prop.p;
+    // The same duplicate check as "Add priority" (subject + institutional scope): an equivalent objective that is
+    // already approved and with its owner, or a priority already on the list, is opened instead of created again
+    const eq = findEquivalent(p.title, 'group');
+    const delegated = eq && Object.values(ast).some((a) => a.kind === 'objective' && (a.data as { goalId?: string } | undefined)?.goalId === eq.id);
+    if (eq && (delegated || !eq.goal)) {
+      close();
+      setToast(`Already an objective · opened “${eq.title}”`);
+      if (eq.goal) {
+        setView('goals');
+        setPillar('all');
+        setFresh(eq.id);
+        setSel(eq.id);
+      } else go(`/admin/priorities/${eq.id}`);
+      return;
+    }
     // One objective per measure: a new retention, placement or collections objective updates the goal already there
     const same = P.matchGoal(p) as string | null;
     const old = same ? st.goals.find((g: any) => g.id === same) : null;
@@ -169,16 +190,30 @@ export function Goals({ parts: P }: { parts: Parts }) {
           subtitle="The objectives you have set for the group, their trajectory and who is accountable."
           actions={
             <>
-              <Button variant="secondary" to="/admin/priorities">
-                Priorities
-              </Button>
               <Button variant="ai" onClick={() => setAdding(true)}>
                 New objective with KAI
+              </Button>
+              <Button variant="primary" icon="plus" onClick={() => setView('priorities', true)} data-testid="goals-add-priority">
+                Add priority
               </Button>
             </>
           }
         />
 
+        {/* Priorities is a view of Strategic Goals for the Chairman (one module, one list of objective records) */}
+        <Tabs
+          label="Strategic Goals view"
+          value={view}
+          onChange={(v) => setView(v)}
+          items={[
+            { id: 'goals', label: 'Strategic Goals' },
+            { id: 'priorities', label: 'Priorities' },
+          ]}
+        />
+        {view === 'priorities' ? (
+          <Priorities embedded />
+        ) : (
+        <>
         <KpiCards items={kpis} label="Objectives by status" className={s.kpis} />
 
         <Card className={s.flush}>
@@ -259,6 +294,8 @@ export function Goals({ parts: P }: { parts: Parts }) {
             </tbody>
           </table>
         </Card>
+        </>
+        )}
       </div>
       {/* Her "New objective with KAI", as a pop-up: describe it, KAI proposes, the Chairman approves */}
       <Dialog

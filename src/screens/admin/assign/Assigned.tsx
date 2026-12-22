@@ -25,6 +25,7 @@ import {
   decide,
   levelOf,
   metricProgress,
+  taskCompletion,
   originChip,
   whereLabel,
   type Assignment,
@@ -220,6 +221,11 @@ function Task({ id }: { id: string }) {
             {a.metric.unit ?? ''} at the start · now {a.metric.current}
             {a.metric.unit ?? ''} · target {a.metric.target}
             {a.metric.unit ?? ''} ({Math.round((metricProgress(a) ?? 0) * 100)}% of the way)
+            {(() => {
+              // Task completion is shown apart from the outcome: work done under it never moves the measure (Gap 1)
+              const tc = taskCompletion(a.id, st);
+              return tc.total ? ` · tasks under it: ${tc.done} of ${tc.total} done (does not move ${a.metric.label.toLowerCase()})` : '';
+            })()}
           </p>
         )}
         {mine && a.kind === 'approval' && (

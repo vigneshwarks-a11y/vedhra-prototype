@@ -30,7 +30,7 @@ export function adminSearchItems(extra: SearchItem[] = [], roleKey?: string): Se
     const own = roleKey === 'dept' ? s.id === 'comp' : !roleKey || roleKey === 'super' || s.inst === 'ku';
     const ownRisk = own || roleKey === 'vc';
     if (ownRisk) out.push({ id: `sc-risk-${s.id}`, kind: 'Departments', title: `${s.name} · students at risk`, meta: `${inst} · early-warning register for this school`, to: `/admin/intel/academic?tab=risk&dept=${s.id}`, words: `${s.name} school department at risk early warning` });
-    if (own && roleKey !== 'super' && BUDGET_SCHOOL[s.id]) out.push({ id: `sc-budget-${s.id}`, kind: 'Departments', title: `${s.name} · budget lines`, meta: `${inst} · approved against spent, by line`, to: `/admin/budget?tab=actuals&inst=${BUDGET_INST[s.inst] ?? s.inst}&school=r/${BUDGET_SCHOOL[s.id]}`, words: `${s.name} school department budget spend` });
+    if (own && BUDGET_SCHOOL[s.id]) out.push({ id: `sc-budget-${s.id}`, kind: 'Departments', title: `${s.name} · budget lines`, meta: `${inst} · approved against spent, by line`, to: `/admin/budget?tab=actuals&inst=${BUDGET_INST[s.inst] ?? s.inst}&school=${BUDGET_SCHOOL[s.id]}`, words: `${s.name} school department budget spend` });
   });
   // A capital project opens its own row in Explore · Campus facilities (roles with that domain), else its campus's
   // capital lines in Budgeting

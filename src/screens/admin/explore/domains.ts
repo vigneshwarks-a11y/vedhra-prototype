@@ -7,6 +7,7 @@ import { PROGRAMMES } from '@/data/admin/intel.sample';
 import { BRAND_EXTERNAL, PASS_BY_PROGRAMME } from '@/data/admin/domains.sample';
 import { CAMPUS_NAME, campusFacts, facultyFacts, seedGoals } from '@/screens/admin/priorities/priorityData';
 import { countsByTier } from '@/store/atRisk';
+import { retainedExtra } from '@/data/shared/retentionJourney';
 
 /**
  * Explore's institutional domains (Rubina's /explore and /explore/domain/:slug, 21 Dec 2026), as a hub over the
@@ -44,7 +45,7 @@ export function domainCards(): DomainCard[] {
   const g = { intake: sum(C, (c) => c.intake), sanctioned: sum(C, (c) => c.sanctioned), budget: sum(C, (c) => c.budget.budget), spent: sum(C, (c) => c.budget.spent), placed: sum(C, (c) => c.placed), finalYear: sum(C, (c) => c.finalYear), students: sum(C, (c) => c.students) };
   const pass = sum(C, (c) => c.students * c.pass) / g.students;
   const att = sum(C, (c) => c.students * c.attendance) / g.students;
-  const ret = (sum(C, (c) => c.retained) / sum(C, (c) => c.cohort)) * 100;
+  const ret = (sum(C, (c) => c.retained + retainedExtra(c.id)) / sum(C, (c) => c.cohort)) * 100;
   const ctc = sum(C, (c) => c.placed * c.ctc) / g.placed;
   const ff = facultyFacts();
   const cf = campusFacts();
@@ -367,7 +368,7 @@ export function buildDomain(slug: Slug, L: Live): Domain | null {
       };
     }
     case 'student-experience': {
-      const ret = (sum(C, (c) => c.retained) / sum(C, (c) => c.cohort)) * 100;
+      const ret = (sum(C, (c) => c.retained + retainedExtra(c.id)) / sum(C, (c) => c.cohort)) * 100;
       const fb = sum(PROGRAMMES, (p) => p.fb * p.learners) / sum(PROGRAMMES, (p) => p.learners);
       const lowFb = [...PROGRAMMES].sort((a, b) => a.fb - b.fb)[0];
       const hist = L.goalHistory('g-ret');
@@ -394,12 +395,12 @@ export function buildDomain(slug: Slug, L: Live): Domain | null {
           { action: 'Clear requests past SLA and fix the recurring topics', owner: 'Service desk leads', impact: 'SLA above 90%', to: '/admin/requests' },
         ],
         trend: hist ? { title: 'First-year retention by quarter (%)', points: hist.map((v) => r1(v)), labels: quarters(hist.length), target: 96, unit: '%' } : undefined,
-        compare: { title: 'First-year retention (%) vs last year (%) by campus', a: 'Retention (%)', b: 'Last year (%)', rows: C.map((c) => ({ name: CAMPUS_NAME[c.id as CampusId], a: r1((c.retained / c.cohort) * 100), b: c.retentionPrev })), unit: '%' },
+        compare: { title: 'First-year retention (%) vs last year (%) by campus', a: 'Retention (%)', b: 'Last year (%)', rows: C.map((c) => ({ name: CAMPUS_NAME[c.id as CampusId], a: r1(((c.retained + retainedExtra(c.id)) / c.cohort) * 100), b: c.retentionPrev })), unit: '%' },
         table: {
           cols: ['Campus', 'Retention', 'At risk', 'Attendance', 'Status & note'],
           rows: CAMPUS_IDS.map((id) => {
             const c = campus(id);
-            const r = (c.retained / c.cohort) * 100;
+            const r = ((c.retained + retainedExtra(c.id)) / c.cohort) * 100;
             return { name: CAMPUS_NAME[id], sub: c.full, cells: [pc(r), nf(atRisk(id)), `${c.attendance}%`], tone: tone(r >= 95, r >= 92), note: `${r >= c.retentionPrev ? '+' : '−'}${Math.abs(r - c.retentionPrev).toFixed(1)} pts on last year` };
           }),
         },

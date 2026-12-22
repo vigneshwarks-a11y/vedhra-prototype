@@ -15,6 +15,7 @@ import { COHORT, MENTOR, STUDENT_ID, journeyNow, mentorTasks } from '@/data/shar
 import { planTaskOf } from '@/data/shared/learning/actions';
 import { publishedNow } from '@/data/shared/publishedTimetable';
 import { daysUntil, groupCollections, nirfKu, seatFill } from '@/screens/admin/proactive/metrics';
+import { gatewayFailing, unmatchedNow } from '@/screens/admin/systems/systemsStore';
 import { COACH_BELOW, FINAL_YEAR, kaiPicks, placementNow, totals as placementTotals } from '@/data/shared/placement';
 import { RESEARCH, RESEARCH_RPC } from '@/screens/admin/journeys/ranking/researchData';
 import { placementGoalNow } from '@/screens/admin/today/placementGoal';
@@ -364,7 +365,7 @@ const PERSONA_CARDS = (): Record<string, HomeCard[]> => {
     return out;
   })(),
   cio: [
-    { id: 'cio-sync', icon: 'refresh', tone: 'danger', title: 'Payment gateway sync failed twice', line: 'Since 06:10 · 361 payments unmatched', cta: 'Open systems', to: '/admin/systems', urgency: 99 },
+    ...(gatewayFailing() ? [{ id: 'cio-sync', icon: 'refresh', tone: 'danger', title: 'Payment gateway sync failed twice', line: `Since 06:10 · ${unmatchedNow().txns} payments unmatched`, cta: 'Open systems', to: '/admin/systems', urgency: 99 } as HomeCard] : []),
     { id: 'cio-access', icon: 'shield', tone: 'warning', title: '6 access requests waiting', line: '2 ask for fee data', cta: 'Review', to: '/admin/systems?tab=access', urgency: 92 },
     { id: 'cio-data', icon: 'file', tone: 'info', title: 'NIRF data: 3 fields fail checks', line: 'Student count differs from AISHE', cta: 'Fix', to: '/admin/systems?tab=data', urgency: 84 },
   ],
@@ -379,7 +380,7 @@ const PERSONA_LINE = (): Record<string, string> => {
   vc: `NIRF data closes in ${nirfDays} days · ${seats.label} of 2027 seats filled`,
   dept: 'School of Computing · 126 students need attention · 11 courses without marks',
   dean: 'All schools · classes start 6 Jan · 699 students need attention',
-  finance: `${col.overdueLabel} overdue · 361 payments not matched`,
+  finance: `${col.overdueLabel} overdue · ${unmatchedNow().txns ? `${unmatchedNow().txns} payments not matched` : 'every payment matched'}`,
   exams: `End-semester exams start ${EXAM_FACTS.start} · ${ctl(EXAM_FACTS.papersLate)} papers waiting`,
   admissions: `412 applications waiting · ${seats.label} of seats filled`,
   cio: '1 system failing · 6 access requests',

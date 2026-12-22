@@ -268,6 +268,13 @@ function save(next: PState) {
     /* ignore */
   }
   listeners.forEach((l) => l());
+  syncPlacedObjectives();
+}
+/** The Chairman's placement objective and its plan carry the measured final-year placed figure (Gap 1: one value) */
+function syncPlacedObjectives() {
+  const t = totals();
+  for (const a of Object.values(assignmentsNow()).filter((x) => x.metric?.label === 'Final-year placed' && (x.kind === 'objective' || x.kind === 'plan') && x.metric.current !== t.pct))
+    setProgress(a.id, t.pct, 'placement', `Final-year placed: ${t.pct}% measured (${t.placed} of ${FINAL_YEAR})`, false);
 }
 if (typeof window !== 'undefined')
   window.addEventListener('storage', (e) => {
@@ -574,6 +581,9 @@ export function reportUp(by: string, to: 'vc' | 'super', note?: string) {
   const t = totals();
   const p = pipeline();
   setProgress(prog, t.pct, by, `Final-year placed: ${t.pct}% (${t.placed} of ${FINAL_YEAR})`);
+  // The same measure on the Chairman's placement objective and its plan: one measured figure everywhere (Gap 1)
+  for (const a of Object.values(assignmentsNow()).filter((x) => x.id !== prog && x.metric?.label === 'Final-year placed' && (x.kind === 'objective' || x.kind === 'plan') && x.metric.current !== t.pct))
+    setProgress(a.id, t.pct, by, `Final-year placed: ${t.pct}% measured (${t.placed} of ${FINAL_YEAR})`, false);
   const approvalId = sendUp(
     {
       itemId: 'placement-report',

@@ -53,7 +53,7 @@ type ItemKey = keyof typeof ITEM;
 type Layout = { label?: string; icon?: IconName; items: ItemKey[] }[];
 
 const PRIMARY: ItemKey[] = ['home', 'cockpit', 'goals', 'priorities', 'explore', 'following', 'history'];
-const WORK = { label: 'Work Management', icon: 'task', items: ['agents', 'tasks'] } satisfies Layout[number];
+const WORK = { label: 'Task Management', icon: 'task', items: ['agents', 'tasks'] } satisfies Layout[number];
 const ADMINISTRATION = { label: 'Administration', icon: 'building', items: ['events', 'support', 'systems', 'students', 'faculty', 'connectors'] } satisfies Layout[number];
 
 /** The Chairman's sidebar (Rubina's hierarchy). It is also the full list and the home group of any page a role is given later. */
@@ -72,40 +72,43 @@ const ROLE_LAYOUT: Record<string, Layout> = {
   // Vice-Chancellor: institutional priorities, performance and decisions
   vc: [
     { items: PRIMARY },
-    { label: 'Performance', icon: 'chart', items: ['academic', 'exams', 'admissions', 'rankings'] },
+    { label: 'Intelligence', icon: 'chart', items: ['academic', 'exams', 'admissions', 'rankings'] },
     { label: 'Finance', icon: 'bank', items: ['budget', 'fees'] },
-    { label: 'Decisions & Tasks', icon: 'task', items: ['agents', 'tasks'] },
+    WORK,
     ADMINISTRATION,
   ],
   // Dean: academics and the school
   dean: [
     { items: PRIMARY },
-    { label: 'Academics', icon: 'book', items: ['academic', 'exams', 'rankings'] },
-    { label: 'School', icon: 'building', items: ['budget', 'events', 'support', 'students', 'faculty'] },
+    { label: 'Intelligence', icon: 'chart', items: ['academic', 'exams', 'rankings'] },
+    { label: 'Finance', icon: 'bank', items: ['budget'] },
     WORK,
+    { label: 'Administration', icon: 'building', items: ['events', 'support', 'students', 'faculty'] },
   ],
   // HOD: the department's operations
   dept: [
     { items: PRIMARY },
-    { label: 'Academics', icon: 'book', items: ['academic', 'exams', 'rankings'] },
-    { label: 'Department', icon: 'building', items: ['budget', 'events', 'support', 'students', 'faculty'] },
+    { label: 'Intelligence', icon: 'chart', items: ['academic', 'exams', 'rankings'] },
+    { label: 'Finance', icon: 'bank', items: ['budget'] },
     WORK,
+    { label: 'Administration', icon: 'building', items: ['events', 'support', 'students', 'faculty'] },
   ],
   // Finance Head: finance, budgeting and collections
   finance: [
     { items: PRIMARY },
-    { label: 'Finance', icon: 'bank', items: ['fees', 'budget'] },
+    { label: 'Finance', icon: 'bank', items: ['budget', 'fees'] },
     WORK,
     { label: 'Administration', icon: 'building', items: ['support', 'students', 'faculty'] },
   ],
   // Controller of Examinations: exams, eligibility and results (all inside Examination), the candidates and exam queries
   exams: [
     { items: PRIMARY },
-    { label: 'Examinations', icon: 'exam', items: ['exams', 'support', 'students'] },
+    { label: 'Intelligence', icon: 'chart', items: ['exams'] },
     WORK,
+    { label: 'Administration', icon: 'building', items: ['support', 'students'] },
   ],
   // Admissions Head: applications and enrolment
-  admissions: [{ items: PRIMARY }, { label: 'Admissions', icon: 'student', items: ['admissions'] }, WORK],
+  admissions: [{ items: PRIMARY }, { label: 'Intelligence', icon: 'chart', items: ['admissions'] }, WORK],
   // Placement Head: readiness and outcomes
   placement: [{ items: PRIMARY }, { label: 'Placements', icon: 'target', items: ['readiness'] }, WORK],
   // Dean of Research: publications, grants and the NIRF research parameters
@@ -117,8 +120,8 @@ const ROLE_LAYOUT: Record<string, Layout> = {
   // CIO / CDO: systems, integrations, data quality and access
   cio: [
     { items: PRIMARY },
-    { label: 'Systems & Data', icon: 'shield', items: ['systems', 'support', 'connectors'] },
     WORK,
+    { label: 'Administration', icon: 'building', items: ['systems', 'support', 'connectors'] },
   ],
 };
 

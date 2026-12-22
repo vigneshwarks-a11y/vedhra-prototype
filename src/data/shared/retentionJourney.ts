@@ -421,6 +421,11 @@ function syncShared() {
       const r = out.rows.find((x) => x.id === (t.data as MenteeData).studentId);
       if (r && t.metric && t.metric.current !== r.now) setProgress(t.id, r.now, 'kai', `${note}${r.name}: attendance ${r.now}% measured (KAI predicted ${r.predicted}%)`, false);
     }
+    // The student's learning plan (learning/actions.ts, item fs-plan-<id>) follows the same measured attendance
+    for (const t of Object.values(assignmentsNow()).filter((x) => x.itemId.startsWith('fs-plan-') && x.metric && x.status === 'open')) {
+      const r = out.rows.find((x) => t.itemId === `fs-plan-${x.id}`);
+      if (r && t.metric!.current !== r.now) setProgress(t.id, r.now, 'kai', `${note}attendance ${r.now}% measured (KAI predicted ${r.predicted}%)`, false);
+    }
     // The HOD's department action: share of its flagged students who reached their attendance target (measured)
     const act = hodAction();
     const pct = Math.round((out.resolved / COHORT.length) * 100);

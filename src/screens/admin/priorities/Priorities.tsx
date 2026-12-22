@@ -1,5 +1,5 @@
-import { Fragment, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/composites';
 import { Chip, PageHeader, Toast } from '@/components/controls';
@@ -40,7 +40,16 @@ export function deadlineKey(d?: string): number {
   return +y[0] * 12 + (m < 0 ? 6 : m);
 }
 
-export default function Priorities() {
+/** Where the Chairman's Priorities live: inside Strategic Goals (his one objective-management module) */
+export const CHAIR_PRIORITIES = '/admin/chair/goals?view=priorities';
+/** The list page for this role: the Chairman's Priorities view in Strategic Goals, or Priorities for everyone else */
+export const prioritiesHome = (roleKey: string) => (hasModule(roleKey, 'chair') ? CHAIR_PRIORITIES : '/admin/priorities');
+
+/**
+ * `embedded`: rendered as the Priorities view of Strategic Goals (Chairman). Standalone /admin/priorities for the
+ * Chairman lands there; every other role keeps the Priorities page as it is.
+ */
+export default function Priorities({ embedded = false }: { embedded?: boolean } = {}) {
   const role = useAdminRole();
   const nav = useNavigate();
   const { openPanel } = useKai();
@@ -50,6 +59,15 @@ export default function Priorities() {
   const [byTopic, setByTopic] = useState(true);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Objective | null>(null);
+  // Strategic Goals' "Add priority" opens this view with ?add=1
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (params.get('add') === '1') {
+      setAdding(true);
+      params.delete('add');
+      setParams(params, { replace: true });
+    }
+  }, [params, setParams]);
   const [toast, setToast] = useState<string | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
   const [openRow, setOpenRow] = useState<string | null>(null);
@@ -311,25 +329,17 @@ export default function Priorities() {
     </Card>
   );
 
+  // The Chairman manages objectives in Strategic Goals: his Priorities page is a view there (deep links keep working)
+  if (!embedded && hasModule(role.key, 'chair')) return <Navigate to={CHAIR_PRIORITIES} replace />;
+  const addBtn = (
+    <Button variant="primary" icon="plus" onClick={() => setAdding(true)} data-testid="button-add-priority">
+      Add priority
+    </Button>
+  );
   return (
     <div className={s.page}>
-      <PageHeader
-        overline="AY 2026–27"
-        title="Priorities"
-        icon={false}
-        actions={
-          <>
-            {hasModule(role.key, 'chair') && (
-              <Button variant="secondary" to="/admin/chair/goals">
-                Strategic Goals
-              </Button>
-            )}
-            <Button variant="primary" icon="plus" onClick={() => setAdding(true)} data-testid="button-add-priority">
-              Add priority
-            </Button>
-          </>
-        }
-      />
+      {/* Embedded in Strategic Goals: its header carries "Add priority" (opens this dialog with ?add=1) */}
+      {!embedded && <PageHeader overline="AY 2026–27" title="Priorities" icon={false} actions={addBtn} />}
       <KpiCards items={kpis} label="Priorities at a glance" className={`${s.kpis4} ${s.kpiCompact}`} />
 
       <section className={s.stack} aria-label="Objectives">

@@ -12,6 +12,7 @@ import { KaiLauncher } from './KaiLauncher';
 import { useAdminRole } from '@/screens/admin/adminRole';
 import { adminNavFor, adminNavPath, allAdminNavItems, isAdminPath } from './adminNav';
 import { blockedReason, useAccessVersion } from '@/screens/admin/roleAccess';
+import { canOpenRoute } from '@/data/admin/followSubjects';
 import { NoAccess } from '@/screens/admin/NoAccess';
 import { Sidebar } from './Sidebar';
 import { GlobalRaise } from './GlobalRaise';
@@ -103,8 +104,8 @@ function ShellFrame() {
   const canOpen = useCallback(
     (to: string) => {
       if (!admin || !to.startsWith('/admin')) return true;
-      const path = to.split(/[?#]/)[0];
-      return !blockedReason(adminRole.key, path, adminNavPath(path));
+      // The role map plus the Explore domain's own roles (a domain the role may not open gets no link either)
+      return canOpenRoute(adminRole.key, to);
     },
     [admin, adminRole.key],
   );
